@@ -19,6 +19,10 @@ O `CharacterComposer` desenha em camadas o corpo base (`assets/base_male.png` / 
 | `assets/hairs_male_01_15.png` / `assets/hairs_male_16_30.png` | masculino 01–15 / 16–30 |
 | `assets/hairs_female_01_15.png` / `assets/hairs_female_16_30.png` | feminino 01–15 / 16–30 |
 
+Os cabelos femininos **04, 07, 08, 11 e 14** (longos, cortados pela borda da célula na sheet) vêm de arquivos próprios `assets/hair_female_XX.png`. Se um deles não carregar, volta a ser recortado da sheet.
+
+**Caminhada:** parado, o personagem mostra a base com respiração. Andando, troca para os 4 quadros de `assets/walk_male.png` / `assets/walk_female.png` (folha 4×1, ~9 FPS) e o cabelo acompanha o sobe e desce da cabeça em cada quadro. Velocidade, escala, deslocamento e ajuste fino do cabelo por quadro ficam em `Config.WALK` (`fps`, `scale`, `offsetX/Y`, `walkBobY`). Sem a folha, o personagem anda com a base parada e uma leve inclinação. Na tela de criação, **Ver caminhada** mostra a animação no preview.
+
 O encaixe fica no `HairCatalog`: por corpo (`hairOffsetX`, `hairOffsetY`, `hairScale`) e por cabelo (recorte medido na sheet + ajuste fino opcional `[dx, dy, escala]`). Na tela de criação, o painel **Calibrar cabelo** ajusta esses valores ao vivo (salvos só neste navegador) e **Copiar valores** gera o trecho para fixar no código. Se uma imagem não carregar, aparece um aviso: sem corpo o jogo usa a arte procedural; sem a sheet o cabelo aparece como *Sem cabelo*.
 
 ## Controles
