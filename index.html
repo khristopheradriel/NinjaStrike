@@ -4,19 +4,84 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ninja Strike — Artilharia Anime</title>
-<meta name="claude:search" content="Jogo 2D de artilharia por turnos no estilo anime/chibi, inspirado em DDTank e Gunbound. Dois personagens (atirador azul-ciano e maga carmesim) trocam disparos sobre um terreno destrutível ao entardecer, ajustando ângulo, força e vento. Modo 1 jogador contra IA ou 2 jogadores no mesmo teclado, com itens, tiro triplo, bomba pesada, cura e golpe especial POW.">
+<meta name="claude:search" content="Jogo 2D de artilharia por turnos no estilo anime/chibi, inspirado em DDTank e Gunbound. Entre com e-mail e senha, crie até 3 personagens (atirador azul-ciano ou maga carmesim) e troque disparos sobre um terreno destrutível ao entardecer, ajustando ângulo, força e vento. Modo 1 jogador contra IA ou 2 jogadores no mesmo teclado, com itens, tiro triplo, bomba pesada, cura e golpe especial POW.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
+:root{--ink:#f5e6c8;--muted:#bba98a;--gold:#f2d48a;--gold2:#b88a3e;--bg1:#261b3e;--bg2:#0e0a1a;--line:#100a1a;--err:#ff8a7a;--ok:#8dffb4;--cyan:#4fd6ff;--crim:#ff5c7c}
 html,body{margin:0;height:100%;background:#120d1f;overflow:hidden}
+*{box-sizing:border-box}
 canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}
-#load{position:fixed;inset:0;display:grid;place-items:center;color:#f5e6c8;font:700 20px 'Baloo 2','Trebuchet MS',system-ui,sans-serif;background:radial-gradient(circle at 50% 40%,#3a2558,#120d1f)}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--ink);font:700 20px 'Baloo 2','Trebuchet MS',system-ui,sans-serif;background:radial-gradient(circle at 50% 40%,#3a2558,#120d1f);z-index:20}
+#ui{position:fixed;inset:0;display:none;place-items:center;overflow:auto;padding:24px 16px;font:500 16px/1.4 'Baloo 2','Trebuchet MS',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,rgba(14,8,30,.35),rgba(14,8,30,.78));z-index:5}
+#ui.on{display:grid}
+.panel{position:relative;width:min(440px,100%);padding:26px 26px 22px;border-radius:18px;background:linear-gradient(180deg,rgba(40,28,64,.95),rgba(14,10,26,.97));border:2px solid var(--line);box-shadow:inset 0 0 0 2px rgba(242,212,138,.85),inset 0 0 0 4px rgba(16,10,26,.9),0 20px 60px rgba(0,0,0,.55)}
+.panel.wide{width:min(980px,100%)}
+.panel::before,.panel::after{content:"";position:absolute;left:50%;width:12px;height:12px;background:var(--gold);border:1.5px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.panel::before{top:-7px}.panel::after{bottom:-7px}
+.logo{margin:0;text-align:center;font-weight:800;font-size:clamp(38px,7vw,58px);line-height:1;letter-spacing:.5px;background:linear-gradient(180deg,#fffbe6,#ffd45a 45%,#ff7a3a);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.5px #1c1424;filter:drop-shadow(0 3px 0 #1c1424) drop-shadow(0 0 14px rgba(255,154,74,.45))}
+.sub{margin:6px 0 18px;text-align:center;color:var(--muted);font-weight:700}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;margin-bottom:18px;border-radius:12px;background:rgba(8,5,16,.7);border:1px solid rgba(242,212,138,.25)}
+.tabs button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:800 16px 'Baloo 2',system-ui,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:linear-gradient(180deg,#4b3878,#2a1f46);color:#fff1c0;box-shadow:inset 0 0 0 1.5px var(--gold)}
+label{display:block;margin:0 0 4px;font-weight:700;font-size:14px;color:#e8dcff}
+.field{margin-bottom:14px}
+.inp{position:relative}
+input{width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid #5a4a78;background:rgba(8,5,16,.85);color:#fff;font:600 16px 'Baloo 2',system-ui,sans-serif;outline:none}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,212,138,.25)}
+input[aria-invalid=true]{border-color:var(--err)}
+.inp input{padding-right:64px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:36px;padding:0 10px;border-radius:8px;border:1px solid #5a4a78;background:#2a1f46;color:var(--gold);font:800 12px 'Baloo 2',system-ui,sans-serif;cursor:pointer}
+.hint{margin-top:4px;font-size:13px;color:var(--muted)}
+.err{min-height:22px;margin:2px 0 10px;color:var(--err);font-weight:700;font-size:14px}
+.msg-ok{color:var(--ok)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:2px solid #1c1424;background:linear-gradient(180deg,#f7b543,#e09a2c 45%,#9a4d1a);color:#fff;font:800 17px 'Baloo 2',system-ui,sans-serif;text-shadow:0 2px 0 #1c1424;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.3)}
+.btn:hover{filter:brightness(1.1)}
+.btn:focus-visible,.tabs button:focus-visible,.eye:focus-visible,.ghost:focus-visible,.cls:focus-visible{outline:3px solid #fff1c0;outline-offset:2px}
+.btn.full{width:100%}
+.btn.dark{background:linear-gradient(180deg,#4b3878,#241838);text-shadow:none;color:#fff1c0}
+.btn.danger{background:linear-gradient(180deg,#ff7a6a,#a8283a)}
+.btn[disabled]{filter:grayscale(.8) brightness(.6);cursor:not-allowed}
+.ghost{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(242,212,138,.45);background:rgba(16,10,26,.82);color:#f2e6cc;font:700 14px 'Baloo 2',system-ui,sans-serif;cursor:pointer}
+.ghost:hover{border-color:var(--gold);color:#fff}
+#corner{position:fixed;top:12px;left:12px;display:none;align-items:center;gap:8px;z-index:6;font:700 13px 'Baloo 2',system-ui,sans-serif;color:var(--muted)}
+#corner.on{display:flex}
+#corner .who{max-width:240px;padding:0 10px;min-height:44px;display:flex;align-items:center;border-radius:10px;background:rgba(16,10,26,.7);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px;margin-bottom:16px}
+.head h2{margin:0;font-size:30px;line-height:1.05;color:#fff1c0}
+.count{padding:4px 12px;border-radius:999px;background:rgba(8,5,16,.75);border:1px solid rgba(242,212,138,.4);font-weight:800;color:var(--gold)}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:14px}
+.slot{display:flex;flex-direction:column;min-height:330px;padding:14px;border-radius:14px;background:linear-gradient(180deg,rgba(60,42,96,.55),rgba(14,10,26,.8));border:1.5px solid #5a4a78}
+.slot.filled{border-color:rgba(242,212,138,.6)}
+.slot canvas{position:static;width:100%;height:190px;border-radius:10px;background:radial-gradient(circle at 50% 70%,rgba(255,200,140,.18),rgba(8,5,16,.6) 70%)}
+.slot .nm{margin:10px 0 0;font-size:22px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
+.slot .cl{margin:0 0 12px;font-size:14px;font-weight:700}
+.slot .acts{margin-top:auto;display:grid;grid-template-columns:1fr auto;gap:8px}
+.slot.empty{align-items:center;justify-content:center;text-align:center;border-style:dashed;cursor:pointer;color:var(--muted)}
+.slot.empty:hover,.slot.empty:focus-visible{border-color:var(--gold);color:#fff1c0;outline:none}
+.slot.empty .plus{display:grid;place-items:center;width:64px;height:64px;margin-bottom:8px;border-radius:50%;border:2px dashed currentColor;font-size:36px;font-weight:800}
+.confirm{margin-top:auto;padding:10px;border-radius:10px;background:rgba(168,40,58,.25);border:1px solid rgba(255,122,106,.6);font-weight:700;font-size:14px}
+.confirm div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.limit{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.limit .note{font-weight:800;color:var(--err)}
+.classes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.cls{padding:8px;border-radius:12px;border:2px solid #5a4a78;background:rgba(8,5,16,.6);color:#fff;text-align:center;cursor:pointer;font:700 14px/1.2 'Baloo 2',system-ui,sans-serif}
+.cls canvas{position:static;width:100%;height:130px}
+.cls b{display:block;font-size:17px}
+.cls[aria-checked=true]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,212,138,.25);background:rgba(75,56,120,.6)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:12px;bottom:12px;max-width:min(460px,calc(100% - 24px));padding:10px 14px;border-radius:10px;background:rgba(16,10,26,.9);border:1px solid rgba(242,212,138,.5);font:700 13px 'Baloo 2',system-ui,sans-serif;color:#f2e6cc;z-index:7}
+#ui{padding-top:72px}
+@media(max-width:520px){.panel{padding:22px 16px 18px}.head h2{font-size:24px}.slot.empty{min-height:150px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="game" tabindex="0" aria-label="Ninja Strike — jogo de artilharia"></canvas>
-<div id="load">Gerando o campo de batalha…</div>
+<div id="ui" role="dialog" aria-modal="true" aria-label="Conta Ninja Strike"></div>
+<div id="corner"><span class="who" id="who"></span><button class="ghost" id="logout" type="button">Sair</button></div>
+<div id="load">Carregando o campo de batalha…</div>
 <script>
 'use strict';
 {
@@ -82,7 +147,15 @@ const Config = {
     heal:   { key: '4', name: 'Cura', desc: '+250 HP sem gastar o turno', heal: 250, uses: 2, instant: true },
     pow:    { key: 'E', name: 'POW Especial', desc: 'Golpe crítico carregado pela fúria', radius: 86, dmg: 430, grav: 1, size: 12, shots: 1, crit: true }
   },
-  ORDER: ['simple', 'triple', 'heavy', 'heal', 'pow']
+  ORDER: ['simple', 'triple', 'heavy', 'heal', 'pow'],
+  /* Sprites PNG externos (fundo transparente). Coordenadas em pixels da imagem original:
+     crop = recorte útil [x,y,w,h] · anchor = ponto entre os pés · pivot = empunhadura da arma
+     muzzle = boca do cano · head = quadrado do retrato [x,y,lado] · facing = para onde olha no PNG
+     scale = unidades de mundo por pixel da imagem.                                               */
+  SPRITES: {
+    aoi:     { src: './assets/aoi.png',     facing: 1,  crop: [227, 120, 1592, 1855], anchor: [1010, 1974], pivot: [1120, 1200], muzzle: [1720, 850], head: [590, 150, 900], scale: 0.0464 },
+    kurenai: { src: './assets/kurenai.png', facing: -1, crop: [154, 151, 1739, 1820], anchor: [1110, 1970], pivot: [820, 1120],  muzzle: [220, 910],  head: [650, 250, 900], scale: 0.0464 }
+  }
 };
 
 /* ----------------------------- SoundEngine ---------------------------- */
@@ -551,7 +624,7 @@ const AR = AssetRenderer;
      assets.register('aoi','head_normal', sheet, {frame:[0,0,224,200], pivotX:30, pivotY:46, w:56, h:50});
    (pivot e tamanho em unidades de mundo; frame = recorte no spritesheet).  */
 class AssetManager {
-  constructor() { this.parts = new Map(); this.rs = Config.RS; }
+  constructor() { this.parts = new Map(); this.rs = Config.RS; this.sprites = {}; this.missing = []; }
   build() {
     const B = { hairBack: [-36, -50, 64, 76], head: [-30, -46, 56, 50], body: [-22, -31, 44, 44], leg: [-8, -4, 20, 20], cape: [-34, -8, 44, 48], scarf: [-34, -12, 42, 36], weapon: [-20, -18, 64, 36] };
     for (const k in SKINS) {
@@ -578,6 +651,48 @@ class AssetManager {
     this.parts.set(skin + ':' + part, { img: image, ox: pivotX, oy: pivotY, w: w || fw, h: h || fh, frame });
   }
   loadImage(url) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }); }
+  /* ---------------- sprites PNG dos personagens ----------------
+     Carrega ./assets/*.png, recorta, normaliza para olhar à DIREITA e gera
+     versões reduzidas (jogo e vitrine) + retrato. Se falhar, a classe fica em
+     this.missing e o jogo usa a arte procedural acima como fallback.        */
+  loadSprites(onProgress) {
+    const list = Object.entries(Config.SPRITES); let done = 0;
+    return Promise.all(list.map(([k, m]) => this.loadImage(m.src)
+      .then(img => this.prepareSprite(k, m, img))
+      .catch(() => { this.missing.push(k); console.warn(`[Ninja Strike] sprite não encontrado: ${m.src} — usando arte procedural.`); })
+      .finally(() => onProgress && onProgress(++done, list.length))));
+  }
+  downscale(src, w, h) {
+    let cur = src, cw = src.width, ch = src.height;
+    while (cw / 2 > w * 1.1) {
+      const n = makeCanvas(cw / 2, ch / 2), g = n.getContext('2d'); g.imageSmoothingQuality = 'high';
+      g.drawImage(cur, 0, 0, n.width, n.height); cur = n; cw = n.width; ch = n.height;
+    }
+    const out = makeCanvas(w, h), g = out.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(cur, 0, 0, out.width, out.height);
+    return out;
+  }
+  prepareSprite(k, m, img) {
+    const [cx, cy, cw, ch] = m.crop, f = m.facing;
+    const full = makeCanvas(cw, ch), g = full.getContext('2d');
+    if (f < 0) { g.translate(cw, 0); g.scale(-1, 1); }
+    g.drawImage(img, cx, cy, cw, ch, 0, 0, cw, ch);
+    const wU = cw * m.scale, hU = ch * m.scale;
+    // ponto da imagem -> coordenadas locais (pés na origem, olhando à direita)
+    const local = (sx, sy) => [(sx - m.anchor[0]) * f * m.scale, (sy - m.anchor[1]) * m.scale];
+    const left = f > 0 ? (cx - m.anchor[0]) * m.scale : (m.anchor[0] - (cx + cw)) * m.scale;
+    const pivot = local(...m.pivot), muzzle = local(...m.muzzle);
+    const sp = {
+      lo: this.downscale(full, wU * Config.RS, hU * Config.RS), hi: this.downscale(full, wU * Config.RS * 2, hU * Config.RS * 2),
+      left, top: (cy - m.anchor[1]) * m.scale, w: wU, h: hU, pivot, muzzle,
+      base: Math.atan2(-(muzzle[1] - pivot[1]), muzzle[0] - pivot[0]) / DEG
+    };
+    const [hx, hy, hs] = m.head, pc = makeCanvas(240, 240), pg = pc.getContext('2d');
+    pg.imageSmoothingQuality = 'high';
+    pg.drawImage(this.downscale((() => { const c = makeCanvas(hs, hs), q = c.getContext('2d'); q.drawImage(img, hx, hy, hs, hs, 0, 0, hs, hs); return c; })(), 240, 240), 0, 0);
+    this.register(k, 'portrait', pc, { pivotX: 30, pivotY: 50, w: 60, h: 60 });
+    this.sprites[k] = sp;
+  }
+  sprite(k) { return this.sprites[k] || null; }
   get(skin, part) { return this.parts.get(skin + ':' + part); }
   draw(c, skin, part, x = 0, y = 0, sc = 1) {
     const p = this.get(skin, part); if (!p) return;
@@ -967,8 +1082,8 @@ class Background {
    Cada quadro o boneco é montado num buffer offscreen (permite flash de dano). */
 const BUF = { w: 140, h: 124, ox: 70, oy: 106 };
 class Character {
-  constructor(game, idx, skinKey, x, isAI) {
-    this.g = game; this.idx = idx; this.skinKey = skinKey; this.skin = SKINS[skinKey]; this.name = this.skin.name; this.isAI = isAI;
+  constructor(game, idx, skinKey, x, isAI, opts = {}) {
+    this.g = game; this.idx = idx; this.skinKey = skinKey; this.skin = SKINS[skinKey]; this.name = opts.name || this.skin.name; this.isAI = isAI; this.rs = opts.rs || Config.RS;
     this.x = x; this.y = 0; this.vy = 0; this.grounded = false; this.facing = idx === 0 ? 1 : -1;
     this.angle = 45; this.angleAcc = 45; this.lastAngle = null; this.lastPower = null; this.power = 0;
     this.hp = Config.MAX_HP; this.shownHp = this.hp; this.lagHp = this.hp; this.lagT = 0;
@@ -977,13 +1092,26 @@ class Character {
     this.t = Math.random() * 10; this.walkPhase = 0; this.walking = 0; this.recoil = 0; this.hurtT = 0; this.flash = 0;
     this.tilt = 0; this.blinkT = rand(1.5, 4); this.celebrate = false; this.defeat = false; this.fellOut = false;
     this.stats = { shots: 0, hits: 0, dmg: 0 };
-    this.buf = makeCanvas(BUF.w * Config.RS, BUF.h * Config.RS); this.bctx = this.buf.getContext('2d');
+    this.buf = makeCanvas(BUF.w * this.rs, BUF.h * this.rs); this.bctx = this.buf.getContext('2d');
   }
   get alive() { return this.hp > 0; }
   center() { return { x: this.x, y: this.y - 34 }; }
   distTo(x, y) { return segDist(this.x, this.y - 18, this.x, this.y - 54, x, y); }
-  shoulder() { const c = Math.cos(this.tilt), s = Math.sin(this.tilt), lx = this.facing, ly = -27; return { x: this.x + lx * c - ly * s, y: this.y + lx * s + ly * c }; }
-  muzzle(a = this.angle) { const sh = this.shoulder(), r = a * DEG; return { x: sh.x + Math.cos(r) * 38 * this.facing, y: sh.y - Math.sin(r) * 38 }; }
+  get sprite() { return this.g.assets.sprite(this.skinKey); }
+  /* inclinação do corpo do sprite conforme o ângulo de mira (determinística) */
+  leanFor(a) { const sp = this.sprite; return sp ? -clamp((a - sp.base) * DEG * 0.22, -0.12, 0.22) : 0; }
+  /* ponto local (pés na origem, olhando à direita) -> mundo */
+  toWorld(lx, ly, rot = 0) {
+    const cr = Math.cos(rot), sr = Math.sin(rot), px = (lx * cr - ly * sr) * this.facing, py = lx * sr + ly * cr;
+    const c = Math.cos(this.tilt), s = Math.sin(this.tilt); return { x: this.x + px * c - py * s, y: this.y + px * s + py * c };
+  }
+  shoulder() { const sp = this.sprite; return sp ? this.toWorld(sp.pivot[0], sp.pivot[1], this.leanFor(this.angle)) : this.toWorld(1, -27); }
+  muzzle(a = this.angle) {
+    const sp = this.sprite;
+    if (sp) return this.toWorld(sp.muzzle[0], sp.muzzle[1], this.leanFor(a));   // boca do cano calibrada no PNG
+    const sh = this.toWorld(1, -27), r = a * DEG; return { x: sh.x + Math.cos(r) * 38 * this.facing, y: sh.y - Math.sin(r) * 38 };
+  }
+  get headTop() { const sp = this.sprite; return sp ? -sp.top + 6 : 84; }
   solidAt(y) { const T = this.g.terrain; return T.solid(this.x - 4, y) || T.solid(this.x, y) || T.solid(this.x + 4, y); }
   animate(dt) {
     this.t += dt;
@@ -1047,8 +1175,28 @@ class Character {
     if (this.blinkT < 0) return 'blink';
     return 'normal';
   }
+  /* Sprite PNG + animação procedural (respiração, rampa, pulinho, recuo, flash) */
+  renderSprite(sp) {
+    const b = this.bctx, RS = this.rs, t = this.t, br = Math.sin(t * 2.6);
+    b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, this.buf.width, this.buf.height);
+    b.setTransform(RS, 0, 0, RS, BUF.ox * RS, BUF.oy * RS);
+    b.rotate(this.tilt);
+    let sy = 1 + br * 0.018, sx = 1 - br * 0.008, lift = 0, rot = this.leanFor(this.angle), push = 0, jx = 0;
+    if (this.walking > 0) { const p = this.walkPhase; lift = -Math.abs(Math.sin(p)) * 3.2; rot += Math.sin(p) * 0.035; sy *= 1 - Math.abs(Math.cos(p)) * 0.02; }
+    if (this.recoil > 0) { const r = this.recoil; push = -r * r * 5; rot -= r * 0.09; }
+    if (this.hurtT > 0) { const h = this.hurtT; jx = Math.sin(t * 60) * 1.5 * h; rot += Math.sin(t * 45) * 0.05 * h; }
+    if (this.celebrate) { const h = Math.abs(Math.sin(t * 5)); lift = -h * 10; sy *= 1 + h * 0.04; rot = Math.sin(t * 10) * 0.05; }
+    if (this.defeat) { rot = 0.2; sy = 0.95; sx = 1.02; lift = 1; }
+    b.translate(jx, lift); b.scale(this.facing, 1); b.translate(push, 0); b.rotate(rot); b.scale(sx, sy);
+    b.drawImage(RS > Config.RS ? sp.hi : sp.lo, sp.left, sp.top, sp.w, sp.h);
+    b.setTransform(1, 0, 0, 1, 0, 0);
+    if (this.defeat) { b.globalCompositeOperation = 'source-atop'; b.fillStyle = 'rgba(40,24,70,0.35)'; b.fillRect(0, 0, this.buf.width, this.buf.height); }
+    if (this.flash > 0) { b.globalCompositeOperation = 'source-atop'; b.fillStyle = `rgba(255,255,255,${this.flash * 0.8})`; b.fillRect(0, 0, this.buf.width, this.buf.height); }
+    b.globalCompositeOperation = 'source-over';
+  }
   render() {
-    const b = this.bctx, RS = Config.RS, A = this.g.assets, k = this.skinKey, S = this.skin;
+    const spr = this.sprite; if (spr) return this.renderSprite(spr);
+    const b = this.bctx, RS = this.rs, A = this.g.assets, k = this.skinKey, S = this.skin;
     b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, this.buf.width, this.buf.height);
     b.setTransform(RS, 0, 0, RS, BUF.ox * RS, BUF.oy * RS);
     b.rotate(this.tilt);
@@ -1359,7 +1507,7 @@ class HUD {
 
   drawCharLabel(c, ch) {
     if (!ch.alive && ch.fellOut) return;
-    const g = this.g, x = ch.x, y = ch.y - 88 + (ch.celebrate ? -6 : 0), w = 46, f = ch.shownHp / Config.MAX_HP;
+    const g = this.g, x = ch.x, y = ch.y - ch.headTop - 4 + (ch.celebrate ? -6 : 0), w = 46, f = ch.shownHp / Config.MAX_HP;
     this.txt(c, ch.name + (ch.isAI ? ' · IA' : ''), x, y - 6, 12, ch.skin.ui, { align: 'center', sw: 3.5 });
     const [c1, c2] = this.hpCol(f); this.bar(c, x - w / 2, y - 2, w, 6, f, c1, c2, ch.lagHp / Config.MAX_HP);
     if (g.mode === 'play' && (g.phase === 'aim' || g.phase === 'banner') && g.current === ch) {
@@ -1591,11 +1739,23 @@ class Game {
     this.cam = { x: 0, y: 0 }; this.shake = 0; this.screenFlash = 0; this.flashColor = '#ffffff';
     this.wind = 0; this.windShown = 0; this.mode = 'menu'; this.phase = 'menu'; this.gameMode = 1; this.turnNo = 0;
     this.charging = false; this.mouseCharging = false; this.projectiles = []; this.chars = []; this.craters = [];
-    this.showcase = [new Character(this, 0, 'aoi', 0, false), new Character(this, 1, 'kurenai', 0, false)];
-    this.showcase.forEach(c => { c.angle = 32; c.grounded = true; });
+    this.selected = null; this.uiScreen = 'auth'; this.notice = null;
+    this.makeShowcase();
     this.resize(); addEventListener('resize', () => this.resize());
     this.bindInput();
   }
+  /* Personagem escolhido no roster vira o P1; o rival usa a outra classe */
+  lineup() {
+    const p1 = this.selected || { name: SKINS.aoi.name, cls: 'aoi' };
+    const cls2 = p1.cls === 'aoi' ? 'kurenai' : 'aoi';
+    return [{ name: p1.name, cls: p1.cls }, { name: SKINS[cls2].name, cls: cls2 }];
+  }
+  makeShowcase() {
+    const L = this.lineup();
+    this.showcase = L.map((p, i) => new Character(this, i, p.cls, 0, false, { name: p.name, rs: Config.RS * 2 }));
+    this.showcase.forEach(c => { c.angle = 32; c.grounded = true; });
+  }
+  selectCharacter(ch) { this.selected = ch ? { id: ch.id, name: ch.name, cls: ch.cls } : null; this.makeShowcase(); }
   get current() { return this._cur; }
   set current(v) { this._cur = v; }
 
@@ -1612,7 +1772,8 @@ class Game {
   setupWorld(seed, gm) {
     this.seed = seed; this.terrain = new Terrain(seed); this.craters = []; this.projectiles = []; this.particles.clear();
     const T = this.terrain;
-    this.chars = [new Character(this, 0, 'aoi', T.spawns[0], false), new Character(this, 1, 'kurenai', T.spawns[1], gm === 1)];
+    const L = this.lineup();
+    this.chars = [new Character(this, 0, L[0].cls, T.spawns[0], false, { name: L[0].name }), new Character(this, 1, L[1].cls, T.spawns[1], gm === 1, { name: L[1].name })];
     for (const c of this.chars) { c.y = T.surfaceTop(c.x); c.grounded = true; }
     this.chars[0].facing = 1; this.chars[1].facing = -1;
     this._cur = this.chars[0]; this.other = this.chars[1];
@@ -1620,12 +1781,16 @@ class Game {
   toMenu() {
     this.sound.stopCharge(); this.sound.stopWhistle();
     this.mode = 'menu'; this.phase = 'menu'; this.charging = false; this.menuT = 0;
+    if (this.uiScreen === 'modes' && !this.selected) this.uiScreen = 'roster';
+    if (this.ui) this.ui.show(this.uiScreen);
     this.setupWorld((Math.random() * 2 ** 31) | 0, 2); this.wind = rand(-4, 4);
     this.updateCamera(10);
   }
   newMatch(gm) {
     this.sound.init(); this.sound.click();
+    if (!this.selected) return;
     this.gameMode = gm; this.setupWorld((Math.random() * 2 ** 31) | 0, gm);
+    if (this.ui) this.ui.show('play');
     this.mode = 'play'; this.turnNo = 0; this.winner = null;
     this.wind = Math.round(rand(-6, 6) * 10) / 10; this.windShown = this.wind;
     this.turnIndex = gm === 1 ? 0 : (Math.random() < 0.5 ? 0 : 1);
@@ -1736,7 +1901,7 @@ class Game {
     c.stats.shots += angs.length;
     if (W.uses) c.items[wk]--;
     if (wk === 'pow') { c.fury = 0; this.screenFlash = 0.45; this.flashColor = '#ffd45a'; this.particles.powCharge(m.x, m.y); this.sound.pow(); }
-    c.recoil = 1; c.weapon = 'simple';
+    c.recoil = 1; c.flash = Math.max(c.flash, 0.45); c.weapon = 'simple';
     this.particles.muzzle(m.x, m.y, ang, c.facing, this.projectiles[0].color);
     this.sound.fire(wk === 'heavy' || wk === 'pow'); this.sound.startWhistle();
     this.shake = Math.max(this.shake, 3);
@@ -1800,7 +1965,7 @@ class Game {
       dmg = Math.round(dmg * rand(0.95, 1.05)); if (dmg <= 0) continue;
       ch.damage(dmg);
       if (ch !== owner) { owner.fury = Math.min(100, owner.fury + dmg * 0.08); owner.stats.dmg += dmg; owner.stats.hits++; }
-      this.particles.text(ch.x + rand(-8, 8), ch.y - 96, '-' + dmg, { color: crit ? '#ffc531' : '#ff6464', size: crit ? 42 : 30, crit });
+      this.particles.text(ch.x + rand(-8, 8), ch.y - ch.headTop - 16, '-' + dmg, { color: crit ? '#ffc531' : '#ff6464', size: crit ? 42 : 30, crit });
       this.sound.hurt();
     }
     if (direct && direct !== owner) this.particles.text(x, y - 130, pow ? 'POW!!' : 'NA MOSCA!', { color: '#7fe6ff', size: pow ? 34 : 22 });
@@ -1823,7 +1988,7 @@ class Game {
   snapshot() {
     if (this.mode !== 'play' || this.phase === 'over') return { mode: 'menu' };
     return {
-      mode: 'play', gameMode: this.gameMode, seed: this.seed, craters: this.craters.slice(-400), wind: this.wind,
+      mode: 'play', gameMode: this.gameMode, seed: this.seed, selected: this.selected, craters: this.craters.slice(-400), wind: this.wind,
       turn: this.phase === 'resolve' ? 1 - this.turnIndex : this.turnIndex,
       chars: this.chars.map(c => ({ x: c.x, y: c.y, hp: c.hp, fury: c.fury, items: c.items, angle: c.angle, lastAngle: c.lastAngle, lastPower: c.lastPower, facing: c.facing, stats: c.stats }))
     };
@@ -1831,12 +1996,15 @@ class Game {
   restore(d) {
     try {
       if (!d.chars || d.chars.some(c => !(c.hp > 0))) return false;
+      const sel = d.selected; if (!sel || !SKINS[sel.cls]) return false;
+      this.selectCharacter({ name: String(sel.name).slice(0, 14), cls: sel.cls }); this.uiScreen = 'modes';
       this.gameMode = d.gameMode === 2 ? 2 : 1; this.setupWorld(d.seed | 0, this.gameMode);
       for (const [x, y, r] of d.craters || []) this.terrain.carve(x, y, r);
       this.craters = (d.craters || []).slice();
       d.chars.forEach((s, i) => { const c = this.chars[i]; Object.assign(c, { x: s.x, y: s.y, hp: s.hp, shownHp: s.hp, lagHp: s.hp, fury: s.fury, items: { ...s.items }, angle: s.angle, angleAcc: s.angle, lastAngle: s.lastAngle, lastPower: s.lastPower, facing: s.facing, stats: { ...s.stats } }); c.grounded = false; });
       this.mode = 'play'; this.turnNo = 0; this.winner = null; this.wind = +d.wind || 0; this.windShown = this.wind;
       this.turnIndex = d.turn === 1 ? 1 : 0; this.startTurn(true); this.updateCamera(10);
+      if (this.ui) this.ui.show('play');
       return true;
     } catch (e) { return false; }
   }
@@ -1846,8 +2014,12 @@ class Game {
   hit(p) { for (let i = this.buttons.length - 1; i >= 0; i--) { const b = this.buttons[i]; if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return b.id; } return null; }
   bindInput() {
     const block = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'];
+    // não sequestra o teclado de campos de formulário / botões do DOM
+    const typing = e => { const t = e.target; return !!t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter'))); };
     addEventListener('keydown', e => {
       this.sound.init();
+      if (this.mode === 'menu' && this.uiScreen !== 'modes') return;   // telas de conta usam o teclado normalmente
+      if (typing(e)) return;
       if (block.includes(e.code)) e.preventDefault();
       const first = !this.keys.has(e.code); this.keys.add(e.code);
       if (!e.repeat || first) this.onKey(e.code);
@@ -1869,6 +2041,7 @@ class Game {
     if (this.mode === 'menu') {
       if (k === 'Digit1' || k === 'Numpad1' || k === 'Enter') this.newMatch(1);
       else if (k === 'Digit2' || k === 'Numpad2') this.newMatch(2);
+      else if (k === 'Escape' || k === 'KeyC') { this.sound.click(); this.ui && this.ui.show('roster'); }
       return;
     }
     if (this.phase === 'over') {
@@ -1889,6 +2062,7 @@ class Game {
     if (id === 'mode2') return this.newMatch(2);
     if (id === 'again') return this.newMatch(this.gameMode);
     if (id === 'menu') { this.sound.click(); return this.toMenu(); }
+    if (id === 'roster') { this.sound.click(); if (this.ui) this.ui.show('roster'); return; }
     if (!this.canAct()) return;
     if (id === 'fire') { this.startCharge(); this.mouseCharging = true; return; }
     if (id.startsWith('w:')) this.selectWeapon(id.slice(2));
@@ -1917,7 +2091,7 @@ class Game {
     this.bg.drawPetals(c);
     if (this.screenFlash > 0) { c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = rgba(this.flashColor, Math.min(0.6, this.screenFlash * 0.5)); c.fillRect(0, 0, vw, vh); c.restore(); }
     this.bg.drawVignette(c, vw, vh);
-    if (this.mode === 'menu') this.drawMenu(c);
+    if (this.mode === 'menu') { if (this.uiScreen === 'modes') this.drawMenu(c); }
     else {
       this.drawOffscreen(c, cam); this.drawProjectileMarker(c, cam);
       this.hud.draw(c);
@@ -2045,6 +2219,10 @@ class Game {
     });
     this.hud.txt(c, 'Setas também funcionam · clique nos itens e segure o botão FOGO com o mouse', vw / 2, cy + ch + 20, 12, '#cbb6ef', { align: 'center', sw: 3, weight: 700 });
     this.hud.drawMute(c, vw - 54, 14, this.hoverId === 'mute');
+    const rw = 190, rx = vw - rw - 66, hv = this.hoverId === 'roster';
+    rr(c, rx, 14, rw, 40, 10); c.fillStyle = hv ? 'rgba(70,52,110,0.95)' : 'rgba(16,10,26,0.82)'; c.fill(); c.strokeStyle = hv ? '#f2d48a' : 'rgba(242,212,138,0.45)'; c.lineWidth = 1.2; c.stroke();
+    this.hud.txt(c, 'Trocar personagem [C]', rx + rw / 2, 39, 13, '#f2e6cc', { align: 'center', weight: 700 });
+    this.hud.btn('roster', rx, 14, rw, 40);
   }
   drawOver(c) {
     const vw = this.viewW, vh = this.viewH, a = clamp(this.overT / 0.8, 0, 1);
@@ -2086,14 +2264,373 @@ class Game {
   }
 }
 
+/* ================================ Contas ================================
+   AuthManager, CharacterRoster e AccountUI ficam totalmente fora do loop de
+   física: o Game só recebe o personagem escolhido (selectCharacter) e o
+   aviso de qual tela está ativa (uiScreen). Tudo é salvo em localStorage. */
+const Store = {
+  mem: {},
+  get(k, def) {
+    try { const v = localStorage.getItem(k); return v == null ? def : JSON.parse(v); }
+    catch (e) { return k in this.mem ? this.mem[k] : def; }
+  },
+  set(k, v) {
+    this.mem[k] = v;
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* modo privado / cota: fica só em memória */ }
+  },
+  del(k) { delete this.mem[k]; try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+/* ------------------------------ AuthManager ------------------------------ */
+class AuthManager {
+  constructor() { this.KEY = 'ns.accounts'; this.SESSION = 'ns.session'; }
+  get accounts() { const a = Store.get(this.KEY, {}); return a && typeof a === 'object' ? a : {}; }
+  get user() { const s = Store.get(this.SESSION, null); return s && this.accounts[s.email] ? s.email : null; }
+  static norm(email) { return String(email || '').trim().toLowerCase(); }
+  static validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) && e.length <= 120; }
+  static salt() {
+    const b = new Uint8Array(16);
+    if (window.crypto?.getRandomValues) crypto.getRandomValues(b); else for (let i = 0; i < 16; i++) b[i] = (Math.random() * 256) | 0;
+    return [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+  /* SHA-256 com sal (crypto.subtle); sem contexto seguro cai num hash simples iterado.
+     A senha nunca é gravada em texto puro. */
+  static async hash(pass, salt, alg) {
+    const msg = salt + ':' + pass;
+    if ((alg || 'sha256') === 'sha256' && window.crypto?.subtle) {
+      try {
+        let d = new TextEncoder().encode(msg);
+        for (let i = 0; i < 1000; i++) d = new Uint8Array(await crypto.subtle.digest('SHA-256', d));
+        return 'sha256$' + [...d].map(x => x.toString(16).padStart(2, '0')).join('');
+      } catch (e) { if (alg === 'sha256') throw e; }
+    }
+    let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+    for (let r = 0; r < 2000; r++) for (let i = 0; i < msg.length; i++) {
+      const c = msg.charCodeAt(i) + r;
+      h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = Math.imul(h2 ^ (c + h1), 2246822519) >>> 0;
+    }
+    return 'fnv$' + h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+  }
+  async register(email, pass, confirm) {
+    const e = AuthManager.norm(email);
+    if (!e || !pass || !confirm) return { ok: false, field: !e ? 'email' : !pass ? 'pass' : 'confirm', error: 'Preencha todos os campos obrigatórios.' };
+    if (!AuthManager.validEmail(e)) return { ok: false, field: 'email', error: 'Digite um e-mail válido (ex.: ninja@exemplo.com).' };
+    if (pass.length < 6) return { ok: false, field: 'pass', error: 'A senha precisa ter no mínimo 6 caracteres.' };
+    if (pass !== confirm) return { ok: false, field: 'confirm', error: 'As senhas não conferem.' };
+    const acc = this.accounts;
+    if (acc[e]) return { ok: false, field: 'email', error: 'Este e-mail já está cadastrado.' };
+    const salt = AuthManager.salt(), hash = await AuthManager.hash(pass, salt);
+    acc[e] = { email: e, salt, hash, created: Date.now() };
+    Store.set(this.KEY, acc); Store.set(this.SESSION, { email: e, at: Date.now() });
+    return { ok: true, email: e };
+  }
+  async login(email, pass) {
+    const e = AuthManager.norm(email);
+    if (!e || !pass) return { ok: false, field: !e ? 'email' : 'pass', error: 'Preencha todos os campos obrigatórios.' };
+    if (!AuthManager.validEmail(e)) return { ok: false, field: 'email', error: 'Digite um e-mail válido (ex.: ninja@exemplo.com).' };
+    const a = this.accounts[e];
+    if (!a) return { ok: false, field: 'email', error: 'Nenhuma conta encontrada com este e-mail.' };
+    const h = await AuthManager.hash(pass, a.salt, a.hash.split('$')[0]);
+    if (h !== a.hash) return { ok: false, field: 'pass', error: 'Senha incorreta.' };
+    Store.set(this.SESSION, { email: e, at: Date.now() });
+    return { ok: true, email: e };
+  }
+  logout() { Store.del(this.SESSION); }
+}
+
+/* ----------------------------- CharacterRoster ----------------------------- */
+class CharacterRoster {
+  constructor() { this.MAX = 3; }
+  static get CLASSES() {
+    return { aoi: 'Aoi - Atirador Celeste', kurenai: 'Kurenai - Maga Carmesim' };
+  }
+  key(email) { return 'ns.roster.' + email; }
+  /* sempre 3 posições fixas: personagem ou null */
+  slots(email) {
+    const raw = Store.get(this.key(email), []), out = [];
+    for (let i = 0; i < this.MAX; i++) {
+      const c = Array.isArray(raw) ? raw[i] : null;
+      out.push(c && typeof c.name === 'string' && CharacterRoster.CLASSES[c.cls] ? c : null);
+    }
+    return out;
+  }
+  count(email) { return this.slots(email).filter(Boolean).length; }
+  isFull(email) { return this.count(email) >= this.MAX; }
+  static validName(name) {
+    const n = String(name || '').trim().replace(/\s+/g, ' ');
+    if (!n) return { ok: false, error: 'Digite um nome para o personagem.' };
+    if (n.length < 3 || n.length > 14) return { ok: false, error: 'O nome precisa ter entre 3 e 14 caracteres.' };
+    if (!/^[\p{L}\p{N} _.\-]+$/u.test(n)) return { ok: false, error: 'Use apenas letras, números, espaço, _ . ou -.' };
+    return { ok: true, name: n };
+  }
+  create(email, name, cls, slotIndex) {
+    const s = this.slots(email);
+    if (s.filter(Boolean).length >= this.MAX) return { ok: false, error: 'Limite de 3 personagens atingido' };
+    const v = CharacterRoster.validName(name); if (!v.ok) return v;
+    if (!CharacterRoster.CLASSES[cls]) return { ok: false, error: 'Escolha uma classe.' };
+    let i = Number.isInteger(slotIndex) && slotIndex >= 0 && slotIndex < this.MAX && !s[slotIndex] ? slotIndex : s.indexOf(null);
+    const ch = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: v.name, cls, created: Date.now() };
+    s[i] = ch; Store.set(this.key(email), s);
+    return { ok: true, character: ch, slot: i };
+  }
+  remove(email, id) {
+    const s = this.slots(email).map(c => (c && c.id === id ? null : c));
+    Store.set(this.key(email), s);
+  }
+}
+
+/* ------------------------------- AccountUI ------------------------------- */
+class AccountUI {
+  constructor(game, auth, roster) {
+    this.g = game; this.auth = auth; this.roster = roster;
+    this.root = document.getElementById('ui');
+    this.corner = document.getElementById('corner');
+    this.who = document.getElementById('who');
+    this.tab = 'login'; this.screen = null; this.previews = []; this.confirmId = null; this.createSlot = null;
+    document.getElementById('logout').addEventListener('click', () => this.logout());
+    this.root.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && this.screen === 'create') { e.preventDefault(); this.show('roster'); }
+    });
+    this.lastT = performance.now();
+    const loop = t => { this.animatePreviews(Math.min(0.05, (t - this.lastT) / 1000)); this.lastT = t; requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+  init() { if (this.g.mode === 'play') this.show('play'); else this.show(this.auth.user ? 'roster' : 'auth'); }
+  logout() {
+    this.g.sound.click(); this.auth.logout(); this.g.selectCharacter(null);
+    if (this.g.mode !== 'menu') this.g.toMenu();
+    this.tab = 'login'; this.show('auth');
+  }
+  /* telas: auth | roster | create | modes (menu no canvas) | play */
+  show(screen) {
+    const user = this.auth.user;
+    if (!user && screen !== 'play') screen = 'auth';
+    if (screen === 'modes' && !this.g.selected) screen = 'roster';
+    this.screen = screen; this.previews = [];
+    if (screen !== 'play') this.g.uiScreen = screen === 'create' ? 'roster' : screen;
+    const dom = screen === 'auth' || screen === 'roster' || screen === 'create';
+    this.root.classList.toggle('on', dom);
+    this.corner.classList.toggle('on', !!user && screen !== 'auth' && screen !== 'play');
+    this.who.textContent = user || '';
+    this.who.title = user || '';
+    if (screen === 'auth') this.renderAuth();
+    else if (screen === 'roster') this.renderRoster();
+    else if (screen === 'create') this.renderCreate();
+    else { this.root.replaceChildren(); this.g.cv.focus(); }
+  }
+  el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+  logo() { return '<h1 class="logo">Ninja Strike</h1>'; }
+
+  /* ------------------------------ login / cadastro ------------------------------ */
+  renderAuth(prefill = '', okMsg = '') {
+    const reg = this.tab === 'register';
+    const p = this.el(`
+      <div class="panel">
+        ${this.logo()}
+        <p class="sub">${reg ? 'Crie sua conta para montar seu esquadrão' : 'Entre para continuar a batalha'}</p>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" id="t-login" aria-selected="${!reg}">Entrar</button>
+          <button type="button" role="tab" id="t-reg" aria-selected="${reg}">Criar Conta</button>
+        </div>
+        <form novalidate>
+          <div class="field"><label for="f-email">E-mail</label>
+            <input id="f-email" type="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="ninja@exemplo.com"></div>
+          <div class="field"><label for="f-pass">Senha</label>
+            <div class="inp"><input id="f-pass" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" maxlength="64">
+            <button type="button" class="eye" data-for="f-pass" aria-label="Mostrar senha">Mostrar</button></div>
+            ${reg ? '<div class="hint">Mínimo de 6 caracteres.</div>' : ''}</div>
+          ${reg ? `<div class="field"><label for="f-conf">Confirmar senha</label>
+            <div class="inp"><input id="f-conf" type="password" autocomplete="new-password" maxlength="64">
+            <button type="button" class="eye" data-for="f-conf" aria-label="Mostrar senha">Mostrar</button></div></div>` : ''}
+          <div class="err" role="alert" aria-live="polite"></div>
+          <button class="btn full" type="submit">${reg ? 'Criar Conta' : 'Entrar'}</button>
+        </form>
+      </div>`);
+    const $ = s => p.querySelector(s), err = $('.err');
+    if (okMsg) { err.textContent = okMsg; err.classList.add('msg-ok'); }
+    $('#f-email').value = prefill;
+    $('#t-login').onclick = () => { if (reg) { this.tab = 'login'; this.renderAuth($('#f-email').value); } };
+    $('#t-reg').onclick = () => { if (!reg) { this.tab = 'register'; this.renderAuth($('#f-email').value); } };
+    p.querySelectorAll('.eye').forEach(b => b.onclick = () => {
+      const i = $('#' + b.dataset.for), show = i.type === 'password';
+      i.type = show ? 'text' : 'password'; b.textContent = show ? 'Ocultar' : 'Mostrar';
+      b.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
+    });
+    p.querySelectorAll('input').forEach(i => i.addEventListener('input', () => { i.removeAttribute('aria-invalid'); err.textContent = ''; err.classList.remove('msg-ok'); }));
+    const submit = $('button[type=submit]');
+    $('form').onsubmit = async ev => {
+      ev.preventDefault(); this.g.sound.init(); this.g.sound.click();
+      p.querySelectorAll('input').forEach(i => i.removeAttribute('aria-invalid'));
+      err.classList.remove('msg-ok'); submit.disabled = true;
+      let r;
+      try {
+        r = reg ? await this.auth.register($('#f-email').value, $('#f-pass').value, $('#f-conf').value)
+                : await this.auth.login($('#f-email').value, $('#f-pass').value);
+      } catch (e) { r = { ok: false, error: 'Não foi possível acessar a conta agora. Tente novamente.' }; }
+      submit.disabled = false;
+      if (!r.ok) {
+        err.textContent = r.error;
+        const f = { email: '#f-email', pass: '#f-pass', confirm: '#f-conf' }[r.field];
+        if (f && $(f)) { $(f).setAttribute('aria-invalid', 'true'); $(f).focus(); }
+        // campos vazios também ficam marcados
+        p.querySelectorAll('input').forEach(i => { if (!i.value) i.setAttribute('aria-invalid', 'true'); });
+        return;
+      }
+      this.show('roster');
+    };
+    this.root.replaceChildren(p);
+    setTimeout(() => ($('#f-email').value ? $('#f-pass') : $('#f-email')).focus(), 0);
+  }
+
+  /* ------------------------------ roster (3 slots) ------------------------------ */
+  addPreview(cv, cls) {
+    const ch = new Character(this.g, 0, cls, 0, false, { rs: Config.RS * 2 });
+    ch.facing = 1; ch.angle = 32; ch.grounded = true; ch.t = Math.random() * 3;
+    this.previews.push({ cv, ch });
+  }
+  animatePreviews(dt) {
+    if (!this.previews.length || !this.root.classList.contains('on')) return;
+    for (const p of this.previews) {
+      const { cv, ch } = p; if (!cv.isConnected) continue;
+      const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr));
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      ch.animate(dt); ch.render();
+      const c = cv.getContext('2d'); c.clearRect(0, 0, w, h);
+      // pés no rodapé, personagem (≈ 92 unidades de altura) preenchendo o quadro
+      const s = Math.min(h / 104, w / 96), fx = w / 2, fy = h - 8 * dpr;
+      c.fillStyle = 'rgba(16,8,30,0.45)'; c.beginPath(); c.ellipse(fx, fy, 26 * s, 5 * s, 0, 0, TAU); c.fill();
+      c.drawImage(ch.buf, fx - BUF.ox * s, fy - BUF.oy * s, BUF.w * s, BUF.h * s);
+    }
+  }
+  renderRoster() {
+    const user = this.auth.user, slots = this.roster.slots(user), n = slots.filter(Boolean).length, full = n >= this.roster.MAX;
+    const p = this.el(`
+      <div class="panel wide">
+        <div class="head">
+          <div><p class="sub" style="margin:0 0 2px;text-align:left">Ninja Strike</p><h2>Seus personagens</h2></div>
+          <span class="count" aria-live="polite">${n}/${this.roster.MAX} personagens</span>
+        </div>
+        <div class="slots"></div>
+        <div class="limit">
+          <button type="button" class="btn dark" id="new" ${full ? 'disabled aria-disabled="true"' : ''}>+ Criar personagem</button>
+          ${full ? '<span class="note" role="status">Limite de 3 personagens atingido</span>' : '<span class="hint">Clique em um espaço vazio ou no botão para criar.</span>'}
+        </div>
+      </div>`);
+    const box = p.querySelector('.slots');
+    slots.forEach((ch, i) => {
+      if (!ch) {
+        const s = this.el(`<div class="slot empty" role="button" tabindex="0" aria-label="Espaço ${i + 1} vazio: criar personagem">
+          <span class="plus" aria-hidden="true">+</span><b>Espaço vazio</b><span>Criar personagem</span></div>`);
+        const go = () => { this.g.sound.click(); this.createSlot = i; this.show('create'); };
+        s.onclick = go; s.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+        box.appendChild(s); return;
+      }
+      const sk = SKINS[ch.cls];
+      const s = this.el(`<div class="slot filled"><canvas aria-hidden="true"></canvas>
+        <p class="nm"></p><p class="cl"></p><div class="acts">
+        <button type="button" class="btn play">Jogar</button><button type="button" class="btn danger del">Excluir</button></div></div>`);
+      s.querySelector('.nm').textContent = ch.name;
+      const cl = s.querySelector('.cl'); cl.textContent = CharacterRoster.CLASSES[ch.cls]; cl.style.color = sk.ui;
+      s.querySelector('.play').setAttribute('aria-label', 'Jogar com ' + ch.name);
+      s.querySelector('.del').setAttribute('aria-label', 'Excluir ' + ch.name);
+      s.querySelector('.play').onclick = () => { this.g.sound.click(); this.confirmId = null; this.g.selectCharacter(ch); this.show('modes'); };
+      s.querySelector('.del').onclick = () => { this.g.sound.click(); this.confirmId = ch.id; this.renderRoster(); };
+      if (this.confirmId === ch.id) {
+        const acts = s.querySelector('.acts');
+        const cf = this.el(`<div class="confirm" role="alertdialog" aria-label="Confirmar exclusão">Excluir <b></b>? Isso libera o espaço.
+          <div><button type="button" class="btn dark no">Cancelar</button><button type="button" class="btn danger yes">Excluir</button></div></div>`);
+        cf.querySelector('b').textContent = ch.name;
+        cf.querySelector('.no').onclick = () => { this.confirmId = null; this.renderRoster(); };
+        cf.querySelector('.yes').onclick = () => {
+          this.g.sound.click(); this.roster.remove(user, ch.id); this.confirmId = null;
+          if (this.g.selected && this.g.selected.id === ch.id) this.g.selectCharacter(null);
+          this.renderRoster();
+        };
+        acts.replaceWith(cf);
+        setTimeout(() => cf.querySelector('.no').focus(), 0);
+      }
+      box.appendChild(s);
+    });
+    p.querySelector('#new').onclick = () => { if (!full) { this.g.sound.click(); this.createSlot = null; this.show('create'); } };
+    this.previews = []; // recria com os canvases novos
+    this.root.replaceChildren(p);
+    slots.forEach((ch, i) => { if (ch) this.addPreview(box.children[i].querySelector('canvas'), ch.cls); });
+  }
+
+  /* ------------------------------ criar personagem ------------------------------ */
+  renderCreate() {
+    const user = this.auth.user;
+    if (this.roster.isFull(user)) { this.show('roster'); return; }
+    let cls = 'aoi';
+    const p = this.el(`
+      <div class="panel">
+        <div class="head"><h2>Novo personagem</h2><span class="count">${this.roster.count(user)}/${this.roster.MAX} personagens</span></div>
+        <form novalidate>
+          <div class="field"><label for="c-name">Nome / Nickname</label>
+            <input id="c-name" type="text" minlength="3" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Ex.: Shiro">
+            <div class="hint">Entre 3 e 14 caracteres.</div></div>
+          <label id="cls-l">Classe / Visual</label>
+          <div class="classes" role="radiogroup" aria-labelledby="cls-l"></div>
+          <div class="err" role="alert" aria-live="polite"></div>
+          <div class="row"><button type="button" class="btn dark" id="cancel">Cancelar</button><button type="submit" class="btn">Criar</button></div>
+        </form>
+      </div>`);
+    const group = p.querySelector('.classes'), err = p.querySelector('.err'), name = p.querySelector('#c-name');
+    const cards = Object.entries(CharacterRoster.CLASSES).map(([k, label]) => {
+      const [nm, ti] = label.split(' - ');
+      const b = this.el(`<button type="button" class="cls" role="radio"><canvas aria-hidden="true"></canvas><b></b><span></span></button>`);
+      b.querySelector('b').textContent = nm; b.querySelector('b').style.color = SKINS[k].ui; b.querySelector('span').textContent = ti;
+      b.setAttribute('aria-label', label); b.dataset.k = k;
+      b.onclick = () => { this.g.sound.click(); cls = k; sync(); };
+      group.appendChild(b); return b;
+    });
+    const sync = () => cards.forEach(b => { const on = b.dataset.k === cls; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+    group.addEventListener('keydown', e => {
+      if (!/^Arrow/.test(e.key)) return; e.preventDefault();
+      const ks = cards.map(b => b.dataset.k), i = ks.indexOf(cls);
+      cls = ks[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1) + ks.length) % ks.length]; sync();
+      cards[ks.indexOf(cls)].focus();
+    });
+    sync();
+    name.addEventListener('input', () => { name.removeAttribute('aria-invalid'); err.textContent = ''; });
+    p.querySelector('#cancel').onclick = () => { this.g.sound.click(); this.show('roster'); };
+    p.querySelector('form').onsubmit = ev => {
+      ev.preventDefault();
+      const r = this.roster.create(user, name.value, cls, this.createSlot);
+      if (!r.ok) { err.textContent = r.error; name.setAttribute('aria-invalid', 'true'); name.focus(); return; }
+      this.g.sound.click(); this.createSlot = null; this.show('roster');
+    };
+    this.root.replaceChildren(p);
+    cards.forEach(b => this.addPreview(b.querySelector('canvas'), b.dataset.k));
+    setTimeout(() => name.focus(), 0);
+  }
+}
 /* ================================ boot ================================ */
 const canvas = document.getElementById('game');
-const boot = data => {
+const loadEl = document.getElementById('load');
+const toast = (msg, ms = 8000) => {
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+};
+const boot = async data => {
   const game = new Game(canvas);
   window.ninjaStrike = game;
+  // Sprites PNG: espera no máximo 8 s; se falharem, a arte procedural continua valendo
+  const total = Object.keys(Config.SPRITES).length;
+  loadEl.textContent = `Carregando sprites (0/${total})…`;
+  await Promise.race([
+    game.assets.loadSprites((n, t) => { loadEl.textContent = `Carregando sprites (${n}/${t})…`; }),
+    new Promise(r => setTimeout(r, 8000))
+  ]);
+  if (game.assets.missing.length || Object.keys(game.assets.sprites).length < total)
+    toast('Sprites PNG não encontrados em ./assets — usando a arte procedural.');
+  // Contas e personagens ficam fora do loop de física: só conversam com o Game por selectCharacter/show
+  const auth = new AuthManager(), roster = new CharacterRoster();
+  game.ui = new AccountUI(game, auth, roster);
   window.claude?.hot?.snapshot?.(() => game.snapshot());
   game.start(data || {});
-  document.getElementById('load').remove();
+  game.ui.init();
+  loadEl.remove();
   canvas.focus();
 };
 const go = () => setTimeout(() => {
