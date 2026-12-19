@@ -70,6 +70,7 @@ input[aria-invalid=true]{border-color:var(--err)}
 .stage{position:sticky;top:0;border-radius:14px;padding:10px;background:radial-gradient(circle at 50% 65%,rgba(255,200,140,.2),rgba(8,5,16,.7) 70%);border:1.5px solid #5a4a78}
 .stage canvas{position:static;display:block;width:100%;height:clamp(300px,52vh,470px)}
 .stage .cap{margin:6px 0 0;text-align:center;font-weight:800;color:var(--gold)}
+.stage .walk-t{display:block;margin:8px auto 2px}.walk-t[aria-pressed=true]{border-color:var(--gold);color:#fff1c0}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;margin-bottom:14px;border-radius:12px;background:rgba(8,5,16,.7);border:1px solid rgba(242,212,138,.25)}
 .seg button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:800 15px 'Baloo 2',system-ui,sans-serif;cursor:pointer}
 .seg button[aria-checked=true]{background:linear-gradient(180deg,#4b3878,#2a1f46);color:#fff1c0;box-shadow:inset 0 0 0 1.5px var(--gold)}
@@ -170,10 +171,43 @@ const Config = {
   ORDER: ['simple', 'triple', 'heavy', 'heal', 'pow'],
   /* Corpos base PNG (fundo transparente, olhando para a DIREITA). Coordenadas em pixels da imagem:
      anchor = ponto entre os pés · pivot = ombro do braço estendido · muzzle = punho (saída do disparo)
-     headTop = topo do crânio · head = [cx, cy, lado] do quadrado do retrato · scale = unidades por pixel */
+     headTop = topo do crânio · headX = centro da cabeça · feetY = sola dos pés
+     head = [cx, cy, lado] do quadrado do retrato · scale = unidades por pixel */
   BODIES: {
-    male:   { src: './assets/base_male.png',   label: 'Masculino', theme: 'aoi',     anchor: [650, 2250], pivot: [880, 1270], muzzle: [1335, 1190], headTop: 216, head: [690, 660, 1180], scale: 0.041 },
-    female: { src: './assets/base_female.png', label: 'Feminino',  theme: 'kurenai', anchor: [650, 2250], pivot: [880, 1270], muzzle: [1335, 1190], headTop: 216, head: [690, 660, 1180], scale: 0.041 }
+    male:   { src: './assets/base_male.png',   label: 'Masculino', theme: 'aoi',     anchor: [650, 2250], pivot: [880, 1270], muzzle: [1335, 1190], headTop: 216, headX: 676, feetY: 2258, head: [690, 660, 1180], scale: 0.041 },
+    female: { src: './assets/base_female.png', label: 'Feminino',  theme: 'kurenai', anchor: [650, 2250], pivot: [880, 1270], muzzle: [1335, 1190], headTop: 216, headX: 676, feetY: 2258, head: [690, 660, 1180], scale: 0.041 }
+  },
+  /* Caminhada quadro a quadro: folha horizontal 4 colunas × 1 linha, quadros em loop da esquerda
+     para a direita, personagem olhando para a DIREITA (o jogo espelha ao andar para a esquerda).
+     ── Ajustes finos ──────────────────────────────────────────────────────────────────────────
+     fps       velocidade da animação (8–10 fica natural; avança só enquanto o personagem anda)
+     scale     px da base por px da folha (cabeça da folha → mesma largura da cabeça da base)
+     offsetX/Y desloca a folha inteira em px da base (se o corpo "pular" ao trocar parado ↔ andando)
+     walkBobY  ajuste extra do cabelo por quadro, em px da base (+ desce, − sobe). O sobe e desce
+               da cabeça já é medido de cada quadro (top/feetY abaixo); use isto só para retoques.
+     frames    medidos na folha: rect = recorte [sx, sy, sw, sh] (alguns pés passam da célula),
+               headX = centro da cabeça, top = topo do crânio, feetY = sola dos pés.           */
+  WALK: {
+    male: {
+      src: './assets/walk_male.png', cols: 4, fps: 9, scale: 1.657, offsetX: 0, offsetY: 0,
+      walkBobY: [0, 0, 0, 0],
+      frames: [
+        { rect: [46, 183, 623, 1222],   headX: 338,  top: 186, feetY: 1400 },
+        { rect: [729, 191, 543, 1218],  headX: 1006, top: 195, feetY: 1405 },
+        { rect: [1405, 187, 610, 1221], headX: 1682, top: 191, feetY: 1403 },
+        { rect: [2075, 165, 542, 1243], headX: 2352, top: 169, feetY: 1403 }
+      ]
+    },
+    female: {
+      src: './assets/walk_female.png', cols: 4, fps: 9, scale: 1.545, offsetX: 0, offsetY: 0,
+      walkBobY: [0, 0, 0, 0],
+      frames: [
+        { rect: [16, 117, 682, 1318],   headX: 341,  top: 120, feetY: 1430 },
+        { rect: [715, 117, 582, 1326],  headX: 1012, top: 120, feetY: 1438 },
+        { rect: [1389, 117, 582, 1314], headX: 1686, top: 120, feetY: 1427 },
+        { rect: [2062, 112, 581, 1321], headX: 2358, top: 116, feetY: 1429 }
+      ]
+    }
   },
   /* área (em px da base) onde corpo + cabelo são compostos: [x, y, largura, altura] */
   COMPOSE: [-420, -150, 2200, 2430]
@@ -660,7 +694,7 @@ const AR = AssetRenderer;
      assets.register('aoi','head_normal', sheet, {frame:[0,0,224,200], pivotX:30, pivotY:46, w:56, h:50});
    (pivot e tamanho em unidades de mundo; frame = recorte no spritesheet).  */
 class AssetManager {
-  constructor() { this.parts = new Map(); this.rs = Config.RS; this.bodyImg = {}; this.hairSheets = {}; this.thumbs = new Map(); this.missing = []; this.composer = new CharacterComposer(this); }
+  constructor() { this.parts = new Map(); this.rs = Config.RS; this.bodyImg = {}; this.hairSheets = {}; this.hairFiles = {}; this.walkImg = {}; this.thumbs = new Map(); this.missing = []; this.composer = new CharacterComposer(this); }
   build() {
     const B = { hairBack: [-36, -50, 64, 76], head: [-30, -46, 56, 50], body: [-22, -31, 44, 44], leg: [-8, -4, 20, 20], cape: [-34, -8, 44, 48], scarf: [-34, -12, 42, 36], weapon: [-20, -18, 64, 36] };
     for (const k in SKINS) {
@@ -702,6 +736,9 @@ class AssetManager {
       jobs.push([m.src, img => { this.bodyImg[b] = img; }]);
     for (const [b, list] of Object.entries(HairCatalog.SHEETS))
       list.forEach((src, i) => jobs.push([src, img => { (this.hairSheets[b] ||= [])[i] = img; }]));
+    for (const [b, files] of Object.entries(HairCatalog.FILES))
+      for (const [id, f] of Object.entries(files)) jobs.push([f.src, img => { this.hairFiles[b + ':' + id] = img; }]);
+    for (const [b, w] of Object.entries(Config.WALK)) jobs.push([w.src, img => { this.walkImg[b] = img; }]);
     let done = 0;
     return Promise.all(jobs.map(([src, ok]) => this.loadImageAny([src, src + '.png'])
       .then(ok)
@@ -719,6 +756,7 @@ class AssetManager {
     return out;
   }
   hairSheet(body, i) { return (this.hairSheets[body] || [])[i] || null; }
+  hairFile(body, id) { return this.hairFiles[body + ':' + id] || null; }
   /* Fatia (col, row) de uma sheet 5×3 → retângulo de origem [sx, sy, sw, sh].
      O HairCatalog guarda um retângulo medido por cabelo (alguns fios passam da
      célula); sem a medida, usa a célula exata da grade.                        */
@@ -728,10 +766,9 @@ class AssetManager {
   }
   /* miniatura real do cabelo (recortada da sheet, centrada, com cache) */
   hairThumb(body, id, size = 88) {
-    const key = body + ':' + id + ':' + size; if (this.thumbs.has(key)) return this.thumbs.get(key);
-    const cell = HairCatalog.cell(body, id); if (!cell) return null;
-    const img = this.hairSheet(body, cell.sheet); if (!img) return null;
-    const [sx, sy, sw, sh] = cell.rect || this.cellRect(img, cell.col, cell.row);
+    const key = body + ':' + id + ':' + size + (this.hairFile(body, id) ? ':f' : ''); if (this.thumbs.has(key)) return this.thumbs.get(key);
+    const src = HairCatalog.source(body, id, this); if (!src) return null;
+    const img = src.img, [sx, sy, sw, sh] = src.rect;
     const k = Math.min(size / sw, size / sh) * 0.92, mid = makeCanvas(sw / 2, sh / 2);
     const mg = mid.getContext('2d'); mg.imageSmoothingQuality = 'high'; mg.drawImage(img, sx, sy, sw, sh, 0, 0, mid.width, mid.height);
     const out = makeCanvas(size, size), g = out.getContext('2d'); g.imageSmoothingQuality = 'high';
@@ -756,6 +793,11 @@ class AssetManager {
                   passam alguns px da célula, então o recorte foi medido)
          ax, ay = ponto do cabelo (no recorte) que vai no topo do crânio
          fino   = [dx, dy, escala] opcional para cabelos que precisam de ajuste
+   Arquivos individuais (FILES): alguns cabelos longos foram cortados pela borda
+   da célula na sheet; esses vêm de um PNG próprio, no mesmo sistema de encaixe:
+         rect   = recorte útil no arquivo · anchor = ponto que vai no topo do crânio
+         k      = px da sheet por px do arquivo (mantém o mesmo hairScale e o ajuste fino)
+   Se o arquivo não carregar, o cabelo volta a ser recortado da sheet.
    O painel "Calibrar cabelo" grava ajustes em localStorage (ns.hairCalib) e
    "Copiar valores" gera o trecho para fixar aqui no código.                  */
 const HairCatalog = {
@@ -781,10 +823,19 @@ const HairCatalog = {
       [19,17,458,435,235,69,[-15,0,1.04]], [541,20,518,443,255,66], [1149,66,396,425,201,28], [1650,9,446,501,237,71], [2217,66,398,359,204,27],
       [82,557,358,431,179,26], [573,539,416,473,224,56], [1129,572,393,440,218,20], [1696,534,361,373,187,52], [2210,573,412,356,212,24],
       [60,1074,392,438,213,17], [609,1075,404,411,202,24], [1150,1081,393,349,200,23], [1646,1027,449,485,231,63], [2202,1031,424,459,217,66],
-      [57,23,388,508,200,50], [626,56,359,425,192,30], [1161,62,352,397,184,20], [1714,62,324,391,172,23], [2238,63,366,332,189,22,[-25,0,1.06]],
-      [90,564,344,432,186,24], [612,528,381,427,196,50,[-20,0,1.04]], [1145,565,389,399,207,32], [1712,560,347,356,175,23], [2259,551,332,333,166,36],
-      [66,1061,384,444,216,24], [618,1038,389,350,201,44], [1147,1014,384,377,193,54], [1674,1011,432,501,226,53], [2234,1066,353,441,190,24]
+      [57,23,387,509,200,50], [626,56,358,425,192,30], [1161,62,353,397,184,20], [1714,62,324,387,172,23], [2238,63,366,332,189,22,[-25,0,1.06]],
+      [90,564,344,432,186,24], [612,528,381,427,196,50,[-20,0,1.04]], [1145,565,389,398,207,32], [1712,560,347,337,175,23], [2259,551,332,333,166,36],
+      [67,1062,384,435,215,23], [618,1038,388,349,201,44], [1147,1014,384,378,193,54], [1675,1012,431,495,225,52], [2234,1066,352,424,190,24]
     ]
+  },
+  FILES: {
+    female: {
+      '04': { src: './assets/hair_female_04.png', rect: [82, 62, 1488, 2009],  anchor: [790, 229], k: 0.296 },
+      '07': { src: './assets/hair_female_07.png', rect: [182, 241, 1242, 1786], anchor: [672, 160], k: 0.332 },
+      '08': { src: './assets/hair_female_08.png', rect: [157, 378, 1285, 1679], anchor: [710, 56],  k: 0.304 },
+      '11': { src: './assets/hair_female_11.png', rect: [198, 369, 1242, 1588], anchor: [676, 48],  k: 0.312 },
+      '14': { src: './assets/hair_female_14.png', rect: [39, 96, 1617, 2101],   anchor: [833, 213], k: 0.276 }
+    }
   },
   version: 0, over: {},
   ids() { return ['none', ...Array.from({ length: this.COUNT }, (_, i) => String(i + 1).padStart(2, '0'))]; },
@@ -805,12 +856,21 @@ const HairCatalog = {
     const o = ((this.over[body] || {}).h || {})[id]; if (o) return o;
     const c = (this.CELLS[body] || [])[+id - 1]; return c && c[6] ? c[6] : [0, 0, 1];
   },
-  /* onde desenhar o cabelo, em px da base: retângulo de origem + destino */
-  place(body, id, A) {
+  file(body, id) { return ((this.FILES[body] || {})[id]) || null; },
+  /* imagem de origem do cabelo: arquivo individual (se houver e carregou) ou célula da sheet */
+  source(body, id, A) {
+    const f = this.file(body, id), fi = f && A.hairFile(body, id);
+    if (fi) return { img: fi, rect: f.rect, anchor: f.anchor, k: f.k };
     const cell = this.cell(body, id); if (!cell) return null;
     const img = A.hairSheet(body, cell.sheet); if (!img) return null;
-    const r = cell.rect || A.cellRect(img, cell.col, cell.row), an = cell.anchor || [r[2] / 2, r[3] * 0.2];
-    const G = this.globals(body), F = this.fine(body, id), s = G.hairScale * F[2];
+    const r = cell.rect || A.cellRect(img, cell.col, cell.row);
+    return { img, rect: r, anchor: cell.anchor || [r[2] / 2, r[3] * 0.2], k: 1 };
+  },
+  /* onde desenhar o cabelo, em px da base: retângulo de origem + destino */
+  place(body, id, A) {
+    const src = this.source(body, id, A); if (!src) return null;
+    const { img, rect: r, anchor: an } = src;
+    const G = this.globals(body), F = this.fine(body, id), s = G.hairScale * F[2] * src.k;
     return { img, sx: r[0], sy: r[1], sw: r[2], sh: r[3], x: G.headX + G.hairOffsetX + F[0] - an[0] * s, y: G.headY + G.hairOffsetY + F[1] - an[1] * s, w: r[2] * s, h: r[3] * s };
   },
   /* ---- calibração ao vivo ---- */
@@ -856,8 +916,36 @@ class CharacterComposer {
     const img = this.A.bodyImg[body]; if (!img) return;
     g.imageSmoothingQuality = 'high';
     g.drawImage(this.baseAt(body, R), -x0 * R, -y0 * R, img.width * R, img.height * R);
+    this.drawHair(g, body, hairId, R, x0, y0, 0, 0);
+  }
+  drawHair(g, body, hairId, R, x0, y0, dx, dy) {
     const p = HairCatalog.place(body, hairId, this.A);
-    if (p) g.drawImage(p.img, p.sx, p.sy, p.sw, p.sh, (p.x - x0) * R, (p.y - y0) * R, p.w * R, p.h * R);
+    if (p) g.drawImage(p.img, p.sx, p.sy, p.sw, p.sh, (p.x + dx - x0) * R, (p.y + dy - y0) * R, p.w * R, p.h * R);
+  }
+  /* ---------------- caminhada quadro a quadro ---------------- */
+  hasWalk(body) { return !!(this.A.walkImg[body] && Config.WALK[body]); }
+  /* quadro f da folha → retângulo de destino em px da base: cabeça alinhada à da base, pés no chão */
+  walkRect(body, f) {
+    const W = Config.WALK[body], M = Config.BODIES[body], fr = W.frames[f], [sx, sy, sw, sh] = fr.rect, k = W.scale;
+    return { x: M.headX + (sx - fr.headX) * k + W.offsetX, y: M.feetY + (sy - fr.feetY) * k + W.offsetY, w: sw * k, h: sh * k };
+  }
+  /* sobe-e-desce da cabeça no quadro f (px da base), para o cabelo acompanhar */
+  walkBob(body, f) {
+    const W = Config.WALK[body], M = Config.BODIES[body], fr = W.frames[f];
+    const headTop = M.feetY - (fr.feetY - fr.top) * W.scale + W.offsetY;
+    return { x: W.offsetX, y: headTop - M.headTop + (W.walkBobY[f] || 0) };
+  }
+  walkCut(body, f, R) {
+    const key = 'w:' + body + ':' + f + ':' + R.toFixed(3); if (this.bases.has(key)) return this.bases.get(key);
+    const [sx, sy, sw, sh] = Config.WALK[body].frames[f].rect, k = Config.WALK[body].scale;
+    const cut = makeCanvas(sw, sh); cut.getContext('2d').drawImage(this.A.walkImg[body], sx, sy, sw, sh, 0, 0, sw, sh);
+    return this.remember(this.bases, key, this.A.downscale(cut, sw * k * R, sh * k * R), 24);
+  }
+  drawWalkLayers(g, body, hairId, f, R, x0, y0) {
+    g.imageSmoothingQuality = 'high';
+    const r = this.walkRect(body, f), b = this.walkBob(body, f);
+    g.drawImage(this.walkCut(body, f, R), (r.x - x0) * R, (r.y - y0) * R, r.w * R, r.h * R);
+    this.drawHair(g, body, hairId, R, x0, y0, b.x, b.y);
   }
   /* descritor no mesmo formato do antigo sprite: coordenadas locais (pés na origem, olhando à direita) */
   sprite(look) {
@@ -868,7 +956,7 @@ class CharacterComposer {
     const local = (px, py) => [(px - ax) * s, (py - ay) * s];
     const pivot = local(...M.pivot), muzzle = local(...M.muzzle);
     const hp = HairCatalog.place(L.body, L.hairId, this.A), top = hp ? Math.min(M.headTop, hp.y + hp.h * 0.03) : M.headTop;
-    const imgs = new Map();
+    const imgs = new Map(), walks = new Map(), nF = (Config.WALK[L.body] || { frames: [] }).frames.length;
     const sp = {
       key, left: (x0 - ax) * s, top: (y0 - ay) * s, w: w * s, h: h * s, pivot, muzzle,
       base: Math.atan2(-(muzzle[1] - pivot[1]), muzzle[0] - pivot[0]) / DEG,
@@ -876,6 +964,15 @@ class CharacterComposer {
       img: rs => {
         const k = Math.round(rs * 8); let c = imgs.get(k);
         if (!c) { const R = rs * s; c = makeCanvas(w * R, h * R); this.drawLayers(c.getContext('2d'), L.body, L.hairId, R, x0, y0); imgs.set(k, c); }
+        return c;
+      },
+      /* quadro f da caminhada (mesmo enquadramento do parado); null se a folha não carregou */
+      walkFrames: nF,
+      walk: (rs, f) => {
+        if (!this.hasWalk(L.body) || !nF) return null;
+        f = ((f % nF) + nF) % nF;
+        const k = Math.round(rs * 8) + ':' + f; let c = walks.get(k);
+        if (!c) { const R = rs * s; c = makeCanvas(w * R, h * R); this.drawWalkLayers(c.getContext('2d'), L.body, L.hairId, f, R, x0, y0); walks.set(k, c); }
         return c;
       }
     };
@@ -1281,7 +1378,7 @@ class Character {
     this.hp = Config.MAX_HP; this.shownHp = this.hp; this.lagHp = this.hp; this.lagT = 0;
     this.fury = 0; this.energy = Config.MOVE_ENERGY;
     this.items = { triple: 3, heavy: 2, heal: 2 }; this.weapon = 'simple';
-    this.t = Math.random() * 10; this.walkPhase = 0; this.walking = 0; this.recoil = 0; this.hurtT = 0; this.flash = 0;
+    this.t = Math.random() * 10; this.walkPhase = 0; this.walkT = 0; this.walking = 0; this.recoil = 0; this.hurtT = 0; this.flash = 0;
     this.tilt = 0; this.blinkT = rand(1.5, 4); this.celebrate = false; this.defeat = false; this.fellOut = false;
     this.stats = { shots: 0, hits: 0, dmg: 0 };
     this.buf = makeCanvas(BUF.w * this.rs, BUF.h * this.rs); this.bctx = this.buf.getContext('2d');
@@ -1356,7 +1453,7 @@ class Character {
       this.x = nx; this.y = found;
     }
     this.energy = Math.max(0, this.energy - Config.MOVE_COST * dt);
-    const prev = this.walkPhase; this.walkPhase += dt * 11; this.walking = 0.12;
+    const prev = this.walkPhase; this.walkPhase += dt * 11; this.walkT += dt; this.walking = 0.12;
     if (Math.floor(prev / Math.PI) !== Math.floor(this.walkPhase / Math.PI)) this.g.sound.step();
     return true;
   }
@@ -1379,14 +1476,20 @@ class Character {
     b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, this.buf.width, this.buf.height);
     b.setTransform(RS, 0, 0, RS, BUF.ox * RS, BUF.oy * RS);
     b.rotate(this.tilt);
-    let sy = 1 + br * 0.018, sx = 1 - br * 0.008, lift = 0, rot = this.leanFor(this.angle), push = 0, jx = 0;
-    if (this.walking > 0) { const p = this.walkPhase; lift = -Math.abs(Math.sin(p)) * 3.2; rot += Math.sin(p) * 0.035; sy *= 1 - Math.abs(Math.cos(p)) * 0.02; }
+    let sy = 1 + br * 0.018, sx = 1 - br * 0.008, lift = 0, rot = this.leanFor(this.angle), push = 0, jx = 0, img = null;
+    if (this.walking > 0) {
+      // andando: quadros da folha de caminhada (o cabelo já vem com o sobe-e-desce do quadro)
+      const W = Config.WALK[this.look && this.look.body];
+      img = W && sp.walk ? sp.walk(RS, Math.floor(this.walkT * W.fps)) : null;
+      if (img) { sy = 1; sx = 1; }
+      else rot += Math.sin(this.walkPhase) * 0.035;   // fallback: base parada com inclinação leve
+    }
     if (this.recoil > 0) { const r = this.recoil; push = -r * r * 5; rot -= r * 0.09; }
     if (this.hurtT > 0) { const h = this.hurtT; jx = Math.sin(t * 60) * 1.5 * h; rot += Math.sin(t * 45) * 0.05 * h; }
     if (this.celebrate) { const h = Math.abs(Math.sin(t * 5)); lift = -h * 10; sy *= 1 + h * 0.04; rot = Math.sin(t * 10) * 0.05; }
     if (this.defeat) { rot = 0.2; sy = 0.95; sx = 1.02; lift = 1; }
     b.translate(jx, lift); b.scale(this.facing, 1); b.translate(push, 0); b.rotate(rot); b.scale(sx, sy);
-    b.drawImage(sp.img(RS), sp.left, sp.top, sp.w, sp.h);
+    b.drawImage(img || sp.img(RS), sp.left, sp.top, sp.w, sp.h);
     b.setTransform(1, 0, 0, 1, 0, 0);
     if (this.defeat) { b.globalCompositeOperation = 'source-atop'; b.fillStyle = 'rgba(40,24,70,0.35)'; b.fillRect(0, 0, this.buf.width, this.buf.height); }
     if (this.flash > 0) { b.globalCompositeOperation = 'source-atop'; b.fillStyle = `rgba(255,255,255,${this.flash * 0.8})`; b.fillRect(0, 0, this.buf.width, this.buf.height); }
@@ -2715,7 +2818,9 @@ class AccountUI {
       const { cv, ch } = p; if (!cv.isConnected) continue;
       const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr));
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-      ch.animate(dt); ch.render();
+      ch.animate(dt);
+      if (p.walk) { ch.walking = 0.12; ch.walkT += dt; ch.walkPhase += dt * 11; }   // caminhada no lugar (preview)
+      ch.render();
       const c = cv.getContext('2d'); c.clearRect(0, 0, w, h);
       // pés no rodapé; ~110 unidades de altura (corpo + cabelo) preenchendo o quadro
       const s = Math.min(h / 112, w / 92), fx = w / 2, fy = h - 6 * dpr;
@@ -2796,6 +2901,7 @@ class AccountUI {
           <div class="stage">
             <canvas class="big" aria-hidden="true"></canvas>
             <p class="cap" aria-live="polite"></p>
+            <button type="button" class="ghost walk-t" aria-pressed="false">Ver caminhada</button>
           </div>
           <form novalidate>
             <div class="field"><label for="c-name">Nome / Nickname</label>
@@ -2921,6 +3027,10 @@ class AccountUI {
     this.previews = [];
     this.root.replaceChildren(p);
     preview = this.addPreview($('.big'), st, Config.RS * 2.5);
+    $('.walk-t').onclick = e => {
+      preview.walk = !preview.walk; e.currentTarget.setAttribute('aria-pressed', preview.walk);
+      e.currentTarget.textContent = preview.walk ? 'Parar caminhada' : 'Ver caminhada';
+    };
     paintThumbs(); sync();
     const cur = cells.find(b => b.dataset.id === st.hairId); if (cur && editing) cur.scrollIntoView({ block: 'nearest' });
     setTimeout(() => name.focus(), 0);
@@ -2947,7 +3057,7 @@ const boot = async data => {
   ]);
   const A = game.assets, bodiesOk = Object.keys(Config.BODIES).every(b => A.bodyImg[b]);
   if (!bodiesOk) toast('Corpos PNG não encontrados em ./assets — usando a arte procedural.');
-  else if (A.missing.length) toast('Algumas sprite sheets de cabelo não carregaram — esses cabelos aparecem como "Sem cabelo".');
+  else if (A.missing.length) toast('Algumas imagens de personagem não carregaram — usando alternativas (cabelo da sheet, "Sem cabelo" ou base parada ao andar).');
   // Contas e personagens ficam fora do loop de física: só conversam com o Game por selectCharacter/show
   const auth = new AuthManager(), roster = new CharacterRoster();
   game.ui = new AccountUI(game, auth, roster);
