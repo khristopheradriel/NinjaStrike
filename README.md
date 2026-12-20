@@ -1,29 +1,21 @@
 # NinjaStrike
 
-Jogo 2D de artilharia por turnos em estilo anime/chibi (inspirado em DDTank/Gunbound), em um único arquivo `index.html` — HTML5 Canvas + JavaScript puro, sem dependências obrigatórias (a fonte Baloo 2 do Google Fonts é opcional e tem fallback).
+Jogo 2D de artilharia por turnos em estilo anime/chibi (inspirado em DDTank), **100% single-player com modo história**, em um único arquivo `index.html` — HTML5 Canvas + JavaScript puro, sem dependências obrigatórias. As fontes do Google Fonts (**Shojumaru** para títulos e botões, **Nunito** para textos) são opcionais e têm fallback.
 
-Abra `index.html` no navegador (mantenha a pasta `assets/` ao lado dele).
+Abra `index.html` por um servidor local (ex.: `python3 -m http.server`) com a pasta `assets/` ao lado dele. Por `file://` o jogo também abre, mas o navegador bloqueia a leitura de pixels das imagens: a plataforma PNG do tutorial cai na versão procedural e os olhos usam a célula inteira da sheet.
 
 ## Fluxo
-1. **Entrar / Criar Conta** — e-mail + senha (mín. 6, com mostrar/ocultar e confirmação no cadastro). As contas ficam no `localStorage` do navegador com a senha guardada só como hash SHA-256 com sal (nunca em texto puro). Botão **Sair** no canto superior esquerdo.
-2. **Seus personagens** — 3 espaços por conta (`X/3 personagens`), cada um com a miniatura real do visual. Crie ou edite com Nome (3–14 caracteres), **Corpo** (Masculino / Feminino) e **Cabelo** (`01`–`30` ou *Sem cabelo*), com preview grande ao vivo. Trocar o corpo mantém o número do cabelo. Cada personagem tem **Jogar**, **Editar** e **Excluir** (com confirmação). Com 3 criados, a criação é bloqueada: *Limite de 3 personagens atingido*.
-3. **Modos** — 1 Jogador (contra a IA) ou 2 Jogadores. O personagem escolhido é o jogador 1; o rival usa o outro corpo com um cabelo sorteado. `C`/`Esc` ou o botão *Trocar personagem* voltam à lista.
+1. **Entrar / Criar Conta** — e-mail + senha (mín. 6). Contas no `localStorage`, senha guardada só como hash SHA-256 com sal.
+2. **Seus Ninjas** — até **3 personagens por conta**, com miniatura, nível, ouro e status do tutorial.
+3. **Novo Ninja** — escolha só o **gênero** (Masculino / Feminino). Cabelo e olhos são **sorteados**:
+   - cabelo — feminino `11` ou `25` · masculino `17` ou `25`
+   - olhos — `01` ou `02` (1ª linha da sheet do gênero)
 
-> Como tudo fica no navegador, as contas valem apenas para aquele navegador/dispositivo — é um login local, sem servidor.
+   Depois digite o **nickname** (3–14 caracteres) e confirme: o personagem novo vai **direto para o tutorial**.
+4. **Tutorial — Campo de Treinamento** — 4 passos guiados num pergaminho no topo: caminhar até a bandeira, ajustar o ângulo (40°–55°), carregar e disparar para destruir um espantalho, usar uma habilidade (`X` ou `C`). Ao concluir: `tutorialCompleted: true`, +50 XP, +100 ouro e o Mapa da História é liberado.
+5. **Mapa da História** — Campo de Treinamento (repetível), **Missão 1 — Trilha das Folhas** (duelo contra o ninja Kage, controlado pela IA) e Missões 2–5 marcadas como *Em breve*. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP; cada nível dá +50 de HP máximo.
 
-## Personagens (corpo + cabelo)
-O `CharacterComposer` desenha em camadas o corpo base (`assets/base_male.png` / `assets/base_female.png`) e o cabelo, fatiado das sprite sheets 5 colunas × 3 linhas:
-
-| Arquivo | Cabelos |
-|---|---|
-| `assets/hairs_male_01_15.png` / `assets/hairs_male_16_30.png` | masculino 01–15 / 16–30 |
-| `assets/hairs_female_01_15.png` / `assets/hairs_female_16_30.png` | feminino 01–15 / 16–30 |
-
-Os cabelos femininos **04, 07, 08, 11 e 14** (longos, cortados pela borda da célula na sheet) vêm de arquivos próprios `assets/hair_female_XX.png`. Se um deles não carregar, volta a ser recortado da sheet.
-
-**Caminhada:** parado, o personagem mostra a base com respiração. Andando, troca para os 4 quadros de `assets/walk_male.png` / `assets/walk_female.png` (folha 4×1, ~9 FPS) e o cabelo acompanha o sobe e desce da cabeça em cada quadro. Velocidade, escala, deslocamento e ajuste fino do cabelo por quadro ficam em `Config.WALK` (`fps`, `scale`, `offsetX/Y`, `walkBobY`). Sem a folha, o personagem anda com a base parada e uma leve inclinação. Na tela de criação, **Ver caminhada** mostra a animação no preview.
-
-O encaixe fica no `HairCatalog`: por corpo (`hairOffsetX`, `hairOffsetY`, `hairScale`) e por cabelo (recorte medido na sheet + ajuste fino opcional `[dx, dy, escala]`). Na tela de criação, o painel **Calibrar cabelo** ajusta esses valores ao vivo (salvos só neste navegador) e **Copiar valores** gera o trecho para fixar no código. Se uma imagem não carregar, aparece um aviso: sem corpo o jogo usa a arte procedural; sem a sheet o cabelo aparece como *Sem cabelo*.
+Personagens criados em versões anteriores são convertidos ao abrir: ganham olhos `01` e não precisam refazer o tutorial.
 
 ## Controles
 | Tecla | Ação |
@@ -31,10 +23,40 @@ O encaixe fica no `HairCatalog`: por corpo (`hairOffsetX`, `hairOffsetY`, `hairS
 | `A`/`D` ou `←`/`→` | andar (limitado pela barra de movimento) |
 | `W`/`S` ou `↑`/`↓` | ajustar ângulo (toque = 1°, segurar = contínuo) |
 | `Espaço` (segurar/soltar) | carregar força e disparar |
-| `1` `2` `3` `4` | Tiro Simples · Tiro Triplo (+2) · Bomba Pesada · Cura |
-| `E` | POW Especial (com fúria em 100%) |
-| `M` | som liga/desliga |
-| `C` / `Esc` (na tela de modos) | trocar personagem |
+| `Z` `X` `C` `B` `N` `M` | Shuriken · Leque Triplo · Bomba Pesada · Pílula de Cura · Jutsu Especial (Chakra 100%) · Selo do Vento |
+| `Esc` | sair da batalha (pede confirmação) |
+
+Som e Sair também ficam nos botões redondos do topo direito.
+
+## HUD de batalha
+Pergaminho, madeira e metal dourado: retrato + nome + nível + HP (topo esquerdo) · alvo e **Vento** com seta e valor (topo central) · nome da fase, minimapa, Som e Sair (topo direito) · log de batalha em pergaminho (rodapé esquerdo) · medidor de ângulo atual/anterior, barras de HP e Chakra e barra de **Força 0–100** com marcador do último tiro (rodapé central) · slots `Z X C B N M` e botão **FOGO** com o tempo do turno (rodapé direito).
+
+## Personagens (corpo + olhos + cabelo)
+O `CharacterComposer` desenha em camadas: **1)** corpo base (`base_*.png`) ou quadro de `walk_*.png` · **2)** olhos · **3)** cabelo.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `assets/hairs_{male,female}_01_15.png` / `_16_30.png` | cabelos 01–30 (grade 5 × 3) |
+| `assets/hair_female_{04,07,08,11,14}.png` | cabelos femininos longos em arquivo próprio |
+| `assets/eyes_{male,female}_01_15.png` / `_16_30.png` | olhos 01–30 (grade 5 × 3) |
+| `assets/walk_{male,female}.png` | caminhada, 4 quadros |
+
+O `PartCatalog` cataloga os 30 cabelos e 30 olhos de cada gênero. Só os iniciais vêm com `unlocked: true`; todos os outros ficam `unlocked: false`, ocultos, prontos para drops futuros (`PartCatalog.unlock()` é o gancho — o sistema de drops ainda não existe).
+
+Encaixe: `EyeCatalog.BODY` (`eyeX`, `eyeY`, `eyeWidth`, `eyeOffsetX`, `eyeOffsetY`, `eyeScale`) e `HairCatalog.BODY` (`hairOffsetX`, `hairOffsetY`, `hairScale`) por gênero. Cada célula de olhos é recortada ao conteúdo visível antes de ser centralizada. Na criação de personagem, **⚙ Calibrar olhos/cabelo** ajusta esses valores ao vivo (salvos só neste navegador) e **Copiar valores** gera o trecho para fixar no código.
+
+**Caminhada:** ~11 FPS sincronizados com o `deltaTime` e com a velocidade do passo; aceleração e desaceleração leves (`Config.WALK_ACCEL`, `WALK_DECEL`, `WALK_GLIDE`); olhos e cabelo acompanham o sobe-e-desce de cada quadro; micro-inclinação para frente (`WALK_LEAN`), bob senoidal discreto (`WALK_BOB`) e poeira nos pés.
+
+## Cenários em camadas
+`Config.STAGES.training`:
+- **fundo fixo** `assets/bg_campo_treinamento.jpg` (não destrutível, parallax leve)
+- **plataforma destrutível** `assets/terrain_campo_treinamento.png` — o alfa vira a máscara de colisão; as crateras abrem buracos com borda queimada.
+
+Sem essas imagens, o tutorial usa um Campo de Treinamento procedural no mesmo estilo. As missões usam terreno procedural ao entardecer.
 
 ## Arquitetura (módulos dentro do arquivo)
-`Config` · `SoundEngine` (Web Audio procedural) · `AssetRenderer` / `AssetManager` (chibis procedurais pré-renderizados em canvas offscreen; `assets.register(skin, part, img, {pivotX, pivotY, w, h, frame})` troca qualquer parte por PNG/spritesheet) · `Terrain` (máscara por pixel + textura destrutível) · `Background` (parallax) · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `Game` · `HairCatalog` (60 cabelos + encaixe) · `CharacterComposer` (corpo + cabelo em camadas) · `AuthManager` (contas) · `CharacterRoster` (3 personagens por conta, `{ body, hairId }`) · `AccountUI` (telas em DOM). Os módulos de conta ficam fora do loop de física: só passam ao `Game` o personagem escolhido.
+`Config` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `MissionManager` · `TutorialController` · `Dummy` (espantalho) · `Game` · `AuthManager` · `CharacterRoster` · `AccountUI`.
+
+Personagem salvo: `{ id, name, body, hairId, eyeId, tutorialCompleted, xp, gold, missions, unlocks }`.
+
+As imagens `assets/site_e_fonte.jpg`, `assets/hud.jpg` e `assets/graficos.jpg` são só referências visuais (não são carregadas pelo jogo).
