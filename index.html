@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Jogo 2D de artilharia por turnos no estilo anime/chibi, inspirado em DDTank, 100% single-player com modo história. Entre com e-mail e senha, crie até 3 ninjas (masculino ou feminino, cabelo e olhos sorteados), complete o tutorial no Campo de Treinamento e avance pelas missões do Mapa da História, ajustando ângulo, força e vento sobre terreno destrutível.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="./assets/login_scroll.png" as="image">
 <link href="https://fonts.googleapis.com/css2?family=Shojumaru&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* ===== Tema: pergaminho envelhecido + molduras de madeira + dourado + selo vermelho ===== */
@@ -187,6 +188,48 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .toast{position:fixed;left:12px;bottom:12px;max-width:min(460px,calc(100% - 24px));padding:10px 14px;border-radius:8px;background:linear-gradient(180deg,#f6e7c3,#e2c48e);border:2px solid var(--line);font:800 13px var(--text);color:var(--ink);z-index:7;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 @media(max-width:780px){.trail{grid-template-columns:repeat(2,minmax(0,1fr))}.creator .cgrid{grid-template-columns:1fr}.stage{position:static}.stage canvas{height:280px}.hero{grid-template-columns:auto 1fr}.purse{grid-column:1/-1;justify-items:start;grid-auto-flow:column}}
 @media(max-width:520px){.trail{grid-template-columns:1fr}.panel{padding:30px 16px 20px}.panel::before,.panel::after{left:-14px;right:-14px}.knob{display:none}.head h2{font-size:24px}.head{padding-right:56px}.slot.empty{min-height:150px}.steps li{font-size:0;justify-content:center}.steps li::before{font-size:13px}}
+/* ---------- login/cadastro: pergaminho desenhado (./assets/login_scroll.png) ----------
+   A imagem (1728×2304) é aplicada como border-image em 9 fatias: o tronco, as hastes
+   enroladas e a faixa de grama/pedras mantêm a proporção original, e só a área bege do
+   meio estica se o conteúdo for mais alto (celulares). --u = 1px da imagem na tela.
+   Fatias = área útil bege segura, em px da imagem (longe do tronco, das trepadeiras,
+   das bordas enroladas e da grama): x 330..1390, y 820..1680.
+   Margens negativas descontam a parte transparente da imagem (x 57..1670, y 357..2031),
+   e o resto fica transparente para o céu e o terreno do jogo aparecerem atrás. */
+#ui:has(> .scroll-login){padding:12px}
+.scroll-login{
+  --u:max(.2px,min(.48px,calc((100vw - 24px) / 1613),calc((100dvh - 24px) / 1674)));
+  position:relative;margin:auto 0;overflow:clip;overflow-clip-margin:12px;
+  /* a caixa ocupa só a parte visível do pergaminho (1613×1674 px da imagem) */
+  padding:calc(var(--u) * 463) calc(var(--u) * 280) calc(var(--u) * 351) calc(var(--u) * 273)}
+.scroll-sheet{
+  position:absolute;inset:calc(var(--u) * -357) calc(var(--u) * -58) calc(var(--u) * -273) calc(var(--u) * -57);
+  border-style:solid;border-color:transparent;
+  border-width:calc(var(--u) * 820) calc(var(--u) * 338) calc(var(--u) * 624) calc(var(--u) * 330);
+  border-image:url("./assets/login_scroll.png") 820 338 624 330 fill / 1 / 0 stretch;
+  pointer-events:none;filter:drop-shadow(0 10px 18px rgba(20,8,30,.45))}
+.scroll-body{position:relative;width:calc(var(--u) * 1060);min-height:calc(var(--u) * 860);display:flex;flex-direction:column;justify-content:center;
+  padding:calc(var(--u) * 14) 0;container-type:inline-size}
+.scroll-login .brand{margin:0}
+.scroll-login .logo{font-size:max(26px,calc(var(--u) * 100));white-space:nowrap;-webkit-text-stroke-width:max(1.5px,calc(var(--u) * 4))}
+.scroll-login .tagline{margin:max(4px,calc(var(--u) * 10)) 0 max(8px,calc(var(--u) * 26));font-size:max(11.5px,calc(var(--u) * 29));line-height:1.3}
+.scroll-login .tabs{margin-bottom:max(8px,calc(var(--u) * 24));padding:4px}
+.scroll-login .tabs button{min-height:max(34px,calc(var(--u) * 80));padding:0 4px;white-space:nowrap;font-size:max(12.5px,calc(var(--u) * 33))}
+.scroll-login label{font-size:max(13px,calc(var(--u) * 29));margin-bottom:max(2px,calc(var(--u) * 6))}
+.scroll-login .field{margin-bottom:max(8px,calc(var(--u) * 20))}
+.scroll-login input{min-height:max(38px,calc(var(--u) * 88));padding-top:6px;padding-bottom:6px;font-size:max(15px,calc(var(--u) * 33))}
+.scroll-login .inp input{padding-right:78px}
+.scroll-login .eye{min-height:max(28px,calc(var(--u) * 64));font-size:max(11px,calc(var(--u) * 24))}
+.scroll-login .hint{margin-top:2px;font-size:max(11.5px,calc(var(--u) * 26))}
+.scroll-login .err{min-height:max(18px,calc(var(--u) * 40));margin:0 0 max(4px,calc(var(--u) * 12));font-size:max(12.5px,calc(var(--u) * 28));line-height:1.3}
+.scroll-login .btn.full{min-height:max(40px,calc(var(--u) * 96));font-size:max(16px,calc(var(--u) * 38))}
+/* cadastro: com espaço, "Senha" e "Confirmar senha" lado a lado para caber na área bege */
+@container (min-width:340px){.scroll-login .pw-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+/* fallback discreto se login_scroll.png não carregar (classe posta pelo script de boot) */
+.no-scroll-img .scroll-login{padding:0;margin:auto 0;width:min(440px,100%);overflow:visible}
+.no-scroll-img .scroll-sheet{display:none}
+.no-scroll-img .scroll-body{width:auto;min-height:0;padding:24px 22px 18px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(250,238,208,.97),rgba(234,214,170,.97));border:2px solid rgba(90,56,24,.55);box-shadow:0 12px 30px rgba(20,8,30,.4)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -197,6 +240,8 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 <div id="load">Abrindo o pergaminho…</div>
 <script>
 'use strict';
+// Pergaminho do login: se ./assets/login_scroll.png não carregar, usa o card CSS discreto.
+(() => { const i = new Image(); i.onerror = () => document.documentElement.classList.add('no-scroll-img'); i.src = './assets/login_scroll.png'; })();
 {
 /* =====================================================================
    NINJA STRIKE — modo história single-player, artilharia 2D por turnos
@@ -3337,9 +3382,7 @@ class AccountUI {
   renderAuth(prefill = '', okMsg = '') {
     const reg = this.tab === 'register';
     const p = this.el(`
-      <div class="panel">
-        ${this.frame()}
-        <span class="seal" aria-hidden="true">忍</span>
+      <div class="scroll-login"><div class="scroll-sheet" aria-hidden="true"></div><div class="scroll-body">
         ${this.logo()}
         <p class="tagline">Modo História · <b>1 Jogador</b> · Artilharia ninja por turnos</p>
         <div class="tabs" role="tablist">
@@ -3349,17 +3392,17 @@ class AccountUI {
         <form novalidate>
           <div class="field"><label for="f-email">E-mail</label>
             <input id="f-email" type="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="ninja@exemplo.com"></div>
-          <div class="field"><label for="f-pass">Senha</label>
+          ${reg ? '<div class="pw-row">' : ''}<div class="field"><label for="f-pass">Senha</label>
             <div class="inp"><input id="f-pass" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" maxlength="64">
             <button type="button" class="eye" data-for="f-pass" aria-label="Mostrar senha">Mostrar</button></div>
             ${reg ? '<div class="hint">Mínimo de 6 caracteres.</div>' : ''}</div>
           ${reg ? `<div class="field"><label for="f-conf">Confirmar senha</label>
             <div class="inp"><input id="f-conf" type="password" autocomplete="new-password" maxlength="64">
-            <button type="button" class="eye" data-for="f-conf" aria-label="Mostrar senha">Mostrar</button></div></div>` : ''}
+            <button type="button" class="eye" data-for="f-conf" aria-label="Mostrar senha">Mostrar</button></div></div></div>` : ''}
           <div class="err" role="alert" aria-live="polite"></div>
           <button class="btn full" type="submit">${reg ? 'Criar Conta' : 'Entrar'}</button>
         </form>
-      </div>`);
+      </div></div>`);
     const $ = s => p.querySelector(s), err = $('.err');
     if (okMsg) { err.textContent = okMsg; err.classList.add('msg-ok'); }
     $('#f-email').value = prefill;
