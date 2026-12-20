@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Ferramenta interna</title>
+<style>
+/* Ferramenta de calibração das camadas do personagem (uso interno de testes).
+   Não é ligada a nenhuma tela do jogo. Reaproveita o código do próprio index.html
+   (catálogos, carregamento de ./assets/ e composição do personagem), então os
+   valores vistos aqui são exatamente os que o jogo usa.                        */
+:root{--ink:#3b2412;--wood:#7a4a24;--wood2:#5a3418;--line:#2a170a;--red:#c8312a;--muted:#7a6248;--ok:#2f7a2a;--err:#b3261e}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#1e1230;color:var(--ink);font:600 15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit}
+.hidden{display:none!important}
+/* trava */
+#lock{min-height:100vh;display:grid;place-items:center;padding:16px}
+#lock form{width:min(340px,100%);padding:22px;border-radius:12px;background:#f3e2bb;border:2px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#lock h1{margin:0 0 12px;font-size:18px}
+#lock input{width:100%;min-height:42px;padding:8px 12px;border-radius:8px;border:2px solid #a87a44;background:#fffaf0}
+#lock button{margin-top:10px;width:100%;min-height:42px;border-radius:8px;border:2px solid var(--line);background:var(--red);color:#fff;font-weight:800;cursor:pointer}
+#lock p{margin:8px 0 0;min-height:20px;color:var(--err);font-size:13px}
+/* ferramenta */
+#tool{max-width:1280px;margin:0 auto;padding:14px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;color:#f7e6bf}
+header h1{margin:0;font-size:20px}
+header p{margin:0;font-size:13px;color:#cdb9d8}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);gap:14px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{padding:14px;border-radius:12px;background:#f3e2bb;border:2px solid var(--line)}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.views{grid-template-columns:1fr}}
+.view{display:flex;flex-direction:column;gap:6px}
+.view b{font-size:13px;color:var(--wood2)}
+.view canvas{width:100%;aspect-ratio:1;border-radius:8px;border:2px solid var(--line);background:
+  repeating-conic-gradient(#e9d6ac 0 25%,#f6e9c8 0 50%) 0 0/24px 24px}
+.opts{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:13px}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.pick label,.sl label{display:block;margin:0 0 3px;font-size:12px;font-weight:800;color:var(--wood2)}
+select,.num{width:100%;min-height:36px;padding:4px 8px;border-radius:8px;border:2px solid #a87a44;background:#fffaf0;color:var(--ink)}
+.layers{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.layers button{min-height:34px;padding:0 10px;border-radius:8px;border:2px solid var(--line);background:#e2c48e;color:var(--wood2);font-weight:800;font-size:13px;cursor:pointer}
+.layers button[aria-checked=true]{background:var(--red);color:#fff}
+.layers button[disabled]{opacity:.5;cursor:not-allowed}
+.note{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.sl{display:grid;grid-template-columns:70px 1fr 92px;gap:8px;align-items:center;margin-bottom:8px}
+.sl label{margin:0}
+.sl input[type=range]{width:100%;accent-color:var(--red)}
+textarea{width:100%;min-height:120px;margin:8px 0;padding:8px;border-radius:8px;border:2px solid #a87a44;background:#fffaf0;color:var(--ink);font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button{flex:1;min-height:38px;padding:0 12px;border-radius:8px;border:2px solid var(--line);background:#e2c48e;color:var(--wood2);font-weight:800;cursor:pointer}
+.row button.primary{background:var(--red);color:#fff}
+#msg{min-height:20px;margin:8px 0 0;font-size:13px;color:var(--ok)}
+#status{color:#f7e6bf;font-size:13px}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <form autocomplete="off">
+    <h1>Acesso restrito</h1>
+    <input id="key" type="password" aria-label="Chave de acesso" placeholder="Chave">
+    <button type="submit">Entrar</button>
+    <p role="alert" id="lock-err"></p>
+  </form>
+</div>
+
+<div id="tool" class="hidden">
+  <header>
+    <div><h1>Calibração de camadas do personagem</h1>
+      <p>Ajustes salvos neste navegador valem também no jogo aberto neste navegador. Para fixar para todos, copie os valores para o index.html.</p></div>
+    <span id="status" role="status">Carregando…</span>
+  </header>
+  <div class="grid">
+    <section class="card" aria-label="Visualização">
+      <div class="views">
+        <div class="view"><b>Cabeça (px da base)</b><canvas id="v-head" width="560" height="560"></canvas></div>
+        <div class="view"><b id="v-body-t">Corpo inteiro</b><canvas id="v-body" width="560" height="560"></canvas></div>
+      </div>
+      <div class="opts">
+        <label><input type="checkbox" id="o-guides" checked> Guias (âncora do cabelo e centro dos olhos)</label>
+        <label><input type="checkbox" id="o-walk"> Caminhada animada</label>
+      </div>
+    </section>
+    <section class="card" aria-label="Ajustes">
+      <div class="pick">
+        <div><label for="p-body">Corpo</label><select id="p-body"><option value="male">Masculino</option><option value="female">Feminino</option></select></div>
+        <div><label for="p-hair">Cabelo</label><select id="p-hair"></select></div>
+        <div><label for="p-eyes">Olhos</label><select id="p-eyes"></select></div>
+      </div>
+      <div class="layers" role="radiogroup" aria-label="Camada a calibrar" id="layers"></div>
+      <p class="note" id="scope"></p>
+      <div id="sliders"></div>
+      <textarea id="code" readonly aria-label="Valores para fixar no código"></textarea>
+      <div class="row">
+        <button type="button" class="primary" id="b-copy">Copiar valores</button>
+        <button type="button" id="b-reset">Restaurar esta camada</button>
+        <button type="button" id="b-wipe">Apagar todos os ajustes salvos</button>
+      </div>
+      <p id="msg" role="status"></p>
+    </section>
+  </div>
+</div>
+
+<script>
+'use strict';
+{
+/* ------------------------------------------------------------------
+   Trava simples de acesso (conveniência de testes, não é segurança real:
+   o repositório é público). Entrada por senha ou por ?chave=… na URL.
+   Guardamos só o SHA-256 da chave. Para trocar a chave, gere o hash
+   (ex.: echo -n "nova-chave" | sha256sum) e substitua KEY_SHA256.
+   ------------------------------------------------------------------ */
+const KEY_SHA256 = '1d5abe8f34f43b1aeed820baeb6d283f1033db63c885b19f136d040612521eab';
+const SESSION = 'ns.tool.unlocked';
+const sha256 = async txt => {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+};
+const lockErr = document.getElementById('lock-err');
+const tryKey = async k => {
+  if (!k) return false;
+  if (!(window.crypto && crypto.subtle)) { lockErr.textContent = 'Abra por https ou localhost.'; return false; }
+  return (await sha256(k)) === KEY_SHA256;
+};
+const unlock = () => {
+  try { sessionStorage.setItem(SESSION, KEY_SHA256); } catch (e) {}
+  const u = new URL(location.href); if (u.searchParams.has('chave')) { u.searchParams.delete('chave'); history.replaceState(null, '', u); }
+  document.getElementById('lock').remove(); document.getElementById('tool').classList.remove('hidden');
+  startTool();
+};
+(async () => {
+  let ok = false; try { ok = sessionStorage.getItem(SESSION) === KEY_SHA256; } catch (e) {}
+  if (!ok) ok = await tryKey(new URL(location.href).searchParams.get('chave'));
+  if (ok) return unlock();
+  const f = document.querySelector('#lock form'), key = document.getElementById('key');
+  key.focus();
+  f.onsubmit = async ev => {
+    ev.preventDefault(); lockErr.textContent = '';
+    if (await tryKey(key.value)) unlock(); else { lockErr.textContent = lockErr.textContent || 'Chave incorreta.'; key.select(); }
+  };
+})();
+
+/* ------------------------------------------------------------------
+   Carrega o código do jogo (index.html) sem iniciar o jogo: o index.html
+   chama window.NS_EMBED(peças) em vez de dar boot quando ela existe.
+   ------------------------------------------------------------------ */
+const status = document.getElementById('status');
+function loadGameParts() {
+  return new Promise(async (resolve, reject) => {
+    try {
+      const html = await (await fetch('./index.html', { cache: 'no-cache' })).text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const src = [...doc.querySelectorAll('script')].map(s => s.textContent).find(t => t.includes('NS_EMBED'));
+      if (!src) throw new Error('index.html sem o ponto de extensão NS_EMBED');
+      window.NS_EMBED = parts => { delete window.NS_EMBED; resolve(parts); };
+      const s = document.createElement('script'); s.textContent = src; document.body.appendChild(s);
+    } catch (e) { reject(e); }
+  });
+}
+
+async function startTool() {
+  let NS;
+  try { NS = await loadGameParts(); }
+  catch (e) { status.textContent = 'Não foi possível carregar o index.html (' + e.message + '). Sirva a pasta por http(s).'; return; }
+  const { Config, PartCatalog, HairCatalog, EyeCatalog, AssetManager } = NS;
+  HairCatalog.load(); EyeCatalog.load();
+  const A = new AssetManager();
+  status.textContent = 'Carregando imagens…';
+  await A.loadCharacterArt((n, t) => { status.textContent = `Carregando imagens (${n}/${t})…`; });
+  status.textContent = A.missing.length ? `Imagens ausentes: ${A.missing.join(', ')}` : 'Pronto.';
+  const C = A.composer;
+
+  const $ = id => document.getElementById(id);
+  const st = { body: 'male', hairId: '01', eyeId: '01', layer: 'eyes' };
+  const look = () => ({ body: st.body, hairId: st.hairId, eyeId: st.eyeId });
+  const r3 = v => Math.round(v * 1000) / 1000;
+
+  /* --------------------------------------------------------------
+     Camadas calibráveis. Cada uma descreve seus parâmetros e como
+     ler / gravar / restaurar / exportar. Para uma camada nova (roupa,
+     arma, acessório): adicione o catálogo no index.html com a mesma
+     forma (globals/set/reset/exportText) e uma entrada aqui.
+     -------------------------------------------------------------- */
+  const LAYERS = {
+    eyes: {
+      label: 'Olhos (corpo)',
+      scope: (b, g) => `Todos os olhos do corpo ${g}: eyeOffsetX, eyeOffsetY, eyeScale (px da base_${b}.png). Salvo em ns.eyeCalib.`,
+      params: [['eyeOffsetX', -300, 300, 1], ['eyeOffsetY', -300, 300, 1], ['eyeScale', 0.3, 2, 0.01]],
+      get: b => EyeCatalog.globals(b),
+      set: (b, v) => EyeCatalog.set(b, v),
+      reset: b => EyeCatalog.reset(b),
+      export: b => EyeCatalog.exportText(b)
+    },
+    hairBody: {
+      label: 'Cabelos (corpo)',
+      scope: (b, g) => `Todos os cabelos do corpo ${g}: hairOffsetX, hairOffsetY, hairScale. Salvo em ns.hairCalib.`,
+      params: [['hairOffsetX', -300, 300, 1], ['hairOffsetY', -300, 300, 1], ['hairScale', 1, 5, 0.01]],
+      get: b => HairCatalog.globals(b),
+      set: (b, v) => HairCatalog.setGlobal(b, v),
+      reset: b => HairCatalog.reset(b, null),
+      export: b => HairCatalog.exportText(b, st.hairId)
+    },
+    hairFine: {
+      label: 'Este cabelo (fino)',
+      needsHair: true,
+      scope: (b, g) => `Ajuste fino só do ${HairCatalog.label(st.hairId).toLowerCase()} (${g}): [offsetX, offsetY, scale]. Salvo em ns.hairCalib.`,
+      params: [['offsetX', -300, 300, 1], ['offsetY', -300, 300, 1], ['scale', 0.3, 2, 0.01]],
+      get: b => { const f = HairCatalog.fine(b, st.hairId); return { offsetX: f[0], offsetY: f[1], scale: f[2] }; },
+      set: (b, v) => { const f = HairCatalog.fine(b, st.hairId); HairCatalog.setFine(b, st.hairId, [v.offsetX ?? f[0], v.offsetY ?? f[1], v.scale ?? f[2]]); },
+      reset: b => HairCatalog.reset(b, st.hairId),
+      export: b => HairCatalog.exportText(b, st.hairId)
+    },
+    walk: {
+      label: 'Caminhada (folha)',
+      scope: b => `Folha walk_${b}.png: offsetX, offsetY, scale e fps. Só nesta página (não é salvo): copie para Config.WALK.${b}.`,
+      params: [['offsetX', -200, 200, 1], ['offsetY', -200, 200, 1], ['scale', 1, 2.5, 0.001], ['fps', 4, 16, 1]],
+      orig: JSON.parse(JSON.stringify(Config.WALK)),
+      get: b => Config.WALK[b],
+      set: (b, v) => { Object.assign(Config.WALK[b], v); C.bases.clear(); C.clear(); },
+      reset(b) { const o = this.orig[b]; Object.assign(Config.WALK[b], { offsetX: o.offsetX, offsetY: o.offsetY, scale: o.scale, fps: o.fps }); C.bases.clear(); C.clear(); },
+      export: b => { const W = Config.WALK[b]; return `// Ninja Strike — caminhada (${b})\nConfig.WALK.${b}: fps: ${W.fps}, scale: ${r3(W.scale)}, offsetX: ${r3(W.offsetX)}, offsetY: ${r3(W.offsetY)}, walkBobY: [${W.walkBobY.join(', ')}]`; }
+    },
+    clothes:   { label: 'Roupas', soon: true },
+    weapon:    { label: 'Armas', soon: true },
+    accessory: { label: 'Acessórios', soon: true }
+  };
+
+  /* ---- seletores ---- */
+  const fillSelect = (sel, opts) => { sel.innerHTML = ''; for (const [v, t] of opts) { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); } };
+  const starter = (kind, id) => PartCatalog.isStarter(kind, st.body, id) ? ' (inicial)' : '';
+  const refreshPickers = () => {
+    fillSelect($('p-hair'), HairCatalog.ids().map(id => [id, HairCatalog.label(id) + (id === 'none' ? '' : starter('hair', id))]));
+    fillSelect($('p-eyes'), ['none', ...PartCatalog.ids()].map(id => [id, EyeCatalog.label(id) + (id === 'none' ? '' : starter('eyes', id))]));
+    $('p-hair').value = st.hairId; $('p-eyes').value = st.eyeId;
+  };
+  $('p-body').onchange = e => { st.body = e.target.value; refreshPickers(); sync(); };
+  $('p-hair').onchange = e => { st.hairId = e.target.value; sync(); };
+  $('p-eyes').onchange = e => { st.eyeId = e.target.value; sync(); };
+
+  const layersBox = $('layers');
+  for (const [k, L] of Object.entries(LAYERS)) {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.k = k;
+    b.textContent = L.label + (L.soon ? ' (em breve)' : '');
+    if (L.soon) { b.disabled = true; b.title = 'Camada ainda não existe no jogo'; }
+    b.onclick = () => { st.layer = k; msg(''); sync(); };
+    layersBox.appendChild(b);
+  }
+
+  /* ---- sliders ---- */
+  const box = $('sliders'), code = $('code');
+  const msg = t => { $('msg').textContent = t; };
+  const buildSliders = () => {
+    const L = LAYERS[st.layer], v = L.get(st.body); box.innerHTML = '';
+    for (const [name, min, max, step] of L.params) {
+      const row = document.createElement('div'); row.className = 'sl';
+      const id = 's-' + name;
+      row.innerHTML = `<label for="${id}">${name}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}"><input class="num" type="number" step="${step}" aria-label="${name} (valor)">`;
+      const rg = row.children[1], nb = row.children[2];
+      rg.value = nb.value = r3(v[name]);
+      const apply = val => { if (!isFinite(val)) return; rg.value = nb.value = val; L.set(st.body, { [name]: val }); msg(''); draw(); code.value = L.export(st.body); };
+      rg.oninput = () => apply(+rg.value); nb.onchange = () => apply(+nb.value);
+      box.appendChild(row);
+    }
+  };
+  function sync() {
+    let L = LAYERS[st.layer];
+    if (L.needsHair && st.hairId === 'none') { st.layer = 'hairBody'; L = LAYERS[st.layer]; }
+    layersBox.querySelectorAll('button').forEach(b => {
+      b.setAttribute('aria-checked', b.dataset.k === st.layer);
+      if (LAYERS[b.dataset.k].needsHair) b.disabled = st.hairId === 'none';
+    });
+    $('scope').textContent = L.scope(st.body, { male: 'masculino', female: 'feminino' }[st.body]);
+    buildSliders(); code.value = L.export(st.body); draw();
+  }
+
+  $('b-copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(code.value); msg('Copiado.'); }
+    catch (e) { code.focus(); code.select(); msg('Texto selecionado: use Ctrl+C.'); }
+  };
+  $('b-reset').onclick = () => { LAYERS[st.layer].reset(st.body); sync(); msg('Valores do código restaurados para esta camada.'); };
+  $('b-wipe').onclick = () => {
+    if (!confirm('Apagar todos os ajustes de olhos/cabelos salvos neste navegador?')) return;
+    for (const b of ['male', 'female']) { EyeCatalog.reset(b); HairCatalog.reset(b, null); }
+    HairCatalog.over = {}; HairCatalog.save(); LAYERS.walk.reset('male'); LAYERS.walk.reset('female');
+    sync(); msg('Todos os ajustes salvos foram apagados.');
+  };
+
+  /* ---- desenho ---- */
+  const head = $('v-head'), body = $('v-body'), guides = $('o-guides'), walkT = $('o-walk');
+  guides.onchange = () => draw();
+  const cross = (g, x, y, color, r = 10) => {
+    g.strokeStyle = color; g.lineWidth = 2; g.beginPath(); g.moveTo(x - r, y); g.lineTo(x + r, y); g.moveTo(x, y - r); g.lineTo(x, y + r); g.stroke();
+  };
+  let walkF = 0;
+  function draw() {
+    const L = look(), M = Config.BODIES[L.body];
+    /* cabeça: base + olhos + cabelo em px da base, com guias */
+    const hg = head.getContext('2d'), size = head.width; hg.clearRect(0, 0, size, size);
+    if (A.bodyImg[L.body]) {
+      const side = M.head[2] * 1.05, R = size / side, x0 = M.head[0] - side / 2, y0 = M.head[1] - side / 2;
+      C.drawLayers(hg, L, R, x0, y0);
+      if (guides.checked) {
+        const H = HairCatalog.globals(L.body), E = EyeCatalog.globals(L.body), F = L.hairId !== 'none' ? HairCatalog.fine(L.body, L.hairId) : [0, 0, 1];
+        cross(hg, (H.headX + H.hairOffsetX + F[0] - x0) * R, (H.headY + H.hairOffsetY + F[1] - y0) * R, '#c8312a');
+        cross(hg, (E.eyeX + E.eyeOffsetX - x0) * R, (E.eyeY + E.eyeOffsetY - y0) * R, '#1f6fd1');
+        const e = EyeCatalog.place(L.body, L.eyeId, A);
+        if (e) { hg.strokeStyle = 'rgba(31,111,209,.7)'; hg.setLineDash([6, 4]); hg.strokeRect((e.x - x0) * R, (e.y - y0) * R, e.w * R, e.h * R); hg.setLineDash([]); }
+      }
+    }
+    /* corpo inteiro: sprite parado ou quadro da caminhada */
+    const bg = body.getContext('2d'), bw = body.width, bh = body.height; bg.clearRect(0, 0, bw, bh);
+    const sp = C.sprite(L); if (!sp) return;
+    const rs = 3, c = walkT.checked && sp.walk(rs, walkF) || sp.img(rs);
+    const k = Math.min(bw * 0.9 / c.width, bh * 0.92 / c.height), w = c.width * k, h = c.height * k;
+    bg.drawImage(c, (bw - w) / 2, bh - h - 8, w, h);
+    $('v-body-t').textContent = walkT.checked ? `Caminhada · quadro ${walkF + 1}/${sp.walkFrames}` : 'Corpo inteiro';
+  }
+  let last = performance.now(), acc = 0;
+  const loop = t => {
+    const dt = Math.min(0.1, (t - last) / 1000); last = t;
+    if (walkT.checked) {
+      acc += dt * (Config.WALK[st.body] ? Config.WALK[st.body].fps : 9);
+      if (acc >= 1) { acc %= 1; const n = (C.sprite(look()) || { walkFrames: 1 }).walkFrames || 1; walkF = (walkF + 1) % n; draw(); }
+    }
+    requestAnimationFrame(loop);
+  };
+  walkT.onchange = () => { walkF = 0; draw(); };
+  requestAnimationFrame(loop);
+
+  refreshPickers(); sync();
+}
+}
+</script>
+</body>
+</html>

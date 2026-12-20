@@ -28,27 +28,36 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:
   linear-gradient(180deg,rgba(36,18,56,.35),rgba(20,10,34,.82));z-index:5}
 #ui.on{display:grid}
 
-/* ---------- pergaminho com moldura de madeira e varetas ---------- */
-.panel{position:relative;width:min(470px,100%);margin:26px 0;padding:34px 30px 28px;border-radius:4px;color:var(--ink);
-  background:
-    radial-gradient(ellipse at 30% 20%,rgba(255,252,236,.75),rgba(255,252,236,0) 55%),
-    radial-gradient(ellipse at 80% 90%,rgba(160,100,40,.22),rgba(160,100,40,0) 60%),
-    repeating-linear-gradient(0deg,rgba(120,80,30,.035) 0 2px,rgba(0,0,0,0) 2px 5px),
-    linear-gradient(180deg,#f6e7c3,#e8cf9c);
-  box-shadow:0 0 0 3px var(--line),0 0 0 10px var(--wood),0 0 0 12px var(--line),0 0 0 14px rgba(242,199,92,.85),0 26px 60px rgba(0,0,0,.6),inset 0 0 46px rgba(140,90,40,.38),inset 0 0 0 2px rgba(184,134,46,.55)}
-.panel.wide{width:min(1000px,100%)}
-.panel::before,.panel::after{content:"";position:absolute;left:-34px;right:-34px;height:24px;border-radius:12px;
-  background:linear-gradient(180deg,#d39a5a,#9a6232 40%,#5a3418 80%,#3e2210);border:2.5px solid var(--line);
-  box-shadow:inset 0 3px 0 rgba(255,226,170,.45),0 4px 8px rgba(0,0,0,.35)}
-.panel::before{top:-30px}.panel::after{bottom:-30px}
-.knob{position:absolute;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a6,#d4a03c 45%,#7a5214);border:2.5px solid var(--line);z-index:1}
-.knob.tl{top:-33px;left:-44px}.knob.tr{top:-33px;right:-44px}.knob.bl{bottom:-33px;left:-44px}.knob.br{bottom:-33px;right:-44px}
-.corner-orn{position:absolute;width:34px;height:34px;border:3px solid rgba(160,106,40,.55);pointer-events:none}
-.corner-orn.a{top:10px;left:10px;border-right:0;border-bottom:0}.corner-orn.b{top:10px;right:10px;border-left:0;border-bottom:0}
-.corner-orn.c{bottom:10px;left:10px;border-right:0;border-top:0}.corner-orn.d{bottom:10px;right:10px;border-left:0;border-top:0}
-.seal{position:absolute;top:14px;right:18px;width:54px;height:54px;display:grid;place-items:center;border-radius:12px;transform:rotate(8deg);
-  background:radial-gradient(circle at 35% 30%,#e7473b,#b3221a 60%,#7c1510);color:#fff1d8;font:400 28px var(--title);
-  border:2px solid #5a0e0a;box-shadow:inset 0 0 0 3px rgba(255,220,190,.35),0 3px 0 rgba(0,0,0,.25);opacity:.92}
+/* ---------- menus: pergaminho desenhado reutilizável (./assets/menu_scroll.png) ----------
+   Classe padrão .menu-scroll-panel (Seus Ninjas, Novo Ninja, Mapa/Missões e futuros menus):
+   <div class="menu-scroll-panel">${this.menuFrame()} …conteúdo… </div>
+   A imagem (2688×1512) entra como border-image em 9 fatias: tronco, hastes enroladas e
+   grama/pedras mantêm a proporção; só a área bege do meio estica conforme o conteúdo.
+   --u = 1px da imagem na tela (proporcional à largura da janela).
+   Fatias = área útil bege segura, em px da imagem: x 340..2340, y 440..1180
+   (longe do tronco, das trepadeiras, das bordas enroladas e da grama).
+   Parte visível da imagem: x 55..2631, y 51..1512 — o painel ocupa exatamente essa área
+   e a .menu-scroll-sheet sai dele só pela margem transparente. */
+#ui:has(> .menu-scroll-panel){padding-left:4px;padding-right:4px;
+  background:linear-gradient(180deg,rgba(20,10,34,.12),rgba(20,10,34,.42)),url("./assets/menu_bg.jpeg") center/cover no-repeat,#2a1838}
+.menu-scroll-panel{
+  --u:max(.12px,min(.46px,calc((100vw - 16px) / 2688)));
+  position:relative;isolation:isolate;width:calc(var(--u) * 2576);align-self:start;margin:auto 0;color:var(--ink);
+  min-height:calc(var(--u) * 1461);
+  padding:calc(var(--u) * 389 + 8px) calc(var(--u) * 291 + 6px) calc(var(--u) * 332 + 6px) calc(var(--u) * 285 + 6px)}
+.menu-scroll-sheet{position:absolute;z-index:-1;inset:calc(var(--u) * -51) calc(var(--u) * -57) 0 calc(var(--u) * -55);
+  border-style:solid;border-color:transparent;
+  border-width:calc(var(--u) * 440) calc(var(--u) * 348) calc(var(--u) * 332) calc(var(--u) * 340);
+  border-image:url("./assets/menu_scroll.png") 440 348 332 340 fill / 1 / 0 stretch;
+  pointer-events:none;filter:drop-shadow(0 12px 20px rgba(20,8,30,.45))}
+/* faixa do título presa no tronco */
+.menu-scroll-panel .ribbon{top:calc(var(--u) * 150);transform:translate(-50%,-50%);padding:max(4px,calc(var(--u) * 16)) max(14px,calc(var(--u) * 70));
+  font-size:max(14px,min(20px,calc(var(--u) * 44)))}
+/* fallback discreto se menu_scroll.png não carregar (classe posta pelo script de boot) */
+.no-menu-scroll .menu-scroll-sheet{display:none}
+.no-menu-scroll .menu-scroll-panel{width:min(1000px,100%);min-height:0;margin:auto 0;padding:34px 26px 24px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(250,238,208,.97),rgba(234,214,170,.97));border:2px solid rgba(90,56,24,.55);box-shadow:0 12px 30px rgba(20,8,30,.4)}
+.no-menu-scroll .menu-scroll-panel .ribbon{top:0}
 .ribbon{position:absolute;top:-46px;left:50%;transform:translateX(-50%);padding:8px 34px 10px;z-index:2;white-space:nowrap;
   font:400 20px var(--title);color:#fff3cf;text-shadow:0 2px 0 #3a1208;
   background:linear-gradient(180deg,#d2463a,#9c2219);border:2.5px solid var(--line);border-radius:8px;
@@ -91,7 +100,7 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .btn.sm{min-height:40px;padding:0 12px;font-size:15px}
 .ghost{min-height:44px;padding:0 14px;border-radius:8px;border:2px solid var(--line);background:linear-gradient(180deg,#f6e7c3,#dcbf88);color:var(--wood2);font:800 14px var(--text);cursor:pointer;box-shadow:inset 0 0 0 1.5px rgba(184,134,46,.8)}
 .ghost:hover{filter:brightness(1.05)}
-.btn:focus-visible,.tabs button:focus-visible,.eye:focus-visible,.ghost:focus-visible,.gcard:focus-visible,.node:focus-visible,.calib summary:focus-visible,.seg button:focus-visible{outline:3px solid #ffcf4a;outline-offset:3px}
+.btn:focus-visible,.tabs button:focus-visible,.eye:focus-visible,.ghost:focus-visible,.gcard:focus-visible,.node:focus-visible{outline:3px solid #ffcf4a;outline-offset:3px}
 
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;margin-bottom:18px;border-radius:10px;background:linear-gradient(180deg,#7a4a24,#4a2a12);border:2px solid var(--line)}
 .tabs button{min-height:44px;border:0;border-radius:7px;background:transparent;color:#f3dcb0;font:400 16px var(--title);cursor:pointer}
@@ -101,7 +110,7 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 #corner.on{display:flex}
 #corner .who{max-width:240px;padding:0 12px;min-height:44px;display:flex;align-items:center;border-radius:8px;background:linear-gradient(180deg,#f6e7c3,#dcbf88);color:var(--wood2);border:2px solid var(--line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px;margin-bottom:18px;padding-right:64px}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px;margin-bottom:18px}
 .head h2{margin:0;font-size:30px;line-height:1.1}
 .head .sub{margin:0 0 2px;font:800 13px var(--text);color:var(--muted);text-transform:uppercase;letter-spacing:1.5px}
 .count{padding:4px 14px;border-radius:999px;background:linear-gradient(180deg,#7a4a24,#4a2a12);border:2px solid var(--line);font:800 14px var(--text);color:#ffe7a8}
@@ -132,34 +141,13 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .stage canvas{position:static;display:block;width:100%;height:clamp(300px,50vh,460px)}
 .stage .cap{margin:8px 0 2px;text-align:center;font:800 14px var(--text);color:#fff4d8;text-shadow:0 1px 0 #2a170a}
 .stage .walk-t{display:block;margin:6px auto 2px}.walk-t[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--red)}
-.steps{display:flex;gap:8px;margin:0 0 16px;padding:0;list-style:none;counter-reset:s}
-.steps li{flex:1;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;border:2px solid rgba(138,85,40,.5);font:800 13px var(--text);color:var(--muted)}
-.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#d9bd88;color:var(--wood2);font:400 13px var(--title)}
-.steps li.on{border-color:var(--red);color:var(--wood2);background:rgba(255,255,255,.35)}
-.steps li.on::before{background:var(--red);color:#fff}
-.steps li.done::before{content:"✓";background:#7cbf4a;color:#14280a}
 .genders{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
 .gcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px 12px;border-radius:10px;cursor:pointer;
   background:linear-gradient(180deg,#fbf0d4,#e7cd98);border:3px solid #b08a58;font:400 18px var(--title);color:var(--wood2)}
 .gcard canvas{position:static;width:100%;height:120px}
-.gcard small{font:800 12px var(--text);color:var(--muted)}
 .gcard:hover{border-color:var(--wood)}
 .gcard[aria-checked=true]{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,49,42,.25),inset 0 0 0 2px var(--gold)}
 .gcard[aria-checked=true]::after{content:"✓";position:absolute;top:6px;right:8px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--red);color:#fff;font:900 14px var(--text)}
-.rolled{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin:0 0 14px;padding:10px 12px;border-radius:8px;border:2px dashed rgba(138,85,40,.55);background:rgba(255,255,255,.35)}
-.rolled .dice{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--red);color:#fff4d6;font:400 22px var(--title);border:2px solid var(--line)}
-.rolled p{margin:0;font:800 14px var(--text);color:var(--ink2)}
-.rolled p b{color:var(--wood2)}
-.calib{margin:4px 0 12px;padding:6px 12px;border-radius:8px;border:1.5px dashed rgba(138,85,40,.45);background:rgba(255,255,255,.25)}
-.calib summary{cursor:pointer;font:800 13px var(--text);color:var(--muted);min-height:30px;display:flex;align-items:center}
-.calib[open] summary{color:var(--wood2);margin-bottom:8px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin-bottom:10px;border-radius:8px;background:linear-gradient(180deg,#7a4a24,#4a2a12);border:2px solid var(--line)}
-.seg button{min-height:34px;border:0;border-radius:6px;background:transparent;color:#f3dcb0;font:800 12px var(--text);cursor:pointer}
-.seg button[aria-checked=true]{background:linear-gradient(180deg,#f6e7c3,#e2c48e);color:var(--wood2)}
-.sl{display:grid;grid-template-columns:86px 1fr 70px;align-items:center;gap:8px;margin-bottom:4px}
-.sl label{margin:0;font-size:12px}.sl input{min-height:30px;padding:0;accent-color:#c8312a;border:0;background:none;box-shadow:none}
-.sl output{font:800 12px ui-monospace,Menlo,Consolas,monospace;color:var(--wood2);text-align:right}
-.code{width:100%;margin:8px 0;padding:8px;border-radius:6px;border:1.5px solid #a87a44;background:#fffaf0;color:#3b2412;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
 /* ---------- mapa da história ---------- */
@@ -187,7 +175,7 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 
 .toast{position:fixed;left:12px;bottom:12px;max-width:min(460px,calc(100% - 24px));padding:10px 14px;border-radius:8px;background:linear-gradient(180deg,#f6e7c3,#e2c48e);border:2px solid var(--line);font:800 13px var(--text);color:var(--ink);z-index:7;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 @media(max-width:780px){.trail{grid-template-columns:repeat(2,minmax(0,1fr))}.creator .cgrid{grid-template-columns:1fr}.stage{position:static}.stage canvas{height:280px}.hero{grid-template-columns:auto 1fr}.purse{grid-column:1/-1;justify-items:start;grid-auto-flow:column}}
-@media(max-width:520px){.trail{grid-template-columns:1fr}.panel{padding:30px 16px 20px}.panel::before,.panel::after{left:-14px;right:-14px}.knob{display:none}.head h2{font-size:24px}.head{padding-right:56px}.slot.empty{min-height:150px}.steps li{font-size:0;justify-content:center}.steps li::before{font-size:13px}}
+@media(max-width:520px){.trail{grid-template-columns:1fr}.head h2{font-size:24px}.slot.empty{min-height:150px}}
 /* ---------- login/cadastro: pergaminho desenhado (./assets/login_scroll.png) ----------
    A imagem (1728×2304) é aplicada como border-image em 9 fatias: o tronco, as hastes
    enroladas e a faixa de grama/pedras mantêm a proporção original, e só a área bege do
@@ -241,7 +229,10 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 <script>
 'use strict';
 // Pergaminho do login: se ./assets/login_scroll.png não carregar, usa o card CSS discreto.
-(() => { const i = new Image(); i.onerror = () => document.documentElement.classList.add('no-scroll-img'); i.src = './assets/login_scroll.png'; })();
+// Idem para o pergaminho dos menus (./assets/menu_scroll.png).
+[['./assets/login_scroll.png', 'no-scroll-img'], ['./assets/menu_scroll.png', 'no-menu-scroll']].forEach(([src, cls]) => {
+  const i = new Image(); i.onerror = () => document.documentElement.classList.add(cls); i.src = src;
+});
 {
 /* =====================================================================
    NINJA STRIKE — modo história single-player, artilharia 2D por turnos
@@ -1040,8 +1031,8 @@ const PartCatalog = {
          k      = px da sheet por px do arquivo (mantém o mesmo hairScale e o ajuste fino)
    Se o arquivo não carregar, o cabelo volta a ser recortado da sheet.
    Quais cabelos o jogador pode ver/usar fica no PartCatalog (unlocked).
-   O painel "Calibrar" grava ajustes em localStorage (ns.hairCalib) e
-   "Copiar valores" gera o trecho para fixar aqui no código.                  */
+   A ferramenta de calibração (separada do jogo) grava ajustes em localStorage
+   (ns.hairCalib), lidos aqui no boot, e gera o trecho para fixar no código.  */
 const HairCatalog = {
   COLS: 5, ROWS: 3, PER_SHEET: 15, COUNT: 30,
   SHEETS: {
@@ -1153,8 +1144,8 @@ const HairCatalog = {
    eyeX/eyeY = centro entre as duas órbitas desenhadas na base · eyeWidth =
    distância do canto externo de um olho ao do outro. Se algum par precisar de
    retoque, FINE[gênero][id] = [dx, dy, escala].
-   O painel "Calibrar" (tela de criação) ajusta eyeOffsetX/Y e eyeScale ao vivo
-   (ns.eyeCalib) e gera o trecho para fixar aqui.                             */
+   A ferramenta de calibração (separada do jogo) ajusta eyeOffsetX/Y e eyeScale
+   (ns.eyeCalib, lido aqui no boot) e gera o trecho para fixar aqui.          */
 const EyeCatalog = {
   COLS: 5, ROWS: 3, PER_SHEET: 15, COUNT: 30,
   SHEETS: {
@@ -3375,7 +3366,8 @@ class AccountUI {
     if (dom) this.root.scrollTop = 0;
   }
   el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
-  frame() { return '<span class="knob tl"></span><span class="knob tr"></span><span class="knob bl"></span><span class="knob br"></span><span class="corner-orn a"></span><span class="corner-orn b"></span><span class="corner-orn c"></span><span class="corner-orn d"></span>'; }
+  /* moldura padrão dos menus (Seus Ninjas, Novo Ninja, Missões e futuros): ./assets/menu_scroll.png */
+  menuFrame() { return '<div class="menu-scroll-sheet" aria-hidden="true"></div>'; }
   logo() { return '<div class="brand"><h1 class="logo">Ninja Strike</h1></div>'; }
 
   /* ------------------------------ login / cadastro ------------------------------ */
@@ -3475,19 +3467,15 @@ class AccountUI {
   renderRoster() {
     const user = this.auth.user, slots = this.roster.slots(user), n = slots.filter(Boolean).length, full = n >= this.roster.MAX;
     const p = this.el(`
-      <div class="panel wide">
-        ${this.frame()}
+      <div class="menu-scroll-panel">
+        ${this.menuFrame()}
         <span class="ribbon">Seus Ninjas</span>
-        <span class="seal" aria-hidden="true">忍</span>
         <div class="head">
-          <div><p class="sub">Ninja Strike · Modo História</p><h2>Escolha seu personagem</h2></div>
+          <div><h2>Escolha seu personagem</h2></div>
           <span class="count" aria-live="polite">${n}/${this.roster.MAX} personagens</span>
         </div>
         <div class="slots"></div>
-        <div class="limit">
-          <button type="button" class="btn wood" id="new" ${full ? 'disabled aria-disabled="true"' : ''}>+ Criar personagem</button>
-          ${full ? '<span class="note" role="status">Limite de 3 personagens atingido</span>' : '<span class="hint">Clique em um espaço vazio para criar um novo ninja.</span>'}
-        </div>
+        ${full ? '<div class="limit"><span class="note" role="status">Limite de 3 personagens atingido</span></div>' : ''}
       </div>`);
     const box = p.querySelector('.slots');
     slots.forEach((ch, i) => {
@@ -3503,7 +3491,7 @@ class AccountUI {
         <p class="nm"></p><p class="cl"></p><div class="lvl"></div><div class="acts">
         <button type="button" class="btn play"></button><button type="button" class="btn danger del sm">Excluir</button></div></div>`);
       s.querySelector('.nm').textContent = ch.name;
-      s.querySelector('.cl').textContent = `${CharacterRoster.BODIES[ch.body]} · ${HairCatalog.label(ch.hairId)} · ${EyeCatalog.label(ch.eyeId)}`;
+      s.querySelector('.cl').textContent = CharacterRoster.BODIES[ch.body];
       const lvl = s.querySelector('.lvl');
       lvl.innerHTML = `<span class="tag red">Nv. ${lv}</span><span class="coin"></span>`;
       lvl.querySelector('.coin').textContent = ch.gold;
@@ -3529,7 +3517,6 @@ class AccountUI {
       }
       box.appendChild(s);
     });
-    p.querySelector('#new').onclick = () => { if (!full) { this.g.sound.click(); this.createSlot = null; this.show('create'); } };
     this.previews = [];
     this.root.replaceChildren(p);
     slots.forEach((ch, i) => { if (ch) this.addPreview(box.children[i].querySelector('canvas'), ch); });
@@ -3542,14 +3529,12 @@ class AccountUI {
     const user = this.auth.user;
     if (this.roster.isFull(user)) { this.show('roster'); return; }
     const rolls = { male: PartCatalog.rollLook('male'), female: PartCatalog.rollLook('female') };
-    const st = { body: null, calib: 'eyes' };
+    const st = { body: null };
     const p = this.el(`
-      <div class="panel wide creator">
-        ${this.frame()}
+      <div class="menu-scroll-panel creator">
+        ${this.menuFrame()}
         <span class="ribbon">Novo Ninja</span>
-        <span class="seal" aria-hidden="true">忍</span>
-        <div class="head"><div><p class="sub">Criação de personagem</p><h2>Quem será você?</h2></div><span class="count">${this.roster.count(user)}/${this.roster.MAX} personagens</span></div>
-        <ol class="steps"><li data-step="1">Gênero</li><li data-step="2">Nickname</li><li data-step="3">Treinamento</li></ol>
+        <div class="head"><div><p class="sub">Criação de personagem</p></div><span class="count">${this.roster.count(user)}/${this.roster.MAX} personagens</span></div>
         <div class="cgrid">
           <div class="stage">
             <canvas class="big" aria-hidden="true"></canvas>
@@ -3559,26 +3544,12 @@ class AccountUI {
           <form novalidate>
             <label id="g-l">1. Gênero</label>
             <div class="genders" role="radiogroup" aria-labelledby="g-l">
-              <button type="button" class="gcard" role="radio" aria-checked="false" data-b="male"><canvas aria-hidden="true"></canvas>Masculino<small>Cabelo 17 ou 25</small></button>
-              <button type="button" class="gcard" role="radio" aria-checked="false" data-b="female"><canvas aria-hidden="true"></canvas>Feminino<small>Cabelo 11 ou 25</small></button>
+              <button type="button" class="gcard" role="radio" aria-checked="false" data-b="male"><canvas aria-hidden="true"></canvas>Masculino</button>
+              <button type="button" class="gcard" role="radio" aria-checked="false" data-b="female"><canvas aria-hidden="true"></canvas>Feminino</button>
             </div>
-            <div class="rolled" hidden><span class="dice" aria-hidden="true">⚄</span><p></p></div>
             <div class="field"><label for="c-name">2. Nickname</label>
               <input id="c-name" type="text" minlength="3" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Ex.: Shiro" disabled>
-              <div class="hint">Entre 3 e 14 caracteres. Os demais cabelos e olhos serão liberados em missões.</div></div>
-            <details class="calib">
-              <summary>⚙ Calibrar olhos/cabelo (testes)</summary>
-              <div class="seg" role="radiogroup" aria-label="O que calibrar">
-                <button type="button" role="radio" data-s="eyes">Olhos</button><button type="button" role="radio" data-s="hair">Este cabelo</button><button type="button" role="radio" data-s="hairBody">Cabelos (corpo)</button>
-              </div>
-              <p class="hint scope-note"></p>
-              <div class="sl"><label for="k-x">offsetX</label><input id="k-x" type="range" step="1"><output for="k-x"></output></div>
-              <div class="sl"><label for="k-y">offsetY</label><input id="k-y" type="range" step="1"><output for="k-y"></output></div>
-              <div class="sl"><label for="k-s">scale</label><input id="k-s" type="range" step="0.01"><output for="k-s"></output></div>
-              <textarea class="code" readonly rows="3" aria-label="Valores para fixar no código"></textarea>
-              <div class="row"><button type="button" class="ghost" id="k-reset">Restaurar</button><button type="button" class="ghost" id="k-copy">Copiar valores</button></div>
-              <p class="hint" id="k-msg" role="status"></p>
-            </details>
+              <div class="hint">Entre 3 e 14 caracteres.</div></div>
             <div class="err" role="alert" aria-live="polite"></div>
             <div class="row"><button type="button" class="btn wood" id="cancel">Voltar</button><button type="submit" class="btn" disabled>Começar treino</button></div>
           </form>
@@ -3587,59 +3558,15 @@ class AccountUI {
     const $ = q => p.querySelector(q), err = $('.err'), name = $('#c-name'), submit = $('button[type=submit]');
     let preview = null;
     const look = () => st.body ? rolls[st.body] : null;
-    /* ---- calibração (opcional, para testes) ---- */
-    const kx = $('#k-x'), ky = $('#k-y'), ks = $('#k-s'), code = $('.code'), msg = $('#k-msg');
-    const fmt = (v, d) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d);
-    const calibVals = () => {
-      const b = st.body || 'male', L = rolls[b];
-      if (st.calib === 'eyes') { const G = EyeCatalog.globals(b); return [G.eyeOffsetX, G.eyeOffsetY, G.eyeScale]; }
-      if (st.calib === 'hairBody') { const G = HairCatalog.globals(b); return [G.hairOffsetX, G.hairOffsetY, G.hairScale]; }
-      return HairCatalog.fine(b, L.hairId);
-    };
-    const syncCalib = () => {
-      const b = st.body || 'male', L = rolls[b], bodyHair = st.calib === 'hairBody';
-      kx.min = ky.min = -300; kx.max = ky.max = 300;
-      ks.min = bodyHair ? 1.5 : 0.5; ks.max = bodyHair ? 4.5 : 2;
-      const [x, y, s] = calibVals(); kx.value = x; ky.value = y; ks.value = s;
-      kx.nextElementSibling.textContent = fmt(x, 0) + ' px'; ky.nextElementSibling.textContent = fmt(y, 0) + ' px'; ks.nextElementSibling.textContent = '×' + fmt(s, 2);
-      p.querySelectorAll('[data-s]').forEach(x2 => x2.setAttribute('aria-checked', x2.dataset.s === st.calib));
-      const g = CharacterRoster.BODIES[b].toLowerCase();
-      $('.scope-note').textContent = st.calib === 'eyes' ? `Olhos do corpo ${g}: eyeOffsetX, eyeOffsetY, eyeScale (sobre base_${b}.png).`
-        : bodyHair ? `Todos os cabelos do corpo ${g}: hairOffsetX, hairOffsetY, hairScale.` : `Ajuste fino do ${HairCatalog.label(L.hairId).toLowerCase()} (${g}).`;
-      code.value = st.calib === 'eyes' ? EyeCatalog.exportText(b) : HairCatalog.exportText(b, L.hairId);
-    };
-    const onSlide = () => {
-      const b = st.body || 'male', x = +kx.value, y = +ky.value, s = +ks.value; msg.textContent = '';
-      if (st.calib === 'eyes') EyeCatalog.set(b, { eyeOffsetX: x, eyeOffsetY: y, eyeScale: s });
-      else if (st.calib === 'hairBody') HairCatalog.setGlobal(b, { hairOffsetX: x, hairOffsetY: y, hairScale: s });
-      else HairCatalog.setFine(b, rolls[b].hairId, [x, y, s]);
-      syncCalib();
-    };
-    [kx, ky, ks].forEach(i => i.addEventListener('input', onSlide));
-    p.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { st.calib = b.dataset.s; syncCalib(); });
-    $('#k-reset').onclick = () => {
-      const b = st.body || 'male';
-      if (st.calib === 'eyes') EyeCatalog.reset(b); else HairCatalog.reset(b, st.calib === 'hairBody' ? null : rolls[b].hairId);
-      syncCalib(); msg.textContent = 'Valores do código restaurados.';
-    };
-    $('#k-copy').onclick = async () => {
-      try { await navigator.clipboard.writeText(code.value); msg.textContent = 'Copiado! Cole no EyeCatalog/HairCatalog do index.html.'; }
-      catch (e) { code.focus(); code.select(); msg.textContent = 'Selecionei o texto: use Ctrl+C para copiar.'; }
-    };
     /* ---- estado geral ---- */
-    const steps = [...p.querySelectorAll('.steps li')];
     const sync = () => {
       p.querySelectorAll('[data-b]').forEach(b => { const on = b.dataset.b === st.body; b.setAttribute('aria-checked', on); b.tabIndex = on || !st.body ? 0 : -1; });
-      const L = look(), stage = !st.body ? 0 : 1;
-      steps.forEach((li, i) => { li.classList.toggle('on', i === stage); li.classList.toggle('done', i < stage); });
+      const L = look();
       name.disabled = !L; submit.disabled = !L; $('.walk-t').disabled = !L;
       if (L) {
-        $('.rolled').hidden = false;
-        $('.rolled p').innerHTML = `Sorteado para você: <b>${HairCatalog.label(L.hairId)}</b> e <b>${EyeCatalog.label(L.eyeId)}</b>.<br>Novos visuais podem ser conquistados nas missões.`;
-        $('.cap').textContent = `${CharacterRoster.BODIES[L.body]} · ${HairCatalog.label(L.hairId)} · ${EyeCatalog.label(L.eyeId)}`;
+        $('.cap').textContent = CharacterRoster.BODIES[L.body];
         if (preview) this.setPreviewLook(preview, L);
       }
-      syncCalib();
     };
     const pick = b => { if (st.body === b) return; this.g.sound.click(); st.body = b; sync(); setTimeout(() => name.focus(), 0); };
     p.querySelectorAll('[data-b]').forEach(b => b.onclick = () => pick(b.dataset.b));
@@ -3653,7 +3580,6 @@ class AccountUI {
       ev.preventDefault(); if (!st.body) { err.textContent = 'Escolha o gênero primeiro.'; return; }
       const L = look(), r = this.roster.create(user, { name: name.value, body: L.body, hairId: L.hairId, eyeId: L.eyeId }, this.createSlot);
       if (!r.ok) { err.textContent = r.error; name.setAttribute('aria-invalid', 'true'); name.focus(); return; }
-      steps.forEach(li => { li.classList.remove('on'); li.classList.add('done'); });
       this.g.sound.select(); this.createSlot = null;
       this.g.selectCharacter(r.character); this.g.startTutorial();   // personagem novo → direto para o treinamento
     };
@@ -3673,10 +3599,9 @@ class AccountUI {
   renderMap() {
     const ch = this.g.selected, L = MissionManager.levelInfo(ch.xp || 0);
     const p = this.el(`
-      <div class="panel wide">
-        ${this.frame()}
+      <div class="menu-scroll-panel">
+        ${this.menuFrame()}
         <span class="ribbon">Mapa da História</span>
-        <span class="seal" aria-hidden="true">忍</span>
         <div class="hero">
           <canvas aria-hidden="true"></canvas>
           <div><p class="hn"></p>
@@ -3747,7 +3672,10 @@ const boot = async () => {
 const fontReady = document.fonts && document.fonts.load
   ? Promise.race([Promise.all([document.fonts.load(`400 20px "Shojumaru"`), document.fonts.load(`800 20px "Nunito"`)]), new Promise(r => setTimeout(r, 1500))])
   : Promise.resolve();
-fontReady.then(() => setTimeout(boot, 30), () => setTimeout(boot, 30));
+/* Ferramentas de teste carregadas à parte podem reaproveitar estas peças sem iniciar o jogo:
+   elas definem window.NS_EMBED antes de executar este script. Jogo normal → boot. */
+if (typeof window.NS_EMBED === 'function') window.NS_EMBED({ Config, Store, SKINS, BUF, TAU, PartCatalog, HairCatalog, EyeCatalog, AssetManager, CharacterComposer, Character });
+else fontReady.then(() => setTimeout(boot, 30), () => setTimeout(boot, 30));
 }
 </script>
 </body>

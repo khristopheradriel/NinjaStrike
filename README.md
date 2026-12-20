@@ -43,7 +43,7 @@ O `CharacterComposer` desenha em camadas: **1)** corpo base (`base_*.png`) ou qu
 
 O `PartCatalog` cataloga os 30 cabelos e 30 olhos de cada gênero. Só os iniciais vêm com `unlocked: true`; todos os outros ficam `unlocked: false`, ocultos, prontos para drops futuros (`PartCatalog.unlock()` é o gancho — o sistema de drops ainda não existe).
 
-Encaixe: `EyeCatalog.BODY` (`eyeX`, `eyeY`, `eyeWidth`, `eyeOffsetX`, `eyeOffsetY`, `eyeScale`) e `HairCatalog.BODY` (`hairOffsetX`, `hairOffsetY`, `hairScale`) por gênero. Cada célula de olhos é recortada ao conteúdo visível antes de ser centralizada. Na criação de personagem, **⚙ Calibrar olhos/cabelo** ajusta esses valores ao vivo (salvos só neste navegador) e **Copiar valores** gera o trecho para fixar no código.
+Encaixe: `EyeCatalog.BODY` (`eyeX`, `eyeY`, `eyeWidth`, `eyeOffsetX`, `eyeOffsetY`, `eyeScale`) e `HairCatalog.BODY` (`hairOffsetX`, `hairOffsetY`, `hairScale`) por gênero. Cada célula de olhos é recortada ao conteúdo visível antes de ser centralizada. A calibração fica numa ferramenta interna, fora da interface do jogo: ela ajusta esses valores ao vivo (salvos só no navegador de quem testa) e **Copiar valores** gera o trecho para fixar no código.
 
 **Caminhada:** ~11 FPS sincronizados com o `deltaTime` e com a velocidade do passo; aceleração e desaceleração leves (`Config.WALK_ACCEL`, `WALK_DECEL`, `WALK_GLIDE`); olhos e cabelo acompanham o sobe-e-desce de cada quadro; micro-inclinação para frente (`WALK_LEAN`), bob senoidal discreto (`WALK_BOB`) e poeira nos pés.
 
