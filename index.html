@@ -8,22 +8,54 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="./assets/login_scroll.png" as="image">
-<link href="https://fonts.googleapis.com/css2?family=Shojumaru&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<!-- fallback das fontes locais (./assets/fonts/): só é usado se um arquivo .woff2 faltar -->
+<link href="https://fonts.googleapis.com/css2?family=Shojumaru&family=Bangers&family=Fredoka:wght@400..700&family=Nunito:wght@600..900&display=swap" rel="stylesheet">
+<link rel="preload" href="./assets/fonts/ninja-title.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/fonts/ninja-ui.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/fonts/ninja-body.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* ===================== Fontes do jogo: ./assets/fonts/ =====================
+   Cada papel tipográfico usa UM arquivo .woff2. Para trocar uma fonte, basta
+   substituir o arquivo na pasta mantendo o MESMO nome — o código não muda:
+     ninja-title.woff2 → --font-title  logotipo, títulos, números (pincel/oriental)
+     ninja-wood.woff2  → --font-wood   títulos esculpidos na madeira (Seus Ninjas, Novo Ninja…)
+     ninja-ui.woff2    → --font-ui     botões, abas, rótulos, etiquetas
+     ninja-body.woff2  → --font-body   campos de texto, dicas e textos menores
+   Arquivos atuais: Shojumaru, Bangers, Fredoka e Nunito (SIL Open Font License 1.1,
+   licenças em ./assets/fonts/OFL-*.txt). Fonte variável (com eixo de peso) funciona
+   direto; fonte de peso único também (o navegador simula o negrito).
+   Se um arquivo faltar, vale a próxima fonte da lista em :root (Google Fonts / sistema).
+   O canvas do jogo usa as mesmas famílias (Config.FONT / Config.TITLE_FONT). */
+@font-face{font-family:'NS Title';src:url('./assets/fonts/ninja-title.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'NS Wood';src:url('./assets/fonts/ninja-wood.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'NS UI';src:url('./assets/fonts/ninja-ui.woff2') format('woff2');font-weight:300 700;font-display:swap}
+@font-face{font-family:'NS Body';src:url('./assets/fonts/ninja-body.woff2') format('woff2');font-weight:200 1000;font-display:swap}
+
 /* ===== Tema: pergaminho envelhecido + molduras de madeira + dourado + selo vermelho ===== */
 :root{
   --ink:#3b2412;--ink2:#6b4a2a;--muted:#8a6a44;--parch:#f3e2bb;--parch2:#e2c48e;
   --wood:#8a5528;--wood2:#4a2a12;--woodl:#b98247;--line:#2a170a;
   --gold:#f2c75c;--gold2:#b8862e;--red:#c8312a;--red2:#7c1510;
   --leaf:#6fae3c;--err:#b3261e;--ok:#2e7d32;--night:#241634;
-  --title:'Shojumaru','Cinzel Decorative','Bangers',Georgia,'Times New Roman',serif;
-  --text:'Nunito','Poppins','Trebuchet MS','Segoe UI',system-ui,sans-serif
+  /* tipografia: troque os arquivos em ./assets/fonts/ (ver comentário no topo) */
+  --font-title:'NS Title','Shojumaru','Cinzel Decorative',Georgia,'Times New Roman',serif;
+  --font-wood:'NS Wood','Bangers','Cinzel Decorative',Impact,'Arial Black',sans-serif;
+  --font-ui:'NS UI','Fredoka','Nunito','Trebuchet MS','Segoe UI',system-ui,sans-serif;
+  --font-body:'NS Body','Nunito','Poppins','Trebuchet MS','Segoe UI',system-ui,sans-serif
 }
 html,body{margin:0;height:100%;background:#1e1230;overflow:hidden}
 *{box-sizing:border-box}
+/* sem cursor de digitação (caret) nem seleção de texto na interface: pergaminho, botões,
+   títulos, cards, canvas… (:where = especificidade zero, então os campos abaixo vencem) */
+:where(html,body,body *){caret-color:transparent;-webkit-user-select:none;user-select:none}
+/* …exceto nos campos de texto de verdade */
+input[type=text],input[type=email],input[type=password],textarea{caret-color:auto;-webkit-user-select:text;user-select:text;cursor:text}
 canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}
-#load{position:fixed;inset:0;display:grid;place-items:center;color:#f7e6bf;font:400 22px var(--title);letter-spacing:.5px;text-shadow:0 2px 0 #1c1424;background:radial-gradient(circle at 50% 35%,#6a3f6e,#2a1838 55%,#140c20);z-index:20}
-#ui{position:fixed;inset:0;display:none;place-items:center;overflow:auto;padding:84px 16px 40px;font:700 16px/1.45 var(--text);color:var(--ink);background:
+#load{position:fixed;inset:0;display:grid;place-items:center;color:#f7e6bf;font:400 22px var(--font-title);letter-spacing:.5px;text-shadow:0 2px 0 #1c1424;background:radial-gradient(circle at 50% 35%,#6a3f6e,#2a1838 55%,#140c20);z-index:20}
+/* Janelas sem rolagem: toda tela do #ui ocupa exatamente a viewport (100dvh) e nunca rola.
+   Os pergaminhos usam clamp()/dvh/vw e, se ainda assim o conteúdo passar, AccountUI.fit()
+   reduz o painel inteiro (zoom) até caber — vale para qualquer tela nova montada com mount(). */
+#ui{position:fixed;inset:0;height:100dvh;display:none;place-items:center;overflow:hidden;padding:clamp(52px,7dvh,64px) 2vw 1.5dvh;font:700 16px/1.45 var(--font-body);color:var(--ink);background:
   radial-gradient(ellipse at 50% 0%,rgba(255,150,120,.18),rgba(0,0,0,0) 55%),
   linear-gradient(180deg,rgba(36,18,56,.35),rgba(20,10,34,.82));z-index:5}
 #ui.on{display:grid}
@@ -38,11 +70,12 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:
    (longe do tronco, das trepadeiras, das bordas enroladas e da grama).
    Parte visível da imagem: x 55..2631, y 51..1512 — o painel ocupa exatamente essa área
    e a .menu-scroll-sheet sai dele só pela margem transparente. */
-#ui:has(> .menu-scroll-panel){padding-left:4px;padding-right:4px;
+#ui:has(> .menu-scroll-panel){
   background:linear-gradient(180deg,rgba(20,10,34,.12),rgba(20,10,34,.42)),url("./assets/menu_bg.jpeg") center/cover no-repeat,#2a1838}
 .menu-scroll-panel{
-  --u:max(.12px,min(.46px,calc((100vw - 16px) / 2688)));
-  position:relative;isolation:isolate;width:calc(var(--u) * 2576);align-self:start;margin:auto 0;color:var(--ink);
+  /* --u: limitado pela largura (96vw) e pela altura (94dvh) da janela */
+  --u:max(.1px,min(.46px,calc(96vw / 2688),calc((94dvh - 40px) / 1700)));
+  position:relative;isolation:isolate;width:calc(var(--u) * 2576);max-width:96vw;margin:auto 0;color:var(--ink);
   min-height:calc(var(--u) * 1461);
   padding:calc(var(--u) * 389 + 8px) calc(var(--u) * 291 + 6px) calc(var(--u) * 332 + 6px) calc(var(--u) * 285 + 6px)}
 .menu-scroll-sheet{position:absolute;z-index:-1;inset:calc(var(--u) * -51) calc(var(--u) * -57) 0 calc(var(--u) * -55);
@@ -50,45 +83,50 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:
   border-width:calc(var(--u) * 440) calc(var(--u) * 348) calc(var(--u) * 332) calc(var(--u) * 340);
   border-image:url("./assets/menu_scroll.png") 440 348 332 340 fill / 1 / 0 stretch;
   pointer-events:none;filter:drop-shadow(0 12px 20px rgba(20,8,30,.45))}
-/* faixa do título presa no tronco */
-.menu-scroll-panel .ribbon{top:calc(var(--u) * 150);transform:translate(-50%,-50%);padding:max(4px,calc(var(--u) * 16)) max(14px,calc(var(--u) * 70));
-  font-size:max(14px,min(20px,calc(var(--u) * 44)))}
 /* fallback discreto se menu_scroll.png não carregar (classe posta pelo script de boot) */
 .no-menu-scroll .menu-scroll-sheet{display:none}
-.no-menu-scroll .menu-scroll-panel{width:min(1000px,100%);min-height:0;margin:auto 0;padding:34px 26px 24px;border-radius:12px;
+.no-menu-scroll .menu-scroll-panel{width:min(1000px,96vw);min-height:0;margin:auto 0;padding:44px 26px 22px;border-radius:12px;
   background:linear-gradient(180deg,rgba(250,238,208,.97),rgba(234,214,170,.97));border:2px solid rgba(90,56,24,.55);box-shadow:0 12px 30px rgba(20,8,30,.4)}
-.no-menu-scroll .menu-scroll-panel .ribbon{top:0}
-.ribbon{position:absolute;top:-46px;left:50%;transform:translateX(-50%);padding:8px 34px 10px;z-index:2;white-space:nowrap;
-  font:400 20px var(--title);color:#fff3cf;text-shadow:0 2px 0 #3a1208;
-  background:linear-gradient(180deg,#d2463a,#9c2219);border:2.5px solid var(--line);border-radius:8px;
-  box-shadow:inset 0 0 0 2px rgba(242,199,92,.85),0 6px 12px rgba(0,0,0,.35)}
+
+/* ---------- títulos esculpidos na madeira (no tronco do pergaminho) ----------
+   Marcação: AccountUI.carved('Seus Ninjas', 'seus_ninjas').
+   Se o PNG de Config.TITLE_IMG[chave] existir (ex.: ./assets/title_seus_ninjas.png),
+   ele substitui o texto (classe .img). Senão, fallback CSS: letras escuras talhadas
+   na madeira — sombra interna escura na borda de cima, realce claro na de baixo
+   (chanfro) e um brilho quente sutil, como madeira recém-cortada. */
+.carved{position:absolute;z-index:1;left:50%;top:calc(var(--u) * 152);transform:translate(-50%,-50%);margin:0;
+  white-space:nowrap;pointer-events:none;font:400 clamp(16px,calc(var(--u) * 112),54px)/1 var(--font-wood);letter-spacing:.07em;
+  color:#3a1c09;
+  text-shadow:0 -1.5px 1px rgba(12,4,0,.85),0 1.5px 0 rgba(255,216,160,.5),0 2.5px 1px rgba(255,190,120,.22),0 0 12px rgba(255,186,110,.28)}
+.carved.img{width:calc(var(--u) * 1100);height:calc(var(--u) * 150);background:var(--img) center/contain no-repeat;text-shadow:none}
+.carved.img span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.no-menu-scroll .carved{top:0;padding:6px 26px 8px;border-radius:8px;background:linear-gradient(180deg,#b07a44,#7a4a24 60%,#5e3618);
+  border:2px solid var(--line);font-size:24px}
 
 /* ---------- logotipo ---------- */
 .brand{text-align:center;margin:0 0 4px}
-.logo{margin:0;font:400 clamp(40px,7.2vw,64px)/1 var(--title);letter-spacing:1px;
+.logo{margin:0;font:400 clamp(40px,7.2vw,64px)/1 var(--font-title);letter-spacing:1px;
   background:linear-gradient(180deg,#fffbe6 8%,#ffd45a 45%,#f08a2a 80%);-webkit-background-clip:text;background-clip:text;color:transparent;
   -webkit-text-stroke:2px #2a170a;filter:drop-shadow(0 3px 0 #2a170a) drop-shadow(0 0 16px rgba(255,170,74,.45))}
-.tagline{margin:6px 0 18px;text-align:center;font:800 15px var(--text);color:var(--ink2);letter-spacing:.3px}
-.tagline b{color:var(--red)}
 
 /* ---------- tipografia ---------- */
-h2,h3{font-family:var(--title);font-weight:400;color:var(--wood2);letter-spacing:.4px}
-label{display:block;margin:0 0 4px;font:800 14px var(--text);color:var(--wood2)}
+h2,h3{font-family:var(--font-title);font-weight:400;color:var(--wood2);letter-spacing:.4px}
+label{display:block;margin:0 0 4px;font:600 14px var(--font-ui);color:var(--wood2)}
 .field{margin-bottom:14px}
 .inp{position:relative}
-input{width:100%;min-height:46px;padding:10px 14px;border-radius:8px;border:2px solid #a87a44;background:#fffaf0;color:var(--ink);font:700 16px var(--text);outline:none;box-shadow:inset 0 2px 4px rgba(120,80,30,.18)}
+input{width:100%;min-height:46px;padding:10px 14px;border-radius:8px;border:2px solid #a87a44;background:#fffaf0;color:var(--ink);font:700 16px var(--font-body);outline:none;box-shadow:inset 0 2px 4px rgba(120,80,30,.18)}
 input::placeholder{color:#b49a74}
 input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,49,42,.2),inset 0 2px 4px rgba(120,80,30,.18)}
 input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .inp input{padding-right:84px}
-.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:34px;padding:0 10px;border-radius:6px;border:1.5px solid #a87a44;background:#f3e2bb;color:var(--wood2);font:800 12px var(--text);cursor:pointer}
-.hint{margin-top:4px;font:700 13px var(--text);color:var(--muted)}
-.err{min-height:22px;margin:2px 0 10px;color:var(--err);font:800 14px var(--text)}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:34px;padding:0 10px;border-radius:6px;border:1.5px solid #a87a44;background:#f3e2bb;color:var(--wood2);font:600 12px var(--font-ui);cursor:pointer}
+.hint{margin-top:4px;font:700 13px var(--font-body);color:var(--muted)}
+.err{min-height:22px;margin:2px 0 10px;color:var(--err);font:800 14px var(--font-body)}
 .msg-ok{color:var(--ok)}
 
 /* ---------- botões: laca vermelha / madeira / placa ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;border:2.5px solid var(--line);cursor:pointer;
-  background:linear-gradient(180deg,#ec5a48,#c8312a 45%,#8a1a14);color:#fff4d6;font:400 18px var(--title);letter-spacing:.5px;text-shadow:0 2px 0 #3a0c08;
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:clamp(40px,5.6dvh,48px);padding:0 20px;border-radius:10px;border:2.5px solid var(--line);cursor:pointer;
+  background:linear-gradient(180deg,#ec5a48,#c8312a 45%,#8a1a14);color:#fff4d6;font:600 18px var(--font-ui);letter-spacing:.5px;text-shadow:0 2px 0 #3a0c08;
   box-shadow:inset 0 0 0 2px rgba(242,199,92,.9),inset 0 4px 0 rgba(255,255,255,.22),0 4px 0 #3a1a0a,0 8px 14px rgba(0,0,0,.25);transition:transform .08s,filter .12s}
 .btn:hover{filter:brightness(1.08)}
 .btn:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px rgba(242,199,92,.9),0 2px 0 #3a1a0a}
@@ -98,72 +136,73 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .btn.gold{background:linear-gradient(180deg,#ffe48a,#e8a92c 55%,#a86a14);color:#3a1a06;text-shadow:0 1px 0 rgba(255,255,255,.5)}
 .btn[disabled]{filter:grayscale(.85) brightness(.85);cursor:not-allowed}
 .btn.sm{min-height:40px;padding:0 12px;font-size:15px}
-.ghost{min-height:44px;padding:0 14px;border-radius:8px;border:2px solid var(--line);background:linear-gradient(180deg,#f6e7c3,#dcbf88);color:var(--wood2);font:800 14px var(--text);cursor:pointer;box-shadow:inset 0 0 0 1.5px rgba(184,134,46,.8)}
+.ghost{min-height:44px;padding:0 14px;border-radius:8px;border:2px solid var(--line);background:linear-gradient(180deg,#f6e7c3,#dcbf88);color:var(--wood2);font:600 14px var(--font-ui);cursor:pointer;box-shadow:inset 0 0 0 1.5px rgba(184,134,46,.8)}
 .ghost:hover{filter:brightness(1.05)}
 .btn:focus-visible,.tabs button:focus-visible,.eye:focus-visible,.ghost:focus-visible,.gcard:focus-visible,.node:focus-visible{outline:3px solid #ffcf4a;outline-offset:3px}
 
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;margin-bottom:18px;border-radius:10px;background:linear-gradient(180deg,#7a4a24,#4a2a12);border:2px solid var(--line)}
-.tabs button{min-height:44px;border:0;border-radius:7px;background:transparent;color:#f3dcb0;font:400 16px var(--title);cursor:pointer}
+.tabs button{min-height:44px;border:0;border-radius:7px;background:transparent;color:#f3dcb0;font:600 16px var(--font-ui);cursor:pointer}
 .tabs button[aria-selected=true]{background:linear-gradient(180deg,#f6e7c3,#e2c48e);color:var(--wood2);box-shadow:inset 0 0 0 2px var(--gold2)}
 
-#corner{position:fixed;top:12px;left:12px;display:none;align-items:center;gap:8px;z-index:6;font:800 13px var(--text)}
+#corner{position:fixed;top:clamp(6px,1.2dvh,12px);left:clamp(6px,1vw,12px);display:none;align-items:center;gap:8px;z-index:6;font:600 13px var(--font-ui)}
 #corner.on{display:flex}
 #corner .who{max-width:240px;padding:0 12px;min-height:44px;display:flex;align-items:center;border-radius:8px;background:linear-gradient(180deg,#f6e7c3,#dcbf88);color:var(--wood2);border:2px solid var(--line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px;margin-bottom:18px}
-.head h2{margin:0;font-size:30px;line-height:1.1}
-.head .sub{margin:0 0 2px;font:800 13px var(--text);color:var(--muted);text-transform:uppercase;letter-spacing:1.5px}
-.count{padding:4px 14px;border-radius:999px;background:linear-gradient(180deg,#7a4a24,#4a2a12);border:2px solid var(--line);font:800 14px var(--text);color:#ffe7a8}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px;margin-bottom:clamp(8px,2dvh,18px)}
+.head h2{margin:0;font-size:clamp(20px,3.6dvh,30px);line-height:1.1}
+.count{padding:4px 14px;border-radius:999px;background:linear-gradient(180deg,#7a4a24,#4a2a12);border:2px solid var(--line);font:600 14px var(--font-ui);color:#ffe7a8}
 
 /* ---------- 3 slots ---------- */
-.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px}
-.slot{position:relative;display:flex;flex-direction:column;min-height:350px;padding:14px;border-radius:8px;background:linear-gradient(180deg,#fbf0d4,#ead39f);border:3px solid var(--wood);box-shadow:0 0 0 2px var(--line),inset 0 0 22px rgba(140,90,40,.25)}
-.slot canvas{position:static;width:100%;height:190px;border-radius:6px;background:radial-gradient(ellipse at 50% 85%,rgba(111,174,60,.45),rgba(111,174,60,0) 55%),linear-gradient(180deg,#8f6aa8,#e3a284 70%,#f3cf98);border:2px solid var(--line)}
-.slot .nm{margin:10px 0 0;font:400 22px/1.1 var(--title);color:var(--wood2);overflow-wrap:anywhere}
-.slot .cl{margin:2px 0 4px;font:800 13px var(--text);color:var(--muted)}
-.slot .lvl{display:flex;gap:8px;align-items:center;margin-bottom:12px;font:800 13px var(--text);color:var(--ink2)}
-.tag{display:inline-block;padding:1px 9px;border-radius:999px;border:1.5px solid var(--line);font:800 12px var(--text)}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6dvh,18px)}
+.slot{position:relative;display:flex;flex-direction:column;min-height:clamp(230px,42dvh,350px);padding:clamp(8px,1.4dvh,14px);border-radius:8px;background:linear-gradient(180deg,#fbf0d4,#ead39f);border:3px solid var(--wood);box-shadow:0 0 0 2px var(--line),inset 0 0 22px rgba(140,90,40,.25)}
+.slot canvas{position:static;width:100%;height:clamp(96px,22dvh,190px);border-radius:6px;background:radial-gradient(ellipse at 50% 85%,rgba(111,174,60,.45),rgba(111,174,60,0) 55%),linear-gradient(180deg,#8f6aa8,#e3a284 70%,#f3cf98);border:2px solid var(--line)}
+.slot .nm{margin:clamp(4px,1dvh,10px) 0 0;font:400 clamp(17px,2.6dvh,22px)/1.1 var(--font-title);color:var(--wood2);overflow-wrap:anywhere}
+.slot .cl{margin:2px 0 4px;font:800 13px var(--font-body);color:var(--muted)}
+.slot .lvl{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:clamp(6px,1.2dvh,12px);font:800 13px var(--font-body);color:var(--ink2)}
+.tag{display:inline-block;padding:1px 9px;border-radius:999px;border:1.5px solid var(--line);font:600 12px var(--font-ui)}
 .tag.red{background:var(--red);color:#fff3d8}.tag.gold{background:var(--gold);color:var(--line)}.tag.green{background:#7cbf4a;color:#14280a}
 .slot .acts{margin-top:auto;display:grid;grid-template-columns:1fr auto;gap:8px}
-.slot.empty{align-items:center;justify-content:center;text-align:center;border-style:dashed;cursor:pointer;color:var(--muted);font:800 15px var(--text)}
-.slot.empty b{font:400 20px var(--title);color:var(--wood2)}
+.slot.empty{align-items:center;justify-content:center;text-align:center;border-style:dashed;cursor:pointer;color:var(--muted);font:800 15px var(--font-body)}
+.slot.empty b{font:400 20px var(--font-title);color:var(--wood2)}
 .slot.empty:hover,.slot.empty:focus-visible{border-color:var(--red);outline:none;filter:brightness(1.03)}
-.slot.empty .plus{display:grid;place-items:center;width:68px;height:68px;margin-bottom:10px;border-radius:50%;border:3px dashed currentColor;font:400 38px var(--title)}
-.confirm{margin-top:auto;padding:10px;border-radius:8px;background:rgba(200,49,42,.12);border:2px solid rgba(200,49,42,.55);font:800 14px var(--text)}
+.slot.empty .plus{display:grid;place-items:center;width:clamp(44px,7dvh,68px);height:clamp(44px,7dvh,68px);margin-bottom:clamp(4px,1dvh,10px);border-radius:50%;border:3px dashed currentColor;font:400 38px var(--font-title)}
+.confirm{margin-top:auto;padding:10px;border-radius:8px;background:rgba(200,49,42,.12);border:2px solid rgba(200,49,42,.55);font:800 14px var(--font-body)}
 .confirm div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.limit{margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-.limit .note{font:800 14px var(--text);color:var(--err)}
+.limit{margin-top:clamp(6px,1.4dvh,18px);display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.limit .note{font:800 14px var(--font-body);color:var(--err)}
 
 /* ---------- criação ---------- */
-.creator .cgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.creator .cgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(12px,2.4vw,24px);align-items:start}
 .stage{position:sticky;top:0;border-radius:8px;padding:10px;border:3px solid var(--wood);box-shadow:0 0 0 2px var(--line);
   background:radial-gradient(ellipse at 50% 88%,rgba(111,174,60,.55),rgba(111,174,60,0) 50%),linear-gradient(180deg,#5e3f86,#c77a8c 55%,#f3c48e)}
-.stage canvas{position:static;display:block;width:100%;height:clamp(300px,50vh,460px)}
-.stage .cap{margin:8px 0 2px;text-align:center;font:800 14px var(--text);color:#fff4d8;text-shadow:0 1px 0 #2a170a}
+.stage canvas{position:static;display:block;width:100%;height:clamp(180px,38dvh,440px)}
+.stage .cap{margin:8px 0 2px;text-align:center;font:800 14px var(--font-body);color:#fff4d8;text-shadow:0 1px 0 #2a170a}
 .stage .walk-t{display:block;margin:6px auto 2px}.walk-t[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--red)}
-.genders{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.genders{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:clamp(8px,1.6dvh,16px)}
 .gcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px 12px;border-radius:10px;cursor:pointer;
-  background:linear-gradient(180deg,#fbf0d4,#e7cd98);border:3px solid #b08a58;font:400 18px var(--title);color:var(--wood2)}
-.gcard canvas{position:static;width:100%;height:120px}
+  background:linear-gradient(180deg,#fbf0d4,#e7cd98);border:3px solid #b08a58;font:600 18px var(--font-ui);color:var(--wood2)}
+.gcard canvas{position:static;width:100%;height:clamp(64px,13dvh,120px)}
 .gcard:hover{border-color:var(--wood)}
 .gcard[aria-checked=true]{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,49,42,.25),inset 0 0 0 2px var(--gold)}
-.gcard[aria-checked=true]::after{content:"✓";position:absolute;top:6px;right:8px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--red);color:#fff;font:900 14px var(--text)}
+.gcard[aria-checked=true]::after{content:"✓";position:absolute;top:6px;right:8px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--red);color:#fff;font:900 14px var(--font-body)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
 /* ---------- mapa da história ---------- */
-.hero{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;margin-bottom:18px;padding:12px 14px;border-radius:8px;background:rgba(255,255,255,.3);border:2px solid rgba(138,85,40,.45)}
-.hero canvas{position:static;width:84px;height:84px;border-radius:10px;border:3px solid var(--wood);box-shadow:0 0 0 2px var(--line);background:linear-gradient(180deg,#8f6aa8,#f3cf98)}
-.hero .hn{margin:0;font:400 24px/1.1 var(--title);color:var(--wood2)}
+.hero{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;margin-bottom:clamp(8px,1.6dvh,18px);padding:clamp(6px,1.2dvh,12px) 14px;border-radius:8px;background:rgba(255,255,255,.3);border:2px solid rgba(138,85,40,.45)}
+.hero canvas{position:static;width:clamp(52px,9dvh,84px);height:clamp(52px,9dvh,84px);border-radius:10px;border:3px solid var(--wood);box-shadow:0 0 0 2px var(--line);background:linear-gradient(180deg,#8f6aa8,#f3cf98)}
+.hero .hn{margin:0;font:400 24px/1.1 var(--font-title);color:var(--wood2)}
 .xp{height:14px;margin-top:6px;border-radius:7px;background:#5a3a1c;border:2px solid var(--line);overflow:hidden}
 .xp i{display:block;height:100%;background:linear-gradient(180deg,#9ff06a,#4f9a24)}
-.purse{display:grid;gap:6px;justify-items:end;font:800 14px var(--text)}
+.purse{display:grid;gap:6px;justify-items:end;font:800 14px var(--font-body)}
 .coin{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#fff3cc;border:2px solid var(--gold2);color:#6a4210}
 .coin::before{content:"";width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2a8,#e8a92c 60%,#8a5a10);border:1.5px solid #5a3a0a}
-.trail{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:8px 4px}
-.node{position:relative;display:flex;flex-direction:column;gap:6px;min-height:178px;padding:14px 12px 12px;border-radius:10px;text-align:left;cursor:pointer;
-  background:linear-gradient(180deg,#fbf0d4,#e7cd98);border:3px solid var(--wood);box-shadow:0 0 0 2px var(--line);font:700 13px var(--text);color:var(--ink2)}
-.node .num{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e7473b,#9c2219);color:#fff3d6;border:2.5px solid var(--line);font:400 18px var(--title)}
-.node h3{margin:0;font-size:17px;line-height:1.15}
+.trail{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.6dvh,16px);padding:4px}
+.node{position:relative;display:flex;flex-direction:column;gap:clamp(3px,.6dvh,6px);min-height:clamp(118px,19dvh,178px);padding:clamp(8px,1.3dvh,14px) 12px;border-radius:10px;text-align:left;cursor:pointer;
+  background:linear-gradient(180deg,#fbf0d4,#e7cd98);border:3px solid var(--wood);box-shadow:0 0 0 2px var(--line);font:700 13px var(--font-body);color:var(--ink2)}
+.node .num{display:grid;place-items:center;width:clamp(28px,4.4dvh,40px);height:clamp(28px,4.4dvh,40px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#e7473b,#9c2219);color:#fff3d6;border:2.5px solid var(--line);font:400 18px var(--font-title)}
+.node h3{margin:0;font-size:clamp(13px,2.1dvh,17px);line-height:1.15}
+.node .desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.hero .hn{font-size:clamp(18px,2.8dvh,24px)}
 .node p{margin:0}
 .node .st{margin-top:auto}
 .node:hover:not([disabled]){transform:translateY(-2px);filter:brightness(1.04)}
@@ -171,11 +210,20 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .node[disabled] .num{background:#8a7a68}
 .node.done .num{background:radial-gradient(circle at 35% 30%,#a8e070,#4f9a24)}
 .node.next{box-shadow:0 0 0 2px var(--line),0 0 0 6px rgba(242,199,92,.7)}
-.maprow{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:18px}
+.maprow{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:clamp(8px,1.6dvh,18px)}
 
-.toast{position:fixed;left:12px;bottom:12px;max-width:min(460px,calc(100% - 24px));padding:10px 14px;border-radius:8px;background:linear-gradient(180deg,#f6e7c3,#e2c48e);border:2px solid var(--line);font:800 13px var(--text);color:var(--ink);z-index:7;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-@media(max-width:780px){.trail{grid-template-columns:repeat(2,minmax(0,1fr))}.creator .cgrid{grid-template-columns:1fr}.stage{position:static}.stage canvas{height:280px}.hero{grid-template-columns:auto 1fr}.purse{grid-column:1/-1;justify-items:start;grid-auto-flow:column}}
-@media(max-width:520px){.trail{grid-template-columns:1fr}.head h2{font-size:24px}.slot.empty{min-height:150px}}
+/* telas estreitas (retrato): layouts compactos para tudo caber sem rolagem */
+@media(max-width:780px){.trail{grid-template-columns:repeat(2,minmax(0,1fr))}.creator .cgrid{grid-template-columns:1fr}.stage{position:static}.stage canvas{height:clamp(140px,26dvh,280px)}
+  .hero{grid-template-columns:auto 1fr}.purse{grid-column:1/-1;justify-items:start;grid-auto-flow:column}
+  .slots{grid-template-columns:1fr}
+  .slot.filled{display:grid;grid-template-columns:clamp(84px,34%,160px) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:10px;min-height:0}
+  .slot.filled canvas{grid-row:1/-1;height:100%;min-height:clamp(90px,15dvh,150px)}
+  .slot.filled .nm{margin-top:0}.slot.filled .lvl{margin-bottom:6px}
+  .slot.empty{min-height:clamp(64px,10dvh,120px);flex-direction:row;gap:10px}.slot.empty .plus{margin:0}.slot.empty span:last-child{display:none}
+  .node{min-height:0}.node .desc,.node .st .hint{display:none}}
+@media(max-width:520px){.head h2{font-size:clamp(18px,3dvh,24px)}}
+/* telas baixas (notebooks 720–800px, celular deitado): esconde o texto longo das missões */
+@media(max-height:820px){.node .desc,.node .st .hint{display:none}.node{min-height:0}}
 /* ---------- login/cadastro: pergaminho desenhado (./assets/login_scroll.png) ----------
    A imagem (1728×2304) é aplicada como border-image em 9 fatias: o tronco, as hastes
    enroladas e a faixa de grama/pedras mantêm a proporção original, e só a área bege do
@@ -184,7 +232,8 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
    das bordas enroladas e da grama): x 330..1390, y 820..1680.
    Margens negativas descontam a parte transparente da imagem (x 57..1670, y 357..2031),
    e o resto fica transparente para o céu e o terreno do jogo aparecerem atrás. */
-#ui:has(> .scroll-login){padding:12px}
+#ui:has(> .scroll-login){padding:1.5dvh 2vw;
+  background:url("./assets/login_bg_night.jpeg") center/cover no-repeat,#1e1230}
 .scroll-login{
   --u:max(.2px,min(.48px,calc((100vw - 24px) / 1613),calc((100dvh - 24px) / 1674)));
   position:relative;margin:auto 0;overflow:clip;overflow-clip-margin:12px;
@@ -198,9 +247,8 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
   pointer-events:none;filter:drop-shadow(0 10px 18px rgba(20,8,30,.45))}
 .scroll-body{position:relative;width:calc(var(--u) * 1060);min-height:calc(var(--u) * 860);display:flex;flex-direction:column;justify-content:center;
   padding:calc(var(--u) * 14) 0;container-type:inline-size}
-.scroll-login .brand{margin:0}
+.scroll-login .brand{margin:0 0 max(10px,calc(var(--u) * 34))}
 .scroll-login .logo{font-size:max(26px,calc(var(--u) * 100));white-space:nowrap;-webkit-text-stroke-width:max(1.5px,calc(var(--u) * 4))}
-.scroll-login .tagline{margin:max(4px,calc(var(--u) * 10)) 0 max(8px,calc(var(--u) * 26));font-size:max(11.5px,calc(var(--u) * 29));line-height:1.3}
 .scroll-login .tabs{margin-bottom:max(8px,calc(var(--u) * 24));padding:4px}
 .scroll-login .tabs button{min-height:max(34px,calc(var(--u) * 80));padding:0 4px;white-space:nowrap;font-size:max(12.5px,calc(var(--u) * 33))}
 .scroll-login label{font-size:max(13px,calc(var(--u) * 29));margin-bottom:max(2px,calc(var(--u) * 6))}
@@ -296,8 +344,8 @@ const Config = {
   RS: 4,                   // resolução dos sprites pré-renderizados
   STEP: 1 / 120,           // passo fixo da física
   MAX_FRAME: 0.066,
-  FONT: "'Nunito','Poppins','Trebuchet MS','Segoe UI',system-ui,sans-serif",
-  TITLE_FONT: "'Shojumaru','Cinzel Decorative','Bangers',Georgia,serif",
+  FONT: "'NS Body','Nunito','Poppins','Trebuchet MS','Segoe UI',system-ui,sans-serif",   // = --font-body
+  TITLE_FONT: "'NS Title','Shojumaru','Cinzel Decorative',Georgia,serif",              // = --font-title
   /* Itens e habilidades — atalhos Z X C B N M (rodapé direito do HUD) */
   WEAPONS: {
     simple: { key: 'Z', name: 'Shuriken', desc: 'Disparo equilibrado e preciso', radius: 40, dmg: 250, grav: 1, size: 6, shots: 1 },
@@ -358,10 +406,17 @@ const Config = {
   /* Cenários em camadas separadas. bg = fundo fixo (não destrutível); terrain = plataforma
      destrutível (PNG com transparência → máscara de colisão por pixel). Sem as imagens, o jogo
      gera uma versão procedural no mesmo estilo. spawns/targets = frações da largura do mundo. */
+  /* títulos esculpidos na madeira: se o PNG existir, ele substitui o texto (fallback = CSS .carved).
+     null = sem imagem (só o texto talhado). */
+  TITLE_IMG: {
+    seus_ninjas: './assets/title_seus_ninjas.png',
+    novo_ninja: './assets/title_novo_ninja.png',
+    mapa_historia: null
+  },
   STAGES: {
     training: {
       name: 'Campo de Treinamento', world: [2400, 1200],
-      bg: './assets/bg_campo_treinamento.jpg', terrain: './assets/terrain_campo_treinamento.png',
+      bg: './assets/bg_campo_treinamento.jpeg', terrain: './assets/terrain_campo_treinamento.png',
       spawn: 0.16, mark: 0.3, dummies: [0.66, 0.8]
     }
   }
@@ -859,7 +914,7 @@ const AR = AssetRenderer;
    cabelo, 4 sheets de olhos) e as imagens dos cenários (fundo + plataforma).  */
 class AssetManager {
   constructor() {
-    this.parts = new Map(); this.rs = Config.RS; this.bodyImg = {}; this.hairSheets = {}; this.hairFiles = {}; this.eyeSheets = {};
+    this.parts = new Map(); this.rs = Config.RS; this.bodyImg = {}; this.hairSheets = {}; this.hairFiles = {}; this.eyeSheets = {}; this.mouthSheets = {};
     this.eyeTrim = new Map(); this.walkImg = {}; this.stageImg = {}; this.thumbs = new Map(); this.missing = []; this.composer = new CharacterComposer(this);
   }
   build() {
@@ -908,11 +963,13 @@ class AssetManager {
     for (const [b, list] of Object.entries(EyeCatalog.SHEETS))
       list.forEach((src, i) => jobs.push([src, img => { (this.eyeSheets[b] ||= [])[i] = img; }]));
     for (const [b, w] of Object.entries(Config.WALK)) jobs.push([w.src, img => { this.walkImg[b] = img; }]);
+    for (const [b, list] of Object.entries(MouthCatalog.SHEETS))
+      list.forEach((src, i) => jobs.push([src, img => { const t = this.whiteToAlpha(img); if (t) (this.mouthSheets[b] ||= [])[i] = t; }, src.replace(/\.jpe?g$/, '.png')]));
     return jobs;
   }
   loadCharacterArt(onProgress) {
     const jobs = this.characterJobs(); let done = 0;
-    return Promise.all(jobs.map(([src, ok]) => this.loadImageAny([src, src + '.png'])
+    return Promise.all(jobs.map(([src, ok, alt]) => this.loadImageAny(alt ? [src, alt] : [src, src + '.png'])
       .then(ok)
       .catch(() => { this.missing.push(src); console.warn(`[Ninja Strike] imagem não encontrada: ${src}`); })
       .finally(() => onProgress && onProgress(++done, jobs.length))))
@@ -938,6 +995,25 @@ class AssetManager {
   hairSheet(body, i) { return (this.hairSheets[body] || [])[i] || null; }
   hairFile(body, id) { return this.hairFiles[body + ':' + id] || null; }
   eyeSheet(body, i) { return (this.eyeSheets[body] || [])[i] || null; }
+  mouthSheet(body, i) { return (this.mouthSheets[body] || [])[i] || null; }
+  /* Sheet sem transparência (JPEG de fundo branco) → canvas com o branco transparente.
+     Branco puro some, tons claros (sombra do queixo) ficam translúcidos, e o traço e a
+     boca ficam opacos com a cor original. Já transparente → devolve a imagem como está.
+     Se não der para ler os pixels (file:// sem servidor) → null: sem boca, sem retângulo branco. */
+  whiteToAlpha(img) {
+    try {
+      const c = makeCanvas(img.width, img.height), g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0); const id = g.getImageData(0, 0, c.width, c.height), d = id.data;
+      if (d[3] < 250) return img;
+      for (let i = 0; i < d.length; i += 4) {
+        const a = Math.min(1, Math.max(0, (252 - Math.min(d[i], d[i + 1], d[i + 2])) / 60));
+        if (a <= 0) { d[i + 3] = 0; continue; }
+        for (let k = 0; k < 3; k++) d[i + k] = Math.max(0, Math.min(255, 255 - (255 - d[i + k]) / a));
+        d[i + 3] = Math.round(a * 255);
+      }
+      g.putImageData(id, 0, 0); return c;
+    } catch (e) { console.warn('[Ninja Strike] não foi possível preparar a sheet de bocas (abra o jogo por http).'); return null; }
+  }
   /* Fatia (col, row) de uma sheet 5×3 → retângulo de origem [sx, sy, sw, sh]. */
   cellRect(img, col, row, cols = 5, rows = 3) {
     const cw = img.width / cols, ch = img.height / rows;
@@ -989,8 +1065,9 @@ class AssetManager {
 const PartCatalog = {
   COUNT: 30,
   STARTERS: {
-    hair: { female: ['11', '25'], male: ['17', '25'] },
-    eyes: { female: ['01', '02'], male: ['01', '02'] }
+    hair:  { female: ['11', '25'], male: ['17', '25'] },
+    eyes:  { female: ['01', '02'], male: ['01', '02'] },
+    mouth: { female: ['01', '02'], male: ['01', '02'] }   // bocas básicas; as outras 28 ficam para drops
   },
   ids() { return Array.from({ length: this.COUNT }, (_, i) => String(i + 1).padStart(2, '0')); },
   /* lista completa de um tipo/gênero — usada por futuras telas de inventário/drops */
@@ -1005,10 +1082,10 @@ const PartCatalog = {
     return this.list(kind, ch.body).filter(p => p.unlocked || extra.includes(p.id));
   },
   roll(kind, body, rnd = Math.random) { const s = this.STARTERS[kind][body]; return s[(rnd() * s.length) | 0]; },
-  rollLook(body, rnd = Math.random) { return { body, hairId: this.roll('hair', body, rnd), eyeId: this.roll('eyes', body, rnd) }; },
+  rollLook(body, rnd = Math.random) { return { body, hairId: this.roll('hair', body, rnd), eyeId: this.roll('eyes', body, rnd), mouthId: this.roll('mouth', body, rnd) }; },
   /* gancho para o futuro sistema de drops (não usado ainda): devolve o personagem atualizado */
   unlock(ch, kind, id) {
-    const u = { hair: [], eyes: [], ...(ch.unlocks || {}) };
+    const u = { hair: [], eyes: [], mouth: [], ...(ch.unlocks || {}) };
     if (!u[kind].includes(id)) u[kind] = [...u[kind], id];
     return { ...ch, unlocks: u };
   }
@@ -1074,10 +1151,12 @@ const HairCatalog = {
   ids() { return ['none', ...PartCatalog.ids()]; },
   label(id) { return id === 'none' ? 'Sem cabelo' : 'Cabelo ' + id; },
   valid(id) { return id === 'none' || /^(0[1-9]|[12][0-9]|30)$/.test(String(id)); },
-  /* aparência normalizada { body, hairId, eyeId } (eyeId '01'..'30' ou 'none') */
+  /* aparência normalizada { body, hairId, eyeId, mouthId } ('01'..'30' ou 'none').
+     Sem mouthId (personagens antigos, inimigos) → boca básica '01', já que as bases agora têm o rosto limpo. */
   normLook(l) {
     if (!l || !Config.BODIES[l.body]) return null;
-    return { body: l.body, hairId: this.valid(l.hairId) ? String(l.hairId) : 'none', eyeId: EyeCatalog.valid(l.eyeId) ? String(l.eyeId) : 'none' };
+    const m = l.mouthId == null ? '01' : MouthCatalog.valid(l.mouthId) ? String(l.mouthId) : 'none';
+    return { body: l.body, hairId: this.valid(l.hairId) ? String(l.hairId) : 'none', eyeId: EyeCatalog.valid(l.eyeId) ? String(l.eyeId) : 'none', mouthId: m };
   },
   /* número 01..30 → sheet, (col, row) na grade e retângulo medido */
   cell(body, id) {
@@ -1186,19 +1265,76 @@ const EyeCatalog = {
   }
 };
 
+/* ============================== MouthCatalog ==============================
+   60 bocas (30 por gênero) em 4 sprite sheets de grade 5 colunas × 3 linhas
+   (15 por imagem), lidas da esquerda para a direita e de cima para baixo —
+   mesma estrutura do EyeCatalog:
+     masculino 01–15 → mouths_male_01_15   · 16–30 → mouths_male_16_30
+     feminino  01–15 → mouths_female_01_15 · 16–30 → mouths_female_16_30
+   Formato: as sheets enviadas são JPEG com fundo branco; ao carregar, o branco vira
+   transparência (AssetManager.whiteToAlpha). Um PNG transparente com o mesmo nome
+   também é aceito (é tentado se o JPEG não existir). Sem as sheets → o personagem
+   fica sem boca, sem aviso para o jogador (só console.warn).
+
+   Encaixe (px da imagem base 1728×2304): cada célula é recortada ao conteúdo
+   visível e centralizada em (mouthX + mouthOffsetX, mouthY + mouthOffsetY);
+   mouthScale = px da base por px da sheet (mantém o tamanho relativo entre bocas).
+   Retoque por boca: FINE[gênero][id] = [dx, dy, escala]. A ferramenta de
+   calibração (separada do jogo) ajusta os valores em ns.mouthCalib.        */
+const MouthCatalog = {
+  COLS: 5, ROWS: 3, PER_SHEET: 15, COUNT: 30,
+  SHEETS: {
+    male:   ['./assets/mouths_male_01_15.jpeg',   './assets/mouths_male_16_30.jpeg'],
+    female: ['./assets/mouths_female_01_15.jpeg', './assets/mouths_female_16_30.jpeg']
+  },
+  BODY: {
+    male:   { mouthX: 760, mouthY: 1040, mouthOffsetX: 0, mouthOffsetY: 0, mouthScale: 0.8 },
+    female: { mouthX: 756, mouthY: 1040, mouthOffsetX: 0, mouthOffsetY: 0, mouthScale: 0.68 }
+  },
+  FINE: { male: {}, female: {} },
+  version: 0, over: {},
+  label(id) { return id === 'none' ? 'Sem boca' : 'Boca ' + id; },
+  valid(id) { return id === 'none' || /^(0[1-9]|[12][0-9]|30)$/.test(String(id)); },
+  cell(id) {
+    if (!this.valid(id) || id === 'none') return null;
+    const n = +id - 1, i = n % this.PER_SHEET;
+    return { n, sheet: (n / this.PER_SHEET) | 0, col: i % this.COLS, row: (i / this.COLS) | 0 };
+  },
+  globals(body) { return { ...this.BODY[body], ...(this.over[body] || {}) }; },
+  fine(body, id) { return (this.FINE[body] || {})[id] || [0, 0, 1]; },
+  place(body, id, A) {
+    const c = this.cell(id); if (!c) return null;
+    const img = A.mouthSheet(body, c.sheet); if (!img) return null;
+    const cr = A.cellRect(img, c.col, c.row, this.COLS, this.ROWS), r = A.trimRect(img, cr, 'm:' + body + ':' + id + ':' + img.width);
+    const G = this.globals(body), F = this.fine(body, id), k = G.mouthScale * F[2], w = r[2] * k, h = r[3] * k;
+    const cx = G.mouthX + G.mouthOffsetX + F[0], cy = G.mouthY + G.mouthOffsetY + F[1];
+    return { img, sx: r[0], sy: r[1], sw: r[2], sh: r[3], x: cx - w / 2, y: cy - h / 2, w, h };
+  },
+  load() { const o = Store.get('ns.mouthCalib', {}); this.over = o && typeof o === 'object' ? o : {}; this.version++; },
+  save() { Store.set('ns.mouthCalib', this.over); this.version++; },
+  set(body, vals) { this.over[body] = { ...(this.over[body] || {}), ...vals }; this.save(); },
+  reset(body) { delete this.over[body]; this.save(); },
+  exportText(body) {
+    const G = this.globals(body), r = v => Math.round(v * 1000) / 1000;
+    return [`// Ninja Strike — calibração de boca (${body})`,
+      `MouthCatalog.BODY.${body} = { mouthX: ${G.mouthX}, mouthY: ${G.mouthY}, mouthOffsetX: ${r(G.mouthOffsetX)}, mouthOffsetY: ${r(G.mouthOffsetY)}, mouthScale: ${r(G.mouthScale)} };`].join('\n');
+  }
+};
+
 /* ============================ CharacterComposer ============================
    Monta o personagem em camadas, nesta ordem:
      1) corpo base (base_*.png) ou quadro da caminhada (walk_*.png)
      2) olhos (EyeCatalog — eyeOffsetX/Y, eyeScale por gênero)
-     3) cabelo (HairCatalog — hairOffsetX/Y, hairScale por gênero + ajuste fino)
-   Olhos e cabelo recebem o MESMO deslocamento de cabeça (sobe-e-desce do quadro
-   da caminhada), então nunca parecem descolados do rosto.
+     3) boca (MouthCatalog — mouthOffsetX/Y, mouthScale por gênero)
+     4) cabelo (HairCatalog — hairOffsetX/Y, hairScale por gênero + ajuste fino)
+   Olhos, boca e cabelo recebem o MESMO deslocamento de cabeça (sobe-e-desce do
+   quadro da caminhada), então nunca parecem descolados do rosto.
    Gera canvases em cache por (corpo, cabelo, olhos, resolução); o Character faz
    o espelhamento e a animação leve por cima. Sem a base → null (arte procedural). */
 class CharacterComposer {
   constructor(A) { this.A = A; this.cache = new Map(); this.ports = new Map(); this.bases = new Map(); this.ver = ''; }
   clear() { this.cache.clear(); this.ports.clear(); }
-  sync() { const v = HairCatalog.version + ':' + EyeCatalog.version; if (this.ver !== v) { this.ver = v; this.clear(); } }
+  sync() { const v = HairCatalog.version + ':' + EyeCatalog.version + ':' + MouthCatalog.version; if (this.ver !== v) { this.ver = v; this.clear(); } }
   remember(map, key, val, max) { map.set(key, val); if (map.size > max) map.delete(map.keys().next().value); return val; }
   baseAt(body, R) {
     const key = body + ':' + R.toFixed(3); if (this.bases.has(key)) return this.bases.get(key);
@@ -1215,6 +1351,8 @@ class CharacterComposer {
   drawFace(g, L, R, x0, y0, dx, dy) {
     const e = EyeCatalog.place(L.body, L.eyeId, this.A);
     if (e) g.drawImage(e.img, e.sx, e.sy, e.sw, e.sh, (e.x + dx - x0) * R, (e.y + dy - y0) * R, e.w * R, e.h * R);
+    const m = MouthCatalog.place(L.body, L.mouthId, this.A);
+    if (m) g.drawImage(m.img, m.sx, m.sy, m.sw, m.sh, (m.x + dx - x0) * R, (m.y + dy - y0) * R, m.w * R, m.h * R);
     const p = HairCatalog.place(L.body, L.hairId, this.A);
     if (p) g.drawImage(p.img, p.sx, p.sy, p.sw, p.sh, (p.x + dx - x0) * R, (p.y + dy - y0) * R, p.w * R, p.h * R);
   }
@@ -1246,7 +1384,7 @@ class CharacterComposer {
   sprite(look) {
     this.sync();
     const L = HairCatalog.normLook(look); if (!L || !this.A.bodyImg[L.body]) return null;
-    const key = L.body + ':' + L.hairId + ':' + L.eyeId, hit = this.cache.get(key); if (hit) return hit;
+    const key = L.body + ':' + L.hairId + ':' + L.eyeId + ':' + L.mouthId, hit = this.cache.get(key); if (hit) return hit;
     const M = Config.BODIES[L.body], s = M.scale, [ax, ay] = M.anchor, [x0, y0, w, h] = Config.COMPOSE;
     const local = (px, py) => [(px - ax) * s, (py - ay) * s];
     const pivot = local(...M.pivot), muzzle = local(...M.muzzle);
@@ -1276,7 +1414,7 @@ class CharacterComposer {
   portrait(look, size = 240) {
     this.sync();
     const L = HairCatalog.normLook(look); if (!L || !this.A.bodyImg[L.body]) return null;
-    const key = L.body + ':' + L.hairId + ':' + L.eyeId + ':' + size, hit = this.ports.get(key); if (hit) return hit;
+    const key = L.body + ':' + L.hairId + ':' + L.eyeId + ':' + L.mouthId + ':' + size, hit = this.ports.get(key); if (hit) return hit;
     const [hx, hy, side] = Config.BODIES[L.body].head, c = makeCanvas(size, size);
     this.drawLayers(c.getContext('2d'), L, size / side, hx - side / 2, hy - side / 2);
     return this.remember(this.ports, key, c, 32);
@@ -3257,8 +3395,8 @@ class AuthManager {
 
 /* ----------------------------- CharacterRoster -----------------------------
    Até 3 personagens por conta. Cada personagem:
-     { id, name, body: 'male'|'female', hairId, eyeId, tutorialCompleted,
-       xp, gold, missions: ['m1', ...], unlocks: { hair: [], eyes: [] }, created }
+     { id, name, body: 'male'|'female', hairId, eyeId, mouthId, tutorialCompleted,
+       xp, gold, missions: ['m1', ...], unlocks: { hair: [], eyes: [], mouth: [] }, created }
    Registros antigos (classes Aoi/Kurenai ou sem olhos/progresso) são
    convertidos ao ler; personagens já existentes não repetem o tutorial.      */
 class CharacterRoster {
@@ -3278,7 +3416,7 @@ class CharacterRoster {
       tutorialCompleted: legacy ? true : !!c.tutorialCompleted,
       xp: Math.max(0, c.xp | 0), gold: Math.max(0, c.gold | 0),
       missions: Array.isArray(c.missions) ? c.missions.filter(m => typeof m === 'string') : [],
-      unlocks: { hair: [], eyes: [], ...(c.unlocks || {}) }
+      unlocks: { hair: [], eyes: [], mouth: [], ...(c.unlocks || {}) }
     };
   }
   key(email) { return 'ns.roster.' + email; }
@@ -3297,17 +3435,18 @@ class CharacterRoster {
     if (!/^[\p{L}\p{N} _.\-]+$/u.test(n)) return { ok: false, error: 'Use apenas letras, números, espaço, _ . ou -.' };
     return { ok: true, name: n };
   }
-  /* criação: só gênero + nickname; cabelo e olhos vêm do sorteio inicial (PartCatalog.STARTERS) */
-  create(email, { name, body, hairId, eyeId }, slotIndex) {
+  /* criação: só gênero + nickname; cabelo, olhos e boca vêm do sorteio inicial (PartCatalog.STARTERS) */
+  create(email, { name, body, hairId, eyeId, mouthId }, slotIndex) {
     const s = this.slots(email);
     if (s.filter(Boolean).length >= this.MAX) return { ok: false, error: 'Limite de 3 personagens atingido' };
     const v = CharacterRoster.validName(name); if (!v.ok) return v;
     if (!CharacterRoster.BODIES[body]) return { ok: false, error: 'Escolha o gênero.' };
-    const look = PartCatalog.isStarter('hair', body, hairId) && PartCatalog.isStarter('eyes', body, eyeId) ? { hairId, eyeId } : PartCatalog.rollLook(body);
+    const look = PartCatalog.isStarter('hair', body, hairId) && PartCatalog.isStarter('eyes', body, eyeId) && PartCatalog.isStarter('mouth', body, mouthId)
+      ? { hairId, eyeId, mouthId } : PartCatalog.rollLook(body);
     const i = Number.isInteger(slotIndex) && slotIndex >= 0 && slotIndex < this.MAX && !s[slotIndex] ? slotIndex : s.indexOf(null);
     const ch = {
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: v.name, body, hairId: look.hairId, eyeId: look.eyeId,
-      tutorialCompleted: false, xp: 0, gold: 0, missions: [], unlocks: { hair: [], eyes: [] }, created: Date.now()
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: v.name, body, hairId: look.hairId, eyeId: look.eyeId, mouthId: look.mouthId,
+      tutorialCompleted: false, xp: 0, gold: 0, missions: [], unlocks: { hair: [], eyes: [], mouth: [] }, created: Date.now()
     };
     s[i] = ch; Store.set(this.key(email), s);
     return { ok: true, character: ch, slot: i };
@@ -3340,6 +3479,43 @@ class AccountUI {
     this.lastT = performance.now();
     const loop = t => { this.animatePreviews(Math.min(0.05, (t - this.lastT) / 1000)); this.lastT = t; requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
+    /* janelas sem rolagem: reajusta ao redimensionar/girar a tela e quando as fontes chegam */
+    let fitQ = 0; const refit = () => { cancelAnimationFrame(fitQ); fitQ = requestAnimationFrame(() => this.fit()); };
+    addEventListener('resize', refit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+    /* imagens opcionais dos títulos esculpidos (Config.TITLE_IMG): testadas uma vez */
+    this.titleImg = {};
+    for (const [k, src] of Object.entries(Config.TITLE_IMG)) {
+      if (!src) continue;
+      const i = new Image();
+      i.onload = () => { this.titleImg[k] = src; this.applyTitles(); refit(); };
+      i.onerror = () => {};   // sem o PNG → fica o título talhado em CSS
+      i.src = src;
+    }
+  }
+  /* Monta uma tela no #ui (use sempre isto em telas novas: já cuida do "sem rolagem"). */
+  mount(p) {
+    this.root.replaceChildren(p); this.root.scrollTop = 0;
+    this.applyTitles(); this.fit();
+  }
+  /* Garante que o painel caiba 100% na janela (máx. 96vw × 94dvh, descontado o espaço do
+     #ui): se o conteúdo ainda passar depois dos clamp() do CSS, reduz o painel inteiro. */
+  fit() {
+    const p = this.root.firstElementChild; if (!p || !this.root.classList.contains('on')) return;
+    p.style.zoom = '';
+    const cs = getComputedStyle(this.root);
+    const aw = Math.min(innerWidth * 0.96, this.root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+    const ah = Math.min(innerHeight * 0.94, this.root.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
+    const r = p.getBoundingClientRect(), k = Math.min(1, aw / r.width, ah / r.height);
+    if (k < 0.995) p.style.zoom = (Math.floor(k * 1000) / 1000).toString();
+  }
+  /* título talhado na madeira; chave → Config.TITLE_IMG */
+  carved(text, key) { return `<h1 class="carved" data-title="${key}"><span>${text}</span></h1>`; }
+  applyTitles() {
+    this.root.querySelectorAll('.carved[data-title]').forEach(h => {
+      const src = this.titleImg && this.titleImg[h.dataset.title]; if (!src) return;
+      h.classList.add('img'); h.style.setProperty('--img', `url("${src}")`);
+    });
   }
   init() { this.show(this.auth.user ? 'roster' : 'auth'); }
   logout() {
@@ -3376,7 +3552,6 @@ class AccountUI {
     const p = this.el(`
       <div class="scroll-login"><div class="scroll-sheet" aria-hidden="true"></div><div class="scroll-body">
         ${this.logo()}
-        <p class="tagline">Modo História · <b>1 Jogador</b> · Artilharia ninja por turnos</p>
         <div class="tabs" role="tablist">
           <button type="button" role="tab" id="t-login" aria-selected="${!reg}">Entrar</button>
           <button type="button" role="tab" id="t-reg" aria-selected="${reg}">Criar Conta</button>
@@ -3426,13 +3601,13 @@ class AccountUI {
       }
       this.show('roster');
     };
-    this.root.replaceChildren(p);
+    this.mount(p);
     setTimeout(() => ($('#f-email').value ? $('#f-pass') : $('#f-email')).focus(), 0);
   }
 
   /* ------------------------------ previews animados ------------------------------ */
   addPreview(cv, look, rs = Config.RS * 2, o = {}) {
-    const L = HairCatalog.normLook(look) || { body: 'male', hairId: 'none', eyeId: 'none' };
+    const L = HairCatalog.normLook(look) || { body: 'male', hairId: 'none', eyeId: 'none', mouthId: 'none' };
     const ch = new Character(this.g, 0, Config.BODIES[L.body].theme, 0, false, { rs, look: L });
     ch.facing = 1; ch.angle = 32; ch.grounded = true; ch.t = Math.random() * 3;
     const entry = { cv, ch, ...o }; this.previews.push(entry); return entry;
@@ -3469,11 +3644,8 @@ class AccountUI {
     const p = this.el(`
       <div class="menu-scroll-panel">
         ${this.menuFrame()}
-        <span class="ribbon">Seus Ninjas</span>
-        <div class="head">
-          <div><h2>Escolha seu personagem</h2></div>
-          <span class="count" aria-live="polite">${n}/${this.roster.MAX} personagens</span>
-        </div>
+        ${this.carved('Seus Ninjas', 'seus_ninjas')}
+        <div class="head"><h2>Escolha seu personagem</h2></div>
         <div class="slots"></div>
         ${full ? '<div class="limit"><span class="note" role="status">Limite de 3 personagens atingido</span></div>' : ''}
       </div>`);
@@ -3518,13 +3690,13 @@ class AccountUI {
       box.appendChild(s);
     });
     this.previews = [];
-    this.root.replaceChildren(p);
+    this.mount(p);
     slots.forEach((ch, i) => { if (ch) this.addPreview(box.children[i].querySelector('canvas'), ch); });
   }
 
   /* ------------------------------ criar personagem ------------------------------
      1) gênero → sorteio automático de cabelo e olhos (só os iniciais)
-     2) nickname (3–14) → confirmar → direto para o tutorial                      */
+     2) nickname (3–14) → Concluir Personagem → salva e volta para Seus Ninjas    */
   renderCreate() {
     const user = this.auth.user;
     if (this.roster.isFull(user)) { this.show('roster'); return; }
@@ -3533,8 +3705,8 @@ class AccountUI {
     const p = this.el(`
       <div class="menu-scroll-panel creator">
         ${this.menuFrame()}
-        <span class="ribbon">Novo Ninja</span>
-        <div class="head"><div><p class="sub">Criação de personagem</p></div><span class="count">${this.roster.count(user)}/${this.roster.MAX} personagens</span></div>
+        ${this.carved('Novo Ninja', 'novo_ninja')}
+        <div class="head"><h2>Criação de personagem</h2><span class="count">${this.roster.count(user)}/${this.roster.MAX} personagens</span></div>
         <div class="cgrid">
           <div class="stage">
             <canvas class="big" aria-hidden="true"></canvas>
@@ -3551,7 +3723,7 @@ class AccountUI {
               <input id="c-name" type="text" minlength="3" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Ex.: Shiro" disabled>
               <div class="hint">Entre 3 e 14 caracteres.</div></div>
             <div class="err" role="alert" aria-live="polite"></div>
-            <div class="row"><button type="button" class="btn wood" id="cancel">Voltar</button><button type="submit" class="btn" disabled>Começar treino</button></div>
+            <div class="row"><button type="button" class="btn wood" id="cancel">Voltar</button><button type="submit" class="btn" disabled>Concluir Personagem</button></div>
           </form>
         </div>
       </div>`);
@@ -3567,6 +3739,7 @@ class AccountUI {
         $('.cap').textContent = CharacterRoster.BODIES[L.body];
         if (preview) this.setPreviewLook(preview, L);
       }
+      this.fit();
     };
     const pick = b => { if (st.body === b) return; this.g.sound.click(); st.body = b; sync(); setTimeout(() => name.focus(), 0); };
     p.querySelectorAll('[data-b]').forEach(b => b.onclick = () => pick(b.dataset.b));
@@ -3578,14 +3751,14 @@ class AccountUI {
     $('#cancel').onclick = () => { this.g.sound.click(); this.show('roster'); };
     $('form').onsubmit = ev => {
       ev.preventDefault(); if (!st.body) { err.textContent = 'Escolha o gênero primeiro.'; return; }
-      const L = look(), r = this.roster.create(user, { name: name.value, body: L.body, hairId: L.hairId, eyeId: L.eyeId }, this.createSlot);
+      const L = look(), r = this.roster.create(user, { name: name.value, body: L.body, hairId: L.hairId, eyeId: L.eyeId, mouthId: L.mouthId }, this.createSlot);
       if (!r.ok) { err.textContent = r.error; name.setAttribute('aria-invalid', 'true'); name.focus(); return; }
       this.g.sound.select(); this.createSlot = null;
-      this.g.selectCharacter(r.character); this.g.startTutorial();   // personagem novo → direto para o treinamento
+      this.show('roster');   // personagem salvo → volta para "Seus Ninjas" (o treino começa pelo botão Treinar)
     };
     this.previews = [];
-    this.root.replaceChildren(p);
-    preview = this.addPreview($('.big'), { body: 'male', hairId: 'none', eyeId: 'none' }, Config.RS * 2.5);
+    this.mount(p);
+    preview = this.addPreview($('.big'), { body: 'male', hairId: 'none', eyeId: 'none', mouthId: 'none' }, Config.RS * 2.5);
     for (const b of ['male', 'female']) this.addPreview(p.querySelector(`[data-b=${b}] canvas`), rolls[b], Config.RS * 1.5, { zoom: 96 });
     $('.walk-t').onclick = e => {
       preview.walk = !preview.walk; e.currentTarget.setAttribute('aria-pressed', preview.walk);
@@ -3601,7 +3774,7 @@ class AccountUI {
     const p = this.el(`
       <div class="menu-scroll-panel">
         ${this.menuFrame()}
-        <span class="ribbon">Mapa da História</span>
+        ${this.carved('Mapa da História', 'mapa_historia')}
         <div class="hero">
           <canvas aria-hidden="true"></canvas>
           <div><p class="hn"></p>
@@ -3634,7 +3807,7 @@ class AccountUI {
     }
     p.querySelector('#back').onclick = () => { this.g.sound.click(); this.show('roster'); };
     this.previews = [];
-    this.root.replaceChildren(p);
+    this.mount(p);
     this.addPreview(p.querySelector('.hero canvas'), ch, Config.RS, { portrait: true });
     setTimeout(() => (p.querySelector('.node.next') || p.querySelector('.node:not([disabled])')).focus(), 0);
   }
@@ -3642,16 +3815,14 @@ class AccountUI {
 /* ================================ boot ================================ */
 const canvas = document.getElementById('game');
 const loadEl = document.getElementById('load');
-const toast = (msg, ms = 9000) => {
-  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
-  document.body.appendChild(t); setTimeout(() => t.remove(), ms);
-};
+/* avisos técnicos (assets ausentes, fallbacks) vão só para o console — nunca para a tela do jogador */
+const devWarn = msg => console.warn('[Ninja Strike] ' + msg);
 const boot = async () => {
   const game = new Game(canvas);
   window.ninjaStrike = game;
   // Corpos, caminhada, cabelos e olhos: espera no máximo 8 s. O que chegar depois entra sozinho
   // (o Character busca a camada a cada quadro); o que falhar cai no fallback.
-  HairCatalog.load(); EyeCatalog.load();
+  HairCatalog.load(); EyeCatalog.load(); MouthCatalog.load();
   loadEl.textContent = 'Abrindo o pergaminho…';
   await Promise.race([
     game.assets.loadCharacterArt((n, t) => { loadEl.textContent = `Preparando os ninjas (${n}/${t})…`; }),
@@ -3659,9 +3830,11 @@ const boot = async () => {
   ]);
   const A = game.assets, bodiesOk = Object.keys(Config.BODIES).every(b => A.bodyImg[b]);
   const eyesOk = Object.keys(EyeCatalog.SHEETS).every(b => A.eyeSheet(b, 0));
-  if (!bodiesOk) toast('Corpos PNG não encontrados em ./assets — usando a arte procedural.');
-  else if (!eyesOk) toast('Sprite sheets de olhos (eyes_*.png) não encontradas em ./assets — os personagens usam os olhos-guia da base até elas serem adicionadas.');
-  else if (A.missing.length) toast('Algumas imagens de personagem não carregaram — usando alternativas.');
+  const mouthsOk = Object.keys(MouthCatalog.SHEETS).every(b => A.mouthSheet(b, 0));
+  if (!bodiesOk) devWarn('corpos PNG não encontrados em ./assets — usando a arte procedural.');
+  if (!eyesOk) devWarn('sprite sheets de olhos (eyes_*) não encontradas em ./assets — personagens sem olhos.');
+  if (!mouthsOk) devWarn('sprite sheets de boca (mouths_*) não encontradas em ./assets — personagens sem boca.');
+  if (A.missing.length) devWarn('imagens ausentes: ' + A.missing.join(', '));
   game.assets.loadStage('training');   // pré-carrega o Campo de Treinamento
   const auth = new AuthManager(), roster = new CharacterRoster();
   game.ui = new AccountUI(game, auth, roster);
@@ -3670,11 +3843,11 @@ const boot = async () => {
   loadEl.remove();
 };
 const fontReady = document.fonts && document.fonts.load
-  ? Promise.race([Promise.all([document.fonts.load(`400 20px "Shojumaru"`), document.fonts.load(`800 20px "Nunito"`)]), new Promise(r => setTimeout(r, 1500))])
+  ? Promise.race([Promise.all([`400 20px "NS Title"`, `400 20px "NS Wood"`, `600 20px "NS UI"`, `800 20px "NS Body"`].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))])
   : Promise.resolve();
 /* Ferramentas de teste carregadas à parte podem reaproveitar estas peças sem iniciar o jogo:
    elas definem window.NS_EMBED antes de executar este script. Jogo normal → boot. */
-if (typeof window.NS_EMBED === 'function') window.NS_EMBED({ Config, Store, SKINS, BUF, TAU, PartCatalog, HairCatalog, EyeCatalog, AssetManager, CharacterComposer, Character });
+if (typeof window.NS_EMBED === 'function') window.NS_EMBED({ Config, Store, SKINS, BUF, TAU, PartCatalog, HairCatalog, EyeCatalog, MouthCatalog, AssetManager, CharacterComposer, Character });
 else fontReady.then(() => setTimeout(boot, 30), () => setTimeout(boot, 30));
 }
 </script>
