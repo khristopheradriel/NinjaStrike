@@ -55,6 +55,21 @@ textarea{width:100%;min-height:120px;margin:8px 0;padding:8px;border-radius:8px;
 .row button.primary{background:var(--red);color:#fff}
 #msg{min-height:20px;margin:8px 0 0;font-size:13px;color:var(--ok)}
 #status{color:#f7e6bf;font-size:13px}
+/* fonte Ninja Story */
+#font-card{margin-top:14px}
+#font-card h2{margin:0 0 4px;font-size:17px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,.6fr);gap:14px;align-items:start}
+@media(max-width:860px){.fgrid{grid-template-columns:1fr}}
+.checker{width:100%;border-radius:8px;border:2px solid var(--line);background:repeating-conic-gradient(#e9d6ac 0 25%,#f6e9c8 0 50%) 0 0/24px 24px}
+.dark{background:#2a1838}
+.glist{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.glist button{min-width:34px;min-height:32px;border-radius:6px;border:2px solid var(--line);background:#e2c48e;color:var(--wood2);font-weight:800;cursor:pointer}
+.glist button[aria-pressed=true]{background:var(--red);color:#fff}
+.fopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0;font-size:12px}
+.fopts label{display:flex;flex-direction:column;gap:3px;font-weight:800;color:var(--wood2)}
+.fopts label.ck{flex-direction:row;align-items:center;gap:6px}
+#f-text{width:100%;min-height:38px;padding:6px 10px;border-radius:8px;border:2px solid #a87a44;background:#fffaf0;color:var(--ink)}
+#f-meta{min-height:150px}
 </style>
 </head>
 <body>
@@ -104,6 +119,39 @@ textarea{width:100%;min-height:120px;margin:8px 0;padding:8px;border-radius:8px;
       <p id="msg" role="status"></p>
     </section>
   </div>
+
+  <section class="card" id="font-card" aria-label="Fonte Ninja Story">
+    <h2>Fonte Ninja Story — inspeção dos glifos</h2>
+    <p class="note" id="f-status">Atlas: ./assets/fonts/ninja_story_atlas.png + .json (gerado por tools/ninja-story-font/slice_glyphs.py).
+      Caixas = recorte; linha vermelha = linha de base; azul = xOffset (caneta); verde = avanço.</p>
+    <div class="fgrid">
+      <div>
+        <label class="note" for="f-text">Texto de teste</label>
+        <input id="f-text" type="text" value="Ninja Strike · Seus Ninjas · Vitória! 0123456789">
+        <div class="fopts">
+          <label>Tamanho <input type="range" id="f-size" min="16" max="140" value="64"></label>
+          <label>Tracking (em) <input type="range" id="f-track" min="-0.15" max="0.3" step="0.01" value="0"></label>
+          <label>Contorno extra (px) <input type="range" id="f-out" min="0" max="8" step="0.5" value="0"></label>
+          <label>Alinhamento <select id="f-align"><option>left</option><option selected>center</option><option>right</option></select></label>
+          <label>Fundo <select id="f-bg"><option value="checker">Xadrez</option><option value="dark">Escuro</option></select></label>
+          <label class="ck"><input type="checkbox" id="f-kern" checked> Kerning</label>
+          <label class="ck"><input type="checkbox" id="f-shadow"> Sombra</label>
+          <label class="ck"><input type="checkbox" id="f-boxes"> Caixas no texto</label>
+          <label class="ck"><input type="checkbox" id="f-fail"> Simular falha do PNG</label>
+        </div>
+        <canvas id="f-prev" class="checker" width="1200" height="300"></canvas>
+        <div class="fopts">
+          <label>Ver <select id="f-sheet"><option value="atlas">Atlas gerado</option></select></label>
+        </div>
+        <canvas id="f-atlas" class="checker" width="1200" height="400"></canvas>
+      </div>
+      <div>
+        <div class="glist" id="f-glyphs" role="group" aria-label="Glifos"></div>
+        <canvas id="f-one" class="checker" width="520" height="420"></canvas>
+        <textarea id="f-meta" readonly aria-label="Métricas do glifo"></textarea>
+      </div>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -348,6 +396,93 @@ async function startTool() {
   requestAnimationFrame(loop);
 
   refreshPickers(); sync();
+  startFontInspector(NS);
+}
+
+/* ------------------------------------------------------------------
+   Fonte Ninja Story: atlas, glifo a glifo (métricas) e texto de teste
+   com as mesmas opções do NinjaStoryFontRenderer do jogo.
+   ------------------------------------------------------------------ */
+async function startFontInspector(NS) {
+  const $ = id => document.getElementById(id), fst = $('f-status');
+  if (!NS.NSFont) { fst.textContent = 'Este index.html não tem o NinjaStoryFontRenderer.'; return; }
+  const F = NS.NSFont;
+  if (!(await F.load())) { fst.textContent = 'Não foi possível carregar ninja_story_atlas.png/.json — o jogo usa a fonte do sistema.'; }
+  const M = F.meta;
+  let sel = M ? Object.keys(M.glyphs)[0] : null;
+  const sheets = {};
+  if (M) {
+    const names = [...new Set(Object.values(M.glyphs).map(g => g.sheet))];
+    for (const n of names) {
+      const o = document.createElement('option'); o.value = n; o.textContent = 'Folha original: ' + n; $('f-sheet').appendChild(o);
+      const i = new Image(); i.onload = () => { sheets[n] = i; drawAtlas(); }; i.src = './assets/fonts/' + n;
+    }
+    const order = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁÉÍÓÚÂÊÔÃÕÇ0123456789!?:-+/&#@*.';
+    for (const ch of [...order].filter(c => M.glyphs[c])) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = ch; b.setAttribute('aria-pressed', ch === sel);
+      b.onclick = () => { sel = ch; document.querySelectorAll('#f-glyphs button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawOne(); };
+      $('f-glyphs').appendChild(b);
+    }
+  }
+  const opts = () => ({
+    size: +$('f-size').value, tracking: +$('f-track').value, kerning: $('f-kern').checked, align: $('f-align').value,
+    outline: +$('f-out').value ? { color: '#1c1208', width: +$('f-out').value } : null,
+    shadow: $('f-shadow').checked ? { color: 'rgba(0,0,0,.55)', blur: 6, y: 4 } : null
+  });
+  function bgClass() { for (const id of ['f-prev', 'f-atlas', 'f-one']) $(id).className = $('f-bg').value; }
+  function drawPrev() {
+    const c = $('f-prev'), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+    const o = opts(), x = o.align === 'center' ? c.width / 2 : o.align === 'right' ? c.width - 20 : 20, y = c.height * 0.62;
+    g.strokeStyle = 'rgba(200,49,42,.6)'; g.setLineDash([8, 6]); g.beginPath(); g.moveTo(0, y); g.lineTo(c.width, y); g.moveTo(x, 0); g.lineTo(x, c.height); g.stroke(); g.setLineDash([]);
+    const text = $('f-text').value;
+    if ($('f-fail').checked || !F.ready) F.drawFallback(g, text, x, y, { ...o, maxWidth: c.width - 40 });
+    else {
+      F.draw(g, text, x, y, { ...o, maxWidth: c.width - 40 });
+      if ($('f-boxes').checked) {
+        const L = F.layout(text, o), inkW = L.maxX - L.minX, sc = inkW > c.width - 40 ? (c.width - 40) / inkW : 1;
+        const ox = x - (o.align === 'center' ? (L.minX + L.maxX) / 2 : o.align === 'right' ? L.maxX : L.minX) * sc;
+        g.strokeStyle = 'rgba(31,111,209,.8)'; g.lineWidth = 1;
+        for (const r of L.runs) g.strokeRect(ox + r.x * sc, y + r.y * sc, (r.w || 0) * sc, (r.h || L.size) * sc);
+      }
+    }
+  }
+  function drawAtlas() {
+    const c = $('f-atlas'), g = c.getContext('2d'), v = $('f-sheet').value;
+    const img = v === 'atlas' ? F.img : sheets[v]; g.clearRect(0, 0, c.width, c.height); if (!img || !M) return;
+    const k = Math.min(c.width / img.width, 1); c.height = Math.round(img.height * k); bgClass();
+    g.drawImage(img, 0, 0, img.width * k, img.height * k);
+    g.lineWidth = 1;
+    for (const [ch, gl] of Object.entries(M.glyphs)) {
+      if (v === 'atlas') {
+        g.strokeStyle = ch === sel ? '#c8312a' : 'rgba(31,111,209,.55)'; g.strokeRect(gl.x * k, gl.y * k, gl.width * k, gl.height * k);
+        g.strokeStyle = 'rgba(200,49,42,.8)'; g.beginPath(); g.moveTo(gl.x * k, (gl.y + gl.baseline) * k); g.lineTo((gl.x + gl.width) * k, (gl.y + gl.baseline) * k); g.stroke();
+      } else if (gl.sheet === v) {
+        g.strokeStyle = ch === sel ? '#c8312a' : 'rgba(31,111,209,.7)'; g.lineWidth = ch === sel ? 3 : 1.5; g.strokeRect(gl.src.x * k, gl.src.y * k, gl.src.w * k, gl.src.h * k);
+        g.fillStyle = '#c8312a'; g.font = '700 14px system-ui'; g.fillText(ch, gl.src.x * k + 3, gl.src.y * k + 14);
+      }
+    }
+  }
+  function drawOne() {
+    const c = $('f-one'), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); if (!M || !sel) return;
+    const gl = M.glyphs[sel], k = Math.min(300 / M.capHeight, 300 / gl.height), bx = 120, by = c.height - 90;
+    const ix = bx + gl.xOffset * k, iy = by + gl.offsetY * k;
+    g.drawImage(F.img, gl.x, gl.y, gl.width, gl.height, ix, iy, gl.width * k, gl.height * k);
+    g.lineWidth = 1.5;
+    g.strokeStyle = 'rgba(31,111,209,.5)'; g.strokeRect(ix, iy, gl.width * k, gl.height * k);
+    g.strokeStyle = '#c8312a'; g.beginPath(); g.moveTo(0, by); g.lineTo(c.width, by); g.stroke();                       // linha de base
+    g.strokeStyle = 'rgba(200,49,42,.4)'; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(0, by - M.capHeight * k); g.lineTo(c.width, by - M.capHeight * k); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = '#1f6fd1'; g.beginPath(); g.moveTo(bx, 10); g.lineTo(bx, c.height - 10); g.stroke();                // caneta
+    g.strokeStyle = '#2f7a2a'; g.beginPath(); g.moveTo(bx + gl.advance * k, 10); g.lineTo(bx + gl.advance * k, c.height - 10); g.stroke(); // avanço
+    const kern = Object.entries(M.kerning).filter(([p]) => p.includes(sel)).map(([p, v]) => `${p}:${v}`).join('  ');
+    const fb = Object.entries(M.fallback).filter(([, v]) => v === sel).map(([k2]) => k2).join(' ');
+    $('f-meta').value = `"${sel}" ${JSON.stringify({ x: gl.x, y: gl.y, width: gl.width, height: gl.height, advance: gl.advance, baseline: gl.baseline, offsetY: gl.offsetY, xOffset: gl.xOffset })}\n` +
+      `folha: ${gl.sheet}  recorte: ${JSON.stringify(gl.src)}\n` + `usado também por: ${fb || '—'}\n` + `kerning: ${kern || '—'}\n\n` +
+      `capHeight ${M.capHeight}px · espaço ${M.spaceAdvance} · ascent ${M.ascent} · descent ${M.descent} · itálico ${M.italicAngle}°`;
+    drawAtlas();
+  }
+  const all = () => { bgClass(); drawPrev(); drawAtlas(); drawOne(); };
+  for (const id of ['f-text', 'f-size', 'f-track', 'f-out', 'f-align', 'f-kern', 'f-shadow', 'f-boxes', 'f-fail', 'f-bg', 'f-sheet']) $(id).addEventListener('input', all);
+  all();
 }
 }
 </script>

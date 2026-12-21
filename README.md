@@ -55,8 +55,18 @@ Encaixe: `EyeCatalog.BODY` (`eyeX`, `eyeY`, `eyeWidth`, `eyeOffsetX`, `eyeOffset
 
 Sem essas imagens, o tutorial usa um Campo de Treinamento procedural no mesmo estilo. As missões usam terreno procedural ao entardecer.
 
+## Fonte Ninja Story (glifos desenhados)
+Os títulos e avisos grandes usam a **Ninja Story**, letras douradas de pincel com contorno escuro, desenhadas em 4 folhas em `assets/fonts/`:
+`ninja_story_a_m.png` (A–M), `ninja_story_n_z_0_4.png` (N–Z, 0–4), `ninja_story_5_9_punct.png` (5–9, `! ? : - + / & # @ * .`) e `ninja_story_accents_pt.png` (Á É Í Ó Ú Â Ê Ô Ã Õ Ç).
+
+- **Recorte:** `python3 tools/ninja-story-font/slice_glyphs.py` (Pillow + numpy + scipy) tira o fundo branco sem halo, acha cada glifo (acentos e pingos unidos à letra), normaliza tamanho, linha de base e tom do dourado entre as folhas, e gera `assets/fonts/ninja_story_atlas.png` + `ninja_story_atlas.json` (`x, y, width, height, advance, baseline, offsetY, xOffset` por caractere, kerning básico e fallback de minúsculas → maiúsculas). Rode de novo sempre que trocar uma folha.
+- **Desenho:** `NinjaStoryFontRenderer` (instância `NSFont`) no `index.html`: tracking, kerning, escala, alinhamento pela tinta (left/center/right), contorno e sombra extras, tinta (ex.: DERROTA em lilás) e `maxWidth`. Caractere sem glifo (`°`, `%`…) sai na fonte do sistema no mesmo tamanho; se o atlas não carregar, tudo volta para as fontes normais sem aviso na tela.
+- **Onde aparece:** logotipo do login, títulos no tronco (Seus Ninjas, Novo Ninja, Mapa da História), "Vento" e números do HUD, faixa "SUA VEZ!" / "VEZ DE …", VITÓRIA! / DERROTA / EMPATE / TREINO CONCLUÍDO! e recompensas. Regra: texto de título do canvas com 20 px ou mais (`HUD.txt(..., { title: true })`); textos menores continuam nas fontes de sistema para legibilidade.
+- **Inspeção:** a ferramenta interna de calibração tem um painel da fonte (atlas, folhas originais com os recortes, métricas por glifo e texto de teste com todas as opções).
+- **Fonte vetorial (.ttf/.woff2), opcional:** `tools/ninja-story-font/vectorize.sh` (potrace + FontForge + fontTools). Passo a passo, inclusive pelo Inkscape, em `tools/ninja-story-font/VETORIZACAO.md`.
+
 ## Arquitetura (módulos dentro do arquivo)
-`Config` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `MissionManager` · `TutorialController` · `Dummy` (espantalho) · `Game` · `AuthManager` · `CharacterRoster` · `AccountUI`.
+`Config` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `TutorialController` · `Dummy` (espantalho) · `Game` · `AuthManager` · `CharacterRoster` · `AccountUI`.
 
 Personagem salvo: `{ id, name, body, hairId, eyeId, mouthId, tutorialCompleted, xp, gold, missions, unlocks }`.
 
