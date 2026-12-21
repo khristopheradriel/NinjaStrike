@@ -38,7 +38,7 @@ header p{margin:0;font-size:13px;color:#cdb9d8}
   repeating-conic-gradient(#e9d6ac 0 25%,#f6e9c8 0 50%) 0 0/24px 24px}
 .opts{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:13px}
 .opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
-.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .pick label,.sl label{display:block;margin:0 0 3px;font-size:12px;font-weight:800;color:var(--wood2)}
 select,.num{width:100%;min-height:36px;padding:4px 8px;border-radius:8px;border:2px solid #a87a44;background:#fffaf0;color:var(--ink)}
 .layers{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -81,7 +81,7 @@ textarea{width:100%;min-height:120px;margin:8px 0;padding:8px;border-radius:8px;
         <div class="view"><b id="v-body-t">Corpo inteiro</b><canvas id="v-body" width="560" height="560"></canvas></div>
       </div>
       <div class="opts">
-        <label><input type="checkbox" id="o-guides" checked> Guias (âncora do cabelo e centro dos olhos)</label>
+        <label><input type="checkbox" id="o-guides" checked> Guias (âncora do cabelo, centro dos olhos e da boca)</label>
         <label><input type="checkbox" id="o-walk"> Caminhada animada</label>
       </div>
     </section>
@@ -90,6 +90,7 @@ textarea{width:100%;min-height:120px;margin:8px 0;padding:8px;border-radius:8px;
         <div><label for="p-body">Corpo</label><select id="p-body"><option value="male">Masculino</option><option value="female">Feminino</option></select></div>
         <div><label for="p-hair">Cabelo</label><select id="p-hair"></select></div>
         <div><label for="p-eyes">Olhos</label><select id="p-eyes"></select></div>
+        <div><label for="p-mouth">Boca</label><select id="p-mouth"></select></div>
       </div>
       <div class="layers" role="radiogroup" aria-label="Camada a calibrar" id="layers"></div>
       <p class="note" id="scope"></p>
@@ -166,8 +167,8 @@ async function startTool() {
   let NS;
   try { NS = await loadGameParts(); }
   catch (e) { status.textContent = 'Não foi possível carregar o index.html (' + e.message + '). Sirva a pasta por http(s).'; return; }
-  const { Config, PartCatalog, HairCatalog, EyeCatalog, AssetManager } = NS;
-  HairCatalog.load(); EyeCatalog.load();
+  const { Config, PartCatalog, HairCatalog, EyeCatalog, MouthCatalog, AssetManager } = NS;
+  HairCatalog.load(); EyeCatalog.load(); if (MouthCatalog) MouthCatalog.load();
   const A = new AssetManager();
   status.textContent = 'Carregando imagens…';
   await A.loadCharacterArt((n, t) => { status.textContent = `Carregando imagens (${n}/${t})…`; });
@@ -175,8 +176,8 @@ async function startTool() {
   const C = A.composer;
 
   const $ = id => document.getElementById(id);
-  const st = { body: 'male', hairId: '01', eyeId: '01', layer: 'eyes' };
-  const look = () => ({ body: st.body, hairId: st.hairId, eyeId: st.eyeId });
+  const st = { body: 'male', hairId: '01', eyeId: '01', mouthId: '01', layer: 'eyes' };
+  const look = () => ({ body: st.body, hairId: st.hairId, eyeId: st.eyeId, mouthId: st.mouthId });
   const r3 = v => Math.round(v * 1000) / 1000;
 
   /* --------------------------------------------------------------
@@ -194,6 +195,15 @@ async function startTool() {
       set: (b, v) => EyeCatalog.set(b, v),
       reset: b => EyeCatalog.reset(b),
       export: b => EyeCatalog.exportText(b)
+    },
+    mouth: {
+      label: 'Boca (corpo)',
+      scope: (b, g) => `Todas as bocas do corpo ${g}: mouthOffsetX, mouthOffsetY, mouthScale (px da base_${b}.png por px da sheet). Salvo em ns.mouthCalib.`,
+      params: [['mouthOffsetX', -300, 300, 1], ['mouthOffsetY', -300, 300, 1], ['mouthScale', 0.2, 2, 0.01]],
+      get: b => MouthCatalog.globals(b),
+      set: (b, v) => MouthCatalog.set(b, v),
+      reset: b => MouthCatalog.reset(b),
+      export: b => MouthCatalog.exportText(b)
     },
     hairBody: {
       label: 'Cabelos (corpo)',
@@ -235,11 +245,13 @@ async function startTool() {
   const refreshPickers = () => {
     fillSelect($('p-hair'), HairCatalog.ids().map(id => [id, HairCatalog.label(id) + (id === 'none' ? '' : starter('hair', id))]));
     fillSelect($('p-eyes'), ['none', ...PartCatalog.ids()].map(id => [id, EyeCatalog.label(id) + (id === 'none' ? '' : starter('eyes', id))]));
-    $('p-hair').value = st.hairId; $('p-eyes').value = st.eyeId;
+    fillSelect($('p-mouth'), ['none', ...PartCatalog.ids()].map(id => [id, MouthCatalog.label(id) + (id === 'none' ? '' : starter('mouth', id))]));
+    $('p-hair').value = st.hairId; $('p-eyes').value = st.eyeId; $('p-mouth').value = st.mouthId;
   };
   $('p-body').onchange = e => { st.body = e.target.value; refreshPickers(); sync(); };
   $('p-hair').onchange = e => { st.hairId = e.target.value; sync(); };
   $('p-eyes').onchange = e => { st.eyeId = e.target.value; sync(); };
+  $('p-mouth').onchange = e => { st.mouthId = e.target.value; sync(); };
 
   const layersBox = $('layers');
   for (const [k, L] of Object.entries(LAYERS)) {
@@ -283,8 +295,8 @@ async function startTool() {
   };
   $('b-reset').onclick = () => { LAYERS[st.layer].reset(st.body); sync(); msg('Valores do código restaurados para esta camada.'); };
   $('b-wipe').onclick = () => {
-    if (!confirm('Apagar todos os ajustes de olhos/cabelos salvos neste navegador?')) return;
-    for (const b of ['male', 'female']) { EyeCatalog.reset(b); HairCatalog.reset(b, null); }
+    if (!confirm('Apagar todos os ajustes de olhos/boca/cabelos salvos neste navegador?')) return;
+    for (const b of ['male', 'female']) { EyeCatalog.reset(b); MouthCatalog.reset(b); HairCatalog.reset(b, null); }
     HairCatalog.over = {}; HairCatalog.save(); LAYERS.walk.reset('male'); LAYERS.walk.reset('female');
     sync(); msg('Todos os ajustes salvos foram apagados.');
   };
@@ -307,6 +319,10 @@ async function startTool() {
         const H = HairCatalog.globals(L.body), E = EyeCatalog.globals(L.body), F = L.hairId !== 'none' ? HairCatalog.fine(L.body, L.hairId) : [0, 0, 1];
         cross(hg, (H.headX + H.hairOffsetX + F[0] - x0) * R, (H.headY + H.hairOffsetY + F[1] - y0) * R, '#c8312a');
         cross(hg, (E.eyeX + E.eyeOffsetX - x0) * R, (E.eyeY + E.eyeOffsetY - y0) * R, '#1f6fd1');
+        const M2 = MouthCatalog.globals(L.body);
+        cross(hg, (M2.mouthX + M2.mouthOffsetX - x0) * R, (M2.mouthY + M2.mouthOffsetY - y0) * R, '#2f7a2a');
+        const m = MouthCatalog.place(L.body, L.mouthId, A);
+        if (m) { hg.strokeStyle = 'rgba(47,122,42,.7)'; hg.setLineDash([6, 4]); hg.strokeRect((m.x - x0) * R, (m.y - y0) * R, m.w * R, m.h * R); hg.setLineDash([]); }
         const e = EyeCatalog.place(L.body, L.eyeId, A);
         if (e) { hg.strokeStyle = 'rgba(31,111,209,.7)'; hg.setLineDash([6, 4]); hg.strokeRect((e.x - x0) * R, (e.y - y0) * R, e.w * R, e.h * R); hg.setLineDash([]); }
       }

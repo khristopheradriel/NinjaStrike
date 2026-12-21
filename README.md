@@ -1,17 +1,17 @@
 # NinjaStrike
 
-Jogo 2D de artilharia por turnos em estilo anime/chibi (inspirado em DDTank), **100% single-player com modo história**, em um único arquivo `index.html` — HTML5 Canvas + JavaScript puro, sem dependências obrigatórias. As fontes do Google Fonts (**Shojumaru** para títulos e botões, **Nunito** para textos) são opcionais e têm fallback.
+Jogo 2D de artilharia por turnos em estilo anime/chibi (inspirado em DDTank), **100% single-player com modo história**, em um único arquivo `index.html` — HTML5 Canvas + JavaScript puro, sem dependências obrigatórias. As fontes ficam em `assets/fonts/` (**Shojumaru** títulos, **Bangers** madeira, **Fredoka** botões/rótulos, **Nunito** textos) e podem ser trocadas só substituindo o arquivo — ver `assets/fonts/README.md`.
 
 Abra `index.html` por um servidor local (ex.: `python3 -m http.server`) com a pasta `assets/` ao lado dele. Por `file://` o jogo também abre, mas o navegador bloqueia a leitura de pixels das imagens: a plataforma PNG do tutorial cai na versão procedural e os olhos usam a célula inteira da sheet.
 
 ## Fluxo
 1. **Entrar / Criar Conta** — e-mail + senha (mín. 6). Contas no `localStorage`, senha guardada só como hash SHA-256 com sal.
 2. **Seus Ninjas** — até **3 personagens por conta**, com miniatura, nível, ouro e status do tutorial.
-3. **Novo Ninja** — escolha só o **gênero** (Masculino / Feminino). Cabelo e olhos são **sorteados**:
+3. **Novo Ninja** — escolha só o **gênero** (Masculino / Feminino). Cabelo, olhos e boca são **sorteados** (e não aparecem na tela):
    - cabelo — feminino `11` ou `25` · masculino `17` ou `25`
-   - olhos — `01` ou `02` (1ª linha da sheet do gênero)
+   - olhos — `01` ou `02` · boca — `01` ou `02`
 
-   Depois digite o **nickname** (3–14 caracteres) e confirme: o personagem novo vai **direto para o tutorial**.
+   Depois digite o **nickname** (3–14 caracteres) e clique em **Concluir Personagem**: ele é salvo e você volta para **Seus Ninjas**, onde o botão **Treinar** abre o tutorial.
 4. **Tutorial — Campo de Treinamento** — 4 passos guiados num pergaminho no topo: caminhar até a bandeira, ajustar o ângulo (40°–55°), carregar e disparar para destruir um espantalho, usar uma habilidade (`X` ou `C`). Ao concluir: `tutorialCompleted: true`, +50 XP, +100 ouro e o Mapa da História é liberado.
 5. **Mapa da História** — Campo de Treinamento (repetível), **Missão 1 — Trilha das Folhas** (duelo contra o ninja Kage, controlado pela IA) e Missões 2–5 marcadas como *Em breve*. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP; cada nível dá +50 de HP máximo.
 
@@ -39,24 +39,27 @@ O `CharacterComposer` desenha em camadas: **1)** corpo base (`base_*.png`) ou qu
 | `assets/hairs_{male,female}_01_15.png` / `_16_30.png` | cabelos 01–30 (grade 5 × 3) |
 | `assets/hair_female_{04,07,08,11,14}.png` | cabelos femininos longos em arquivo próprio |
 | `assets/eyes_{male,female}_01_15.png` / `_16_30.png` | olhos 01–30 (grade 5 × 3) |
+| `assets/mouths_{male,female}_01_15.jpeg` / `_16_30.jpeg` | bocas 01–30 (grade 5 × 3; fundo branco vira transparente ao carregar — PNG transparente também serve) |
 | `assets/walk_{male,female}.png` | caminhada, 4 quadros |
 
-O `PartCatalog` cataloga os 30 cabelos e 30 olhos de cada gênero. Só os iniciais vêm com `unlocked: true`; todos os outros ficam `unlocked: false`, ocultos, prontos para drops futuros (`PartCatalog.unlock()` é o gancho — o sistema de drops ainda não existe).
+O `PartCatalog` cataloga os 30 cabelos, 30 olhos e 30 bocas de cada gênero. Camadas do personagem: base limpa → olhos → boca → cabelo. Só os iniciais vêm com `unlocked: true`; todos os outros ficam `unlocked: false`, ocultos, prontos para drops futuros (`PartCatalog.unlock()` é o gancho — o sistema de drops ainda não existe).
 
-Encaixe: `EyeCatalog.BODY` (`eyeX`, `eyeY`, `eyeWidth`, `eyeOffsetX`, `eyeOffsetY`, `eyeScale`) e `HairCatalog.BODY` (`hairOffsetX`, `hairOffsetY`, `hairScale`) por gênero. Cada célula de olhos é recortada ao conteúdo visível antes de ser centralizada. A calibração fica numa ferramenta interna, fora da interface do jogo: ela ajusta esses valores ao vivo (salvos só no navegador de quem testa) e **Copiar valores** gera o trecho para fixar no código.
+Encaixe: `EyeCatalog.BODY` (`eyeX`, `eyeY`, `eyeWidth`, `eyeOffsetX`, `eyeOffsetY`, `eyeScale`) `MouthCatalog.BODY` (`mouthX`, `mouthY`, `mouthOffsetX`, `mouthOffsetY`, `mouthScale`) e `HairCatalog.BODY` (`hairOffsetX`, `hairOffsetY`, `hairScale`) por gênero. Cada célula de olhos é recortada ao conteúdo visível antes de ser centralizada. A calibração fica numa ferramenta interna, fora da interface do jogo: ela ajusta esses valores ao vivo (salvos só no navegador de quem testa) e **Copiar valores** gera o trecho para fixar no código.
 
 **Caminhada:** ~11 FPS sincronizados com o `deltaTime` e com a velocidade do passo; aceleração e desaceleração leves (`Config.WALK_ACCEL`, `WALK_DECEL`, `WALK_GLIDE`); olhos e cabelo acompanham o sobe-e-desce de cada quadro; micro-inclinação para frente (`WALK_LEAN`), bob senoidal discreto (`WALK_BOB`) e poeira nos pés.
 
 ## Cenários em camadas
 `Config.STAGES.training`:
-- **fundo fixo** `assets/bg_campo_treinamento.jpg` (não destrutível, parallax leve)
+- **fundo fixo** `assets/bg_campo_treinamento.jpeg` (não destrutível, parallax leve)
 - **plataforma destrutível** `assets/terrain_campo_treinamento.png` — o alfa vira a máscara de colisão; as crateras abrem buracos com borda queimada.
 
 Sem essas imagens, o tutorial usa um Campo de Treinamento procedural no mesmo estilo. As missões usam terreno procedural ao entardecer.
 
 ## Arquitetura (módulos dentro do arquivo)
-`Config` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `MissionManager` · `TutorialController` · `Dummy` (espantalho) · `Game` · `AuthManager` · `CharacterRoster` · `AccountUI`.
+`Config` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `MissionManager` · `TutorialController` · `Dummy` (espantalho) · `Game` · `AuthManager` · `CharacterRoster` · `AccountUI`.
 
-Personagem salvo: `{ id, name, body, hairId, eyeId, tutorialCompleted, xp, gold, missions, unlocks }`.
+Personagem salvo: `{ id, name, body, hairId, eyeId, mouthId, tutorialCompleted, xp, gold, missions, unlocks }`.
+
+**Telas sem rolagem:** toda tela do menu é montada com `AccountUI.mount()`, que encaixa o pergaminho em 96vw × 94dvh (tamanhos com `clamp()` e, se ainda faltar espaço, `fit()` reduz o painel inteiro). Títulos esculpidos na madeira usam `AccountUI.carved()`; um PNG em `Config.TITLE_IMG` (ex.: `assets/title_seus_ninjas.png`) substitui o texto quando existir.
 
 As imagens `assets/site_e_fonte.jpg`, `assets/hud.jpg` e `assets/graficos.jpg` são só referências visuais (não são carregadas pelo jogo).
