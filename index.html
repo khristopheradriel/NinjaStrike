@@ -100,6 +100,12 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:
   text-shadow:0 -1.5px 1px rgba(12,4,0,.85),0 1.5px 0 rgba(255,216,160,.5),0 2.5px 1px rgba(255,190,120,.22),0 0 12px rgba(255,186,110,.28)}
 .carved.img{width:calc(var(--u) * 1100);height:calc(var(--u) * 150);background:var(--img) center/contain no-repeat;text-shadow:none}
 .carved.img span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* títulos em Ninja Story (NSFont.decorate): o texto vira <img> dos glifos desenhados;
+   o texto original fica escondido só para leitores de tela */
+.ns-font .ns-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ns-font-img{display:block;width:auto;margin:0 auto;pointer-events:none;-webkit-user-drag:none}
+.carved.ns-font{text-shadow:none;filter:drop-shadow(0 2px 0 rgba(20,8,0,.6)) drop-shadow(0 0 10px rgba(255,186,110,.25))}
+.logo.ns-font{background:none;-webkit-text-stroke:0;color:inherit;filter:drop-shadow(0 3px 0 rgba(42,23,10,.75)) drop-shadow(0 0 16px rgba(255,170,74,.45))}
 .no-menu-scroll .carved{top:0;padding:6px 26px 8px;border-radius:8px;background:linear-gradient(180deg,#b07a44,#7a4a24 60%,#5e3618);
   border:2px solid var(--line);font-size:24px}
 
@@ -2273,6 +2279,13 @@ class AIController {
 class HUD {
   constructor(g) { this.g = g; }
   txt(c, s, x, y, size, color, o = {}) {
+    /* títulos/avisos/placares grandes → fonte Ninja Story (glifos desenhados); textos
+       pequenos ficam na fonte de sistema, mais legível. o.ns:false força a fonte comum. */
+    if (o.title && size >= 20 && o.ns !== false && NSFont.ready) {
+      NSFont.draw(c, s, x, y, { size: size * (o.nsScale || 1.08), align: o.align, baseline: o.base, maxWidth: o.maxWidth, tint: o.tint,
+        outline: { color: o.stroke || '#2a170a', width: o.sw ? o.sw * 0.45 : 1.2 }, shadow: { color: 'rgba(20,8,0,.45)', blur: 2, y: 2 } });
+      return;
+    }
     c.font = `${o.weight || 800} ${size}px ${o.title ? Config.TITLE_FONT : Config.FONT}`; c.textAlign = o.align || 'left'; c.textBaseline = o.base || 'alphabetic';
     if (o.sw) { c.lineJoin = 'round'; c.lineWidth = o.sw; c.strokeStyle = o.stroke || '#1c1424'; c.strokeText(s, x, y); }
     c.fillStyle = color; c.fillText(s, x, y);
@@ -2393,10 +2406,13 @@ class HUD {
       this.txt(c, `${Math.ceil(foe.hp)} / ${foe.maxHp}`, fx + 44 + (fw - 44) / 2, wy + 33, 9, '#fff', { align: 'center', sw: 2.5 });
     }
     // "Vento" em letra dourada
-    c.save(); c.font = `400 30px ${Config.TITLE_FONT}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round';
-    c.lineWidth = 6; c.strokeStyle = '#2a170a'; c.strokeText('Vento', cx, wy + 32);
-    const gg = c.createLinearGradient(0, wy + 6, 0, wy + 32); gg.addColorStop(0, '#fff6cf'); gg.addColorStop(0.5, '#f2c75c'); gg.addColorStop(1, '#a8701c');
-    c.fillStyle = gg; c.fillText('Vento', cx, wy + 32); c.restore();
+    if (NSFont.ready) NSFont.draw(c, 'Vento', cx, wy + 32, { size: 31, align: 'center', outline: { color: '#2a170a', width: 1.5 }, shadow: { color: 'rgba(0,0,0,.45)', blur: 3, y: 2 } });
+    else {
+      c.save(); c.font = `400 30px ${Config.TITLE_FONT}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round';
+      c.lineWidth = 6; c.strokeStyle = '#2a170a'; c.strokeText('Vento', cx, wy + 32);
+      const gg = c.createLinearGradient(0, wy + 6, 0, wy + 32); gg.addColorStop(0, '#fff6cf'); gg.addColorStop(0.5, '#f2c75c'); gg.addColorStop(1, '#a8701c');
+      c.fillStyle = gg; c.fillText('Vento', cx, wy + 32); c.restore();
+    }
     // seta (kunai) indicando a direção
     const ay = wy + 52, mag = Math.abs(wind) / 10, dir = wind >= 0 ? 1 : -1, L = 46 + mag * 70;
     c.save();
@@ -3264,7 +3280,7 @@ class Game {
     c.save(); c.translate(off, 0);
     this.hud.parchment(c, x, y - h / 2, w, h, 4, 0.97);
     this.hud.portrait(c, ch, x + 44, y, 24);
-    this.hud.txt(c, ch.isPlayer ? 'SUA VEZ!' : `VEZ DE ${ch.name.toUpperCase()}`, vw / 2 + 20, y + 6, 30, ch.isPlayer ? '#1f5f8a' : '#8a1a14', { align: 'center', title: true, weight: 400 });
+    this.hud.txt(c, ch.isPlayer ? 'SUA VEZ!' : `VEZ DE ${ch.name.toUpperCase()}`, vw / 2 + 20, y + 6, 30, ch.isPlayer ? '#1f5f8a' : '#8a1a14', { align: 'center', title: true, weight: 400, maxWidth: w - 110, tint: ch.isPlayer ? null : { color: '#c8312a', amount: 0.3 } });
     this.hud.txt(c, `Vento ${this.windText()} · Turno ${this.turnNo}`, vw / 2 + 20, y + 26, 13, '#6b4a2a', { align: 'center' });
     c.restore();
   }
@@ -3292,9 +3308,15 @@ class Game {
     this.hud.parchment(c, px, py, pw, ph, 4);
     const title = tut && won ? 'TREINO CONCLUÍDO!' : !w ? 'EMPATE' : won ? 'VITÓRIA!' : 'DERROTA';
     c.save(); const sc = 1 + 0.03 * Math.sin(this.time * 4); c.translate(vw / 2, py + 66); c.scale(sc, sc);
-    c.font = `400 ${tut ? 36 : 48}px ${Config.TITLE_FONT}`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 8; c.strokeStyle = '#2a170a'; c.strokeText(title, 0, 0);
-    const g = c.createLinearGradient(0, -40, 0, 0); if (!won) { g.addColorStop(0, '#e0d8ff'); g.addColorStop(1, '#8a7ab8'); } else { g.addColorStop(0, '#fffbe6'); g.addColorStop(0.5, '#ffd45a'); g.addColorStop(1, '#e8701c'); }
-    c.fillStyle = g; c.fillText(title, 0, 0); c.restore();
+    if (NSFont.ready) {   // VITÓRIA! / DERROTA / EMPATE / TREINO CONCLUÍDO! em Ninja Story
+      NSFont.draw(c, title, 0, 0, { size: tut ? 40 : 54, align: 'center', maxWidth: pw - 40, outline: { color: '#2a170a', width: 2.5 },
+        tint: won ? null : { color: '#8a7ab8', amount: 0.55 }, shadow: { color: 'rgba(20,8,0,.5)', blur: 4, y: 3 } });
+    } else {
+      c.font = `400 ${tut ? 36 : 48}px ${Config.TITLE_FONT}`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 8; c.strokeStyle = '#2a170a'; c.strokeText(title, 0, 0);
+      const g = c.createLinearGradient(0, -40, 0, 0); if (!won) { g.addColorStop(0, '#e0d8ff'); g.addColorStop(1, '#8a7ab8'); } else { g.addColorStop(0, '#fffbe6'); g.addColorStop(0.5, '#ffd45a'); g.addColorStop(1, '#e8701c'); }
+      c.fillStyle = g; c.fillText(title, 0, 0);
+    }
+    c.restore();
     const sub = tut && won ? 'O Mapa da História foi liberado. A Missão 1 te espera!' : won ? `${w.name} venceu o duelo!` : w ? `${w.name} venceu. Treine e tente de novo!` : 'Os dois caíram ao mesmo tempo!';
     this.hud.txt(c, sub, vw / 2, py + 98, 15, '#4a2a12', { align: 'center' });
     // recompensas
@@ -3513,9 +3535,11 @@ class AccountUI {
   carved(text, key) { return `<h1 class="carved" data-title="${key}"><span>${text}</span></h1>`; }
   applyTitles() {
     this.root.querySelectorAll('.carved[data-title]').forEach(h => {
-      const src = this.titleImg && this.titleImg[h.dataset.title]; if (!src) return;
-      h.classList.add('img'); h.style.setProperty('--img', `url("${src}")`);
+      const src = this.titleImg && this.titleImg[h.dataset.title];
+      if (src) { h.classList.add('img'); h.style.setProperty('--img', `url("${src}")`); return; }
+      NSFont.decorate(h, { tracking: 0.02, scale: 1.2 });   // sem PNG próprio → letras Ninja Story
     });
+    this.root.querySelectorAll('.logo').forEach(h => NSFont.decorate(h, { tracking: 0.01, scale: 1.3 }));
   }
   init() { this.show(this.auth.user ? 'roster' : 'auth'); }
   logout() {
@@ -3812,6 +3836,183 @@ class AccountUI {
     setTimeout(() => (p.querySelector('.node.next') || p.querySelector('.node:not([disabled])')).focus(), 0);
   }
 }
+/* ===================== Ninja Story — fonte de glifos desenhados (atlas PNG) =====================
+   Atlas gerado por tools/ninja-story-font/slice_glyphs.py a partir das 4 folhas
+   ./assets/fonts/ninja_story_*.png → ninja_story_atlas.png + ninja_story_atlas.json
+   (x, y, width, height, advance, baseline, offsetY, xOffset por caractere + kerning + fallback).
+
+   Canvas:  NSFont.draw(ctx, 'Vitória!', x, y, { size: 48, align: 'center' })
+     size       tamanho "de fonte" em px, como em ctx.font (altura da maiúscula = size × CAP_RATIO)
+     tracking   espaçamento extra entre letras, em em (ex.: .04; negativo aperta)
+     kerning    true (padrão) usa os pares do atlas (AV, TA, LT…)
+     align      left | center | right   (pela tinta visível — o itálico não "puxa" para o lado)
+     baseline   alphabetic | middle | top | bottom
+     outline    { color, width }  contorno extra (px) além do contorno escuro da arte
+     shadow     { color, blur, x, y }
+     tint       { color, amount }  tinge o dourado (ex.: derrota em lilás)
+     maxWidth   encolhe o texto para caber
+   DOM:     NSFont.decorate(elemento, opts) troca o texto do título por uma <img> do texto
+            (o texto original continua no HTML para leitores de tela).
+   Minúsculas usam as maiúsculas; acento sem glifo próprio cai na letra-base (à → A); caractere
+   sem glifo (°, %, …) sai na fonte do sistema (fallbackFont) no mesmo tamanho. Se o PNG/JSON
+   não carregar, tudo sai na fonte do sistema, sem aviso na tela (só no console).            */
+class NinjaStoryFontRenderer {
+  constructor(base = './assets/fonts/') {
+    this.base = base; this.meta = null; this.img = null; this.ready = false; this.failed = false;
+    this.CAP_RATIO = 0.72;          // altura da maiúscula ÷ tamanho da fonte (≈ fontes de título)
+    this.MAX_CACHE = 90;            // camadas prontas (texto+estilo) guardadas para o canvas
+    this.fallbackFont = Config.TITLE_FONT;
+    this.cache = new Map(); this.gcache = new Map(); this.urls = new Map();
+    this.mctx = document.createElement('canvas').getContext('2d');
+  }
+  load() {
+    if (this._p) return this._p;
+    this._p = (async () => {
+      try {
+        const r = await fetch(this.base + 'ninja_story_atlas.json');
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const meta = await r.json();
+        for (const [ch, g] of Object.entries(meta.glyphs)) g.ch = ch;
+        this.img = await new Promise((res, rej) => {
+          const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(meta.image)); i.src = this.base + meta.image;
+        });
+        this.meta = meta; this.ready = true;
+      } catch (e) {
+        this.failed = true;
+        console.warn('[Ninja Strike] fonte Ninja Story indisponível (' + e.message + ') — usando a fonte do sistema.');
+      }
+      return this.ready;
+    })();
+    return this._p;
+  }
+  /* glifo do caractere: próprio → tabela de fallback → maiúscula → letra sem acento → null */
+  glyph(ch) {
+    if (this.gcache.has(ch)) return this.gcache.get(ch);
+    const G = this.meta.glyphs, F = this.meta.fallback, up = ch.toUpperCase();
+    const g = G[ch] || G[F[ch]] || G[up] || G[F[up]] || G[up.normalize('NFD').replace(/[\u0300-\u036f]/g, '')] || null;
+    this.gcache.set(ch, g); return g;
+  }
+  /* true se todos os caracteres (fora espaços) têm glifo */
+  covers(text) { return this.ready && [...String(text)].every(ch => /\s/.test(ch) || this.glyph(ch)); }
+  layout(text, o = {}) {
+    const M = this.meta, size = o.size || 32, k = size * this.CAP_RATIO / M.capHeight;
+    const track = (o.tracking || 0) * size, kern = o.kerning !== false;
+    const runs = []; let pen = 0, prev = null, top = 0, bottom = 0, minX = Infinity, maxX = -Infinity;
+    for (const ch of String(text)) {
+      if (/\s/.test(ch)) { pen += M.spaceAdvance * k + track; prev = null; continue; }
+      const g = this.glyph(ch);
+      if (g) {
+        if (kern && prev) pen += (M.kerning[prev + g.ch] || 0) * k;
+        const x = pen + g.xOffset * k, y = g.offsetY * k, w = g.width * k, h = g.height * k;
+        runs.push({ g, x, y, w, h });
+        top = Math.min(top, y); bottom = Math.max(bottom, y + h); minX = Math.min(minX, x); maxX = Math.max(maxX, x + w);
+        pen += g.advance * k + track; prev = g.ch;
+      } else {   // sem glifo → fonte do sistema, no mesmo tamanho
+        const font = `400 ${size}px ${o.fallbackFont || this.fallbackFont}`;
+        this.mctx.font = font; const w = this.mctx.measureText(ch).width, x = pen + size * 0.04;
+        runs.push({ ch, font, x, y: -size * 0.8, w, h: size });   // y/h: só a caixa (o texto sai na linha de base)
+        top = Math.min(top, -size * 0.8); bottom = Math.max(bottom, size * 0.22); minX = Math.min(minX, x); maxX = Math.max(maxX, x + w);
+        pen += w + size * 0.08 + track; prev = null;
+      }
+    }
+    if (!runs.length) { minX = 0; maxX = pen; top = -size * this.CAP_RATIO; }
+    return { runs, size, k, pen, top, bottom, minX, maxX, cap: size * this.CAP_RATIO };
+  }
+  measure(text, o = {}) {
+    if (!this.ready) { this.mctx.font = `400 ${o.size || 32}px ${o.fallbackFont || this.fallbackFont}`; const w = this.mctx.measureText(String(text)).width; return { width: w, ascent: (o.size || 32) * 0.8, descent: (o.size || 32) * 0.2 }; }
+    const L = this.layout(text, o), ow = o.outline ? o.outline.width : 0;
+    return { width: L.maxX - L.minX + ow * 2, ascent: -L.top + ow, descent: L.bottom + ow };
+  }
+  /* camada pronta (texto já com contorno/tinta) em `res` px de tela por px CSS */
+  layer(text, o, res) {
+    const key = [text, o.size, o.tracking || 0, o.kerning !== false, o.outline ? o.outline.color + '/' + o.outline.width : '',
+      o.tint ? o.tint.color + '/' + o.tint.amount : '', o.fallbackFont || '', res].join('|');
+    const hit = this.cache.get(key);
+    if (hit) { this.cache.delete(key); this.cache.set(key, hit); return hit; }
+    const L = this.layout(text, o), ow = o.outline ? o.outline.width : 0, pad = Math.ceil(ow + 2);
+    const W = Math.max(1, Math.ceil((L.maxX - L.minX + pad * 2) * res)), H = Math.max(1, Math.ceil((L.bottom - L.top + pad * 2) * res));
+    const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+    let cv = mk(); const g = cv.getContext('2d');
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.setTransform(res, 0, 0, res, (pad - L.minX) * res, (pad - L.top) * res);
+    for (const r of L.runs) {
+      if (r.g) g.drawImage(this.img, r.g.x, r.g.y, r.g.width, r.g.height, r.x, r.y, r.w, r.h);
+      else {   // caractere da fonte do sistema com o mesmo "visual" (dourado + contorno escuro)
+        g.font = r.font; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.lineWidth = L.size * 0.12; g.strokeStyle = '#1c1208';
+        g.strokeText(r.ch, r.x, 0); g.fillStyle = '#f2c75c'; g.fillText(r.ch, r.x, 0);
+      }
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    if (o.tint) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = o.tint.amount ?? 0.5; g.fillStyle = o.tint.color; g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+    if (ow > 0) {   // contorno extra: silhueta carimbada em volta (16 direções) por baixo do texto
+      const sil = mk(), sg = sil.getContext('2d'); sg.drawImage(cv, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = o.outline.color || '#1c1208'; sg.fillRect(0, 0, W, H);
+      const out = mk(), og = out.getContext('2d'), rr = ow * res;
+      for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; og.drawImage(sil, Math.cos(a) * rr, Math.sin(a) * rr); }
+      og.drawImage(cv, 0, 0); cv = out;
+    }
+    const lay = { cv, L, ox: L.minX - pad, oy: L.top - pad, w: W / res, h: H / res };
+    this.cache.set(key, lay);
+    if (this.cache.size > this.MAX_CACHE) this.cache.delete(this.cache.keys().next().value);
+    return lay;
+  }
+  /* desenha no canvas; devolve false se caiu na fonte do sistema */
+  draw(ctx, text, x, y, o = {}) {
+    text = String(text);
+    if (!this.ready) { this.drawFallback(ctx, text, x, y, o); return false; }
+    const t = ctx.getTransform(), dpr = Math.hypot(t.a, t.b) || 1;
+    const res = Math.min(4, Math.max(1, Math.ceil(dpr * 4) / 4));
+    const lay = this.layer(text, o, res), L = lay.L;
+    const inkW = L.maxX - L.minX, sc = o.maxWidth && inkW > o.maxWidth ? o.maxWidth / inkW : 1;
+    const al = o.align || 'left', bl = o.baseline || 'alphabetic';
+    const ox = x - (al === 'center' ? (L.minX + L.maxX) / 2 : al === 'right' ? L.maxX : L.minX) * sc;
+    const oy = y - (bl === 'top' ? L.top : bl === 'bottom' ? L.bottom : bl === 'middle' ? -L.cap / 2 : 0) * sc;
+    ctx.save();
+    if (o.shadow) { ctx.shadowColor = o.shadow.color || 'rgba(0,0,0,.5)'; ctx.shadowBlur = o.shadow.blur || 0; ctx.shadowOffsetX = o.shadow.x || 0; ctx.shadowOffsetY = o.shadow.y ?? 2; }
+    if (o.alpha != null) ctx.globalAlpha *= o.alpha;
+    ctx.drawImage(lay.cv, ox + lay.ox * sc, oy + lay.oy * sc, lay.w * sc, lay.h * sc);
+    ctx.restore();
+    return true;
+  }
+  drawFallback(ctx, text, x, y, o = {}) {
+    const size = o.size || 32;
+    ctx.save();
+    ctx.font = `400 ${size}px ${o.fallbackFont || this.fallbackFont}`;
+    ctx.textAlign = o.align || 'left';
+    ctx.textBaseline = { middle: 'middle', top: 'top', bottom: 'bottom' }[o.baseline] || 'alphabetic';
+    if (o.maxWidth) { const w = ctx.measureText(text).width; if (w > o.maxWidth) { ctx.translate(x, y); ctx.scale(o.maxWidth / w, o.maxWidth / w); x = y = 0; } }
+    if (o.shadow) { ctx.shadowColor = o.shadow.color || 'rgba(0,0,0,.5)'; ctx.shadowBlur = o.shadow.blur || 0; ctx.shadowOffsetX = o.shadow.x || 0; ctx.shadowOffsetY = o.shadow.y ?? 2; }
+    ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.12 + (o.outline ? o.outline.width * 2 : 0); ctx.strokeStyle = o.outline ? o.outline.color : '#1c1208';
+    ctx.strokeText(text, x, y); ctx.shadowColor = 'transparent';
+    const gr = ctx.createLinearGradient(0, y - size * 0.8, 0, y); gr.addColorStop(0, '#fff3c4'); gr.addColorStop(0.55, '#f2c75c'); gr.addColorStop(1, '#b8862e');
+    ctx.fillStyle = o.fallbackColor || gr; ctx.fillText(text, x, y);
+    if (o.tint) { ctx.globalCompositeOperation = 'source-atop'; ctx.globalAlpha = o.tint.amount ?? 0.5; ctx.fillStyle = o.tint.color; ctx.fillText(text, x, y); }
+    ctx.restore();
+  }
+  /* <img> do texto para títulos do HTML: desenhado na resolução nativa do atlas e
+     dimensionado em em (acompanha o font-size/clamp/zoom do elemento) */
+  toImage(text, o = {}) {
+    const size = 100, res = this.meta.capHeight / (size * this.CAP_RATIO);
+    const key = [text, o.tracking || 0, o.outline ? o.outline.color + '/' + o.outline.width : '', o.tint ? o.tint.color + '/' + o.tint.amount : ''].join('|');
+    let u = this.urls.get(key);
+    if (!u) { const lay = this.layer(text, { ...o, size }, res); u = { src: lay.cv.toDataURL('image/png'), h: lay.h / size, w: lay.w / size }; this.urls.set(key, u); }
+    const img = new Image(); img.src = u.src; img.alt = ''; img.className = 'ns-font-img'; img.setAttribute('aria-hidden', 'true');
+    img.style.height = (u.h * (o.scale || 1)).toFixed(3) + 'em';   // largura fixa também: o fit() mede
+    img.style.width = (u.w * (o.scale || 1)).toFixed(3) + 'em';    // certo antes da imagem decodificar
+    return img;
+  }
+  /* troca o texto de um título do HTML pela versão em Ninja Story (uma vez por elemento) */
+  decorate(el, o = {}) {
+    if (!this.ready || !el || el.classList.contains('ns-font')) return false;
+    const text = el.textContent.trim(); if (!text) return false;
+    let span = el.querySelector(':scope > span');
+    if (!span) { span = document.createElement('span'); span.textContent = text; el.replaceChildren(span); }
+    span.classList.add('ns-sr');
+    el.appendChild(this.toImage(text, o)); el.classList.add('ns-font');
+    return true;
+  }
+}
+const NSFont = new NinjaStoryFontRenderer();
+
 /* ================================ boot ================================ */
 const canvas = document.getElementById('game');
 const loadEl = document.getElementById('load');
@@ -3835,11 +4036,15 @@ const boot = async () => {
   if (!eyesOk) devWarn('sprite sheets de olhos (eyes_*) não encontradas em ./assets — personagens sem olhos.');
   if (!mouthsOk) devWarn('sprite sheets de boca (mouths_*) não encontradas em ./assets — personagens sem boca.');
   if (A.missing.length) devWarn('imagens ausentes: ' + A.missing.join(', '));
+  // fonte Ninja Story (atlas de glifos): espera no máx. 2 s; se chegar depois, os títulos trocam sozinhos
+  const nsFontP = NSFont.load();
+  await Promise.race([nsFontP, new Promise(r => setTimeout(r, 2000))]);
   game.assets.loadStage('training');   // pré-carrega o Campo de Treinamento
   const auth = new AuthManager(), roster = new CharacterRoster();
   game.ui = new AccountUI(game, auth, roster);
   game.start();
   game.ui.init();
+  nsFontP.then(ok => { if (ok) { game.ui.applyTitles(); game.ui.fit(); } });
   loadEl.remove();
 };
 const fontReady = document.fonts && document.fonts.load
@@ -3847,7 +4052,7 @@ const fontReady = document.fonts && document.fonts.load
   : Promise.resolve();
 /* Ferramentas de teste carregadas à parte podem reaproveitar estas peças sem iniciar o jogo:
    elas definem window.NS_EMBED antes de executar este script. Jogo normal → boot. */
-if (typeof window.NS_EMBED === 'function') window.NS_EMBED({ Config, Store, SKINS, BUF, TAU, PartCatalog, HairCatalog, EyeCatalog, MouthCatalog, AssetManager, CharacterComposer, Character });
+if (typeof window.NS_EMBED === 'function') window.NS_EMBED({ Config, Store, SKINS, BUF, TAU, PartCatalog, HairCatalog, EyeCatalog, MouthCatalog, AssetManager, CharacterComposer, Character, NinjaStoryFontRenderer, NSFont });
 else fontReady.then(() => setTimeout(boot, 30), () => setTimeout(boot, 30));
 }
 </script>
