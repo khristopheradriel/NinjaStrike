@@ -13,7 +13,8 @@ Abra `index.html` por um servidor local (ex.: `python3 -m http.server`) com a pa
 
    Depois digite o **nickname** (3–14 caracteres) e clique em **Concluir Personagem**: ele é salvo e você volta para **Seus Ninjas**, onde o botão **Treinar** abre o tutorial.
 4. **Tutorial — Campo de Treinamento** — 4 passos guiados num pergaminho no topo: caminhar até a bandeira, ajustar o ângulo (40°–55°), carregar e disparar para destruir um espantalho, usar uma habilidade (`X` ou `C`). Ao concluir: `tutorialCompleted: true`, +50 XP, +100 ouro e o Mapa da História é liberado.
-5. **Mapa da História** — Campo de Treinamento (repetível), **Missão 1 — Trilha das Folhas** (duelo contra o ninja Kage, controlado pela IA) e Missões 2–5 marcadas como *Em breve*. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP; cada nível dá +50 de HP máximo.
+5. **Escolha sua Vila** — logo após o tutorial: Folha, Nuvem, Névoa, Pedra ou Areia (ver *Vilas*). Daí em diante, **Jogar** abre a vila escolhida.
+6. **Mapa da História** — Campo de Treinamento (repetível), **Missão 1 — Trilha das Folhas** (duelo contra o ninja Kage, controlado pela IA) e Missões 2–5 marcadas como *Em breve*. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP; cada nível dá +50 de HP máximo.
 
 Personagens criados em versões anteriores são convertidos ao abrir: ganham olhos `01` e não precisam refazer o tutorial.
 
@@ -55,6 +56,14 @@ Encaixe: `EyeCatalog.BODY` (`eyeX`, `eyeY`, `eyeWidth`, `eyeOffsetX`, `eyeOffset
 
 Sem essas imagens, o tutorial usa um Campo de Treinamento procedural no mesmo estilo. As missões usam terreno procedural ao entardecer.
 
+## Vilas (1 Jogador)
+Depois do tutorial (`tutorialCompleted`), um personagem sem vila abre a tela **Escolha sua Vila**: panorama animado e miniaturas das 5 vilas. A escolha salva `{ villageId, villageSelectedAt, villageX }` no personagem (localStorage), e o botão **Jogar** passa a levar direto para a vila.
+
+- **Mapas 21:9** em `assets/villages/vila_{folha,nuvem,nevoa,pedra,areia}_map.jpeg` (o `.jpg` é tentado se o `.jpeg` faltar). Miniaturas leves em `assets/villages/thumbs/`.
+- **Exploração** (`VillageScene`, no canvas): o mapa ocupa a altura da tela, a câmera horizontal fica presa nas bordas, e o ninja (Character + CharacterComposer: caminhada, olhos, boca e cabelo) anda com **A/D** ou **←/→**, ou com toque/clique no chão. `villageX` é a posição em fração da largura do mapa (0–1), salva a cada poucos segundos e ao sair.
+- **Construções** (mesmas 5 em todas as vilas): Sede do Líder, Dojo de Treino, Forja, Mercado e Quadro de Missões. Cada vila tem hotspots normalizados em `VillageCatalog.LIST[...].spots` (`xPercent`, `widthPercent`, `yPercent`; `interactKey` = E). Ao chegar perto ou passar o mouse, aparece um indicador com o nome; **E**, Enter ou clique abre um pergaminho **Em breve** com a função prevista. Para ligar uma função de verdade, troque `VillageScene.open()`.
+- **HUD da vila:** nome da vila, **HISTÓRIA** (M) abre o Mapa da História (que ganhou **Voltar à vila**), **NINJAS** (Esc) volta para os personagens, mais som e uma faixa com a posição.
+
 ## Fonte Ninja Story (glifos desenhados)
 Os títulos e avisos grandes usam a **Ninja Story**, letras douradas de pincel com contorno escuro, desenhadas em 4 folhas em `assets/fonts/`:
 `ninja_story_a_m.png` (A–M), `ninja_story_n_z_0_4.png` (N–Z, 0–4), `ninja_story_5_9_punct.png` (5–9, `! ? : - + / & # @ * .`) e `ninja_story_accents_pt.png` (Á É Í Ó Ú Â Ê Ô Ã Õ Ç).
@@ -66,9 +75,9 @@ Os títulos e avisos grandes usam a **Ninja Story**, letras douradas de pincel c
 - **Fonte vetorial (.ttf/.woff2), opcional:** `tools/ninja-story-font/vectorize.sh` (potrace + FontForge + fontTools). Passo a passo, inclusive pelo Inkscape, em `tools/ninja-story-font/VETORIZACAO.md`.
 
 ## Arquitetura (módulos dentro do arquivo)
-`Config` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `TutorialController` · `Dummy` (espantalho) · `Game` · `AuthManager` · `CharacterRoster` · `AccountUI`.
+`Config` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `TutorialController` · `Dummy` (espantalho) · `VillageCatalog` · `VillageScene` · `Game` · `AuthManager` · `CharacterRoster` · `AccountUI`.
 
-Personagem salvo: `{ id, name, body, hairId, eyeId, mouthId, tutorialCompleted, xp, gold, missions, unlocks }`.
+Personagem salvo: `{ id, name, body, hairId, eyeId, mouthId, tutorialCompleted, xp, gold, missions, unlocks, villageId, villageSelectedAt, villageX }`.
 
 **Telas sem rolagem:** toda tela do menu é montada com `AccountUI.mount()`, que encaixa o pergaminho em 96vw × 94dvh (tamanhos com `clamp()` e, se ainda faltar espaço, `fit()` reduz o painel inteiro). Títulos esculpidos na madeira usam `AccountUI.carved()`; um PNG em `Config.TITLE_IMG` (ex.: `assets/title_seus_ninjas.png`) substitui o texto quando existir.
 
