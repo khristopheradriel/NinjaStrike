@@ -41,11 +41,11 @@ Mesmos gráficos (pergaminho, madeira, metal dourado), posições numeradas em `
 | 2 | topo central | tempo da jogada + **Passar** (vento atual e, abaixo, o da rodada anterior) |
 | 3 | canto superior direito | minimapa interativo (a fase inteira, na proporção certa): clique/arraste move a câmera até você andar ou disparar · Som e Sair ao lado |
 | 4 | lateral direita | barra vertical de ataques `1`–`9` (arte em `assets/hud/atk_*.png`) |
-| 5 | canto inferior direito | medidor da **FÚRIA** (`B`), com fogo de chakra azul em volta quando ela está pronta |
+| 5 | canto inferior direito | botão da **FÚRIA** (`B`), maior, com o nome "FÚRIA" piscando letra a letra e pulsando, e fogo de chakra azul em volta quando ela está pronta |
 | 6 | ao lado da FÚRIA | barras de **HP** e **Chakra** (com o total já gasto nos slots) |
-| 7 | base, à direita da força | itens `Z` `X` `C` (vazios) |
+| 7 | base, à direita da força | itens (vazios), só com as letras `Z` `X` `C` embaixo de cada caixa |
 | 8 | base central | barra de **Força 0–100**, na mesma linha e com a mesma altura das caixas de itens/poderes, com listras correndo e ponta brilhante enquanto carrega (marcador do último tiro + resumo do disparo montado) |
-| 9 | base esquerda, ao lado do ângulo | poderes `F` `R` (vazios) |
+| 9 | base esquerda, ao lado do ângulo | poderes (vazios), só com as letras `F` `R` embaixo de cada caixa |
 | 10 | canto inferior esquerdo | medidor de ângulo atual/anterior |
 
 O log de batalha fica à esquerda, acima do ângulo.
@@ -73,7 +73,7 @@ O ninja segura a arma equipada (`equipped`, padrão `Config.DEFAULT_WEAPON = 'sh
 |---|---|---|
 | Shuriken | `assets/projectiles/shuriken_sheet.png` (sheet 4 × 2, 20 FPS) | `assets/projectiles/shuriken_fury.png` (imagem única girando; no voo, diâmetro = 0,75 × raio da explosão) |
 
-Com a FÚRIA ligada, a arma na mão já troca para a arte da Fúria (com brilho azul).
+Com a FÚRIA ligada, a arma na mão já troca para a arte da Fúria (com brilho azul). Enquanto o ninja caminha (ou está no ar) a arma some; ela reaparece suave parado, mirando ou carregando a força.
 
 ### Crateras
 Os ataques normais (Shuriken e Tiro Triplo) abrem crateras de 80% do raio da explosão (`crater` em `Config.WEAPONS`); o raio do dano não muda. FÚRIA continua com a cratera cheia.
@@ -82,10 +82,23 @@ Os ataques normais (Shuriken e Tiro Triplo) abrem crateras de 80% do raio da exp
 `assets/projectiles/shuriken_sheet.png` (4 colunas × 2 linhas = 8 quadros), recortada como a caminhada (quadro `i` = coluna `i % 4`, linha `i / 4`) e avançada no loop de atualização a 20 FPS (`Config.SHURIKEN`). Sem a sheet, a shuriken vira uma imagem única girando.
 
 ### Cópias leves
-Os PNGs originais têm 2048 px (5–8 MB cada). O jogo carrega primeiro as cópias de `assets/hud/small/` (160 px) e `assets/projectiles/small/` (1/4 do tamanho) e só cai nos originais se elas faltarem. Ao trocar uma arte, gere a cópia leve de novo.
+Os PNGs originais têm 2048 px (5–8 MB cada). O jogo carrega primeiro as cópias de `assets/hud/small/` (160 px), `assets/projectiles/small/` (1/4 do tamanho), `assets/fx/small/` e `assets/ui/small/` e só cai nos originais se elas faltarem. Ao trocar uma arte, gere a cópia leve de novo.
 
 ## Tela de loading
 `LoadingScreen` (overlay `#load`) aparece na abertura (fontes, arte dos ninjas, os 5 mapas das vilas, Campo de Treinamento e sons) e em toda transição: entrar em batalha, tutorial → escolha de vila, entrar na vila, voltar ao mapa/aos personagens. Também carrega a arte da batalha (ícones da barra lateral e a shuriken). Mostra a etapa, o percentual e uma barra com progresso real (bytes baixados via `fetch`, quando o servidor informa o tamanho). Enquanto aparece, bloqueia cliques e teclas e, ao concluir, some com fade. Os sons são sintetizados (não há arquivos de áudio), então a etapa de sons só pré-gera as amostras. Para uma transição nova: `game.transition('Título', [{ label, weight, run: report => promessa }])`.
+
+### Abertura do jogo
+Na primeira carga o overlay usa o modo `.splash`: fundo `assets/ui/loading_splash_bg.jpg` (o jogo tenta a cópia leve de `assets/ui/small/`, depois `.jpg` e `.jpeg`) com um zoom lento, logo **NINJA STRIKE** grande na fonte Ninja Story (ou na fonte de título enquanto ela não carrega) e uma barra larga só com a porcentagem, sem o texto das etapas. Ao chegar a 100%, a tela faz uma transição curta (o logo e a barra crescem e somem, o fundo se aproxima, tudo em fade) e revela o login. As transições seguintes voltam ao overlay normal, com título e etapa.
+
+## Janelas flutuantes
+Moldura padrão para menus e janelas flutuantes: `assets/ui/floating_window.png` (madeira + pergaminho + fita vermelha para o título), desenhada em 9 fatias para esticar sem deformar os cantos. Medidas em `Config.WINDOW`.
+
+- **Canvas:** `hud.floatWindow(c, x, y, w, h, { title, theme, close })` devolve a área útil do pergaminho. Usada no pergaminho das construções da vila, na tela de fim de partida e na confirmação de saída da batalha.
+- **DOM:** `AccountUI.floatWindow({ title, html, theme, onClose })` abre a janela por cima da tela atual (fecha no ×, no Esc ou clicando fora). Usada na confirmação de exclusão de personagem.
+- **Temas:** `classic`, `gelo`, `jade`, `noite`, `deserto` (filtro CSS sobre a moldura; no DOM, `data-theme`). Um tema também pode apontar para uma variante própria em `assets/ui/`. Cada vila escolhe o seu (`win` em `VillageCatalog.LIST`): Nuvem e Névoa usam `gelo`, Areia `deserto`.
+- **Sem rolagem:** a janela se ajusta a 100dvh (a escala `--u` depende da largura e da altura). Sem a imagem, cai num pergaminho desenhado.
+
+As telas cheias de menu (Seus Ninjas, Mapa da História, escolha de vila) continuam no pergaminho `menu_scroll.png`.
 
 ## Arena de Treino (nas 5 vilas)
 O antigo "Dojo de Treino" de cada vila (Folha, Névoa, Nuvem, Pedra e Areia) virou a **Arena de Treino**: clique na construção e em **LUTAR**. Cada luta sorteia um bot 1 Jogador com gênero, cabelo, olhos e boca escolhidos entre todas as 30 peças de cada catálogo, nome aleatório, HP de 800 + 50 × o seu nível e mira variável. Treino não dá XP nem ouro. No fim: **VOLTAR À VILA** ou **NOVO OPONENTE**. Sair da batalha também volta para a vila.

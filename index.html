@@ -67,6 +67,63 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:
 #load .ld-row{display:flex;justify-content:space-between;gap:12px;margin-top:.55em;font:800 14px var(--font-body);color:#f3dcb0}
 #load .ld-pct{font-variant-numeric:tabular-nums;color:#ffe08a}
 @media(prefers-reduced-motion:reduce){#load{transition:none}#load .ld-bar i{transition:none}#load.busy .ld-bar i{animation:none}}
+/* Abertura do jogo (#load.splash): arte ./assets/ui/loading_splash_bg.jpg, logo NINJA STRIKE grande
+   em Ninja Story, barra larga só com a %. Ao terminar (.reveal): fade + zoom leve antes do login.  */
+#load .ld-splash,#load .ld-logo{display:none}
+#load.splash{background:#140c20}
+#load.splash .ld-splash{display:block;position:absolute;inset:0;background:var(--splash,none) center/cover no-repeat;opacity:0;transform:scale(1.04);
+  transition:opacity .6s ease,transform .9s cubic-bezier(.2,.7,.2,1);animation:ldken 24s ease-in-out infinite alternate}
+#load.splash .ld-splash::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,rgba(20,10,32,0) 30%,rgba(20,10,32,.55) 100%),linear-gradient(180deg,rgba(20,10,32,.15),rgba(20,10,32,.6) 82%)}
+#load.splash.bg-ok .ld-splash{opacity:1}
+@keyframes ldken{from{transform:scale(1.04)}to{transform:scale(1.1) translateY(-1%)}}
+#load.splash .ld{position:relative;width:min(820px,90vw);display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:min(86dvh,720px);padding:4dvh 0 2dvh;transition:transform .8s cubic-bezier(.3,.6,.2,1),opacity .7s ease}
+#load.splash .ld-title,#load.splash .ld-step{display:none}
+#load.splash .ld-logo{display:block;margin:0;font:400 clamp(48px,10vw,138px)/1 var(--font-title);letter-spacing:1px;white-space:nowrap;opacity:0;transform:translateY(-10px) scale(.96);transition:opacity .5s ease,transform .7s cubic-bezier(.2,.8,.3,1.2);
+  background:linear-gradient(180deg,#fffbe6 8%,#ffd45a 45%,#f08a2a 80%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px #2a170a;
+  filter:drop-shadow(0 5px 0 rgba(42,23,10,.8)) drop-shadow(0 0 26px rgba(255,170,74,.55))}
+#load.splash .ld-logo.ns-font{background:none;-webkit-text-stroke:0;color:inherit}
+#load.splash .ld-logo .ns-font-img{max-width:92vw;height:auto!important}
+#load.splash .ld-logo.show{opacity:1;transform:none}
+#load.splash .ld-bottom{width:100%}
+#load.splash .ld-bar{height:clamp(24px,4.2dvh,36px);border-radius:999px;border-width:3px;box-shadow:0 0 0 3px #c8932e,0 0 0 5px #2a170a,0 10px 26px rgba(0,0,0,.55)}
+#load.splash .ld-bar i{border-radius:999px}
+#load.splash .ld-row{justify-content:center;margin-top:.5em}
+#load.splash .ld-pct{font:400 clamp(22px,3.4dvh,32px)/1 var(--font-title);color:#ffe08a;text-shadow:0 3px 0 #2a170a,0 0 12px rgba(255,170,74,.5)}
+#load.splash.reveal{opacity:1;transition:opacity .75s ease .25s}
+#load.splash.reveal.fade{opacity:0}
+#load.splash.reveal .ld{transform:scale(1.12);opacity:0}
+#load.splash.reveal .ld-splash{transform:scale(1.18);animation:none}
+@media(prefers-reduced-motion:reduce){#load.splash .ld-splash{animation:none}#load.splash.reveal .ld,#load.splash.reveal .ld-splash{transform:none}}
+
+/* ---------- janela flutuante padrão (./assets/ui/floating_window.png) ----------
+   Moldura para menus/janelas flutuantes do DOM (atuais e futuras), igual à do canvas (HUD.floatWindow):
+     AccountUI.floatWindow({ title, html, theme, onClose }) → <div class="fwin-layer"><div class="fwin">…
+   9 fatias (border-image) sobre a cópia leve (1152 × 864 = metade das medidas de Config.WINDOW);
+   --u = 1px da imagem original na tela. Sem rolagem: a janela cabe em 100dvh e o conteúdo encolhe.
+   Temas: data-theme="gelo|jade|noite|deserto" (filtro CSS) — mesmos nomes de Config.WINDOW.themes. */
+.fwin-layer{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:2dvh 2vw;background:rgba(20,10,30,.55);overflow:hidden;animation:fwin-in .18s ease-out}
+@keyframes fwin-in{from{opacity:0}}
+.fwin{--u:max(.12px,min(.3px,calc(92vw / 2045),calc((96dvh - 20px) / 1516)));position:relative;isolation:isolate;
+  width:min(calc(var(--u) * 1800),92vw);min-height:calc(var(--u) * 900);display:flex;flex-direction:column;justify-content:center;max-height:96dvh;overflow:visible;color:var(--ink);text-align:center;font:700 15px/1.4 var(--font-body);
+  padding:calc(var(--u) * 168 + 10px) calc(var(--u) * 70 + 14px) calc(var(--u) * 110 + 10px) calc(var(--u) * 125 + 14px)}
+.fwin-sheet{position:absolute;z-index:-1;pointer-events:none;inset:calc(var(--u) * -92) calc(var(--u) * -154) calc(var(--u) * -120) calc(var(--u) * -105);
+  border-style:solid;border-color:transparent;border-width:calc(var(--u) * 300) calc(var(--u) * 260) calc(var(--u) * 240) calc(var(--u) * 640);
+  border-image:url("./assets/ui/small/floating_window.png") 150 130 120 320 fill / 1 / 0 stretch;filter:var(--fwin-filter,none) drop-shadow(0 10px 18px rgba(20,8,30,.45))}
+.fwin[data-theme=gelo]{--fwin-filter:hue-rotate(185deg) saturate(.55) brightness(1.04)}
+.fwin[data-theme=jade]{--fwin-filter:hue-rotate(95deg) saturate(.7)}
+.fwin[data-theme=noite]{--fwin-filter:hue-rotate(230deg) saturate(.6) brightness(.86)}
+.fwin[data-theme=deserto]{--fwin-filter:sepia(.25) saturate(1.15) brightness(1.03)}
+.fwin-title{position:absolute;left:calc(var(--u) * 255);top:calc(var(--u) * 70);transform:translate(-50%,-50%);margin:0;max-width:calc(var(--u) * 520);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 clamp(10px,calc(var(--u) * 52),16px)/1 var(--font-ui);letter-spacing:.04em;text-transform:uppercase;color:#fff6e6;text-shadow:0 1px 0 #46100a,0 0 3px #46100a}
+.fwin-x{position:absolute;right:-6px;top:-6px;width:32px;height:32px;padding:0;border-radius:50%;border:2.5px solid var(--line);cursor:pointer;
+  background:linear-gradient(180deg,#e0472f,#7c1510);color:#fff3d0;font:900 18px/1 var(--font-ui);box-shadow:0 3px 0 rgba(42,23,10,.6)}
+.fwin-x:hover{background:linear-gradient(180deg,#ff7a5a,#9c2216)}
+.fwin-q{margin:0;font:400 clamp(18px,2.4vw,26px)/1.2 var(--font-title);color:var(--wood2)}
+.fwin-sub{margin:4px 0 0;font:700 14px var(--font-body);color:var(--ink2)}
+.fwin .fwin-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.no-fwin .fwin-sheet{display:none}
+.no-fwin .fwin{border-radius:12px;background:linear-gradient(180deg,rgba(250,238,208,.98),rgba(234,214,170,.98));border:3px solid var(--wood2);box-shadow:0 12px 30px rgba(20,8,30,.45)}
+.no-fwin .fwin-title{left:16px;top:-12px;transform:none;padding:4px 12px;border-radius:6px;background:var(--red)}
 /* Janelas sem rolagem: toda tela do #ui ocupa exatamente a viewport (100dvh) e nunca rola.
    Os pergaminhos usam clamp()/dvh/vw e, se ainda assim o conteúdo passar, AccountUI.fit()
    reduz o painel inteiro (zoom) até caber — vale para qualquer tela nova montada com mount(). */
@@ -314,16 +371,24 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 <canvas id="game" tabindex="0" aria-label="Ninja Strike — modo história"></canvas>
 <div id="ui" role="dialog" aria-modal="true" aria-label="Ninja Strike"></div>
 <div id="corner"><span class="who" id="who"></span><button class="ghost" id="logout" type="button">Sair</button></div>
-<div id="load" class="on" role="progressbar" aria-busy="true" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Carregando" tabindex="-1">
-  <div class="ld"><p class="ld-title">Abrindo o pergaminho…</p><div class="ld-bar"><i></i></div><div class="ld-row"><span class="ld-step">Preparando…</span><span class="ld-pct">0%</span></div></div>
+<div id="load" class="on splash" role="progressbar" aria-busy="true" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Carregando" tabindex="-1">
+  <div class="ld-splash" aria-hidden="true"></div>
+  <div class="ld"><h1 class="ld-logo">Ninja Strike</h1><div class="ld-bottom"><p class="ld-title">Abrindo o pergaminho…</p><div class="ld-bar"><i></i></div><div class="ld-row"><span class="ld-step"></span><span class="ld-pct">0%</span></div></div></div>
 </div>
 <script>
 'use strict';
 // Pergaminho do login: se ./assets/login_scroll.png não carregar, usa o card CSS discreto.
 // Idem para o pergaminho dos menus (./assets/menu_scroll.png).
-[['./assets/login_scroll.png', 'no-scroll-img'], ['./assets/menu_scroll.png', 'no-menu-scroll']].forEach(([src, cls]) => {
+// Idem para a moldura das janelas flutuantes (./assets/ui/small/floating_window.png).
+[['./assets/login_scroll.png', 'no-scroll-img'], ['./assets/menu_scroll.png', 'no-menu-scroll'], ['./assets/ui/small/floating_window.png', 'no-fwin']].forEach(([src, cls]) => {
   const i = new Image(); i.onerror = () => document.documentElement.classList.add(cls); i.src = src;
 });
+// Fundo da abertura: cópia leve primeiro; depois o original (.jpg pedido / .jpeg enviado).
+{
+  const el = document.getElementById('load'), list = ['./assets/ui/small/loading_splash_bg.jpg', './assets/ui/loading_splash_bg.jpg', './assets/ui/loading_splash_bg.jpeg'];
+  const next = i => { if (!el || i >= list.length) return; const im = new Image(); im.onload = () => { el.style.setProperty('--splash', `url("${list[i]}")`); el.classList.add('bg-ok'); }; im.onerror = () => next(i + 1); im.src = list[i]; };
+  next(0);
+}
 {
 /* =====================================================================
    NINJA STRIKE — modo história single-player, artilharia 2D por turnos
@@ -420,7 +485,26 @@ const Config = {
     pow:    { name: 'Fúria Ninja', desc: 'Golpe crítico com a Fúria cheia', radius: 86, dmg: 430, grav: 1, size: 12, crit: true },
   },
   SPREAD: 4,
-  ICONS: ['simple', 'triple', 'heavy', 'pow'],
+  ICONS: ['simple', 'triple', 'heavy', 'pow', 'powstar'],
+  /* Moldura padrão de menus e janelas flutuantes (./assets/ui/floating_window.png, 2304 × 1728).
+     Medidas em px da imagem original (a cópia leve é proporcional):
+       vis     = parte visível [x0, y0, x1, y1]; a "caixa" da janela é exatamente essa área
+       slice   = 9 fatias [topo, direita, base, esquerda] — a esquerda inclui a fita vermelha
+       content = recuo da área útil do pergaminho [topo, direita, base, esquerda] a partir de vis
+       ribbon  = centro do texto do título na fita vermelha
+     Temas: filtro CSS aplicado à moldura (canvas e DOM) ou, com `src`, uma variante própria
+     em ./assets/ui/ (ex.: floating_window_gelo.png).                                          */
+  WINDOW: {
+    src: './assets/ui/floating_window.png', small: './assets/ui/small/floating_window.png', W: 2304, H: 1728,
+    vis: [105, 92, 2150, 1608], slice: [300, 260, 240, 640], content: [168, 70, 110, 125], ribbon: [360, 162],
+    themes: {
+      classic: { filter: 'none' },
+      gelo:    { filter: 'hue-rotate(185deg) saturate(.55) brightness(1.04)' },
+      jade:    { filter: 'hue-rotate(95deg) saturate(.7)' },
+      noite:   { filter: 'hue-rotate(230deg) saturate(.6) brightness(.86)' },
+      deserto: { filter: 'sepia(.25) saturate(1.15) brightness(1.03)' }
+    }
+  },
   /* [4] Barra lateral de ataques (teclas 1–9 ou clique). Valem para o próximo disparo do turno.
      cost = chakra, descontado NA HORA da escolha · a escolha é definitiva no turno (sem desfazer/trocar) ·
      dmg = ajuste de dano por projétil · extra = disparos extras (mesmo ângulo e força) ·
@@ -1005,12 +1089,14 @@ const AssetRenderer = {
       this.cel(c, this.rrect(9, -11, 4, 22, 2), '#b07a42', '#6a3e1c', { lw: 1.2 });
       this.cel(c, P(c => { c.moveTo(0, -7); c.lineTo(6, -4.5); c.quadraticCurveTo(6, 4, 0, 7.5); c.quadraticCurveTo(-6, 4, -6, -4.5); c.closePath(); }), '#c8312a', '#7c1510', { lw: 1.3 });
       c.strokeStyle = '#ffe9a8'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(0, -4); c.lineTo(0, 4.5); c.stroke();
-    } else if (w === 'pow') {
+    } else if (w === 'pow' || w === 'powstar') {   // powstar = mesma estrela, sem o texto (o HUD anima o nome)
       this.glow(c, 0, 0, 19, '#ffcf4a', 0.75);
       const sp = P(c => { for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 - Math.PI / 2, r = i % 2 ? 7.5 : 15; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); });
       this.cel(c, sp, '#ffd95a', '#e8891c', { lw: 1.6, off: [-1.5, -1.5] });
-      c.font = `900 7.5px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.lineWidth = 2.4; c.strokeStyle = OL; c.strokeText('FÚRIA', 0, 0.5); c.fillStyle = '#fff'; c.fillText('FÚRIA', 0, 0.5);
+      if (w === 'pow') {
+        c.font = `900 7.5px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.lineWidth = 2.4; c.strokeStyle = OL; c.strokeText('FÚRIA', 0, 0.5); c.fillStyle = '#fff'; c.fillText('FÚRIA', 0, 0.5);
+      }
     }
     c.restore();
   }
@@ -1065,10 +1151,23 @@ class AssetManager {
     jobs.push([[F.small, F.src], img => { Projectile.fury = this.fit(img, 256); }]);
     const H = Config.SEALS;
     jobs.push([[H.small, H.src], img => { this.seals = this.sliceSheet(img, H.cols, H.rows, 200).map(f => this.chromaKey(f)); }]);
+    const Wn = Config.WINDOW;
+    jobs.push([[Wn.small, Wn.src], img => { this.fwin = img; this.fwinThemed = {}; }]);
     return Promise.all(jobs.map(([urls, ok]) => this.loadImageAny(urls).then(ok)
       .catch(() => { this.missing.push(urls[1]); console.warn(`[Ninja Strike] imagem não encontrada: ${urls[1]}`); })
       .finally(() => onProgress && onProgress(++done / jobs.length))))
       .then(() => { const p = this.parts.get('ui:icon_simple'); Projectile.single = p ? p.img : null; });   // reserva: imagem única girando
+  }
+  /* moldura da janela flutuante já com o tema aplicado (cache por tema) */
+  windowFrame(theme = 'classic') {
+    if (!this.fwin) return null;
+    const T = Config.WINDOW.themes[theme] || Config.WINDOW.themes.classic;
+    if (!T.filter || T.filter === 'none') return this.fwin;
+    if (!this.fwinThemed[theme]) {
+      const cv = document.createElement('canvas'); cv.width = this.fwin.width; cv.height = this.fwin.height;
+      const c = cv.getContext('2d'); c.filter = T.filter; c.drawImage(this.fwin, 0, 0); this.fwinThemed[theme] = cv;
+    }
+    return this.fwinThemed[theme];
   }
   /* chroma key de reserva (#FF00FF): apaga resquícios magenta e tira o tom rosado das bordas */
   chromaKey(cv) {
@@ -2506,6 +2605,50 @@ class HUD {
     rr(c, x + 3, y + 3, w - 6, h - 6, Math.max(2, r - 3)); c.lineWidth = 1.4; c.strokeStyle = 'rgba(184,134,46,0.9)'; c.stroke();
     c.restore();
   }
+  /* Janela flutuante padrão (Config.WINDOW): moldura de madeira + pergaminho em 9 fatias, título na
+     fita vermelha e botão × opcional. (x, y, w, h) = caixa visível da moldura. Devolve a área útil
+     do pergaminho { x, y, w, h } para o conteúdo. Sem a imagem, cai no pergaminho desenhado.
+       o = { title, theme, close: 'id-do-botão', u: escala fixa }                                   */
+  floatWindow(c, x, y, w, h, o = {}) {
+    const Wn = Config.WINDOW, img = this.g.assets.windowFrame(o.theme);
+    if (!img) {
+      this.parchment(c, x, y, w, h, 6);
+      if (o.title) this.txt(c, o.title, x + 16, y + 20, 13, '#8a1a14', { weight: 900 });
+      if (o.close) this.closeX(c, o.close, x + w - 4, y + 4, 15);
+      return { x: x + 16, y: y + 28, w: w - 32, h: h - 40 };
+    }
+    const [vx0, vy0, vx1, vy1] = Wn.vis, [T, R, B, L] = Wn.slice, k = img.width / Wn.W;
+    const u = o.u || clamp(Math.min(h / 1150, w / 1500), 0.12, 0.3);
+    const X0 = x - vx0 * u, Y0 = y - vy0 * u, W0 = w + (vx0 + Wn.W - vx1) * u, H0 = h + (vy0 + Wn.H - vy1) * u;
+    const sx = [0, L, Wn.W - R, Wn.W], sy = [0, T, Wn.H - B, Wn.H];
+    const dx = [X0, X0 + L * u, X0 + W0 - R * u, X0 + W0].map(Math.round), dy = [Y0, Y0 + T * u, Y0 + H0 - B * u, Y0 + H0].map(Math.round);
+    c.save(); c.shadowColor = 'rgba(20,8,30,.45)'; c.shadowBlur = 18; c.shadowOffsetY = 8;
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+      const sw = (sx[i + 1] - sx[i]) * k, sh = (sy[j + 1] - sy[j]) * k, ow = dx[i + 1] - dx[i], oh = dy[j + 1] - dy[j];
+      if (sw > 0 && sh > 0 && ow > 0 && oh > 0) c.drawImage(img, sx[i] * k, sy[j] * k, sw, sh, dx[i], dy[j], ow + (i < 2 ? 0.6 : 0), oh + (j < 2 ? 0.6 : 0));
+      if (i === 0 && j === 0) c.shadowColor = 'transparent';   // sombra só uma vez (evita bordas escuras entre as fatias)
+    }
+    c.restore();
+    if (o.title) {
+      const tx = X0 + Wn.ribbon[0] * u, ty = Y0 + Wn.ribbon[1] * u, fs = Math.max(12, Math.min(20, 64 * u));
+      c.save(); c.font = `900 ${fs}px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+      const mw = 430 * u; c.lineWidth = 3; c.strokeStyle = 'rgba(70,10,4,.85)'; c.strokeText(o.title.toUpperCase(), tx, ty, mw);
+      c.fillStyle = '#fff6e6'; c.fillText(o.title.toUpperCase(), tx, ty, mw); c.restore();
+    }
+    if (o.close) this.closeX(c, o.close, x + w - 10, y + 10, 15);
+    const [cT, cR, cB, cL] = Wn.content;
+    return { x: x + cL * u, y: y + cT * u, w: w - (cL + cR) * u, h: h - (cT + cB) * u, u };
+  }
+  /* botão redondo × (fechar) das janelas flutuantes */
+  closeX(c, id, cx, cy, r) {
+    const hv = this.hovered(id);
+    c.save(); c.beginPath(); c.arc(cx, cy, r, 0, TAU);
+    const gr = c.createLinearGradient(cx, cy - r, cx, cy + r); gr.addColorStop(0, hv ? '#ff7a5a' : '#e0472f'); gr.addColorStop(1, '#7c1510');
+    c.fillStyle = gr; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#2a170a'; c.stroke();
+    c.strokeStyle = '#fff3d0'; c.lineWidth = 3; c.lineCap = 'round'; const d = r * 0.38;
+    c.beginPath(); c.moveTo(cx - d, cy - d); c.lineTo(cx + d, cy + d); c.moveTo(cx + d, cy - d); c.lineTo(cx - d, cy + d); c.stroke(); c.restore();
+    this.btn(id, cx - r - 3, cy - r - 3, 2 * r + 6, 2 * r + 6);
+  }
   /* moldura de madeira (para minimapa / retrato) */
   wood(c, x, y, w, h, r = 6) {
     rr(c, x, y, w, h, r); const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#c58a4c'); g.addColorStop(0.5, '#8a5528'); g.addColorStop(1, '#4a2a12');
@@ -2580,8 +2723,8 @@ class HUD {
     const R = 40, dial = { cx: m + R + 7, cy: vh - m - R - 7, R };
     const s = vw < 1060 ? 40 : 44, gap = 6, slotY = vh - m - s - 18;
     const powers = { x: dial.cx + R + 7 + 16, y: slotY, s, gap };
-    const pow = { w: 76, h: 76 }; pow.x = vw - m - pow.w; pow.y = vh - m - pow.h;
-    const vitW = clamp(vw * 0.17, 150, 230), vit = { x: pow.x - 14 - vitW, y: pow.y + 4, w: vitW };
+    const pow = { w: 92, h: 92 }; pow.x = vw - m - pow.w; pow.y = vh - m - pow.h - 4;
+    const vitW = clamp(vw * 0.17, 150, 230), vit = { x: pow.x - 14 - vitW, y: vh - m - 72, w: vitW };
     const items = { x: vit.x - 18 - (3 * s + 2 * gap), y: slotY, s, gap };
     // barra de força na mesma linha e com a mesma altura das caixas de itens/poderes
     const px = powers.x + 2 * s + gap + 22, power = { x: px, y: slotY, w: Math.max(120, items.x - 22 - px), h: s };
@@ -2835,7 +2978,7 @@ class HUD {
   pulseChakra(id, amt) { (this.fx ||= {})[id] = { t: this.g.time, amt }; }
   /* ---------- [5] canto inferior direito: medidor da FÚRIA (B) ---------- */
   drawPowGauge(c, L) {
-    const g = this.g, ch = g.player, { x, y, w, h } = L.pow, cx = x + w / 2, cy = y + h / 2 - 2, r = 30, f = clamp(ch.fury / 100, 0, 1), full = f >= 1, hv = this.hovered('c:pow');
+    const g = this.g, ch = g.player, { x, y, w, h } = L.pow, cx = x + w / 2, cy = y + h / 2 - 2, r = 37, f = clamp(ch.fury / 100, 0, 1), full = f >= 1, hv = this.hovered('c:pow');
     if (full) this.chakraFire(c, cx, cy, r + 7);   // fogo de chakra azul só com a FÚRIA pronta
     c.save();
     if (ch.powOn || full) { c.shadowColor = ch.powOn ? '#ff6a3a' : '#ffcf4a'; c.shadowBlur = 12 + 6 * Math.sin(g.time * 8); }
@@ -2846,10 +2989,27 @@ class HUD {
     c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,0.12)'; c.lineWidth = 5; c.beginPath(); c.arc(cx, cy, r - 4, 0, TAU); c.stroke();
     if (f > 0) { c.strokeStyle = ch.powOn ? '#ff6a3a' : full ? '#ffd45a' : '#e8891c'; c.lineWidth = 5; c.beginPath(); c.arc(cx, cy, r - 4, -Math.PI / 2, -Math.PI / 2 + TAU * f); c.stroke(); }
     c.restore();
-    c.save(); c.globalAlpha = full ? 1 : 0.55; this.icon(c, 'pow', cx - 22, cy - 22, 44); c.restore();
+    c.save(); c.globalAlpha = full ? 1 : 0.55; this.icon(c, 'powstar', cx - 28, cy - 28, 56); c.restore();
+    this.furyName(c, cx, cy + 1, full || ch.powOn);
     this.txt(c, ch.powOn ? 'ATIVO' : `${Math.floor(ch.fury)}%`, cx, y + h + 1, 10.5, ch.powOn ? '#ffb08a' : '#fff3d0', { align: 'center', sw: 3, weight: 900 });
     if (this.human()) this.btn('c:pow', cx - r - 6, cy - r - 6, 2 * r + 12, 2 * r + 12);
     if (hv) this.tip(cx, y - 2, 'FÚRIA', full ? 'Golpe crítico no próximo disparo · sem Tiro Triplo' : `Enche com o tempo e com o dano · ${Math.floor(ch.fury)}%`);
+  }
+  /* nome "FÚRIA" animado: letras piscando em sequência + escala pulsando suavemente */
+  furyName(c, cx, cy, hot) {
+    const t = this.g.time, word = 'FÚRIA', sc = 1 + (hot ? 0.12 : 0.06) * Math.sin(t * 3.2), fs = 15;
+    c.save(); c.translate(cx, cy); c.scale(sc, sc);
+    c.font = `900 ${fs}px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    const ws = [...word].map(ch => c.measureText(ch).width), tw = ws.reduce((a, b) => a + b, 0) + (word.length - 1) * 0.6;
+    let lx = -tw / 2;
+    [...word].forEach((ch, i) => {
+      const blink = 0.5 + 0.5 * Math.sin(t * 6 - i * 0.9), x0 = lx + ws[i] / 2; lx += ws[i] + 0.6;
+      c.globalAlpha = hot ? 0.45 + 0.55 * blink : 0.75 + 0.25 * blink;
+      c.lineWidth = 3.4; c.strokeStyle = '#2a170a'; c.strokeText(ch, x0, 0);
+      c.fillStyle = hot ? (blink > 0.6 ? '#ffffff' : '#ffe08a') : '#fff3d0'; c.fillText(ch, x0, 0);
+      if (hot && blink > 0.8) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = (blink - 0.8) * 3; c.shadowColor = '#7fe4ff'; c.shadowBlur = 10; c.fillText(ch, x0, 0); c.restore(); }
+    });
+    c.restore();
   }
   /* ---------- [6] ao lado da FÚRIA: vida (HP) e chakra ---------- */
   drawVitals(c, L) {
@@ -2870,8 +3030,8 @@ class HUD {
       const x = P.x + i * (P.s + P.gap), y = P.y, s = P.s, id = `c:empty:${d.key}`, hv = this.hovered(id);
       this.slotFrame(c, x, y, s, hv);
       this.btn(id, x, y, s, s);
+      this.txt(c, d.key, x + s / 2, y + s + 13, 12, '#fff3d0', { align: 'center', sw: 3, weight: 900 });   // só a letra do atalho
     });
-    this.txt(c, kind === 'i' ? 'ITENS' : 'PODERES', P.x, P.y + P.s + 15, 9.5, '#fff3d0', { sw: 3, weight: 900 });
   }
   /* ---------- [8] base central: barra de força (segure ESPAÇO ou a barra) ---------- */
   drawPowerBar(c, L) {
@@ -3215,13 +3375,22 @@ class LoadingScreen {
     const pc = Math.round(clamp(f, 0, 1) * 100);
     this.barEl.style.width = pc + '%'; this.pctEl.textContent = pc + '%'; this.el.setAttribute('aria-valuenow', pc);
   }
+  /* logo grande da abertura: vira Ninja Story quando a fonte fica pronta (senão, fonte de título) */
+  showLogo() {
+    const h = this.el.querySelector('.ld-logo'); if (!h) return;
+    if (NSFont.ready) NSFont.decorate(h, { tracking: 0.01, scale: 1 });
+    requestAnimationFrame(() => h.classList.add('show'));
+  }
   hide() {
+    const splash = this.el.classList.contains('splash');
     return new Promise(res => {
-      this.hideRes = res; this.el.classList.add('fade');
+      this.hideRes = res;
+      if (splash) { this.el.classList.add('reveal'); void this.el.offsetWidth; }   // transição da abertura: zoom + fade
+      this.el.classList.add('fade');
       this.hideT = setTimeout(() => {
-        this.el.classList.remove('on', 'fade'); this.active = false; this.block(false); this.hideRes = null; res();
+        this.el.classList.remove('on', 'fade', 'reveal', 'splash'); this.active = false; this.block(false); this.hideRes = null; res();
         const g = window.ninjaStrike; if (g && g.ui && g.ui.screen === 'play') g.cv.focus();
-      }, 360);
+      }, splash ? 1000 : 360);
     });
   }
   /* executa as etapas em ordem com a barra de progresso; devolve false se já havia um carregamento */
@@ -3267,15 +3436,15 @@ const VillageCatalog = {
   },
   ORDER: ['leader', 'dojo', 'forge', 'market', 'missions'],
   LIST: {
-    folha: { name: 'Vila da Folha', tagline: 'Florestas, rios e o grande monte esculpido dos líderes.', ground: 0.905, walk: [0.03, 0.97], spawn: 0.5, sky: '#8fc6ef',
+    folha: { win: 'classic', name: 'Vila da Folha', tagline: 'Florestas, rios e o grande monte esculpido dos líderes.', ground: 0.905, walk: [0.03, 0.97], spawn: 0.5, sky: '#8fc6ef',
       spots: { leader: [0.51, 0.07, 0.40], dojo: [0.25, 0.12, 0.66], forge: [0.375, 0.05, 0.64], market: [0.43, 0.06, 0.70], missions: [0.575, 0.05, 0.79] } },
-    nuvem: { name: 'Vila da Nuvem', tagline: 'Picos acima das nuvens, pontes suspensas e a torre do trovão.', ground: 0.865, walk: [0.035, 0.9], spawn: 0.5, sky: '#7eb4e6',
+    nuvem: { win: 'gelo', name: 'Vila da Nuvem', tagline: 'Picos acima das nuvens, pontes suspensas e a torre do trovão.', ground: 0.865, walk: [0.035, 0.9], spawn: 0.5, sky: '#7eb4e6',
       spots: { leader: [0.50, 0.14, 0.30], dojo: [0.10, 0.12, 0.55], forge: [0.70, 0.12, 0.60], market: [0.32, 0.12, 0.62], missions: [0.195, 0.05, 0.60] } },
-    nevoa: { name: 'Vila da Névoa', tagline: 'Canais, docas e torres de pedra envoltas em neblina.', ground: 0.865, walk: [0.03, 0.97], spawn: 0.5, sky: '#8aa6ad',
+    nevoa: { win: 'gelo', name: 'Vila da Névoa', tagline: 'Canais, docas e torres de pedra envoltas em neblina.', ground: 0.865, walk: [0.03, 0.97], spawn: 0.5, sky: '#8aa6ad',
       spots: { leader: [0.50, 0.14, 0.25], dojo: [0.66, 0.12, 0.58], forge: [0.12, 0.10, 0.52], market: [0.26, 0.12, 0.55], missions: [0.80, 0.07, 0.45] } },
-    pedra: { name: 'Vila da Pedra', tagline: 'Fortaleza escavada no cânion, forjas e trilhas de pedra.', ground: 0.865, walk: [0.03, 0.97], spawn: 0.5, sky: '#e6c08a',
+    pedra: { win: 'classic', name: 'Vila da Pedra', tagline: 'Fortaleza escavada no cânion, forjas e trilhas de pedra.', ground: 0.865, walk: [0.03, 0.97], spawn: 0.5, sky: '#e6c08a',
       spots: { leader: [0.50, 0.14, 0.25], dojo: [0.10, 0.14, 0.70], forge: [0.67, 0.12, 0.58], market: [0.32, 0.12, 0.68], missions: [0.85, 0.07, 0.52] } },
-    areia: { name: 'Vila da Areia', tagline: 'Cúpulas de barro e mercados no deserto ao entardecer.', ground: 0.875, walk: [0.03, 0.97], spawn: 0.5, sky: '#d59a8a',
+    areia: { win: 'deserto', name: 'Vila da Areia', tagline: 'Cúpulas de barro e mercados no deserto ao entardecer.', ground: 0.875, walk: [0.03, 0.97], spawn: 0.5, sky: '#d59a8a',
       spots: { leader: [0.50, 0.10, 0.30], dojo: [0.12, 0.14, 0.62], forge: [0.405, 0.07, 0.63], market: [0.30, 0.10, 0.66], missions: [0.74, 0.08, 0.65] } }
   },
   /* arquivos: o mapa enviado é .jpeg; .jpg (nome do pedido original) é tentado em seguida */
@@ -3500,24 +3669,23 @@ class VillageScene {
     const g = this.g, hud = g.hud, s = this.modal, a = clamp(this.modalT / 0.18, 0, 1);
     c.save(); c.globalAlpha = a;
     c.fillStyle = 'rgba(20,10,30,0.55)'; c.fillRect(0, 0, vw, vh);
-    const pw = Math.min(520, vw - 40), ph = 270, px = vw / 2 - pw / 2, py = vh / 2 - ph / 2 + (1 - a) * 16;
-    for (const yy of [py - 8, py + ph - 8]) { rr(c, px - 18, yy, pw + 36, 16, 8); const wg = c.createLinearGradient(0, yy, 0, yy + 16); wg.addColorStop(0, '#d39a5a'); wg.addColorStop(1, '#4a2a12'); c.fillStyle = wg; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 2; c.stroke(); }
-    hud.parchment(c, px, py, pw, ph, 4);
-    NSFont.draw(c, s.name, vw / 2, py + 60, { size: 40, align: 'center', maxWidth: pw - 40, outline: { color: '#2a170a', width: 2 }, shadow: { color: 'rgba(20,8,0,.4)', blur: 3, y: 2 } });
+    const pw = Math.min(560, vw - 40), ph = 300, px = vw / 2 - pw / 2, py = vh / 2 - ph / 2 + (1 - a) * 16;
+    hud.floatWindow(c, px, py, pw, ph, { title: this.def.name, theme: this.def.win, close: 'v-close' });
+    NSFont.draw(c, s.name, vw / 2, py + 72, { size: 40, align: 'center', maxWidth: pw - 40, outline: { color: '#2a170a', width: 2 }, shadow: { color: 'rgba(20,8,0,.4)', blur: 3, y: 2 } });
     const tag = s.arena ? '1 JOGADOR · TREINO' : 'EM BREVE'; c.font = `900 12px ${Config.FONT}`; const tw = c.measureText(tag).width + 22;
-    rr(c, vw / 2 - tw / 2, py + 76, tw, 22, 11); c.fillStyle = s.arena ? '#2e7d32' : '#c8312a'; c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tag, vw / 2, py + 88);
+    rr(c, vw / 2 - tw / 2, py + 90, tw, 22, 11); c.fillStyle = s.arena ? '#2e7d32' : '#c8312a'; c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tag, vw / 2, py + 102);
     // texto com quebra de linha
     c.font = `700 15px ${Config.FONT}`; c.fillStyle = '#4a2a12';
     const words = s.soon.split(' '), lines = []; let ln = '';
     for (const w of words) { const t = ln ? ln + ' ' + w : w; if (c.measureText(t).width > pw - 70 && ln) { lines.push(ln); ln = w; } else ln = t; }
     if (ln) lines.push(ln);
-    lines.slice(0, 4).forEach((l, i) => c.fillText(l, vw / 2, py + 124 + i * 21));
-    c.font = `700 12px ${Config.FONT}`; c.fillStyle = '#8a6a44'; c.fillText(s.arena ? `${this.def.name} · oponente novo a cada luta` : `${this.def.name} · função prevista para uma próxima atualização`, vw / 2, py + ph - 82);
+    lines.slice(0, 4).forEach((l, i) => c.fillText(l, vw / 2, py + 138 + i * 21));
+    c.font = `700 12px ${Config.FONT}`; c.fillStyle = '#8a6a44'; c.fillText(s.arena ? 'Oponente novo a cada luta' : 'Função prevista para uma próxima atualização', vw / 2, py + ph - 88);
     c.restore();
     if (s.arena) {
-      g.woodButton(c, 'v-close', vw / 2 - 196, py + ph - 64, 180, 46, 'FECHAR');
-      g.woodButton(c, 'v-arena', vw / 2 + 16, py + ph - 64, 180, 46, 'LUTAR', null, true);
-    } else g.woodButton(c, 'v-close', vw / 2 - 90, py + ph - 64, 180, 46, 'FECHAR', 'Esc', true);
+      g.woodButton(c, 'v-close', vw / 2 - 196, py + ph - 70, 180, 46, 'FECHAR');
+      g.woodButton(c, 'v-arena', vw / 2 + 16, py + ph - 70, 180, 46, 'LUTAR', null, true);
+    } else g.woodButton(c, 'v-close', vw / 2 - 90, py + ph - 70, 180, 46, 'FECHAR', 'Esc', true);
   }
 }
 
@@ -4206,9 +4374,13 @@ class Game {
   drawHeldWeapon(c, ch) {
     if (!ch.alive || ch.fellOut || ch.isDummy) return;
     const art = Config.WEAPON_ART[ch.equipped || Config.DEFAULT_WEAPON]; if (!art) return;
+    // some ao caminhar (ou no ar) e reaparece suave em idle / mirando / carregando
+    const show = ch.walking <= 0 && ch.grounded !== false && this.phase !== 'over';
+    const now = this.time, dt = Math.min(0.1, now - (ch.heldT ?? now)); ch.heldT = now;
+    ch.heldA = clamp((ch.heldA ?? 1) + (show ? dt * 6 : -dt * 14), 0, 1); if (ch.heldA <= 0.01) return;
     const fury = ch.powOn && Projectile.fury, A = fury ? art.fury : art.normal, m = ch.muzzle(ch.angle);
     const busy = this.charging && this.current === ch, D = A.held * (busy ? 1.12 : 1);
-    c.save(); c.translate(m.x, m.y); if (ch.facing < 0) c.scale(-1, 1);
+    c.save(); c.globalAlpha = ch.heldA; c.translate(m.x, m.y); if (ch.facing < 0) c.scale(-1, 1);
     if (fury) {
       c.save(); c.globalCompositeOperation = 'lighter'; const gl = this.particles.glowSprite('#6fe0ff'); c.drawImage(gl, -D, -D, D * 2, D * 2); c.restore();
       c.rotate(this.time * (busy ? A.spin : 3)); c.drawImage(Projectile.fury, -D / 2, -D / 2, D, D);
@@ -4279,9 +4451,8 @@ class Game {
     c.save(); c.globalAlpha = a;
     c.fillStyle = 'rgba(20,10,30,0.5)'; c.fillRect(0, 0, vw, vh);
     const w = this.winner, won = !!w && w.isPlayer, R = this.reward, tut = this.match && this.match.kind === 'tutorial';
-    const pw = Math.min(560, vw - 40), ph = 320, px = vw / 2 - pw / 2, py = vh * 0.5 - ph / 2 - 10;
-    for (const yy of [py - 8, py + ph - 8]) { rr(c, px - 18, yy, pw + 36, 16, 8); const wg = c.createLinearGradient(0, yy, 0, yy + 16); wg.addColorStop(0, '#d39a5a'); wg.addColorStop(1, '#4a2a12'); c.fillStyle = wg; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 2; c.stroke(); }
-    this.hud.parchment(c, px, py, pw, ph, 4);
+    const pw = Math.min(580, vw - 40), ph = 340, px = vw / 2 - pw / 2, py = vh * 0.5 - ph / 2 - 10;
+    this.hud.floatWindow(c, px, py - 28, pw, ph + 42, { title: tut ? 'Treinamento' : this.match && this.match.kind === 'arena' ? 'Arena de Treino' : 'Resultado' });
     const title = tut && won ? 'TREINO CONCLUÍDO!' : !w ? 'EMPATE' : won ? 'VITÓRIA!' : 'DERROTA';
     c.save(); const sc = 1 + 0.03 * Math.sin(this.time * 4); c.translate(vw / 2, py + 66); c.scale(sc, sc);
     if (NSFont.ready) {   // VITÓRIA! / DERROTA / EMPATE / TREINO CONCLUÍDO! em Ninja Story
@@ -4325,14 +4496,15 @@ class Game {
     c.restore();
   }
   drawConfirm(c) {
-    const vw = this.viewW, vh = this.viewH, pw = Math.min(440, vw - 40), ph = 180, px = vw / 2 - pw / 2, py = vh / 2 - ph / 2;
+    const vw = this.viewW, vh = this.viewH, pw = Math.min(460, vw - 40), ph = 210, px = vw / 2 - pw / 2, py = vh / 2 - ph / 2;
     c.fillStyle = 'rgba(20,10,30,0.55)'; c.fillRect(0, 0, vw, vh);
-    this.hud.parchment(c, px, py, pw, ph, 6);
-    this.hud.txt(c, this.tutorial ? 'Sair do treinamento?' : 'Abandonar a missão?', vw / 2, py + 44, 22, '#4a2a12', { align: 'center', title: true, weight: 400 });
-    this.hud.txt(c, 'O progresso desta batalha será perdido.', vw / 2, py + 72, 14, '#6b4a2a', { align: 'center' });
-    const bw = (pw - 70) / 2;
-    this.woodButton(c, 'exit-no', px + 25, py + ph - 70, bw, 48, 'CONTINUAR');   // Esc/Enter continuam funcionando, sem a letra visível
-    this.woodButton(c, 'exit-yes', px + 45 + bw, py + ph - 70, bw, 48, 'SAIR', null, true);
+    this.hud.floatWindow(c, px, py, pw, ph, { title: 'Sair', close: 'exit-no' });
+    const arena = this.match && this.match.kind === 'arena';
+    this.hud.txt(c, this.tutorial ? 'Sair do treinamento?' : arena ? 'Sair da Arena de Treino?' : 'Abandonar a missão?', vw / 2, py + 64, 22, '#4a2a12', { align: 'center', title: true, weight: 400 });
+    this.hud.txt(c, arena ? 'Você volta para a vila.' : 'O progresso desta batalha será perdido.', vw / 2, py + 92, 14, '#6b4a2a', { align: 'center' });
+    const bw = (pw - 90) / 2;
+    this.woodButton(c, 'exit-no', px + 30, py + ph - 76, bw, 48, 'CONTINUAR');   // Esc/Enter continuam funcionando, sem a letra visível
+    this.woodButton(c, 'exit-yes', px + 60 + bw, py + ph - 76, bw, 48, 'SAIR', null, true);
   }
 }
 /* ================================ Contas ================================
@@ -4556,6 +4728,19 @@ class AccountUI {
     else { this.root.replaceChildren(); this.g.cv.focus(); }
     if (dom) this.root.scrollTop = 0;
   }
+  /* janela flutuante padrão (moldura floating_window.png) por cima da tela atual */
+  floatWindow({ title = '', html = '', theme = '', label = title, onClose = null } = {}) {
+    this.closeFloat();
+    const L = this.el(`<div class="fwin-layer" role="alertdialog" aria-modal="true"><div class="fwin"${theme ? ` data-theme="${theme}"` : ''}>
+      <div class="fwin-sheet" aria-hidden="true"></div><p class="fwin-title"></p><button type="button" class="fwin-x" aria-label="Fechar">×</button><div class="fwin-body"></div></div></div>`);
+    L.setAttribute('aria-label', label); L.querySelector('.fwin-title').textContent = title; L.querySelector('.fwin-body').innerHTML = html;
+    const close = () => { this.g.sound.click(); this.closeFloat(); if (onClose) onClose(); };
+    L.querySelector('.fwin-x').onclick = close;
+    L.addEventListener('mousedown', e => { if (e.target === L) close(); });
+    L.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    this.root.appendChild(L); this.float = L; return L;
+  }
+  closeFloat() { if (this.float) { this.float.remove(); this.float = null; } }
   el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
   /* moldura padrão dos menus (Seus Ninjas, Novo Ninja, Missões e futuros): ./assets/menu_scroll.png */
   menuFrame() { return '<div class="menu-scroll-sheet" aria-hidden="true"></div>'; }
@@ -4691,24 +4876,24 @@ class AccountUI {
       s.querySelector('.del').setAttribute('aria-label', 'Excluir ' + ch.name);
       play.onclick = () => { this.g.sound.click(); this.confirmId = null; this.enterGame(ch); };
       s.querySelector('.del').onclick = () => { this.g.sound.click(); this.confirmId = ch.id; this.renderRoster(); };
-      if (this.confirmId === ch.id) {
-        const acts = s.querySelector('.acts');
-        const cf = this.el(`<div class="confirm" role="alertdialog" aria-label="Confirmar exclusão">Excluir <b></b>? O progresso será perdido.
-          <div><button type="button" class="btn wood sm no">Cancelar</button><button type="button" class="btn danger sm yes">Excluir</button></div></div>`);
-        cf.querySelector('b').textContent = ch.name;
-        cf.querySelector('.no').onclick = () => { this.confirmId = null; this.renderRoster(); };
-        cf.querySelector('.yes').onclick = () => {
-          this.g.sound.click(); this.roster.remove(user, ch.id); this.confirmId = null;
-          if (this.g.selected && this.g.selected.id === ch.id) this.g.selectCharacter(null);
-          this.renderRoster();
-        };
-        acts.replaceWith(cf);
-        setTimeout(() => cf.querySelector('.no').focus(), 0);
-      }
       box.appendChild(s);
     });
     this.previews = [];
     this.mount(p);
+    const cfCh = slots.find(ch => ch && ch.id === this.confirmId);
+    if (cfCh) {   // confirmação de exclusão na janela flutuante padrão
+      const L = this.floatWindow({ title: 'Excluir ninja', label: 'Confirmar exclusão', onClose: () => { this.confirmId = null; },
+        html: `<p class="fwin-q">Excluir <b></b>?</p><p class="fwin-sub">O progresso será perdido.</p>
+          <div class="fwin-acts"><button type="button" class="btn wood sm no">Cancelar</button><button type="button" class="btn danger sm yes">Excluir</button></div>` });
+      L.querySelector('b').textContent = cfCh.name;
+      L.querySelector('.no').onclick = () => { this.g.sound.click(); this.closeFloat(); this.confirmId = null; };
+      L.querySelector('.yes').onclick = () => {
+        this.g.sound.click(); this.closeFloat(); this.roster.remove(user, cfCh.id); this.confirmId = null;
+        if (this.g.selected && this.g.selected.id === cfCh.id) this.g.selectCharacter(null);
+        this.renderRoster();
+      };
+      setTimeout(() => L.querySelector('.no').focus(), 0);
+    }
     slots.forEach((ch, i) => { if (ch) this.addPreview(box.children[i].querySelector('canvas'), ch); });
   }
 
@@ -5085,14 +5270,14 @@ const boot = async () => {
   /* Abertura: tudo com a barra de progresso. Cada etapa tem um teto de espera; o que chegar
      depois entra sozinho (o Character busca a camada a cada quadro, a vila usa o cache). */
   await loading.run('Abrindo o pergaminho…', [
-    { label: 'Letras Ninja Story', weight: 1, run: () => Loader.cap(nsFontP, 2500) },
+    { label: 'Letras Ninja Story', weight: 1, run: () => Loader.cap(nsFontP, 2500).then(() => loading.showLogo()) },
     { label: 'Preparando os ninjas', weight: 4, run: r => Loader.cap(game.assets.loadCharacterArt((n, t) => r(n / t)), 10000) },
     { label: 'Mapas das 5 vilas', weight: 6, run: r => Loader.cap(VillageCatalog.preloadAll(r), 25000) },
     { label: 'Campo de Treinamento', weight: 2, run: r => Loader.cap(game.assets.loadStage('training', r), 8000) },
     { label: 'Arte da batalha', weight: 1, run: r => Loader.cap(game.assets.loadBattleArt(r), 8000) },
     { label: 'Afinando os sons', weight: 1, run: () => game.sound.prepare() },
     { label: 'Abrindo a vila oculta', weight: 1, run: () => { game.ui = new AccountUI(game, auth, roster); game.start(); game.ui.init(); } }
-  ], { minTime: 700 });
+  ], { minTime: 1100 });
   const A = game.assets, bodiesOk = Object.keys(Config.BODIES).every(b => A.bodyImg[b]);
   const eyesOk = Object.keys(EyeCatalog.SHEETS).every(b => A.eyeSheet(b, 0));
   const mouthsOk = Object.keys(MouthCatalog.SHEETS).every(b => A.mouthSheet(b, 0));
