@@ -384,6 +384,16 @@ const Config = {
   /* Sprite sheet animada da shuriken (grade cols × rows, lida linha a linha como a caminhada).
      small = cópia leve carregada primeiro; se falhar, o original; sem nenhuma → imagem única girando. */
   SHURIKEN: { src: './assets/projectiles/shuriken_sheet.png', small: './assets/projectiles/small/shuriken_sheet.png', cols: 4, rows: 2, fps: 20, size: 40 },
+  /* Registro de arte por arma: estado padrão e estado FÚRIA. sheet (cols × rows, fps) anima quadro a
+     quadro; imagem única (sem cols) gira a `spin` rad/s. held = tamanho na mão; a Fúria voa com o
+     diâmetro proporcional ao raio da explosão (furyScale × raio).                                  */
+  WEAPON_ART: {
+    shuriken: {
+      normal: { src: './assets/projectiles/shuriken_sheet.png', small: './assets/projectiles/small/shuriken_sheet.png', cols: 4, rows: 2, fps: 20, held: 20 },
+      fury:   { src: './assets/projectiles/shuriken_fury.png', small: './assets/projectiles/small/shuriken_fury.png', spin: 16, held: 28, furyScale: 0.75 }
+    }
+  },
+  DEFAULT_WEAPON: 'shuriken',
   /* Máscara de caminhada (Terrain.walkify): grama, tufos e bordas desenhadas não bloqueiam o passo.
      open = largura (px de mundo) abaixo da qual uma saliência da superfície conta como decoração ·
      smooth = suavização da linha do chão · slope = subida máx. por px (rampa) · cap = altura máx. removida */
@@ -403,8 +413,9 @@ const Config = {
   /* Projéteis (e ícones). O disparo normal é a Shuriken; F troca pela Bomba Pesada e B (Fúria
      cheia) pelo POW. O Tiro Triplo (slot 2) multiplica o projétil base em 3 com SPREAD graus. */
   WEAPONS: {
-    simple: { name: 'Shuriken', desc: 'Disparo equilibrado e preciso', radius: 40, dmg: 250, grav: 1, size: 6 },
-    triple: { name: 'Tiro Triplo', desc: 'Três projéteis em leque', radius: 30, dmg: 130, grav: 1, size: 5 },
+    /* crater = fração do raio usada para abrir o terreno (o raio do dano não muda) */
+    simple: { name: 'Shuriken', desc: 'Disparo equilibrado e preciso', radius: 40, crater: 0.8, dmg: 250, grav: 1, size: 6 },
+    triple: { name: 'Tiro Triplo', desc: 'Três projéteis em leque', radius: 30, crater: 0.8, dmg: 130, grav: 1, size: 5 },
     heavy:  { name: 'Bomba Pesada', desc: 'Cratera enorme · arco mais pesado', radius: 72, dmg: 370, grav: 1.1, size: 10 },
     pow:    { name: 'Fúria Ninja', desc: 'Golpe crítico com a Fúria cheia', radius: 86, dmg: 430, grav: 1, size: 12, crit: true },
   },
@@ -1050,16 +1061,34 @@ class AssetManager {
     const jobs = Config.ATTACKS.map(a => [[`./assets/hud/small/${a.img}.png`, `./assets/hud/${a.img}.png`], img => { this.atkImg[a.id] = this.fit(img, 160); }]);
     const S = Config.SHURIKEN;
     jobs.push([[S.small, S.src], img => { Projectile.sheet = this.sliceSheet(img, S.cols, S.rows, 96); }]);
+    const F = Config.WEAPON_ART.shuriken.fury;
+    jobs.push([[F.small, F.src], img => { Projectile.fury = this.fit(img, 256); }]);
     const H = Config.SEALS;
-    jobs.push([[H.small, H.src], img => { this.seals = this.sliceSheet(img, H.cols, H.rows, 200); }]);
+    jobs.push([[H.small, H.src], img => { this.seals = this.sliceSheet(img, H.cols, H.rows, 200).map(f => this.chromaKey(f)); }]);
     return Promise.all(jobs.map(([urls, ok]) => this.loadImageAny(urls).then(ok)
       .catch(() => { this.missing.push(urls[1]); console.warn(`[Ninja Strike] imagem não encontrada: ${urls[1]}`); })
       .finally(() => onProgress && onProgress(++done / jobs.length))))
       .then(() => { const p = this.parts.get('ui:icon_simple'); Projectile.single = p ? p.img : null; });   // reserva: imagem única girando
   }
+  /* chroma key de reserva (#FF00FF): apaga resquícios magenta e tira o tom rosado das bordas */
+  chromaKey(cv) {
+    try {
+      const c = cv.getContext('2d'), d = c.getImageData(0, 0, cv.width, cv.height), a = d.data;
+      for (let i = 0; i < a.length; i += 4) {
+        if (!a[i + 3]) continue;
+        const r = a[i], g = a[i + 1], b = a[i + 2], m = Math.min(r, b) - g;   // quanto o pixel "puxa" para magenta
+        if (m <= 24) continue;
+        if (r > 170 && b > 170 && g < 110) { a[i + 3] = 0; continue; }       // fundo magenta puro
+        a[i + 3] = Math.round(a[i + 3] * clamp(1 - (m - 24) / 140, 0, 1));   // borda rosada: some aos poucos
+        a[i] = Math.min(r, g + 24); a[i + 2] = Math.min(b, g + 24);          // e perde o tom magenta
+      }
+      c.putImageData(d, 0, 0);
+    } catch (e) { /* canvas protegido (file://): fica como veio */ }
+    return cv;
+  }
   /* reduz uma imagem grande para um canvas de `size` px (o maior lado) */
   fit(img, size) {
-    const k = Math.min(1, size / Math.max(img.width, img.height)); if (k >= 1) return img;
+    const k = Math.min(1, size / Math.max(img.width, img.height)); if (k >= 1 && img.getContext) return img;
     const cv = makeCanvas(Math.round(img.width * k), Math.round(img.height * k)), c = cv.getContext('2d');
     c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, cv.width, cv.height); return cv;
   }
@@ -2013,7 +2042,7 @@ class Character {
     this.angle = 45; this.angleAcc = 45; this.lastAngle = null; this.lastPower = null; this.power = 0;
     this.maxHp = opts.maxHp || Config.MAX_HP; this.level = opts.level || 1; this.isPlayer = !!opts.player;
     this.hp = this.maxHp; this.shownHp = this.hp; this.lagHp = this.hp; this.lagT = 0;
-    this.fury = 0; this.energy = Config.VIGOR; this.reserved = 0; this.shield = false; this.paid = {}; this.maxPick = null; this.stack = {};
+    this.fury = 0; this.energy = Config.VIGOR; this.reserved = 0; this.shield = false; this.paid = {}; this.maxPick = null; this.stack = {}; this.equipped = Config.DEFAULT_WEAPON;
     // cargas por partida: itens Z X C + poderes F R · escolhas do próximo disparo: mods (slots 1–9), special (F), powOn (B)
     this.items = { heal: 2, vigor: 2, shield: 1, heavy: 2, calm: 1 }; this.weapon = 'simple';
     this.mods = new Set(); this.special = null; this.powOn = false;
@@ -2227,6 +2256,11 @@ class Projectile {
       AR.cel(c, AR.circ(0, 0, sz), '#4b4660', '#28243a', { lw: 1.6, off: [-2, -2], light: c => { c.fillStyle = 'rgba(255,255,255,0.55)'; c.beginPath(); c.ellipse(-3.5, -3, 3, 1.8, -0.6, 0, TAU); c.fill(); } });
       c.fillStyle = '#8e8aa0'; c.fillRect(-2.5, -sz - 3, 5, 4);
       AR.star(c, 0, -sz - 5, 3 + Math.random() * 2, '#fff1a8');
+    } else if (this.wKey === 'pow' && Projectile.fury) {
+      // Shuriken da FÚRIA: gira como a normal, com o diâmetro proporcional ao raio da explosão
+      const A = Config.WEAPON_ART.shuriken.fury, D = this.w.radius * A.furyScale;
+      if (this.vx < 0) c.scale(-1, 1);
+      c.rotate(this.age * A.spin); c.drawImage(Projectile.fury, -D / 2, -D / 2, D, D);
     } else if (this.wKey === 'pow') {
       c.rotate(t * 5);
       const r = sz;
@@ -2549,7 +2583,8 @@ class HUD {
     const pow = { w: 76, h: 76 }; pow.x = vw - m - pow.w; pow.y = vh - m - pow.h;
     const vitW = clamp(vw * 0.17, 150, 230), vit = { x: pow.x - 14 - vitW, y: pow.y + 4, w: vitW };
     const items = { x: vit.x - 18 - (3 * s + 2 * gap), y: slotY, s, gap };
-    const px = powers.x + 2 * s + gap + 22, power = { x: px, y: vh - m - 44, w: Math.max(120, items.x - 22 - px), h: 26 };
+    // barra de força na mesma linha e com a mesma altura das caixas de itens/poderes
+    const px = powers.x + 2 * s + gap + 22, power = { x: px, y: slotY, w: Math.max(120, items.x - 22 - px), h: s };
     const top = mini.y + mini.h + 16, bottom = pow.y - 16, ag = 5, as = clamp(Math.floor((bottom - top - 8 * ag) / 9), 26, 46);
     const atk = { x: vw - m - as, y: top, s: as, gap: ag };
     const logW = clamp(vw * 0.24, 200, 300), logH = 92, log = { x: 10, w: logW, h: logH, y: dial.cy - R - 7 - 16 - logH };
@@ -2774,10 +2809,34 @@ class HUD {
     c.restore();
     if (f.amt) { c.save(); c.globalAlpha = 1 - t * t; this.txt(c, `${spend ? '-' : '+'}${Math.abs(Math.round(f.amt))}`, x - 8, y + s / 2 - t * 22, 14, col, { align: 'right', sw: 3.5, weight: 900 }); c.restore(); }
   }
+  /* fogo de chakra azul ao redor de um círculo (línguas de fogo + faíscas subindo) */
+  chakraFire(c, cx, cy, R) {
+    const t = this.g.time, N = 22;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    const halo = c.createRadialGradient(cx, cy, R * 0.8, cx, cy, R * 1.9); halo.addColorStop(0, 'rgba(90,200,255,0.45)'); halo.addColorStop(1, 'rgba(40,120,255,0)');
+    c.fillStyle = halo; c.beginPath(); c.arc(cx, cy, R * 1.9, 0, TAU); c.fill();
+    for (let pass = 0; pass < 2; pass++) for (let i = 0; i < N; i++) {
+      const a = (i / N) * TAU + (pass ? Math.PI / N : 0) + Math.sin(t * 1.3 + i) * 0.05;
+      const fl = R * (pass ? 0.38 : 0.55) * (0.55 + 0.45 * Math.abs(Math.sin(t * 7 + i * 1.9 + pass)));
+      const up = -0.55;   // as chamas se inclinam para cima
+      const ox = Math.cos(a), oy = Math.sin(a), dx = ox, dy = oy + up, dl = Math.hypot(dx, dy), ux = dx / dl, uy = dy / dl;
+      const bx = cx + ox * R * 0.92, by = cy + oy * R * 0.92, tx = bx + ux * fl, ty = by + uy * fl, wd = R * (pass ? 0.12 : 0.17);
+      const gr = c.createLinearGradient(bx, by, tx, ty);
+      gr.addColorStop(0, pass ? 'rgba(235,250,255,0.9)' : 'rgba(120,220,255,0.85)'); gr.addColorStop(0.5, 'rgba(60,160,255,0.55)'); gr.addColorStop(1, 'rgba(30,90,255,0)');
+      c.fillStyle = gr; c.beginPath();
+      c.moveTo(bx - uy * wd, by + ux * wd);
+      c.quadraticCurveTo(bx + ux * fl * 0.6 - uy * wd * 0.6, by + uy * fl * 0.6 + ux * wd * 0.6, tx, ty);
+      c.quadraticCurveTo(bx + ux * fl * 0.6 + uy * wd * 0.6, by + uy * fl * 0.6 - ux * wd * 0.6, bx + uy * wd, by - ux * wd);
+      c.closePath(); c.fill();
+    }
+    for (let i = 0; i < 8; i++) { const ph = (t * 0.9 + i / 8) % 1, a = i * 2.4; AR.dot(c, cx + Math.cos(a) * R * (0.9 + ph * 0.3), cy + Math.sin(a) * R * 0.9 - ph * R * 1.1, 2.4 * (1 - ph), '#bff2ff'); }
+    c.restore();
+  }
   pulseChakra(id, amt) { (this.fx ||= {})[id] = { t: this.g.time, amt }; }
   /* ---------- [5] canto inferior direito: medidor da FÚRIA (B) ---------- */
   drawPowGauge(c, L) {
     const g = this.g, ch = g.player, { x, y, w, h } = L.pow, cx = x + w / 2, cy = y + h / 2 - 2, r = 30, f = clamp(ch.fury / 100, 0, 1), full = f >= 1, hv = this.hovered('c:pow');
+    if (full) this.chakraFire(c, cx, cy, r + 7);   // fogo de chakra azul só com a FÚRIA pronta
     c.save();
     if (ch.powOn || full) { c.shadowColor = ch.powOn ? '#ff6a3a' : '#ffcf4a'; c.shadowBlur = 12 + 6 * Math.sin(g.time * 8); }
     c.beginPath(); c.arc(cx, cy, r + 7, 0, TAU);
@@ -2895,7 +2954,7 @@ class HUD {
     }
     c.restore();
     // valor grande dentro da barra, acompanhando o preenchimento
-    if (ch.shownPower >= 0.5) this.txt(c, `${Math.round(ch.shownPower)}`, clamp(x + (w - 2) * p - 6, x + 22, x + w - 6), y + h / 2 + 1, h - 6, '#fff8e0', { align: 'right', base: 'middle', sw: 4, weight: 900 });
+    if (ch.shownPower >= 0.5) this.txt(c, `${Math.round(ch.shownPower)}`, clamp(x + (w - 2) * p - 6, x + 28, x + w - 6), y + h / 2 + 1, Math.min(24, h - 10), '#fff8e0', { align: 'right', base: 'middle', sw: 4, weight: 900 });
     this.txt(c, `FORÇA${ch.lastPower !== null ? `  ·  último: ${ch.lastPower} / ${ch.lastAngle}°` : ''}`, x, y - 10, 11, '#fff3d0', { sw: 3 });
   }
 }
@@ -3201,7 +3260,7 @@ class LoadingScreen {
 const VillageCatalog = {
   FUNCS: {
     leader:   { name: 'Sede do Líder', short: 'Sede', soon: 'Fale com o líder da vila: capítulos da história, promoções de rank e recompensas de progresso.' },
-    dojo:     { name: 'Dojo de Treino', short: 'Dojo', soon: 'Treinos livres contra bonecos e mestres, novas técnicas e testes de habilidade.' },
+    dojo:     { name: 'Arena de Treino', short: 'Arena', arena: true, soon: 'Duelos de treino contra ninjas bots com aparência sorteada. Sem recompensa: treine a mira, o vento e os ataques à vontade.' },
     forge:    { name: 'Forja', short: 'Forja', soon: 'Forje e aprimore kunais, shurikens e bombas com os materiais trazidos das missões.' },
     market:   { name: 'Mercado', short: 'Mercado', soon: 'Compre poções, pergaminhos e suprimentos com o ouro ganho nas batalhas.' },
     missions: { name: 'Quadro de Missões', short: 'Missões', soon: 'Pedidos dos moradores e missões diárias, com recompensas extras de XP e ouro.' }
@@ -3329,7 +3388,10 @@ class VillageScene {
   open(s) { this.modal = s; this.modalT = 0; this.target = null; this.player.facing = Math.sign(s.xPercent * this.W - this.player.x) || this.player.facing; this.g.sound.click(); }
   close() { this.modal = null; this.g.sound.click(); }
   onKey(k) {
-    if (this.modal) { if (k === 'Escape' || k === 'Enter' || k === 'KeyE' || k === 'Space') this.close(); return; }
+    if (this.modal) {
+      if (this.modal.arena && (k === 'Enter' || k === 'KeyE')) return this.onButton('v-arena');
+      if (k === 'Escape' || k === 'Enter' || k === 'KeyE' || k === 'Space') this.close(); return;
+    }
     const s = this.near; if (!s) return;
     if (k === s.interactKey || k === 'Enter' || k === 'KeyW' || k === 'ArrowUp') this.open(s);
   }
@@ -3340,6 +3402,7 @@ class VillageScene {
   }
   onButton(id) {
     if (id === 'v-close') return this.close();
+    if (id === 'v-arena') { this.modal = null; return this.g.startArena(); }
     if (id.startsWith('spot:')) {
       const s = this.spots.find(x => x.fn === id.slice(5)); if (!s) return;
       const [x0, x1] = this.spotRange(s), p = this.player;
@@ -3427,7 +3490,7 @@ class VillageScene {
     c.fillStyle = '#ff6a58'; c.strokeStyle = '#2a170a'; c.lineWidth = 1.5; c.beginPath(); c.arc(sx + this.xn * sw, sy, 5, 0, TAU); c.fill(); c.stroke(); c.restore();
     // dica (some depois de alguns segundos andando)
     if (this.tip > 0 || this.near) {
-      const t = this.near ? `E / Enter / clique: ${this.near.name}` : 'A / D ou ← / → para andar · toque no chão para ir até lá';
+      const t = this.near ? `Clique para entrar: ${this.near.name}` : 'Toque no chão para ir até lá';
       c.save(); c.globalAlpha = this.near ? 1 : Math.min(1, this.tip); c.font = `800 13px ${Config.FONT}`;
       const w = c.measureText(t).width + 28; rr(c, vw / 2 - w / 2, sy - 46, w, 26, 13); c.fillStyle = 'rgba(42,23,10,.72)'; c.fill();
       c.fillStyle = '#fff3d0'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, vw / 2, sy - 33 + 1); c.restore();
@@ -3441,17 +3504,20 @@ class VillageScene {
     for (const yy of [py - 8, py + ph - 8]) { rr(c, px - 18, yy, pw + 36, 16, 8); const wg = c.createLinearGradient(0, yy, 0, yy + 16); wg.addColorStop(0, '#d39a5a'); wg.addColorStop(1, '#4a2a12'); c.fillStyle = wg; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 2; c.stroke(); }
     hud.parchment(c, px, py, pw, ph, 4);
     NSFont.draw(c, s.name, vw / 2, py + 60, { size: 40, align: 'center', maxWidth: pw - 40, outline: { color: '#2a170a', width: 2 }, shadow: { color: 'rgba(20,8,0,.4)', blur: 3, y: 2 } });
-    const tag = 'EM BREVE'; c.font = `900 12px ${Config.FONT}`; const tw = c.measureText(tag).width + 22;
-    rr(c, vw / 2 - tw / 2, py + 76, tw, 22, 11); c.fillStyle = '#c8312a'; c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tag, vw / 2, py + 88);
+    const tag = s.arena ? '1 JOGADOR · TREINO' : 'EM BREVE'; c.font = `900 12px ${Config.FONT}`; const tw = c.measureText(tag).width + 22;
+    rr(c, vw / 2 - tw / 2, py + 76, tw, 22, 11); c.fillStyle = s.arena ? '#2e7d32' : '#c8312a'; c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tag, vw / 2, py + 88);
     // texto com quebra de linha
     c.font = `700 15px ${Config.FONT}`; c.fillStyle = '#4a2a12';
     const words = s.soon.split(' '), lines = []; let ln = '';
     for (const w of words) { const t = ln ? ln + ' ' + w : w; if (c.measureText(t).width > pw - 70 && ln) { lines.push(ln); ln = w; } else ln = t; }
     if (ln) lines.push(ln);
     lines.slice(0, 4).forEach((l, i) => c.fillText(l, vw / 2, py + 124 + i * 21));
-    c.font = `700 12px ${Config.FONT}`; c.fillStyle = '#8a6a44'; c.fillText(`${this.def.name} · função prevista para uma próxima atualização`, vw / 2, py + ph - 82);
+    c.font = `700 12px ${Config.FONT}`; c.fillStyle = '#8a6a44'; c.fillText(s.arena ? `${this.def.name} · oponente novo a cada luta` : `${this.def.name} · função prevista para uma próxima atualização`, vw / 2, py + ph - 82);
     c.restore();
-    g.woodButton(c, 'v-close', vw / 2 - 90, py + ph - 64, 180, 46, 'FECHAR', 'Esc', true);
+    if (s.arena) {
+      g.woodButton(c, 'v-close', vw / 2 - 196, py + ph - 64, 180, 46, 'FECHAR');
+      g.woodButton(c, 'v-arena', vw / 2 + 16, py + ph - 64, 180, 46, 'LUTAR', null, true);
+    } else g.woodButton(c, 'v-close', vw / 2 - 90, py + ph - 64, 180, 46, 'FECHAR', 'Esc', true);
   }
 }
 
@@ -3601,7 +3667,37 @@ class Game {
     this.log(`${M.name}: ${M.desc}`, '#4a2a12');
     this.startTurn(true); this.updateCamera(10);
   }
-  restartMatch() { if (!this.match) return; if (this.match.kind === 'tutorial') this.startTutorial(); else this.startMission(this.match.id); }
+  /* ---------- Arena de Treino (uma em cada vila): duelo contra um bot de aparência sorteada ---------- */
+  startArena() {
+    const s = this.selected; if (!s || this.busy) return;
+    this.sound.init(); this.sound.click();
+    const V = VillageCatalog.get(s.villageId), bot = this.rollBot();
+    return this.transition(`Arena de Treino${V ? ' · ' + V.name : ''}`, [
+      { label: 'Preparando a arena', weight: 3, run: () => { this.leaveVillage(); this.terrain = new Terrain((Math.random() * 2 ** 31) | 0); } },
+      { label: `Convocando ${bot.name}`, weight: 1, run: () => this.setupArena(bot, V) }
+    ]);
+  }
+  /* bot com gênero, cabelo, olhos e boca sorteados entre todas as peças dos catálogos */
+  rollBot() {
+    const body = Math.random() < 0.5 ? 'male' : 'female', ids = PartCatalog.ids(), pick = a => a[(Math.random() * a.length) | 0];
+    const names = body === 'male' ? ['Ryo', 'Kenji', 'Taro', 'Daichi', 'Haru', 'Shin', 'Takumi', 'Ren'] : ['Hana', 'Aiko', 'Mei', 'Yuki', 'Rin', 'Sora', 'Kaede', 'Nami'];
+    const lvl = (this.selected && MissionManager.levelInfo(this.selected.xp || 0).level) || 1;
+    return { name: pick(names), body, hairId: pick(ids), eyeId: pick(ids), mouthId: pick(ids), maxHp: 800 + lvl * 50, aim: rand(1.2, 1.9) };
+  }
+  setupArena(E, V) {
+    this.match = { kind: 'arena', village: this.selected ? this.selected.villageId : null }; this.stageLabel = `Arena de Treino${V ? ' · ' + V.name : ''}`; this.stageBg = null; this.tutorial = null;
+    const T = this.terrain;
+    this.beginMatch();
+    const foe = new Character(this, 1, Config.BODIES[E.body].theme, T.spawns[1], true, { name: E.name, look: E, level: 1, maxHp: E.maxHp });
+    this.chars = [this.playerChar(T, T.spawns[0]), foe]; this.dummies = [];
+    for (const c of this.chars) { c.y = T.surfaceTop(c.x); c.grounded = true; }
+    this.chars[0].facing = 1; this.chars[1].facing = -1;
+    this.ai.aimError = E.aim;
+    this.timed = true; this.wind = Math.round(rand(-5, 5) * 10) / 10; this.windShown = this.wind; this.windPrev = null;
+    this.log(`Arena de Treino: ${E.name} aceitou o desafio!`, '#4a2a12');
+    this.startTurn(true); this.updateCamera(10);
+  }
+  restartMatch() { if (!this.match) return; if (this.match.kind === 'tutorial') this.startTutorial(); else if (this.match.kind === 'arena') this.startArena(); else this.startMission(this.match.id); }
   startTurn(first = false) {
     this.turnNo++;
     const c = this._cur = this.chars[this.turnIndex]; this.other = this.chars[1 - this.turnIndex] || null;
@@ -3612,7 +3708,7 @@ class Game {
     if (!first) {
       this.windPrev = this.wind;   // histórico: vento da rodada anterior
       c.fury = Math.min(100, c.fury + 8);
-      if (this.match && this.match.kind === 'mission') this.wind = clamp(Math.round((this.wind * 0.35 + rand(-8, 8) * 0.8) * 10) / 10, -10, 10);
+      if (this.match && (this.match.kind === 'mission' || this.match.kind === 'arena')) this.wind = clamp(Math.round((this.wind * 0.35 + rand(-8, 8) * 0.8) * 10) / 10, -10, 10);
     }
     this.timer = Config.TURN_TIME; this.lastTick = 6; this.charging = false; this.mouseCharging = false; this.angleHold = 0;
     this.phase = 'banner'; this.bannerT = first ? 0 : 0.5; this.ai.state = 'idle'; this.lastBoom = null; this.lastShot = null;
@@ -3886,7 +3982,8 @@ class Game {
   explode(x, y, p, direct) {
     p.alive = false;
     const W = p.w, R = W.radius, owner = p.owner, pow = p.wKey === 'pow';
-    const cols = this.terrain.carve(x, y, R); this.craters.push([Math.round(x), Math.round(y), R]);
+    const Rc = R * (W.crater || 1);   // cratera menor nos ataques normais
+    const cols = this.terrain.carve(x, y, Rc); this.craters.push([Math.round(x), Math.round(y), Rc]);
     this.particles.explosion(x, y, R, p.color, cols, pow);
     this.shake = Math.max(this.shake, 5 + R * 0.14);
     this.screenFlash = Math.max(this.screenFlash, 0.16 + R / 420); this.flashColor = pow ? '#ffd45a' : '#fff3d6';
@@ -4009,6 +4106,7 @@ class Game {
     if (id === 'cam:me' || id === 'cam:foe') return this.focusCam(id === 'cam:me' ? this.player : this.focusFoe());
     if (id === 'exit') { if (this.phase === 'over') return this.onButton('to-map'); this.sound.click(); this.confirmExit = true; if (this.charging) { this.charging = false; this.mouseCharging = false; this.sound.stopCharge(); } return; }
     if (id === 'exit-no') { this.sound.click(); this.confirmExit = false; return; }
+    if ((id === 'exit-yes' || id === 'to-map') && this.match && this.match.kind === 'arena') { this.sound.click(); return this.enterVillage(); }
     if (id === 'exit-yes' || id === 'to-map') { this.sound.click(); return this.leaveTo(this.selected && this.selected.tutorialCompleted ? 'map' : 'roster'); }
     if (id === 'again') return this.restartMatch();
     if (id === 'next') { const n = this.nextMission(); return n ? this.startMission(n) : this.leaveTo('map'); }
@@ -4045,6 +4143,7 @@ class Game {
       if (this.phase === 'aim' || this.phase === 'banner') this.drawAimGuide(c);
       for (const d of this.dummies) d.draw(c);
       for (const ch of this.chars) ch.draw(c);
+      for (const ch of this.chars) this.drawHeldWeapon(c, ch);
       if (this.seals) this.drawSeals(c);
       for (const p of this.projectiles) p.draw(c, this.particles, t);
       this.particles.draw(c);
@@ -4103,6 +4202,21 @@ class Game {
     this.hud.portrait(c, o, x, y, 22);
     this.hud.txt(c, `${Math.round(Math.abs(o.x - this.player.x))}px`, x, y + 40, 11, '#fff', { align: 'center', sw: 3 });
   }
+  /* arma equipada na mão (padrão: shuriken). Na FÚRIA ativa mostra a arte da Fúria. */
+  drawHeldWeapon(c, ch) {
+    if (!ch.alive || ch.fellOut || ch.isDummy) return;
+    const art = Config.WEAPON_ART[ch.equipped || Config.DEFAULT_WEAPON]; if (!art) return;
+    const fury = ch.powOn && Projectile.fury, A = fury ? art.fury : art.normal, m = ch.muzzle(ch.angle);
+    const busy = this.charging && this.current === ch, D = A.held * (busy ? 1.12 : 1);
+    c.save(); c.translate(m.x, m.y); if (ch.facing < 0) c.scale(-1, 1);
+    if (fury) {
+      c.save(); c.globalCompositeOperation = 'lighter'; const gl = this.particles.glowSprite('#6fe0ff'); c.drawImage(gl, -D, -D, D * 2, D * 2); c.restore();
+      c.rotate(this.time * (busy ? A.spin : 3)); c.drawImage(Projectile.fury, -D / 2, -D / 2, D, D);
+    } else if (Projectile.sheet && Projectile.sheet.length) {
+      const F = Projectile.sheet, f = F[Math.floor(this.time * (busy ? A.fps : 4)) % F.length], h = D * f.height / f.width; c.drawImage(f, -D / 2, -h / 2, D, h);
+    } else if (Projectile.single) { c.rotate(this.time * 2); c.drawImage(Projectile.single, -D / 2, -D / 2, D, D); }
+    c.restore();
+  }
   /* selo atual sobre a cabeça do ninja: quadro da sheet (ou medalhão com o kanji, sem a sheet) */
   drawSeals(c) {
     const S = this.seals, H = Config.SEALS, who = S.who; if (!who || !who.alive) return;
@@ -4111,12 +4225,11 @@ class Game {
     const sz = H.size * (0.82 + 0.18 * Math.min(1, lt * 3)), cx = who.x - who.facing * (H.size * 0.5 + 42), cy = who.y - 62;   // ao lado do ninja (atrás da mira), longe do HUD do topo
     c.save(); c.globalAlpha = clamp(pop, 0, 1);
     // halo de chakra
-    c.save(); c.globalCompositeOperation = 'lighter'; const gl = this.particles.glowSprite('#6fe0ff'); c.drawImage(gl, cx - sz * 0.75, cy - sz * 0.75, sz * 1.5, sz * 1.5); c.restore();
+    c.save(); c.globalCompositeOperation = 'lighter'; const gl = this.particles.glowSprite('#6fe0ff'); c.drawImage(gl, cx - sz * 0.9, cy - sz * 0.9, sz * 1.8, sz * 1.8); c.restore();
     const F = this.assets.seals;
     if (F && F[k]) {
       const f = F[k], w = sz, h = sz * f.height / f.width;
-      rr(c, cx - w / 2 - 4, cy - h / 2 - 4, w + 8, h + 8, 10); c.fillStyle = 'rgba(30,18,10,0.85)'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#f2c75c'; c.stroke();
-      c.save(); rr(c, cx - w / 2, cy - h / 2, w, h, 7); c.clip(); c.drawImage(f, cx - w / 2, cy - h / 2, w, h); c.restore();
+      c.drawImage(f, cx - w / 2, cy - h / 2, w, h);   // sheet com fundo transparente: só o halo de chakra atrás
     } else {
       const r = sz * 0.42;
       c.beginPath(); c.arc(cx, cy, r + 5, 0, TAU); const mg = c.createLinearGradient(cx - r, cy - r, cx + r, cy + r); mg.addColorStop(0, '#fff1c0'); mg.addColorStop(0.45, '#c8932e'); mg.addColorStop(1, '#5a3a10');
@@ -4195,6 +4308,11 @@ class Game {
     const bw = (pw - 90) / 2, by = py + ph - 74;
     if (needVillage) { this.overPrimary = 'to-villages'; this.woodButton(c, 'to-villages', vw / 2 - 150, by, 300, 52, 'ESCOLHER VILA', 'Enter', true); }
     else if (tut && won) { this.overPrimary = 'to-map'; this.woodButton(c, 'to-map', vw / 2 - 150, by, 300, 52, 'MAPA DA HISTÓRIA', 'Enter', true); }
+    else if (this.match && this.match.kind === 'arena') {
+      this.overPrimary = 'again';
+      this.woodButton(c, 'to-map', px + 35, by, bw, 50, 'VOLTAR À VILA');
+      this.woodButton(c, 'again', px + 55 + bw, by, bw, 50, 'NOVO OPONENTE', null, true);
+    }
     else if (won) {
       const nx = this.nextMission(); this.overPrimary = nx ? 'next' : 'to-map';
       this.woodButton(c, 'to-map', px + 35, by, bw, 50, 'MAPA', 'Esc');
