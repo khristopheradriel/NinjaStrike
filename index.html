@@ -377,9 +377,13 @@ const Config = {
   MAX_SPEED: 1120,         // velocidade com força 100
   WIND_ACCEL: 13,          // aceleração por unidade de vento
   TURN_TIME: 20,
-  /* VIGOR (energia do turno): andar gasta MOVE_COST/s e os ataques da barra lateral gastam o custo de cada slot */
+  /* CHAKRA (energia do turno; o nome interno continua VIGOR): andar gasta MOVE_COST/s e cada ataque
+     da barra lateral desconta o seu custo assim que é escolhido */
   VIGOR: 240, MOVE_COST: 60, WALK_SPEED: 64, MAX_STEP: 7,
   get MOVE_ENERGY() { return this.VIGOR; },   // nome antigo (compatibilidade)
+  /* Sprite sheet animada da shuriken (grade cols × rows, lida linha a linha como a caminhada).
+     small = cópia leve carregada primeiro; se falhar, o original; sem nenhuma → imagem única girando. */
+  SHURIKEN: { src: './assets/projectiles/shuriken_sheet.png', small: './assets/projectiles/small/shuriken_sheet.png', cols: 4, rows: 2, fps: 20, size: 40 },
   /* Máscara de caminhada (Terrain.walkify): grama, tufos e bordas desenhadas não bloqueiam o passo.
      open = largura (px de mundo) abaixo da qual uma saliência da superfície conta como decoração ·
      smooth = suavização da linha do chão · slope = subida máx. por px (rampa) · cap = altura máx. removida */
@@ -402,38 +406,31 @@ const Config = {
     simple: { name: 'Shuriken', desc: 'Disparo equilibrado e preciso', radius: 40, dmg: 250, grav: 1, size: 6 },
     triple: { name: 'Tiro Triplo', desc: 'Três projéteis em leque', radius: 30, dmg: 130, grav: 1, size: 5 },
     heavy:  { name: 'Bomba Pesada', desc: 'Cratera enorme · arco mais pesado', radius: 72, dmg: 370, grav: 1.1, size: 10 },
-    pow:    { name: 'POW · Fúria Ninja', desc: 'Golpe crítico com a Fúria cheia', radius: 86, dmg: 430, grav: 1, size: 12, crit: true },
-    heal:   { name: 'Pílula de Cura' }, calm: { name: 'Selo do Vento' }, vigor: { name: 'Tônico de Vigor' }, shield: { name: 'Pergaminho de Escudo' }
+    pow:    { name: 'Fúria Ninja', desc: 'Golpe crítico com a Fúria cheia', radius: 86, dmg: 430, grav: 1, size: 12, crit: true },
   },
   SPREAD: 4,
-  ICONS: ['simple', 'triple', 'heavy', 'heal', 'pow', 'calm', 'vigor', 'shield'],
-  /* [4] Barra lateral de ataques (teclas 1–9 ou clique). Valem só para o próximo disparo do turno.
-     cost = vigor · dmg = ajuste de dano por projétil · extra = disparos extras (mesmo ângulo e força)
-     group 'count' = só um entre 1 e 3 · os bônus 4–8 somam entre si · 9 = melhor combinação de 4–8
-     que cabe no vigor livre (recalculado na hora do disparo).                                   */
+  ICONS: ['simple', 'triple', 'heavy', 'pow'],
+  /* [4] Barra lateral de ataques (teclas 1–9 ou clique). Valem para o próximo disparo do turno.
+     cost = chakra, descontado NA HORA da escolha (clicar de novo antes de disparar devolve) ·
+     dmg = ajuste de dano por projétil · extra = disparos extras (mesmo ângulo e força) ·
+     group 'count' = só um entre 1 e 3 · os bônus 4–8 somam entre si e voltam a cada turno enquanto
+     houver chakra · 9 = melhor combinação de 4–8 que cabe no chakra disponível na hora da escolha.
+     img = arte do slot em ./assets/hud/ (cópia leve em ./assets/hud/small/).                     */
   ATTACKS: [
-    { id: 'a1', key: '1', label: '2x',   name: 'Ataque 2×',   desc: '+2 disparos extras · -40% de dano', cost: 110, extra: 2, dmg: -0.40, group: 'count' },
-    { id: 'a2', key: '2', icon: 'triple', name: 'Tiro Triplo', desc: '3 projéteis · -50% de dano · indisponível no POW', cost: 0, triple: true, dmg: -0.50 },
-    { id: 'a3', key: '3', label: '1x',   name: 'Ataque 1×',   desc: '+1 disparo extra · -10% de dano', cost: 110, extra: 1, dmg: -0.10, group: 'count' },
-    { id: 'a4', key: '4', label: '+50%', name: 'Dano +50%',   desc: '+50% de dano', cost: 85, boost: 0.50 },
-    { id: 'a5', key: '5', label: '+40%', name: 'Dano +40%',   desc: '+40% de dano', cost: 80, boost: 0.40 },
-    { id: 'a6', key: '6', label: '+30%', name: 'Dano +30%',   desc: '+30% de dano', cost: 70, boost: 0.30 },
-    { id: 'a7', key: '7', label: '+20%', name: 'Dano +20%',   desc: '+20% de dano', cost: 55, boost: 0.20 },
-    { id: 'a8', key: '8', label: '+10%', name: 'Dano +10%',   desc: '+10% de dano', cost: 50, boost: 0.10 },
-    { id: 'a9', key: '9', label: 'MÁX',  name: 'Dano Máximo', desc: 'o maior bônus possível com o vigor livre', max: true }
+    { id: 'a1', key: '1', img: 'atk_1_plus2',  label: '2x',   name: 'Ataque 2x',   desc: '+2 disparos extras · -40% de dano', cost: 110, extra: 2, dmg: -0.40, group: 'count' },
+    { id: 'a2', key: '2', img: 'atk_2_triple', icon: 'triple', name: 'Tiro Triplo', desc: '3 shurikens espalhadas · -50% de dano · indisponível na FÚRIA', cost: 0, triple: true, dmg: -0.50 },
+    { id: 'a3', key: '3', img: 'atk_3_plus1',  label: '1x',   name: 'Ataque 1x',   desc: '+1 disparo extra · -10% de dano', cost: 110, extra: 1, dmg: -0.10, group: 'count' },
+    { id: 'a4', key: '4', img: 'atk_4', label: '+50%', name: 'Dano +50%',   desc: '+50% de dano', cost: 85, boost: 0.50 },
+    { id: 'a5', key: '5', img: 'atk_5', label: '+40%', name: 'Dano +40%',   desc: '+40% de dano', cost: 80, boost: 0.40 },
+    { id: 'a6', key: '6', img: 'atk_6', label: '+30%', name: 'Dano +30%',   desc: '+30% de dano', cost: 70, boost: 0.30 },
+    { id: 'a7', key: '7', img: 'atk_7', label: '+20%', name: 'Dano +20%',   desc: '+20% de dano', cost: 55, boost: 0.20 },
+    { id: 'a8', key: '8', img: 'atk_8', label: '+10%', name: 'Dano +10%',   desc: '+10% de dano', cost: 50, boost: 0.10 },
+    { id: 'a9', key: '9', img: 'atk_9', label: 'MAX',  name: 'Dano Máximo', desc: 'o maior bônus possível com o chakra disponível', max: true }
   ],
-  /* [7] Itens (Z X C): cargas por partida, no máximo um uso de cada por turno, não gastam o turno */
-  ITEMS: [
-    { id: 'heal',   key: 'Z', name: 'Pílula de Cura',       desc: '+250 HP', heal: 250, uses: 2 },
-    { id: 'vigor',  key: 'X', name: 'Tônico de Vigor',      desc: '+120 de vigor neste turno', vigor: 120, uses: 2 },
-    { id: 'shield', key: 'C', name: 'Pergaminho de Escudo', desc: '-50% de dano recebido até o seu próximo turno', uses: 1 }
-  ],
-  /* [9] Poderes especiais (F R): F troca o projétil do disparo; R é instantâneo */
-  POWERS: [
-    { id: 'heavy', key: 'F', name: 'Bomba Pesada',  desc: 'Troca o disparo por uma bomba de cratera enorme', uses: 2 },
-    { id: 'calm',  key: 'R', name: 'Selo do Vento', desc: 'Acalma o vento neste turno', uses: 1 }
-  ],
-  KEYMAP: { KeyZ: 'i:heal', KeyX: 'i:vigor', KeyC: 'i:shield', KeyF: 'p:heavy', KeyR: 'p:calm', KeyB: 'pow', KeyP: 'pass' },
+  /* [7] Itens (Z X C) e [9] Poderes (F R): slots vazios por enquanto */
+  ITEMS: [{ id: 'z', key: 'Z' }, { id: 'x', key: 'X' }, { id: 'c', key: 'C' }],
+  POWERS: [{ id: 'f', key: 'F' }, { id: 'r', key: 'R' }],
+  KEYMAP: { KeyB: 'pow', KeyP: 'pass' },
   /* Progressão: XP necessário por nível = LEVEL_XP × nível atual */
   LEVEL_XP: 100,
   /* Corpos base PNG (fundo transparente, olhando para a DIREITA). Coordenadas em pixels da imagem:
@@ -554,6 +551,7 @@ class SoundEngine {
   click() { this.tone(1100, 0.05, { type: 'triangle', vol: 0.1, to: 1500 }); }
   select() { this.tone(660, 0.06, { type: 'triangle', vol: 0.11 }); this.tone(990, 0.09, { type: 'triangle', vol: 0.09, delay: 0.05 }); }
   deny() { this.tone(220, 0.12, { type: 'square', vol: 0.05, to: 160 }); }
+  chakra() { this.tone(520, 0.22, { type: 'sine', vol: 0.08, to: 1240 }); this.tone(780, 0.18, { type: 'triangle', vol: 0.05, to: 1560, delay: 0.06 }); }
   step() { this.noise(0.05, { vol: 0.05, type: 'bandpass', f: 700, q: 2 }); }
   land() { this.noise(0.12, { vol: 0.12, f: 500, to: 120 }); }
   turn() { [523, 784].forEach((f, i) => this.tone(f, 0.28, { vol: 0.12, delay: i * 0.11 })); }
@@ -991,8 +989,8 @@ const AssetRenderer = {
       this.glow(c, 0, 0, 19, '#ffcf4a', 0.75);
       const sp = P(c => { for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 - Math.PI / 2, r = i % 2 ? 7.5 : 15; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); });
       this.cel(c, sp, '#ffd95a', '#e8891c', { lw: 1.6, off: [-1.5, -1.5] });
-      c.font = `800 9px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.lineWidth = 2.6; c.strokeStyle = OL; c.strokeText('POW', 0, 0.5); c.fillStyle = '#fff'; c.fillText('POW', 0, 0.5);
+      c.font = `900 7.5px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.lineWidth = 2.4; c.strokeStyle = OL; c.strokeText('FÚRIA', 0, 0.5); c.fillStyle = '#fff'; c.fillText('FÚRIA', 0, 0.5);
     }
     c.restore();
   }
@@ -1036,6 +1034,32 @@ class AssetManager {
   register(skin, part, image, { pivotX = 0, pivotY = 0, w, h, frame = null } = {}) {
     const fw = frame ? frame[2] : image.width, fh = frame ? frame[3] : image.height;
     this.parts.set(skin + ':' + part, { img: image, ox: pivotX, oy: pivotY, w: w || fw, h: h || fh, frame });
+  }
+  /* arte da batalha: 9 ícones da barra lateral + sprite sheet da shuriken (cópia leve → original) */
+  loadBattleArt(onProgress) {
+    this.atkImg = this.atkImg || {}; let done = 0;
+    const jobs = Config.ATTACKS.map(a => [[`./assets/hud/small/${a.img}.png`, `./assets/hud/${a.img}.png`], img => { this.atkImg[a.id] = this.fit(img, 160); }]);
+    const S = Config.SHURIKEN;
+    jobs.push([[S.small, S.src], img => { Projectile.sheet = this.sliceSheet(img, S.cols, S.rows, 96); }]);
+    return Promise.all(jobs.map(([urls, ok]) => this.loadImageAny(urls).then(ok)
+      .catch(() => { this.missing.push(urls[1]); console.warn(`[Ninja Strike] imagem não encontrada: ${urls[1]}`); })
+      .finally(() => onProgress && onProgress(++done / jobs.length))))
+      .then(() => { const p = this.parts.get('ui:icon_simple'); Projectile.single = p ? p.img : null; });   // reserva: imagem única girando
+  }
+  /* reduz uma imagem grande para um canvas de `size` px (o maior lado) */
+  fit(img, size) {
+    const k = Math.min(1, size / Math.max(img.width, img.height)); if (k >= 1) return img;
+    const cv = makeCanvas(Math.round(img.width * k), Math.round(img.height * k)), c = cv.getContext('2d');
+    c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, cv.width, cv.height); return cv;
+  }
+  /* recorta uma sprite sheet cols × rows em quadros (mesmo padrão da caminhada: quadro i = coluna i % cols, linha i / cols) */
+  sliceSheet(img, cols, rows, size) {
+    const fw = img.width / cols, fh = img.height / rows, k = Math.min(1, size / Math.max(fw, fh)), out = [];
+    for (let i = 0; i < cols * rows; i++) {
+      const cv = makeCanvas(Math.round(fw * k), Math.round(fh * k)), c = cv.getContext('2d'); c.imageSmoothingQuality = 'high';
+      c.drawImage(img, (i % cols) * fw, Math.floor(i / cols) * fh, fw, fh, 0, 0, cv.width, cv.height); out.push(cv);
+    }
+    return out;
   }
   loadImage(url) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }); }
   loadImageAny(urls) {
@@ -1978,7 +2002,7 @@ class Character {
     this.angle = 45; this.angleAcc = 45; this.lastAngle = null; this.lastPower = null; this.power = 0;
     this.maxHp = opts.maxHp || Config.MAX_HP; this.level = opts.level || 1; this.isPlayer = !!opts.player;
     this.hp = this.maxHp; this.shownHp = this.hp; this.lagHp = this.hp; this.lagT = 0;
-    this.fury = 0; this.energy = Config.VIGOR; this.reserved = 0; this.shield = false;
+    this.fury = 0; this.energy = Config.VIGOR; this.reserved = 0; this.shield = false; this.paid = {}; this.maxPick = null;
     // cargas por partida: itens Z X C + poderes F R · escolhas do próximo disparo: mods (slots 1–9), special (F), powOn (B)
     this.items = { heal: 2, vigor: 2, shield: 1, heavy: 2, calm: 1 }; this.weapon = 'simple';
     this.mods = new Set(); this.special = null; this.powOn = false;
@@ -2172,7 +2196,7 @@ class Character {
 class Projectile {
   constructor(x, y, vx, vy, wKey, owner) {
     this.x = x; this.y = y; this.vx = vx; this.vy = vy; this.wKey = wKey; this.w = Config.WEAPONS[wKey]; this.owner = owner;
-    this.age = 0; this.alive = true; this.trail = [];
+    this.age = 0; this.alive = true; this.trail = []; this.frame = 0; this.frameT = 0;
     this.color = wKey === 'pow' ? '#ffd45a' : wKey === 'heavy' ? '#ff9d4d' : owner.skin.glow;
   }
   static integrate(s, dt, wind, grav) { s.vx += wind * Config.WIND_ACCEL * dt; s.vy += Config.GRAVITY * grav * dt; s.x += s.vx * dt; s.y += s.vy * dt; }
@@ -2199,9 +2223,16 @@ class Projectile {
       AR.cel(c, sp, '#ffe27a', '#e8891c', { lw: 1.6, off: [-1.5, -1.5] });
       AR.dot(c, 0, 0, r * 0.35, '#fffbe0');
     } else {
-      AR.dot(c, 0, 0, sz * 0.95, rgba(this.color, 0.9));
-      AR.dot(c, 0, 0, sz * 0.62, '#ffffff');
-      c.strokeStyle = OL; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, sz * 0.95, 0, TAU); c.stroke();
+      // shuriken: quadro da sprite sheet (avançado em update) · reserva: imagem única girando
+      const D = Config.SHURIKEN.size * (sz / 6), F = Projectile.sheet;
+      if (this.vx < 0) c.scale(-1, 1);   // gira no sentido do voo
+      if (F && F.length) { const f = F[this.frame % F.length], h = D * f.height / f.width; c.drawImage(f, -D / 2, -h / 2, D, h); }
+      else if (Projectile.single) { c.rotate(this.age * 16); c.drawImage(Projectile.single, -D / 2, -D / 2, D, D); }
+      else {
+        AR.dot(c, 0, 0, sz * 0.95, rgba(this.color, 0.9));
+        AR.dot(c, 0, 0, sz * 0.62, '#ffffff');
+        c.strokeStyle = OL; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, sz * 0.95, 0, TAU); c.stroke();
+      }
     }
     c.restore();
   }
@@ -2331,17 +2362,11 @@ class ParticleSystem {
 class AIController {
   constructor(game) { this.g = game; this.state = 'idle'; }
   begin(me, foe) { this.me = me; this.foe = foe; this.state = 'think'; this.t = rand(0.7, 1.3); me.facing = foe.x > me.x ? 1 : -1; me.angleAcc = me.angle; }
-  /* a IA usa as mesmas regras do jogador (itens, POW, poderes e slots, gastando vigor) */
+  /* a IA usa as mesmas regras do jogador (FÚRIA e slots, gastando chakra) */
   chooseWeapon() {
     const me = this.me, g = this.g;
-    if (me.hp <= 520 && !g.blockReason(me, 'i', 'heal') && Math.random() < 0.85) g.useItem('heal');
-    if (me.hp <= 400 && !g.blockReason(me, 'i', 'shield') && Math.random() < 0.5) g.useItem('shield');
     if (me.fury >= 100) g.togglePow();
-    else {
-      const r = Math.random();
-      if (me.items.heavy > 0 && r < 0.28) g.usePower('heavy');
-      else if (r < 0.5) g.toggleAttack('a2');
-    }
+    else if (Math.random() < 0.4) g.toggleAttack('a2');
     const r2 = Math.random();
     if (r2 < 0.25) g.toggleAttack('a3'); else if (r2 < 0.5) g.toggleAttack('a6');
     return g.shotPlan(me).wKey;
@@ -2588,7 +2613,7 @@ class HUD {
     this.txt(c, label, tx, cy + 8, 22, low ? '#ff8a7a' : '#fff6d8', { align: 'center', sw: 4, title: true, weight: 400 });
     // PASS: encerra o turno sem disparar
     c.save(); if (!human) c.globalAlpha = 0.5;
-    g.woodButton(c, 'c:pass', cx - 16, cy - 20, 100, 40, 'PASS', 'P');
+    g.woodButton(c, 'c:pass', cx - 16, cy - 20, 100, 40, 'PASSAR');
     c.restore();
     if (!human) g.buttons = g.buttons.filter(b => b.id !== 'c:pass');
     this.drawWind(c, cx, cy + 56);
@@ -2610,24 +2635,32 @@ class HUD {
     } else { c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = 2; c.beginPath(); c.arc(cx, ay, 7, 0, TAU); c.stroke(); }
     c.restore();
     this.txt(c, calm ? '0.0' : Math.abs(g.wind).toFixed(1), cx + 72, ay + 6, 17, '#fff8e0', { align: 'center', sw: 4, weight: 900 });
+    // histórico: vento da rodada anterior, logo abaixo do atual
+    if (g.windPrev != null) {
+      const pw = g.windPrev, pc = Math.abs(pw) < 0.05;
+      this.txt(c, `Rodada anterior: ${pc ? 'calmo' : `${pw < 0 ? '←' : '→'} ${Math.abs(pw).toFixed(1)}`}`, cx, ay + 25, 11.5, '#e6d8b8', { align: 'center', sw: 3, weight: 800 });
+    }
   }
   /* ---------- [3] topo direito: minimapa (arraste para mover a câmera) + Som / Sair ---------- */
   drawMinimap(c, L) {
     const g = this.g, { x: mx, y: my, w: mw, h } = L.mini, mh = h - 24;
     this.wood(c, mx, my, mw, h, 6);
-    const T = g.terrain, ix = mx + 6, iy = my + 6, iw = mw - 12, ih = mh - 6, sx = iw / T.W, sy = ih / T.H;
-    c.save(); rr(c, ix, iy, iw, ih, 3); c.clip();
+    // a fase inteira cabe no quadro mantendo a proporção (nada da frente da fase fica de fora)
+    const T = g.terrain, fx = mx + 6, fy = my + 6, fw = mw - 12, fh = mh - 6, k = Math.min(fw / T.W, fh / T.H);
+    const iw = T.W * k, ih = T.H * k, ix = fx + (fw - iw) / 2, iy = fy + (fh - ih) / 2, sx = k, sy = k;
+    c.save(); rr(c, fx, fy, fw, fh, 3); c.fillStyle = '#1e140c'; c.fill(); c.clip();
     if (g.stageBg) c.drawImage(g.stageBg, ix, iy, iw, ih);
     else { const bg = c.createLinearGradient(0, iy, 0, iy + ih); bg.addColorStop(0, '#5b4a86'); bg.addColorStop(1, '#e3a284'); c.fillStyle = bg; c.fillRect(ix, iy, iw, ih); }
     c.drawImage(T.mini, ix, iy, iw, ih);
     const drag = g.miniDrag || this.hovered('minimap');
     c.fillStyle = drag ? 'rgba(255,241,192,0.16)' : 'rgba(255,255,255,0.06)'; c.fillRect(ix + g.cam.x * sx, iy + g.cam.y * sy, g.viewW * sx, g.viewH * sy);
     c.strokeStyle = drag ? '#ffd45a' : 'rgba(255,255,255,0.8)'; c.lineWidth = drag ? 1.6 : 1; c.strokeRect(ix + g.cam.x * sx, iy + g.cam.y * sy, g.viewW * sx, g.viewH * sy);
+    c.restore(); c.save(); rr(c, fx, fy, fw, fh, 3); c.clip();
     for (const ch of g.targets()) if (ch.alive && !ch.fellOut) { c.fillStyle = ch.isPlayer ? '#4fd6ff' : ch.isDummy ? '#f2c75c' : '#ff5c5c'; c.beginPath(); c.arc(ix + ch.x * sx, iy + (ch.y - 20) * sy, 3.5, 0, TAU); c.fill(); c.strokeStyle = OL; c.lineWidth = 1; c.stroke(); }
     for (const p of g.projectiles) { c.fillStyle = '#fff'; c.beginPath(); c.arc(ix + p.x * sx, iy + p.y * sy, 2, 0, TAU); c.fill(); }
     c.restore();
     this.mini = { x: ix, y: iy, w: iw, h: ih };
-    this.btn('minimap', ix, iy, iw, ih);
+    this.btn('minimap', fx, fy, fw, fh);
     rr(c, mx + 6, my + mh + 2, mw - 12, 18, 3); c.fillStyle = 'rgba(20,10,4,0.55)'; c.fill();
     this.txt(c, drag ? 'Arraste para mover a câmera' : g.stageLabel || '', mx + mw / 2, my + mh + 15, drag ? 10.5 : 12, '#fff1d0', { align: 'center', sw: 2.5 });
     const bx = mx - 46;
@@ -2687,25 +2720,49 @@ class HUD {
     this.txt(c, title, tx + 11, ty + 19, 13, '#8a1a14', { weight: 900 });
     this.txt(c, text, tx + 11, ty + 36, 12, '#3b2412');
   }
-  /* ---------- [4] lateral direita: barra vertical de ataques 1–9 ---------- */
+  /* ---------- [4] lateral direita: barra vertical de ataques 1–9 (arte de ./assets/hud) ---------- */
   drawAttackBar(c, L) {
-    const g = this.g, ch = g.player, { x, y: y0, s, gap } = L.atk, human = this.human();
-    const free = ch.energy - ch.reserved, best = g.bestBoost(Math.max(0, ch.energy - g.reservedFor(ch, new Set([...ch.mods].filter(id => id !== 'a9')))));
+    const g = this.g, ch = g.player, { x, y: y0, s, gap } = L.atk, human = this.human(), art = g.assets.atkImg || {};
     Config.ATTACKS.forEach((a, i) => {
       const y = y0 + i * (s + gap), id = 'c:' + a.id, hv = this.hovered(id), sel = ch.mods.has(a.id);
-      const off = !human || (!sel && ((a.triple && ch.powOn) || (a.max ? best.boost <= 0 : a.cost > free + (a.group === 'count' ? [...ch.mods].reduce((r, m) => { const o = g.attack(m); return r + (o && o.group === 'count' ? o.cost : 0); }, 0) : 0))));
-      this.slotFrame(c, x, y, s, hv);
-      if (a.icon) this.icon(c, a.icon, x, y, s);
-      else this.txt(c, a.label, x + s / 2, y + s / 2 + 5, a.label.length > 3 ? s * 0.3 : s * 0.4, a.max ? '#ffd45a' : '#fff3d0', { align: 'center', sw: 3.5, title: true, weight: 400 });
-      if (a.max) this.txt(c, best.boost > 0 ? `+${Math.round(best.boost * 100)}%` : '—', x + 4, y + 11, Math.max(8, s * 0.22), '#9ee8ff', { sw: 2.5 });
-      if (a.cost) this.txt(c, `${a.cost}`, x + 4, y + 11, Math.max(8, s * 0.22), '#9ee8ff', { sw: 2.5 });
-      this.txt(c, a.key, x + s - 4, y + s - 4, Math.max(9, s * 0.28), '#fff3d0', { align: 'right', sw: 3, title: true, weight: 400 });
+      const q = sel ? null : g.quote(ch, a.id), off = !human || (!sel && !q.ok);
+      const img = art[a.id];
+      if (img) {
+        c.save(); if (hv && !off) { c.shadowColor = '#9ee8ff'; c.shadowBlur = 10; }
+        c.drawImage(img, x - 3, y - 3, s + 6, s + 6); c.restore();
+      } else {   // reserva: moldura + rótulo desenhados
+        this.slotFrame(c, x, y, s, hv);
+        if (a.icon) this.icon(c, a.icon, x, y, s);
+        else this.txt(c, a.label, x + s / 2, y + s / 2 + 5, a.label.length > 3 ? s * 0.3 : s * 0.4, a.max ? '#ffd45a' : '#fff3d0', { align: 'center', sw: 3.5, title: true, weight: 400 });
+      }
+      const small = Math.max(8, s * 0.22);
+      if (a.max) { const pk = sel ? ch.maxPick : q.pick; this.txt(c, pk && pk.boost > 0 ? `+${Math.round(pk.boost * 100)}%` : '—', x + 3, y + 10, small, '#9ee8ff', { sw: 2.5, weight: 900 }); }
+      else if (a.cost) this.txt(c, `${a.cost}`, x + 3, y + 10, small, '#9ee8ff', { sw: 2.5, weight: 900 });
+      this.txt(c, a.key, x + s - 3, y + s - 3, Math.max(9, s * 0.26), '#fff3d0', { align: 'right', sw: 3, title: true, weight: 400 });
       this.slotState(c, x, y, s, { sel, off });
+      this.chakraFx(c, a.id, x, y, s);
       if (human) this.btn(id, x, y, s, s);
-      if (hv) this.tip(x, y + s / 2, `${a.key} · ${a.name}`, `${a.desc}${a.cost ? ` · ${a.cost} de vigor` : a.max && best.cost ? ` · agora: +${Math.round(best.boost * 100)}% por ${best.cost} de vigor` : ''}`, 'left');
+      if (hv) {
+        const now = a.max ? (sel ? ch.maxPick : q.pick) : null;
+        this.tip(x, y + s / 2, `${a.key} · ${a.name}`, `${a.desc}${a.cost ? ` · ${a.cost} de Chakra` : now && now.cost ? ` · +${Math.round(now.boost * 100)}% por ${now.cost} de Chakra` : ''}${!sel && q && !q.ok ? ` · ${q.why}` : ''}`, 'left');
+      }
     });
   }
-  /* ---------- [5] canto inferior direito: medidor de POW / Fúria Ninja (B) ---------- */
+  /* animação de uso de chakra no botão: brilho azul, anel que se expande e o valor subindo */
+  chakraFx(c, id, x, y, s) {
+    const f = this.fx && this.fx[id]; if (!f) return;
+    const t = (this.g.time - f.t) / 0.8; if (t >= 1 || t < 0) { delete this.fx[id]; return; }
+    const spend = f.amt < 0, col = spend ? '#6fe0ff' : '#9ff06a', cx = x + s / 2, cy = y + s / 2;
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    rr(c, x, y, s, s, 5); c.fillStyle = rgba(col, 0.45 * (1 - t)); c.fill();
+    c.lineWidth = 3 * (1 - t); c.strokeStyle = rgba(col, 1 - t); c.beginPath(); c.arc(cx, cy, s * (0.45 + t * 0.6), 0, TAU); c.stroke();
+    for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + t * 3, r = s * (0.3 + t * 0.7); AR.dot(c, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 2.6 * (1 - t), col); }
+    c.restore();
+    if (f.amt) { c.save(); c.globalAlpha = 1 - t * t; this.txt(c, `${spend ? '-' : '+'}${Math.abs(Math.round(f.amt))}`, x - 8, y + s / 2 - t * 22, 14, col, { align: 'right', sw: 3.5, weight: 900 }); c.restore(); }
+  }
+  pulseChakra(id, amt) { (this.fx ||= {})[id] = { t: this.g.time, amt }; }
+  /* ---------- [5] canto inferior direito: medidor da FÚRIA (B) ---------- */
   drawPowGauge(c, L) {
     const g = this.g, ch = g.player, { x, y, w, h } = L.pow, cx = x + w / 2, cy = y + h / 2 - 2, r = 30, f = clamp(ch.fury / 100, 0, 1), full = f >= 1, hv = this.hovered('c:pow');
     c.save();
@@ -2721,39 +2778,31 @@ class HUD {
     this.txt(c, ch.powOn ? 'ATIVO' : `${Math.floor(ch.fury)}%`, cx, y + h + 1, 10.5, ch.powOn ? '#ffb08a' : '#fff3d0', { align: 'center', sw: 3, weight: 900 });
     this.txt(c, 'B', cx + r + 2, cy + r + 2, 13, '#fff3d0', { align: 'right', sw: 3.5, title: true, weight: 400 });
     if (this.human()) this.btn('c:pow', cx - r - 6, cy - r - 6, 2 * r + 12, 2 * r + 12);
-    if (hv) this.tip(cx, y - 2, 'B · POW (Fúria Ninja)', full ? 'Golpe crítico no próximo disparo · sem Tiro Triplo' : `Enche com o tempo e com o dano · ${Math.floor(ch.fury)}%`);
+    if (hv) this.tip(cx, y - 2, 'B · FÚRIA', full ? 'Golpe crítico no próximo disparo · sem Tiro Triplo' : `Enche com o tempo e com o dano · ${Math.floor(ch.fury)}%`);
   }
-  /* ---------- [6] ao lado do POW: vida (HP) e vigor ---------- */
+  /* ---------- [6] ao lado da FÚRIA: vida (HP) e chakra ---------- */
   drawVitals(c, L) {
     const g = this.g, ch = g.player, { x, y, w } = L.vit, bh = 17;
     const f = ch.shownHp / ch.maxHp, [c1, c2] = this.hpCol(f);
     this.metalBar(c, x + 10, y + 8, w - 20, bh, f, c1, c2, `HP ${Math.ceil(ch.hp)}/${ch.maxHp}`, ch.lagHp / ch.maxHp);
-    const plan = g.current === ch ? g.shotPlan(ch) : { cost: 0 }, V = Config.VIGOR, ve = clamp(ch.energy / V, 0, 1);
+    const V = Config.VIGOR, ve = clamp(ch.energy / V, 0, 1), spent = Object.values(ch.paid || {}).reduce((r, v) => r + v, 0);
     this.metalBar(c, x + 10, y + 40, w - 20, bh, ve, '#9ee8ff', '#2f7fb8', '', null);
-    if (plan.cost > 0 && ve > 0) {   // vigor que o próximo disparo vai gastar
-      const bw = w - 20 - 3, a = clamp((ch.energy - plan.cost) / V, 0, 1);
-      c.save(); rr(c, x + 10 + 1.5, y + 41.5, Math.max(bh - 3, bw * ve), bh - 3, (bh - 3) / 2); c.clip();
-      c.fillStyle = 'rgba(255,170,60,0.85)'; c.fillRect(x + 11.5 + bw * a, y + 41.5, bw * (ve - a), bh - 3);
-      c.restore();
+    const f2 = this.fx && this.fx.bar; if (f2) {   // a barra pisca quando o chakra é gasto/devolvido
+      const t = (g.time - f2.t) / 0.6; if (t >= 1) delete this.fx.bar;
+      else { c.save(); c.globalCompositeOperation = 'lighter'; rr(c, x + 10, y + 40, w - 20, bh, bh / 2); c.fillStyle = rgba(f2.amt < 0 ? '#6fe0ff' : '#9ff06a', 0.5 * (1 - t)); c.fill(); c.restore(); }
     }
-    this.txt(c, `VIGOR ${Math.floor(ch.energy)}/${V}${plan.cost ? ` · -${plan.cost}` : ''}`, x + w / 2, y + 40 + bh / 2 + 1, bh - 4, '#fff', { align: 'center', base: 'middle', sw: 3 });
-    if (ch.shield) { c.save(); c.translate(x - 4, y + 2); c.scale(0.5, 0.5); this.g.assets.draw(c, 'ui', 'icon_shield', 0, 0); c.restore(); }
+    this.txt(c, `CHAKRA ${Math.floor(ch.energy)}/${V}${spent ? ` · -${spent}` : ''}`, x + w / 2, y + 40 + bh / 2 + 1, bh - 4, '#fff', { align: 'center', base: 'middle', sw: 3 });
   }
-  /* ---------- [7] itens Z X C · [9] poderes F R ---------- */
+  /* ---------- [7] itens Z X C · [9] poderes F R (vazios por enquanto) ---------- */
   drawSlotRow(c, list, kind, P) {
-    const g = this.g, ch = g.player, human = this.human();
     list.forEach((d, i) => {
-      const x = P.x + i * (P.s + P.gap), y = P.y, s = P.s, id = `c:${kind}:${d.id}`, hv = this.hovered(id);
-      const why = g.blockReason(ch, kind, d.id), sel = kind === 'p' && d.id === 'heavy' && ch.special === 'heavy';
-      this.slotFrame(c, x, y, s, hv); this.icon(c, d.id, x, y, s);
-      this.txt(c, d.key, x + s - 4, y + s - 4, 13, '#fff3d0', { align: 'right', sw: 3.5, title: true, weight: 400 });
-      this.txt(c, `${ch.items[d.id] || 0}`, x + 4, y + 13, 11, '#fff', { sw: 3 });
-      this.slotState(c, x, y, s, { sel, off: !human || (!!why && !sel) });
-      if (human) this.btn(id, x, y, s, s);
-      if (hv) this.tip(x + s / 2, y - 4, `${d.key} · ${d.name}`, why && !sel ? `${d.desc} · ${why}` : d.desc);
+      const x = P.x + i * (P.s + P.gap), y = P.y, s = P.s, id = `c:empty:${d.key}`, hv = this.hovered(id);
+      this.slotFrame(c, x, y, s, hv);
+      c.save(); c.globalAlpha = 0.55; this.txt(c, d.key, x + s - 4, y + s - 4, 13, '#fff3d0', { align: 'right', sw: 3.5, title: true, weight: 400 }); c.restore();
+      this.btn(id, x, y, s, s);
+      if (hv) this.tip(x + s / 2, y - 4, `${d.key} · Vazio`, kind === 'i' ? 'Espaço para um item · em breve' : 'Espaço para um poder especial · em breve');
     });
-    const lbl = kind === 'i' ? 'ITENS' : 'PODERES';
-    this.txt(c, lbl, P.x, P.y + P.s + 15, 9.5, '#fff3d0', { sw: 3, weight: 900 });
+    this.txt(c, kind === 'i' ? 'ITENS' : 'PODERES', P.x, P.y + P.s + 15, 9.5, '#fff3d0', { sw: 3, weight: 900 });
   }
   /* ---------- [8] base central: barra de força (segure ESPAÇO ou a barra) ---------- */
   drawPowerBar(c, L) {
@@ -2873,7 +2922,7 @@ class TutorialController {
       { title: 'Caminhar', text: 'Ande até a bandeira vermelha.', keys: [['A', 'D'], 'ou', ['←', '→']] },
       { title: 'Mirar', text: 'Ajuste o ângulo da mira para 40°–55°.', keys: [['W', 'S'], 'ou', ['↑', '↓']] },
       { title: 'Disparar', text: 'Segure ESPAÇO para carregar a força e solte para acertar o espantalho.', keys: [['ESPAÇO']] },
-      { title: 'Habilidade', text: 'Ative a Bomba Pesada [F] ou o Tiro Triplo [2] e dispare no último espantalho.', keys: [['F'], 'ou', ['2']] }
+      { title: 'Habilidade', text: 'Ative o Tiro Triplo [2] na barra lateral e dispare no último espantalho.', keys: [['2']] }
     ];
   }
   get step() { return this.STEPS[this.i]; }
@@ -2887,7 +2936,6 @@ class TutorialController {
     this.i = i; this.t = 0; this.hint = ''; const g = this.g;
     if (i < this.STEPS.length) { g.log(`Passo ${i + 1}: ${this.STEPS[i].text}`, '#4a2a12'); g.sound.select(); }
     if (i === 1) { g.player.angle = g.player.angleAcc = 20; }
-    if (i === 3) { const p = g.player; p.items.heavy = Math.max(1, p.items.heavy); }
   }
   advance() {
     const g = this.g; g.sound.heal();
@@ -2901,7 +2949,7 @@ class TutorialController {
   }
   update(dt) {
     if (this.finished) return; const g = this.g, p = g.player; this.t += dt;
-    p.energy = Config.VIGOR;   // no treino o vigor não acaba
+    if (!Object.keys(p.paid).length) p.energy = Config.VIGOR;   // no treino o chakra não acaba (recarrega fora da escolha de ataques)
     if (this.i === 0 && Math.abs(p.x - g.markX) < 26 && p.grounded) this.advance();
     else if (this.i === 1 && p.angle >= 40 && p.angle <= 55 && this.t > 0.3) { this.holdT = (this.holdT || 0) + dt; if (this.holdT > 0.35) { this.holdT = 0; this.advance(); } }
     else if (this.i === 1) this.holdT = 0;
@@ -2910,8 +2958,8 @@ class TutorialController {
   onDummyDown(d) { if (this.i === 2 && d.tag === 0) this.advance(); }
   onResolved(shot) {
     if (this.finished || !shot || shot.step !== this.i) return; const g = this.g;   // tiro disparado num passo anterior não gera dica
-    if (this.i === 3 && (shot.triple || shot.weapon === 'heavy')) { this.advance(); return; }
-    if (this.i === 3) { this.hint = 'Use F ou 2 antes de disparar!'; g.log('Dica: ative F (Bomba Pesada) ou o slot 2 (Tiro Triplo) antes de disparar.', '#8a1a14'); return; }
+    if (this.i === 3 && shot.triple) { this.advance(); return; }
+    if (this.i === 3) { this.hint = 'Use o slot 2 antes de disparar!'; g.log('Dica: ative o slot 2 (Tiro Triplo) antes de disparar.', '#8a1a14'); return; }
     if (this.i === 2) {
       const d = g.dummies.find(x => x.tag === 0 && x.alive); if (!d || !shot.boom) return;
       const dx = shot.boom.x - d.x;
@@ -2923,7 +2971,7 @@ class TutorialController {
   draw(c) {
     const g = this.g, H = g.hud, vw = g.viewW; if (this.finished || g.phase === 'over') return;
     const s = this.step; if (!s) return;
-    const w = Math.min(520, vw - 40, vw - 470), h = 96, x = vw / 2 - w / 2, y = 112 + Math.sin(g.time * 2) * 1.5;
+    const w = Math.min(520, vw - 40, vw - 470), h = 96, x = vw / 2 - w / 2, y = 124 + Math.sin(g.time * 2) * 1.5;
     // varetas do pergaminho
     for (const yy of [y - 6, y + h - 6]) {
       rr(c, x - 14, yy, w + 28, 12, 6); const wg = c.createLinearGradient(0, yy, 0, yy + 12); wg.addColorStop(0, '#d39a5a'); wg.addColorStop(1, '#4a2a12');
@@ -3501,7 +3549,7 @@ class Game {
     this.dummies = S.dummies.map((f, i) => new Dummy(this, Math.round(T.W * f), i));
     for (const c of this.targets()) { c.y = T.surfaceTop(c.x); c.grounded = true; }
     this.player.facing = 1; this.markX = Math.round(T.W * S.mark);
-    this.timed = false; this.wind = 0; this.windShown = 0;
+    this.timed = false; this.wind = 0; this.windShown = 0; this.windPrev = null;
     this.tutorial = new TutorialController(this);
     this.startTurn(true); this.tutorial.begin(); this.updateCamera(10);
   }
@@ -3525,7 +3573,7 @@ class Game {
     for (const c of this.chars) { c.y = T.surfaceTop(c.x); c.grounded = true; }
     this.chars[0].facing = 1; this.chars[1].facing = -1;
     this.ai.aimError = E.aim || 1;
-    this.timed = true; this.wind = Math.round(rand(-M.wind, M.wind) * 10) / 10; this.windShown = this.wind;
+    this.timed = true; this.wind = Math.round(rand(-M.wind, M.wind) * 10) / 10; this.windShown = this.wind; this.windPrev = null;
     this.log(`${M.name}: ${M.desc}`, '#4a2a12');
     this.startTurn(true); this.updateCamera(10);
   }
@@ -3535,9 +3583,10 @@ class Game {
     const c = this._cur = this.chars[this.turnIndex]; this.other = this.chars[1 - this.turnIndex] || null;
     if (!c.alive) { this.finish(this.other && this.other.alive ? this.other : null); return; }
     c.energy = Config.VIGOR; c.power = 0; c.weapon = 'simple'; c.angleAcc = c.angle;
-    c.mods.clear(); c.special = null; c.powOn = false; c.reserved = 0; c.shield = false;   // o escudo dura até o próximo turno do dono
-    this.itemsUsed = new Set(); this.volleysLeft = 0; this.camFree = null;
+    c.mods.clear(); c.special = null; c.powOn = false; c.reserved = 0; c.shield = false; c.paid = {}; c.maxPick = null;
+    this.volleysLeft = 0; this.camFree = null;
     if (!first) {
+      this.windPrev = this.wind;   // histórico: vento da rodada anterior
       c.fury = Math.min(100, c.fury + 8);
       if (this.match && this.match.kind === 'mission') this.wind = clamp(Math.round((this.wind * 0.35 + rand(-8, 8) * 0.8) * 10) / 10, -10, 10);
     }
@@ -3649,11 +3698,12 @@ class Game {
   canAct() { return this.mode === 'play' && this.phase === 'aim' && !this._cur.isAI && !this.confirmExit; }
   startCharge() { if (this.mode !== 'play' || this.phase !== 'aim' || this.charging) return; this.charging = true; this._cur.power = 0; this.sound.startCharge(); }
   release() { if (!this.charging) return; this.charging = false; this.mouseCharging = false; this.sound.stopCharge(); this.fire(); }
-  /* ------------------- ataques (1–9), itens (Z X C), poderes (F R), POW (B) -------------------
-     Tudo vale para o turno atual; o vigor dos slots 1–8 fica reservado (não dá para gastar andando)
-     e é descontado no disparo. O slot 9 usa o vigor livre na hora do disparo.                    */
+  /* ------------------- ataques (1–9) e FÚRIA (B) -------------------
+     O chakra de cada slot é descontado assim que ele é escolhido (com animação no botão);
+     escolher de novo antes de disparar desliga o slot e devolve o chakra. Itens (Z X C) e
+     poderes (F R) estão vazios por enquanto.                                             */
   attack(id) { return Config.ATTACKS.find(a => a.id === id); }
-  /* slot 9: melhor combinação de bônus 4–8 que cabe em `budget` de vigor */
+  /* slot 9: melhor combinação de bônus 4–8 que cabe em `budget` de chakra */
   bestBoost(budget) {
     const B = Config.ATTACKS.filter(a => a.boost); let best = { boost: 0, cost: 0 };
     for (let m = 1; m < 1 << B.length; m++) {
@@ -3662,108 +3712,77 @@ class Game {
     }
     return best;
   }
-  reservedFor(c, mods = c.mods) { let r = 0; for (const id of mods) { const a = this.attack(id); if (a && !a.max) r += a.cost; } return r; }
-  /* plano do próximo disparo: projétil base, voleios, triplo, multiplicador de dano e vigor */
+  reservedFor() { return 0; }   // compatibilidade: o chakra agora é descontado na escolha
+  /* quanto custaria ligar o slot agora: slots que saem (exclusões) devolvem o chakra antes */
+  quote(c, id) {
+    const a = this.attack(id); if (!a) return { ok: false, why: '' };
+    if (a.triple && c.powOn) return { ok: false, why: 'Indisponível na FÚRIA' };
+    const drop = [];
+    for (const o of Config.ATTACKS) {
+      if (o.id === id || !c.mods.has(o.id)) continue;
+      if ((a.group === 'count' && o.group === 'count') || (a.boost && o.max) || (a.max && o.boost)) drop.push(o.id);
+    }
+    const avail = c.energy + drop.reduce((r, d) => r + (c.paid[d] || 0), 0);
+    let cost = a.cost || 0, pick = null;
+    if (a.max) { pick = this.bestBoost(avail); cost = pick.cost; if (pick.boost <= 0) return { ok: false, why: 'Chakra insuficiente', pick, drop }; }
+    if (cost > avail + 1e-6) return { ok: false, why: 'Chakra insuficiente', pick, drop };
+    return { ok: true, cost, pick, drop };
+  }
+  /* plano do próximo disparo: projétil base, voleios, triplo e multiplicador de dano */
   shotPlan(c) {
-    const wKey = c.powOn ? 'pow' : c.special === 'heavy' ? 'heavy' : 'simple';
+    const wKey = c.powOn ? 'pow' : 'simple';
     let extra = 0, mul = 1, boost = 0, triple = false;
     for (const id of c.mods) {
-      const a = this.attack(id); if (!a || a.max) continue;
+      const a = this.attack(id); if (!a) continue;
+      if (a.max) { if (c.maxPick) boost += c.maxPick.boost; continue; }
       if (a.extra) { extra = a.extra; mul *= 1 + a.dmg; }
       if (a.triple && !c.powOn) { triple = true; mul *= 1 + a.dmg; }
       if (a.boost) boost += a.boost;
     }
-    const base = this.reservedFor(c), max = c.mods.has('a9') ? this.bestBoost(Math.max(0, c.energy - base)) : null;
-    if (max) boost += max.boost;
-    return { wKey, volleys: 1 + extra, triple, mul: mul * (1 + boost), boost, cost: base + (max ? max.cost : 0), max };
+    const cost = Object.values(c.paid || {}).reduce((r, v) => r + v, 0);
+    return { wKey, volleys: 1 + extra, triple, mul: mul * (1 + boost), boost, cost, max: c.mods.has('a9') ? c.maxPick : null };
   }
   deny(c, msg) { this.sound.deny(); this.particles.text(c.x, c.y - 110, msg, { color: '#ffe0c8', size: 16 }); }
+  chakraFx(c, id, amt) { if (c.isPlayer) { this.hud.pulseChakra(id, amt); if (amt) this.hud.pulseChakra('bar', amt); } }
   /* liga/desliga um slot da barra lateral (teclas 1–9 ou clique) */
   toggleAttack(id) {
     const c = this._cur, a = this.attack(id); if (!a || this.charging) return;
-    if (c.mods.has(id)) { c.mods.delete(id); c.reserved = this.reservedFor(c); this.sound.select(); return; }
-    if (a.triple && c.powOn) return this.deny(c, 'Tiro Triplo indisponível no POW');
-    const next = new Set(c.mods); next.add(id);
-    if (a.group === 'count') for (const o of Config.ATTACKS) if (o.group === 'count' && o.id !== id) next.delete(o.id);
-    if (a.boost) next.delete('a9');
-    if (a.max) for (const o of Config.ATTACKS) if (o.boost) next.delete(o.id);
-    if (a.max && this.bestBoost(Math.max(0, c.energy - this.reservedFor(c, next))).boost <= 0) return this.deny(c, 'Vigor insuficiente');
-    if (this.reservedFor(c, next) > c.energy + 1e-6) return this.deny(c, 'Vigor insuficiente');
-    c.mods = next; c.reserved = this.reservedFor(c); this.sound.select();
+    if (c.mods.has(id)) {   // desliga e devolve o chakra
+      const back = c.paid[id] || 0; c.mods.delete(id); delete c.paid[id]; if (a.max) c.maxPick = null;
+      c.energy += back; this.chakraFx(c, id, back); this.sound.select(); return;
+    }
+    const q = this.quote(c, id); if (!q.ok) return this.deny(c, q.why);
+    for (const d of q.drop) { const back = c.paid[d] || 0; c.energy += back; delete c.paid[d]; c.mods.delete(d); if (d === 'a9') c.maxPick = null; this.chakraFx(c, d, back); }
+    c.energy -= q.cost; c.mods.add(id); c.paid[id] = q.cost; if (a.max) c.maxPick = q.pick;
+    this.chakraFx(c, id, -q.cost); this.sound.select(); if (q.cost) this.sound.chakra();
   }
-  /* B: ativa o POW (Fúria Ninja) para o próximo disparo */
+  /* B: ativa a FÚRIA para o próximo disparo */
   togglePow() {
     const c = this._cur; if (this.charging) return;
     if (c.powOn) { c.powOn = false; this.sound.select(); return; }
     if (c.fury < 100) return this.deny(c, 'Fúria insuficiente');
-    c.powOn = true; c.special = null; c.mods.delete('a2'); c.reserved = this.reservedFor(c); this.sound.pow();
+    if (c.mods.has('a2')) { c.energy += c.paid.a2 || 0; delete c.paid.a2; c.mods.delete('a2'); }
+    c.powOn = true; c.special = null; this.sound.pow();
   }
-  itemDef(id) { return Config.ITEMS.find(i => i.id === id); }
-  powerDef(id) { return Config.POWERS.find(i => i.id === id); }
-  /* motivo para um item/poder não estar disponível agora (null = pode usar) */
-  blockReason(c, kind, id) {
-    if (kind === 'i') {
-      if (!(c.items[id] > 0)) return 'Sem cargas';
-      if (this.itemsUsed && this.itemsUsed.has(id)) return 'Já usado neste turno';
-      if (id === 'heal' && c.hp >= c.maxHp) return 'HP cheio';
-      if (id === 'vigor' && c.energy >= Config.VIGOR) return 'Vigor cheio';
-      if (id === 'shield' && c.shield) return 'Escudo ativo';
-      return null;
-    }
-    if (!(c.items[id] > 0)) return 'Sem cargas';
-    if (id === 'calm' && Math.abs(this.wind) < 0.05) return 'Sem vento agora';
-    if (id === 'heavy' && c.powOn) return 'POW já ativo';
-    return null;
-  }
-  useItem(id) {
-    const c = this._cur, I = this.itemDef(id); if (!I || this.charging) return;
-    const why = this.blockReason(c, 'i', id); if (why) return this.deny(c, why);
-    c.items[id]--; this.itemsUsed.add(id);
-    if (id === 'heal') {
-      const amt = Math.min(I.heal, c.maxHp - c.hp); c.hp += amt;
-      this.particles.heal(c.x, c.y); this.particles.text(c.x, c.y - 96, '+' + Math.round(amt), { color: '#7dffa8', size: 28 }); this.sound.heal();
-      this.log(`${c.name} usou ${I.name} (+${Math.round(amt)} HP).`, '#2e7d32');
-    } else if (id === 'vigor') {
-      const amt = Math.min(I.vigor, Config.VIGOR - c.energy); c.energy += amt;
-      this.particles.text(c.x, c.y - 96, `+${Math.round(amt)} vigor`, { color: '#9ee8ff', size: 24 }); this.sound.heal();
-      this.log(`${c.name} usou ${I.name} (+${Math.round(amt)} vigor).`, '#1f5f8a');
-    } else if (id === 'shield') {
-      c.shield = true; this.sound.pow();
-      this.particles.add({ type: 'ring', x: c.x, y: c.y - 40, size: 10, grow: 90, life: 0.6, color: '#ffd98a' });
-      this.log(`${c.name} usou ${I.name}: -50% de dano até o próximo turno.`, '#8a5a12');
-    }
-  }
-  usePower(id) {
-    const c = this._cur, P = this.powerDef(id); if (!P || this.charging) return;
-    if (id === 'heavy' && c.special === 'heavy') { c.special = null; this.sound.select(); return; }
-    const why = this.blockReason(c, 'p', id); if (why) return this.deny(c, why);
-    if (id === 'heavy') { c.special = 'heavy'; this.sound.select(); return; }   // a carga só é gasta no disparo
-    c.items.calm--; this.wind = 0; this.sound.pow();
-    this.particles.add({ type: 'ring', x: c.x, y: c.y - 40, size: 10, grow: 140, life: 0.7, color: '#bfe9ff' });
-    this.log(`${c.name} usou ${P.name}: o vento acalmou.`, '#1f5f8a');
-  }
-  /* PASS: encerra o turno sem disparar */
+  /* Passar: encerra o turno sem disparar */
   passTurn() {
     const c = this._cur; if (this.charging) return;
-    c.mods.clear(); c.special = null; c.powOn = false; c.reserved = 0;
+    c.mods.clear(); c.special = null; c.powOn = false; c.reserved = 0; c.paid = {}; c.maxPick = null;
     this.particles.text(c.x, c.y - 110, 'Passou a vez', { color: '#ffe0c8', size: 18 }); this.sound.select();
     this.log(`${c.name} passou a vez.`, '#6b4a2a');
     this.phase = 'resolve'; this.resolveT = 0.5; this.lastShot = null;
   }
-  /* atalho/clique genérico: 'a1'..'a9', 'i:heal', 'p:heavy', 'pow', 'pass' */
+  /* atalho/clique genérico: 'a1'..'a9', 'pow', 'pass' ('empty:*' = slot vazio de item/poder) */
   command(id) {
     if (id === 'pass') return this.passTurn();
     if (id === 'pow') return this.togglePow();
-    if (id.startsWith('i:')) return this.useItem(id.slice(2));
-    if (id.startsWith('p:')) return this.usePower(id.slice(2));
     if (/^a[1-9]$/.test(id)) return this.toggleAttack(id);
   }
   fire() {
     const c = this._cur, plan = this.shotPlan(c);
     const power = Math.max(5, c.power), ang = c.angle;
     c.lastAngle = ang; c.lastPower = Math.round(power);
-    c.energy = Math.max(0, c.energy - plan.cost); c.reserved = 0;
-    if (plan.wKey === 'heavy') c.items.heavy--;
+    c.reserved = 0; c.paid = {}; c.maxPick = null;   // o chakra já foi descontado na escolha dos slots
     if (plan.wKey === 'pow') { c.fury = 0; this.screenFlash = 0.45; this.flashColor = '#ffd45a'; this.sound.pow(); }
     this.shot = { plan, ang, power, owner: c };
     this.volleysLeft = plan.volleys; this.volleyWait = 0;
@@ -3818,6 +3837,7 @@ class Game {
       if (!p.alive) continue;
       const px = p.x, py = p.y, age = p.age;
       Projectile.integrate(p, dt, this.wind, p.w.grav); p.age += dt;
+      p.frameT += dt; p.frame = Math.floor(p.frameT * Config.SHURIKEN.fps);   // animação da sprite sheet
       if (this.stepN % 2 === 0) { p.trail.push(p.x, p.y); if (p.trail.length > 44) p.trail.splice(0, 2); }
       if (p.wKey === 'pow' && Math.random() < 0.3) this.particles.add({ type: 'star', x: p.x, y: p.y, vx: rand(-40, 40), vy: rand(-40, 40), drag: 2, life: 0.6, size: rand(2, 4), vr: 5, color: '#ffe27a' });
       else if (Math.random() < 0.35) this.particles.trail(p.x, p.y, p.color, p.w.size * 0.9);
@@ -3870,7 +3890,9 @@ class Game {
     else if (this.phase === 'over' && this.winner) { tx = this.winner.x - vw / 2; ty = this.winner.y - vh * 0.5; k = 2; }
     else if (this.camFree && (this.phase === 'aim' || this.phase === 'banner')) { tx = this.camFree.x; ty = this.camFree.y; k = 9; }   // câmera movida pelo minimapa
     else { const c = this._cur; tx = c.x - vw / 2 + c.facing * vw * 0.14; ty = c.y - vh * 0.56; }
-    tx = clamp(tx, 0, Math.max(0, WW - vw)); ty = clamp(ty, this.stageBg ? Math.min(0, WH - vh) : -420, WH - vh + 130);
+    // em batalha a câmera passa um pouco da borda direita para a frente da fase não ficar sob a barra de ataques
+    const padR = this.mode === 'play' && this.player ? this.hud.layout().atk.s + 26 : 0;
+    tx = clamp(tx, 0, Math.max(0, WW - vw + padR)); ty = clamp(ty, this.stageBg ? Math.min(0, WH - vh) : -420, WH - vh + 130);
     this.cam.x += (tx - this.cam.x) * ease(k, dt); this.cam.y += (ty - this.cam.y) * ease(k, dt);
   }
 
@@ -4029,8 +4051,9 @@ class Game {
     if (this.phase !== 'aim' && this.phase !== 'banner') return;
     const o = this.focusFoe(); if (!o || !o.alive || o.fellOut) return;
     const vw = this.viewW, vh = this.viewH, sx = o.x - cam.x, sy = o.y - 40 - cam.y;
+    const rx = vw - (this.hud.layout().atk.s + 24) - 44;   // à esquerda da barra de ataques
     if (sx > 30 && sx < vw - 30 && sy > 120 && sy < vh - 160) return;
-    const x = clamp(sx, 44, vw - 44), y = clamp(sy, 150, vh - 190), a = Math.atan2(sy - y, sx - x);
+    const x = clamp(sx, 44, rx), y = clamp(sy, 150, vh - 190), a = Math.atan2(sy - y, sx - x);
     c.save(); c.translate(x, y);
     c.fillStyle = 'rgba(200,49,42,0.9)'; c.beginPath(); c.moveTo(Math.cos(a) * 38, Math.sin(a) * 38); c.lineTo(Math.cos(a + 0.45) * 24, Math.sin(a + 0.45) * 24); c.lineTo(Math.cos(a - 0.45) * 24, Math.sin(a - 0.45) * 24); c.closePath(); c.fill();
     c.restore();
@@ -4122,8 +4145,8 @@ class Game {
     this.hud.txt(c, this.tutorial ? 'Sair do treinamento?' : 'Abandonar a missão?', vw / 2, py + 44, 22, '#4a2a12', { align: 'center', title: true, weight: 400 });
     this.hud.txt(c, 'O progresso desta batalha será perdido.', vw / 2, py + 72, 14, '#6b4a2a', { align: 'center' });
     const bw = (pw - 70) / 2;
-    this.woodButton(c, 'exit-no', px + 25, py + ph - 70, bw, 48, 'CONTINUAR', 'Esc');
-    this.woodButton(c, 'exit-yes', px + 45 + bw, py + ph - 70, bw, 48, 'SAIR', 'Enter', true);
+    this.woodButton(c, 'exit-no', px + 25, py + ph - 70, bw, 48, 'CONTINUAR');   // Esc/Enter continuam funcionando, sem a letra visível
+    this.woodButton(c, 'exit-yes', px + 45 + bw, py + ph - 70, bw, 48, 'SAIR', null, true);
   }
 }
 /* ================================ Contas ================================
@@ -4880,6 +4903,7 @@ const boot = async () => {
     { label: 'Preparando os ninjas', weight: 4, run: r => Loader.cap(game.assets.loadCharacterArt((n, t) => r(n / t)), 10000) },
     { label: 'Mapas das 5 vilas', weight: 6, run: r => Loader.cap(VillageCatalog.preloadAll(r), 25000) },
     { label: 'Campo de Treinamento', weight: 2, run: r => Loader.cap(game.assets.loadStage('training', r), 8000) },
+    { label: 'Arte da batalha', weight: 1, run: r => Loader.cap(game.assets.loadBattleArt(r), 8000) },
     { label: 'Afinando os sons', weight: 1, run: () => game.sound.prepare() },
     { label: 'Abrindo a vila oculta', weight: 1, run: () => { game.ui = new AccountUI(game, auth, roster); game.start(); game.ui.init(); } }
   ], { minTime: 700 });
