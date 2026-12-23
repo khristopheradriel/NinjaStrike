@@ -30,7 +30,7 @@ Personagens criados em versões anteriores são convertidos ao abrir: ganham olh
 | `P` | Passar (encerra o turno sem disparar) |
 | `Esc` | sair da batalha (pede confirmação) |
 
-Tudo também funciona com clique, só durante o seu turno. Arraste o minimapa para mover a câmera.
+Tudo também funciona com clique, só durante o seu turno. Os botões e menus não mostram letras de atalho, mas todas as teclas acima continuam valendo. Câmera: arraste o minimapa, clique na sua foto para voltar ao seu ninja ou no HP do adversário para ir até ele.
 
 ## HUD de batalha
 Mesmos gráficos (pergaminho, madeira, metal dourado), posições numeradas em `HUD.layout()`:
@@ -44,14 +44,14 @@ Mesmos gráficos (pergaminho, madeira, metal dourado), posições numeradas em `
 | 5 | canto inferior direito | medidor da **FÚRIA** (`B`) |
 | 6 | ao lado da FÚRIA | barras de **HP** e **Chakra** (com o total já gasto nos slots) |
 | 7 | base, à direita da força | itens `Z` `X` `C` (vazios) |
-| 8 | base central | barra de **Força 0–100** (marcador do último tiro + resumo do disparo montado) |
+| 8 | base central | barra de **Força 0–100**, mais grossa, com listras correndo e ponta brilhante enquanto carrega (marcador do último tiro + resumo do disparo montado) |
 | 9 | base esquerda, ao lado do ângulo | poderes `F` `R` (vazios) |
 | 10 | canto inferior esquerdo | medidor de ângulo atual/anterior |
 
 O log de batalha fica à esquerda, acima do ângulo.
 
 ### Chakra e ataques (barra lateral)
-Cada turno começa com **240 de Chakra** (`Config.VIGOR`). Andar gasta 60/s. Ao escolher um slot, o botão faz a animação de chakra e o custo é **descontado na hora**; escolher o mesmo slot de novo antes de disparar desliga e devolve. Os slots voltam a cada turno enquanto houver chakra.
+Cada turno começa com **240 de Chakra** (`Config.VIGOR`). Andar gasta 60/s. Ao escolher um slot, o botão faz a animação de chakra, os selos de mão aparecem ao lado do ninja e o custo é **descontado na hora**. A escolha é **definitiva no turno**: não dá para desfazer nem trocar. Os slots **4–8 podem ser escolhidos várias vezes** no mesmo turno enquanto houver chakra (o slot mostra `x2`, `x3`…).
 
 | Slot | Arte | Efeito | Chakra |
 |---|---|---|---|
@@ -59,9 +59,12 @@ Cada turno começa com **240 de Chakra** (`Config.VIGOR`). Andar gasta 60/s. Ao 
 | 2 | `atk_2_triple.png` | 3 shurikens espalhadas, -50% de dano cada · indisponível na FÚRIA | — |
 | 3 | `atk_3_plus1.png` | Ataque 1x: +1 disparo extra, -10% de dano cada | 110 |
 | 4 · 5 · 6 · 7 · 8 | `atk_4.png` … `atk_8.png` | +50% · +40% · +30% · +20% · +10% de dano (somam entre si) | 85 · 80 · 70 · 55 · 50 |
-| 9 | `atk_9.png` | MAX: a melhor combinação de 4–8 que cabe no chakra disponível na hora da escolha | variável |
+| 9 | `atk_9.png` | MAX: a melhor combinação de 4–8 (com repetição) para o chakra disponível na hora da escolha | variável |
 
-Regras: 1 e 3 não se combinam; 9 substitui 4–8 (o que sai devolve o chakra). Com a FÚRIA, o primeiro disparo é o golpe crítico; os extras saem como shuriken. Valores em `Config.ATTACKS`. A IA usa as mesmas regras.
+Regras: 1 e 3 não se combinam (o primeiro escolhido vale); 1, 2, 3 e 9 só uma vez por turno; com o Tiro Triplo escolhido a FÚRIA não liga. Com a FÚRIA, o primeiro disparo é o golpe crítico; os extras saem como shuriken. Valores em `Config.ATTACKS`. A IA usa as mesmas regras.
+
+### Selos de mão
+`assets/fx/hand_seals_sheet.png` (4 colunas × 3 linhas, lida linha a linha): Dragão, Tigre, Cão, Rato · Carneiro, Cavalo, Macaco, Pássaro · Boi, Serpente, Lebre, Javali (`Config.SEALS`). A cada ataque escolhido, 3 selos sorteados aparecem um por vez ao lado do ninja (0,16 s cada). É só visual: não bloqueia nada, e disparar ou passar a vez encerra a animação. Sem a sheet, cada selo vira um medalhão com o kanji do zodíaco e o nome.
 
 ### Shuriken animada
 `assets/projectiles/shuriken_sheet.png` (4 colunas × 2 linhas = 8 quadros), recortada como a caminhada (quadro `i` = coluna `i % 4`, linha `i / 4`) e avançada no loop de atualização a 20 FPS (`Config.SHURIKEN`). Sem a sheet, a shuriken vira uma imagem única girando.
@@ -71,6 +74,9 @@ Os PNGs originais têm 2048 px (5–8 MB cada). O jogo carrega primeiro as cópi
 
 ## Tela de loading
 `LoadingScreen` (overlay `#load`) aparece na abertura (fontes, arte dos ninjas, os 5 mapas das vilas, Campo de Treinamento e sons) e em toda transição: entrar em batalha, tutorial → escolha de vila, entrar na vila, voltar ao mapa/aos personagens. Também carrega a arte da batalha (ícones da barra lateral e a shuriken). Mostra a etapa, o percentual e uma barra com progresso real (bytes baixados via `fetch`, quando o servidor informa o tamanho). Enquanto aparece, bloqueia cliques e teclas e, ao concluir, some com fade. Os sons são sintetizados (não há arquivos de áudio), então a etapa de sons só pré-gera as amostras. Para uma transição nova: `game.transition('Título', [{ label, weight, run: report => promessa }])`.
+
+## Câmera nas bordas da fase
+Em batalha a câmera não desce abaixo da fase, então a faixa de fundo da frente não aparece. À direita ela passa um pouco da borda para a frente da fase ficar ao lado da barra de ataques; nessa folga o chão continua espelhado, só como desenho.
 
 ## Terreno: colisão separada do desenho
 A arte do terreno (grama, tufos, bordas) continua igual, mas a colisão usa uma linha de chão caminhável (`Terrain.walkify`, ajustes em `Config.TERRAIN_WALK`): saliências estreitas da superfície viram decoração, a linha é suavizada e as subidas viram rampas, então nada de grama trava o passo. Só são removidos pixels acima dessa linha; crateras de projéteis continuam abrindo buracos na máscara normalmente. Vale para o tutorial (PNG) e para os terrenos gerados das missões; fases futuras com `terrain` em PNG ganham o mesmo tratamento.
