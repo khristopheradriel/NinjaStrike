@@ -12,7 +12,7 @@ Abra `index.html` por um servidor local (ex.: `python3 -m http.server`) com a pa
    - olhos — `01` ou `02` · boca — `01` ou `02`
 
    Depois digite o **nickname** (3–14 caracteres) e clique em **Concluir Personagem**: ele é salvo e você volta para **Seus Ninjas**, onde o botão **Treinar** abre o tutorial.
-4. **Tutorial — Campo de Treinamento** — 4 passos guiados num pergaminho no topo: caminhar até a bandeira, ajustar o ângulo (40°–55°), carregar e disparar para destruir um espantalho, usar uma habilidade (`F` Bomba Pesada ou `2` Tiro Triplo). Ao concluir: `tutorialCompleted: true`, +50 XP, +100 ouro e o Mapa da História é liberado.
+4. **Tutorial — Campo de Treinamento** — 4 passos guiados num pergaminho no topo: caminhar até a bandeira, ajustar o ângulo (40°–55°), carregar e disparar para destruir um espantalho, usar uma habilidade (slot `2`, Tiro Triplo). Ao concluir: `tutorialCompleted: true`, +50 XP, +100 ouro e o Mapa da História é liberado.
 5. **Escolha sua Vila** — logo após o tutorial: Folha, Nuvem, Névoa, Pedra ou Areia (ver *Vilas*). Daí em diante, **Jogar** abre a vila escolhida.
 6. **Mapa da História** — Campo de Treinamento (repetível), **Missão 1 — Trilha das Folhas** (duelo contra o ninja Kage, controlado pela IA) e Missões 2–5 marcadas como *Em breve*. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP; cada nível dá +50 de HP máximo.
 
@@ -21,14 +21,13 @@ Personagens criados em versões anteriores são convertidos ao abrir: ganham olh
 ## Controles
 | Tecla | Ação |
 |---|---|
-| `A`/`D` ou `←`/`→` | andar (gasta vigor) |
+| `A`/`D` ou `←`/`→` | andar (gasta chakra) |
 | `W`/`S` ou `↑`/`↓` | ajustar ângulo (toque = 1°, segurar = contínuo) |
 | `Espaço` (segurar/soltar) | carregar força e disparar (ou segure a barra de força com o mouse) |
 | `1` … `9` | slots de ataque da barra lateral (liga/desliga) |
-| `Z` `X` `C` | itens: Pílula de Cura · Tônico de Vigor · Pergaminho de Escudo |
-| `F` `R` | poderes: Bomba Pesada · Selo do Vento |
-| `B` | POW — Fúria Ninja (com a Fúria em 100%) |
-| `P` | PASS (encerra o turno sem disparar) |
+| `Z` `X` `C` · `F` `R` | itens e poderes: slots vazios por enquanto |
+| `B` | FÚRIA (com a Fúria em 100%) |
+| `P` | Passar (encerra o turno sem disparar) |
 | `Esc` | sair da batalha (pede confirmação) |
 
 Tudo também funciona com clique, só durante o seu turno. Arraste o minimapa para mover a câmera.
@@ -39,33 +38,39 @@ Mesmos gráficos (pergaminho, madeira, metal dourado), posições numeradas em `
 | # | Posição | Conteúdo |
 |---|---|---|
 | 1 | canto superior esquerdo | avatar, nome, nível, de quem é a vez (+ alvo logo abaixo) |
-| 2 | topo central | tempo da jogada + **PASS** (vento logo abaixo) |
-| 3 | canto superior direito | minimapa interativo: clique/arraste move a câmera até você andar ou disparar · Som e Sair ao lado |
-| 4 | lateral direita | barra vertical de ataques `1`–`9` |
-| 5 | canto inferior direito | medidor de **POW / Fúria Ninja** (`B`) |
-| 6 | ao lado do POW | barras de **HP** e **Vigor** (em laranja, o vigor que o próximo disparo vai gastar) |
-| 7 | base, à direita da força | itens `Z` `X` `C` |
+| 2 | topo central | tempo da jogada + **Passar** (vento atual e, abaixo, o da rodada anterior) |
+| 3 | canto superior direito | minimapa interativo (a fase inteira, na proporção certa): clique/arraste move a câmera até você andar ou disparar · Som e Sair ao lado |
+| 4 | lateral direita | barra vertical de ataques `1`–`9` (arte em `assets/hud/atk_*.png`) |
+| 5 | canto inferior direito | medidor da **FÚRIA** (`B`) |
+| 6 | ao lado da FÚRIA | barras de **HP** e **Chakra** (com o total já gasto nos slots) |
+| 7 | base, à direita da força | itens `Z` `X` `C` (vazios) |
 | 8 | base central | barra de **Força 0–100** (marcador do último tiro + resumo do disparo montado) |
-| 9 | base esquerda, ao lado do ângulo | poderes `F` `R` |
+| 9 | base esquerda, ao lado do ângulo | poderes `F` `R` (vazios) |
 | 10 | canto inferior esquerdo | medidor de ângulo atual/anterior |
 
 O log de batalha fica à esquerda, acima do ângulo.
 
-### Vigor e ataques (barra lateral)
-Cada turno começa com **240 de vigor** (`Config.VIGOR`). Andar gasta 60/s; os slots reservam o custo assim que você os liga (esse vigor não pode ser gasto andando) e o descontam no disparo. Valem para o próximo disparo do turno.
+### Chakra e ataques (barra lateral)
+Cada turno começa com **240 de Chakra** (`Config.VIGOR`). Andar gasta 60/s. Ao escolher um slot, o botão faz a animação de chakra e o custo é **descontado na hora**; escolher o mesmo slot de novo antes de disparar desliga e devolve. Os slots voltam a cada turno enquanto houver chakra.
 
-| Slot | Efeito | Vigor |
-|---|---|---|
-| 1 | Ataque 2x: +2 disparos extras (mesmo ângulo/força), -40% de dano cada | 110 |
-| 2 | Tiro triplo: 3 projéteis em leque, -50% de dano cada · indisponível no POW | — |
-| 3 | Ataque 1x: +1 disparo extra, -10% de dano cada | 110 |
-| 4 · 5 · 6 · 7 · 8 | +50% · +40% · +30% · +20% · +10% de dano (somam entre si) | 85 · 80 · 70 · 55 · 50 |
-| 9 | Dano máximo: a melhor combinação de 4–8 que cabe no vigor livre, recalculada na hora do disparo | variável |
+| Slot | Arte | Efeito | Chakra |
+|---|---|---|---|
+| 1 | `atk_1_plus2.png` | Ataque 2x: +2 disparos extras (mesmo ângulo/força), -40% de dano cada | 110 |
+| 2 | `atk_2_triple.png` | 3 shurikens espalhadas, -50% de dano cada · indisponível na FÚRIA | — |
+| 3 | `atk_3_plus1.png` | Ataque 1x: +1 disparo extra, -10% de dano cada | 110 |
+| 4 · 5 · 6 · 7 · 8 | `atk_4.png` … `atk_8.png` | +50% · +40% · +30% · +20% · +10% de dano (somam entre si) | 85 · 80 · 70 · 55 · 50 |
+| 9 | `atk_9.png` | MAX: a melhor combinação de 4–8 que cabe no chakra disponível na hora da escolha | variável |
 
-Regras: 1 e 3 não se combinam; 9 substitui 4–8. O primeiro disparo usa o projétil escolhido (POW ou Bomba Pesada); os extras saem como Shuriken. Os valores ficam em `Config.ATTACKS`, `Config.ITEMS` e `Config.POWERS`. A IA usa as mesmas regras.
+Regras: 1 e 3 não se combinam; 9 substitui 4–8 (o que sai devolve o chakra). Com a FÚRIA, o primeiro disparo é o golpe crítico; os extras saem como shuriken. Valores em `Config.ATTACKS`. A IA usa as mesmas regras.
+
+### Shuriken animada
+`assets/projectiles/shuriken_sheet.png` (4 colunas × 2 linhas = 8 quadros), recortada como a caminhada (quadro `i` = coluna `i % 4`, linha `i / 4`) e avançada no loop de atualização a 20 FPS (`Config.SHURIKEN`). Sem a sheet, a shuriken vira uma imagem única girando.
+
+### Cópias leves
+Os PNGs originais têm 2048 px (5–8 MB cada). O jogo carrega primeiro as cópias de `assets/hud/small/` (160 px) e `assets/projectiles/small/` (1/4 do tamanho) e só cai nos originais se elas faltarem. Ao trocar uma arte, gere a cópia leve de novo.
 
 ## Tela de loading
-`LoadingScreen` (overlay `#load`) aparece na abertura (fontes, arte dos ninjas, os 5 mapas das vilas, Campo de Treinamento e sons) e em toda transição: entrar em batalha, tutorial → escolha de vila, entrar na vila, voltar ao mapa/aos personagens. Mostra a etapa, o percentual e uma barra com progresso real (bytes baixados via `fetch`, quando o servidor informa o tamanho). Enquanto aparece, bloqueia cliques e teclas e, ao concluir, some com fade. Os sons são sintetizados (não há arquivos de áudio), então a etapa de sons só pré-gera as amostras. Para uma transição nova: `game.transition('Título', [{ label, weight, run: report => promessa }])`.
+`LoadingScreen` (overlay `#load`) aparece na abertura (fontes, arte dos ninjas, os 5 mapas das vilas, Campo de Treinamento e sons) e em toda transição: entrar em batalha, tutorial → escolha de vila, entrar na vila, voltar ao mapa/aos personagens. Também carrega a arte da batalha (ícones da barra lateral e a shuriken). Mostra a etapa, o percentual e uma barra com progresso real (bytes baixados via `fetch`, quando o servidor informa o tamanho). Enquanto aparece, bloqueia cliques e teclas e, ao concluir, some com fade. Os sons são sintetizados (não há arquivos de áudio), então a etapa de sons só pré-gera as amostras. Para uma transição nova: `game.transition('Título', [{ label, weight, run: report => promessa }])`.
 
 ## Terreno: colisão separada do desenho
 A arte do terreno (grama, tufos, bordas) continua igual, mas a colisão usa uma linha de chão caminhável (`Terrain.walkify`, ajustes em `Config.TERRAIN_WALK`): saliências estreitas da superfície viram decoração, a linha é suavizada e as subidas viram rampas, então nada de grama trava o passo. Só são removidos pixels acima dessa linha; crateras de projéteis continuam abrindo buracos na máscara normalmente. Vale para o tutorial (PNG) e para os terrenos gerados das missões; fases futuras com `terrain` em PNG ganham o mesmo tratamento.
