@@ -41,10 +41,10 @@ Mesmos gráficos (pergaminho, madeira, metal dourado), posições numeradas em `
 | 2 | topo central | tempo da jogada + **Passar** (vento atual e, abaixo, o da rodada anterior) |
 | 3 | canto superior direito | minimapa interativo (a fase inteira, na proporção certa): clique/arraste move a câmera até você andar ou disparar · Som e Sair ao lado |
 | 4 | lateral direita | barra vertical de ataques `1`–`9` (arte em `assets/hud/atk_*.png`) |
-| 5 | canto inferior direito | medidor da **FÚRIA** (`B`) |
+| 5 | canto inferior direito | medidor da **FÚRIA** (`B`), com fogo de chakra azul em volta quando ela está pronta |
 | 6 | ao lado da FÚRIA | barras de **HP** e **Chakra** (com o total já gasto nos slots) |
 | 7 | base, à direita da força | itens `Z` `X` `C` (vazios) |
-| 8 | base central | barra de **Força 0–100**, mais grossa, com listras correndo e ponta brilhante enquanto carrega (marcador do último tiro + resumo do disparo montado) |
+| 8 | base central | barra de **Força 0–100**, na mesma linha e com a mesma altura das caixas de itens/poderes, com listras correndo e ponta brilhante enquanto carrega (marcador do último tiro + resumo do disparo montado) |
 | 9 | base esquerda, ao lado do ângulo | poderes `F` `R` (vazios) |
 | 10 | canto inferior esquerdo | medidor de ângulo atual/anterior |
 
@@ -64,7 +64,19 @@ Cada turno começa com **240 de Chakra** (`Config.VIGOR`). Andar gasta 60/s. Ao 
 Regras: 1 e 3 não se combinam (o primeiro escolhido vale); 1, 2, 3 e 9 só uma vez por turno; com o Tiro Triplo escolhido a FÚRIA não liga. Com a FÚRIA, o primeiro disparo é o golpe crítico; os extras saem como shuriken. Valores em `Config.ATTACKS`. A IA usa as mesmas regras.
 
 ### Selos de mão
-`assets/fx/hand_seals_sheet.png` (4 colunas × 3 linhas, lida linha a linha): Dragão, Tigre, Cão, Rato · Carneiro, Cavalo, Macaco, Pássaro · Boi, Serpente, Lebre, Javali (`Config.SEALS`). A cada ataque escolhido, 3 selos sorteados aparecem um por vez ao lado do ninja (0,16 s cada). É só visual: não bloqueia nada, e disparar ou passar a vez encerra a animação. Sem a sheet, cada selo vira um medalhão com o kanji do zodíaco e o nome.
+`assets/fx/hand_seals_sheet.png` (4 colunas × 3 linhas, fundo transparente, lida linha a linha; cópia leve em `assets/fx/small/`). Ao carregar, um chroma key de reserva (#FF00FF) apaga resquícios magenta e tira o tom rosado das bordas.: Dragão, Tigre, Cão, Rato · Carneiro, Cavalo, Macaco, Pássaro · Boi, Serpente, Lebre, Javali (`Config.SEALS`). A cada ataque escolhido, 3 selos sorteados aparecem um por vez ao lado do ninja (0,16 s cada). É só visual: não bloqueia nada, e disparar ou passar a vez encerra a animação. Sem a sheet, cada selo vira um medalhão com o kanji do zodíaco e o nome.
+
+### Arma na mão e animações por arma
+O ninja segura a arma equipada (`equipped`, padrão `Config.DEFAULT_WEAPON = 'shuriken'`) na mão durante a batalha. `Config.WEAPON_ART` guarda, para cada arma, a animação **padrão** e a da **FÚRIA**:
+
+| Arma | Padrão | FÚRIA |
+|---|---|---|
+| Shuriken | `assets/projectiles/shuriken_sheet.png` (sheet 4 × 2, 20 FPS) | `assets/projectiles/shuriken_fury.png` (imagem única girando; no voo, diâmetro = 0,75 × raio da explosão) |
+
+Com a FÚRIA ligada, a arma na mão já troca para a arte da Fúria (com brilho azul).
+
+### Crateras
+Os ataques normais (Shuriken e Tiro Triplo) abrem crateras de 80% do raio da explosão (`crater` em `Config.WEAPONS`); o raio do dano não muda. FÚRIA continua com a cratera cheia.
 
 ### Shuriken animada
 `assets/projectiles/shuriken_sheet.png` (4 colunas × 2 linhas = 8 quadros), recortada como a caminhada (quadro `i` = coluna `i % 4`, linha `i / 4`) e avançada no loop de atualização a 20 FPS (`Config.SHURIKEN`). Sem a sheet, a shuriken vira uma imagem única girando.
@@ -74,6 +86,9 @@ Os PNGs originais têm 2048 px (5–8 MB cada). O jogo carrega primeiro as cópi
 
 ## Tela de loading
 `LoadingScreen` (overlay `#load`) aparece na abertura (fontes, arte dos ninjas, os 5 mapas das vilas, Campo de Treinamento e sons) e em toda transição: entrar em batalha, tutorial → escolha de vila, entrar na vila, voltar ao mapa/aos personagens. Também carrega a arte da batalha (ícones da barra lateral e a shuriken). Mostra a etapa, o percentual e uma barra com progresso real (bytes baixados via `fetch`, quando o servidor informa o tamanho). Enquanto aparece, bloqueia cliques e teclas e, ao concluir, some com fade. Os sons são sintetizados (não há arquivos de áudio), então a etapa de sons só pré-gera as amostras. Para uma transição nova: `game.transition('Título', [{ label, weight, run: report => promessa }])`.
+
+## Arena de Treino (nas 5 vilas)
+O antigo "Dojo de Treino" de cada vila (Folha, Névoa, Nuvem, Pedra e Areia) virou a **Arena de Treino**: clique na construção e em **LUTAR**. Cada luta sorteia um bot 1 Jogador com gênero, cabelo, olhos e boca escolhidos entre todas as 30 peças de cada catálogo, nome aleatório, HP de 800 + 50 × o seu nível e mira variável. Treino não dá XP nem ouro. No fim: **VOLTAR À VILA** ou **NOVO OPONENTE**. Sair da batalha também volta para a vila.
 
 ## Câmera nas bordas da fase
 Em batalha a câmera não desce abaixo da fase, então a faixa de fundo da frente não aparece. À direita ela passa um pouco da borda para a frente da fase ficar ao lado da barra de ataques; nessa folga o chão continua espelhado, só como desenho.
