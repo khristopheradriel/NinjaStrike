@@ -5,14 +5,20 @@ Jogo 2D de artilharia por turnos em estilo anime/chibi (inspirado em DDTank), **
 Abra `index.html` por um servidor local (ex.: `python3 -m http.server`) com a pasta `assets/` ao lado dele. Por `file://` o jogo também abre, mas o navegador bloqueia a leitura de pixels das imagens: a plataforma PNG do tutorial cai na versão procedural e os olhos usam a célula inteira da sheet.
 
 ## Fluxo
-1. **Entrar / Criar Conta** — e-mail + senha (mín. 6). Contas no `localStorage`, senha guardada só como hash SHA-256 com sal.
+1. **Entrar / Criar Conta** — e-mail + senha (mín. 6). Contas no `localStorage`, senha guardada só como hash SHA-256 com sal. A abertura do jogo **sempre** leva a esta tela. Ao confirmar, aparece uma tela de carregamento sorteada antes de **Seus Ninjas**.
+   - **Lembrar login neste aparelho:** grava em `ns.remember` o e-mail e um token aleatório de 128 bits. A conta guarda só o **hash** do token (`rememberHash`), e a senha nunca é gravada. Na próxima abertura o e-mail vem preenchido e dá para entrar com a senha em branco. Desmarcar a opção e entrar apaga o token.
 2. **Seus Ninjas** — até **3 personagens por conta**, com miniatura, nível, ouro e status do tutorial.
 3. **Novo Ninja** — escolha só o **gênero** (Masculino / Feminino). Cabelo, olhos e boca são **sorteados** (e não aparecem na tela):
    - cabelo — feminino `11` ou `25` · masculino `17` ou `25`
    - olhos — `01` ou `02` · boca — `01` ou `02`
 
    Depois digite o **nickname** (3–14 caracteres) e clique em **Concluir Personagem**: ele é salvo e você volta para **Seus Ninjas**, onde o botão **Treinar** abre o tutorial.
-4. **Tutorial — Campo de Treinamento** — 4 passos guiados num pergaminho no topo: caminhar até a bandeira, ajustar o ângulo (40°–55°), carregar e disparar para destruir um espantalho, usar uma habilidade (slot `2`, Tiro Triplo). Ao concluir: `tutorialCompleted: true`, +50 XP, +100 ouro e o Mapa da História é liberado.
+4. **Tutorial — Campo de Treinamento (Vale Neutro, entre as 5 vilas)** — guiado pelo professor **Ebasu**, da Vila da Folha, com as falas numa **caixa de diálogo na base da tela** (clique, ESPAÇO ou Enter avançam).
+   1. Ele se apresenta e avisa que o aluno está de mãos vazias.
+   2. Ele entrega a **Shuriken (Comum)**: faz o selo, a miniatura surge num halo de chakra (como os selos de mão), voa até o ninja e aparece o cartão *Shuriken recebida*.
+   3. Seguem os 4 passos guiados no pergaminho do topo: caminhar até a bandeira, ajustar o ângulo (40°–55°), carregar e disparar num espantalho, e usar uma habilidade. Antes do último passo Ebasu **libera o Tiro Triplo**, o primeiro ataque da barra lateral.
+
+   Ao concluir: `tutorialCompleted: true`, +50 XP, +100 ouro e o Mapa da História é liberado.
 5. **Escolha sua Vila** — logo após o tutorial: Folha, Nuvem, Névoa, Pedra ou Areia (ver *Vilas*). Daí em diante, **Jogar** abre a vila escolhida, um mapa com locais clicáveis.
 6. **Mapa da História** — Campo de Treinamento (repetível), **Missão 1 — Trilha das Folhas** (duelo contra o ninja Kage, controlado pela IA) e Missões 2–5 marcadas como *Em breve*. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP; cada nível dá +50 de HP máximo.
 
@@ -51,6 +57,22 @@ Mesmos gráficos (pergaminho, madeira, metal dourado), posições numeradas em `
 O log de batalha fica à esquerda, acima do ângulo.
 
 ### Chakra e ataques (barra lateral)
+**Bloqueio progressivo:** todos os ataques começam **bloqueados** (cadeado e requisito no slot; a dica diz como liberar) e vão sendo liberados pelo progresso do personagem (`Config.ATTACK_UNLOCK`):
+
+| Slot | Libera |
+|---|---|
+| 2 Tiro Triplo | no tutorial |
+| 8 +10% | ao vencer a Missão 1 |
+| 3 Ataque 1x | nível 2 |
+| 7 +20% | nível 3 |
+| 6 +30% | nível 4 |
+| 1 Ataque 2x | nível 5 |
+| 5 +40% | nível 6 |
+| 4 +50% | nível 7 |
+| 9 MAX | nível 8 (só combina os bônus já liberados) |
+
+O fim da partida avisa quando um ataque novo é liberado. Bots e inimigos usam a barra inteira.
+
 Cada turno começa com **240 de Chakra** (`Config.VIGOR`). Andar gasta 60/s. Ao escolher um slot, o botão faz a animação de chakra, os selos de mão aparecem ao lado do ninja e o custo é **descontado na hora**. A escolha é **definitiva no turno**: não dá para desfazer nem trocar. Os slots **4–8 podem ser escolhidos várias vezes** no mesmo turno enquanto houver chakra (o slot mostra `x2`, `x3`…).
 
 | Slot | Arte | Efeito | Chakra |
@@ -75,6 +97,26 @@ O ninja segura a arma equipada (`equipped`, padrão `Config.DEFAULT_WEAPON = 'sh
 
 Com a FÚRIA ligada, a arma na mão já troca para a arte da Fúria (com brilho azul). Enquanto o ninja caminha (ou está no ar) a arma some; ela reaparece suave parado, mirando ou carregando a força.
 
+### Raridade das armas
+Cada arma tem uma raridade, pela força, mostrada na **borda da miniatura** (`Config.RARITY`, `Rarity.frame` / `Rarity.thumb` no canvas, `.rar[data-r=…]` no DOM). Em ordem crescente:
+
+| Raridade | Borda |
+|---|---|
+| Comum | cinza claro / branco `#E5E7EB` / `#FFFFFF` |
+| Incomum | verde `#22C55E` |
+| Raro | azul `#3B82F6` (com brilho) |
+| Mítico | roxo `#A855F7` |
+| Lendário | amarelo `#FACC15` |
+| Divina | laranja `#F97316` |
+
+A Shuriken inicial é **Comum** (`Config.WEAPON_ITEMS`). A arma equipada aparece com a borda no cartão do jogador (canto superior esquerdo). Armas novas entram em `WEAPON_ITEMS` com `rarity` e `throw`.
+
+### Animação de arremesso
+Todo disparo tem três fases (`Config.THROW`): **preparação** (o corpo inclina para trás e a arma vai num arco por trás da cabeça), **lançamento** (o corpo avança, com um rastro claro do arco) e **recuperação**. O projétil sai exatamente da mão no fim da preparação, para qualquer arma. Os estilos são `flick` (Shuriken), `heavy` (Bomba e FÚRIA) e `quick` (disparos extras do 1x/2x). Uma arma nova escolhe o seu em `WEAPONS[…].throw` / `WEAPON_ITEMS[…].throw`.
+
+### Caminhada mais fluida
+Os 4 quadros da folha de caminhada entram em **fusão** com o próximo na parte final de cada quadro (`Config.WALK_BLEND`, padrão 0,45), o que dá a impressão de mais quadros. Começar e parar mistura a pose parada com a caminhada (`walkMix`), e o sobe-e-desce do corpo segue uma senoide contínua.
+
 ### Crateras
 Os ataques normais (Shuriken e Tiro Triplo) abrem crateras de 80% do raio da explosão (`crater` em `Config.WEAPONS`); o raio do dano não muda. FÚRIA continua com a cratera cheia.
 
@@ -86,6 +128,9 @@ Os PNGs originais têm 2048 px (5–8 MB cada). O jogo carrega primeiro as cópi
 
 ## Tela de loading
 `LoadingScreen` (overlay `#load`) aparece na abertura (fontes, arte dos ninjas, os 5 mapas das vilas, Campo de Treinamento e sons) e em toda transição: entrar em batalha, tutorial → escolha de vila, entrar na vila, voltar ao mapa/aos personagens. Também carrega a arte da batalha (ícones da barra lateral e a shuriken). Mostra a etapa, o percentual e uma barra com progresso real (bytes baixados via `fetch`, quando o servidor informa o tamanho). Enquanto aparece, bloqueia cliques e teclas e, ao concluir, some com fade. Os sons são sintetizados (não há arquivos de áudio), então a etapa de sons só pré-gera as amostras. Para uma transição nova: `game.transition('Título', [{ label, weight, run: report => promessa }])`.
+
+### Telas de carregamento sorteadas (20)
+Cada carregamento (login, transições, batalhas, retornos à vila ou ao mapa) sorteia uma de **20 cenas**, 4 por vila, sem repetir a anterior: `assets/loading/load_<vila>_<1–4>.jpg` (1280 × 720). Elas foram geradas a partir das ilustrações das vilas, com recortes, ângulos e luz diferentes: **Amanhecer** (panorama), **Coração da vila** (zoom na sede), **Entardecer** (mercado, tons do `loading_splash`) e **Noite** (forja, lanternas acesas). A cena cobre a tela com zoom lento, a legenda fica no canto e uma dica aleatória aparece embaixo da barra (`Config.LOADING`, `LoadingCatalog`). Elas são baixadas em segundo plano depois da abertura. Sem um arquivo, a cena é montada na hora com a ilustração da vila (zoom no foco + filtro da variante).
 
 ### Abertura do jogo
 Na primeira carga o overlay usa o modo `.splash`: fundo `assets/ui/loading_splash_bg.jpg` (o jogo tenta a cópia leve de `assets/ui/small/`, depois `.jpg` e `.jpeg`) com um zoom lento, logo **NINJA STRIKE** grande na fonte Ninja Story (ou na fonte de título enquanto ela não carrega) e uma barra larga só com a porcentagem, sem o texto das etapas. Ao chegar a 100%, a tela faz uma transição curta (o logo e a barra crescem e somem, o fundo se aproxima, tudo em fade) e revela o login. As transições seguintes voltam ao overlay normal, com título e etapa.
@@ -156,7 +201,7 @@ Os títulos e avisos grandes usam a **Ninja Story**, letras douradas de pincel c
 - **Fonte vetorial (.ttf/.woff2), opcional:** `tools/ninja-story-font/vectorize.sh` (potrace + FontForge + fontTools). Passo a passo, inclusive pelo Inkscape, em `tools/ninja-story-font/VETORIZACAO.md`.
 
 ## Arquitetura (módulos dentro do arquivo)
-`Config` · `Loader` · `LoadingScreen` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `TutorialController` · `Dummy` (espantalho) · `VillageCatalog` · `VillageScene` · `Game` · `AuthManager` · `CharacterRoster` · `AccountUI`.
+`Config` · `Loader` · `LoadingScreen` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `Rarity` · `Progress` · `LoadingCatalog` · `Mentor` (Ebasu) · `TutorialController` · `Dummy` (espantalho) · `VillageCatalog` · `VillageScene` · `Game` · `AuthManager` · `CharacterRoster` · `AccountUI`.
 
 Personagem salvo: `{ id, name, body, hairId, eyeId, mouthId, tutorialCompleted, xp, gold, missions, unlocks, villageId, villageSelectedAt }`.
 

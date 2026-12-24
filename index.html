@@ -93,7 +93,20 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:
 #load.splash.reveal.fade{opacity:0}
 #load.splash.reveal .ld{transform:scale(1.12);opacity:0}
 #load.splash.reveal .ld-splash{transform:scale(1.18);animation:none}
-@media(prefers-reduced-motion:reduce){#load.splash .ld-splash{animation:none}#load.splash.reveal .ld,#load.splash.reveal .ld-splash{transform:none}}
+/* Telas de carregamento sorteadas (#load.scene): uma das 20 cenas de LoadingCatalog cobre a tela,
+   com zoom lento, a legenda da cena no canto e uma dica embaixo da barra.                       */
+#load .ld-scene,#load .ld-cap,#load .ld-tip{display:none}
+#load.scene{background:#140c20}
+#load.scene .ld-scene{display:block;position:absolute;inset:0;overflow:hidden;animation:ldken 18s ease-in-out infinite alternate}
+#load.scene .ld-scene i{position:absolute;inset:0;background:var(--scene,none) center/cover no-repeat;transform-origin:var(--fx,50%) var(--fy,50%);transform:scale(var(--fz,1));filter:var(--fg,none)}
+#load.scene .ld-scene::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(20,10,32,0) 35%,rgba(20,10,32,.55) 100%),linear-gradient(180deg,rgba(20,10,32,.1) 40%,rgba(20,10,32,.78) 92%)}
+#load.scene .ld{position:relative;align-self:end;width:min(720px,90vw);margin-bottom:max(4dvh,18px)}
+#load.scene .ld-title{margin-bottom:.45em}
+#load.scene .ld-cap{display:block;position:absolute;left:16px;top:14px;margin:0;padding:6px 14px;border-radius:999px;font:800 13px var(--font-ui);letter-spacing:.03em;color:#fff3d0;
+  background:rgba(28,14,6,.62);border:1.5px solid rgba(242,199,92,.6);text-shadow:0 1px 0 #1c1424;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#load.scene .ld-tip{display:block;margin:.7em 0 0;font:700 13.5px/1.35 var(--font-body);color:#f3dcb0;opacity:.92}
+#load.scene .ld-tip::before{content:"Dica: ";font-weight:900;color:#ffe08a}
+@media(prefers-reduced-motion:reduce){#load.scene .ld-scene{animation:none}#load.splash .ld-splash{animation:none}#load.splash.reveal .ld,#load.splash.reveal .ld-splash{transform:none}}
 
 /* ---------- janela flutuante padrão (./assets/ui/floating_window.png) ----------
    Moldura para menus/janelas flutuantes do DOM (atuais e futuras), igual à do canvas (HUD.floatWindow):
@@ -229,6 +242,20 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .inp input{padding-right:84px}
 .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:34px;padding:0 10px;border-radius:6px;border:1.5px solid #a87a44;background:#f3e2bb;color:var(--wood2);font:600 12px var(--font-ui);cursor:pointer}
 .hint{margin-top:4px;font:700 13px var(--font-body);color:var(--muted)}
+/* Raridade das armas no DOM (inventário, loja, forja, recompensas): <span class="rar" data-r="common">…</span>
+   Mesmas cores de Config.RARITY: Comum, Incomum, Raro, Mítico, Lendário, Divina. */
+.rar{--rc:#E5E7EB;--rl:#FFFFFF;display:inline-grid;place-items:center;border-radius:10px;background:linear-gradient(180deg,#3a2e46,#14101c);
+  border:3px solid var(--rc);box-shadow:inset 0 0 0 1px var(--rl),0 0 0 1px #1c1208}
+.rar[data-r=uncommon]{--rc:#22C55E;--rl:#86EFAC}.rar[data-r=rare]{--rc:#3B82F6;--rl:#93C5FD;box-shadow:inset 0 0 0 1px var(--rl),0 0 10px var(--rc)}
+.rar[data-r=mythic]{--rc:#A855F7;--rl:#D8B4FE;box-shadow:inset 0 0 0 1px var(--rl),0 0 12px var(--rc)}
+.rar[data-r=legendary]{--rc:#FACC15;--rl:#FEF08A;box-shadow:inset 0 0 0 1px var(--rl),0 0 14px var(--rc)}
+.rar[data-r=divine]{--rc:#F97316;--rl:#FDBA74;box-shadow:inset 0 0 0 1px var(--rl),0 0 16px var(--rc)}
+.remember{display:flex;align-items:center;gap:9px;margin:-2px 0 6px;font:800 14px var(--font-body);color:var(--ink2);cursor:pointer;user-select:none}
+.remember input{appearance:none;-webkit-appearance:none;width:22px;min-height:22px;height:22px;padding:0;flex:none;border-radius:5px;border:2px solid #a87a44;background:#fffaf0;cursor:pointer;display:grid;place-items:center}
+.remember input:checked{background:var(--red);border-color:#7c1510}
+.remember input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.remember input:focus-visible{box-shadow:0 0 0 3px rgba(200,49,42,.3)}
+.remembered #f-pass::placeholder{color:var(--ok);font-weight:800}
 .err{min-height:22px;margin:2px 0 10px;color:var(--err);font:800 14px var(--font-body)}
 .msg-ok{color:var(--ok)}
 
@@ -383,7 +410,8 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 <div id="corner"><span class="who" id="who"></span><button class="ghost" id="logout" type="button">Sair</button></div>
 <div id="load" class="on splash" role="progressbar" aria-busy="true" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Carregando" tabindex="-1">
   <div class="ld-splash" aria-hidden="true"></div>
-  <div class="ld"><h1 class="ld-logo">Ninja Strike</h1><div class="ld-bottom"><p class="ld-title">Abrindo o pergaminho…</p><div class="ld-bar"><i></i></div><div class="ld-row"><span class="ld-step"></span><span class="ld-pct">0%</span></div></div></div>
+  <div class="ld-scene" aria-hidden="true"><i></i></div><p class="ld-cap" aria-hidden="true"></p>
+  <div class="ld"><h1 class="ld-logo">Ninja Strike</h1><div class="ld-bottom"><p class="ld-title">Abrindo o pergaminho…</p><div class="ld-bar"><i></i></div><div class="ld-row"><span class="ld-step"></span><span class="ld-pct">0%</span></div><p class="ld-tip"></p></div></div>
 </div>
 <script>
 'use strict';
@@ -469,6 +497,31 @@ const Config = {
     }
   },
   DEFAULT_WEAPON: 'shuriken',
+  /* Raridade (força/ranking), em ordem crescente. A cor pinta a borda das miniaturas das armas
+     (canvas: Rarity.frame · DOM: .rar[data-r="…"]). glow = brilho pulsante a partir de Raro.   */
+  RARITY: [
+    { id: 'common',    name: 'Comum',    color: '#E5E7EB', light: '#FFFFFF', dark: '#9CA3AF' },
+    { id: 'uncommon',  name: 'Incomum',  color: '#22C55E', light: '#86EFAC', dark: '#15803D' },
+    { id: 'rare',      name: 'Raro',     color: '#3B82F6', light: '#93C5FD', dark: '#1D4ED8', glow: true },
+    { id: 'mythic',    name: 'Mítico',   color: '#A855F7', light: '#D8B4FE', dark: '#7E22CE', glow: true },
+    { id: 'legendary', name: 'Lendário', color: '#FACC15', light: '#FEF08A', dark: '#CA8A04', glow: true },
+    { id: 'divine',    name: 'Divina',   color: '#F97316', light: '#FDBA74', dark: '#C2410C', glow: true }
+  ],
+  /* Armas do inventário (atuais e futuras): nome, raridade, estilo de arremesso e arte.
+     A Shuriken inicial é Comum; novas armas entram aqui com a raridade da sua força.      */
+  WEAPON_ITEMS: {
+    shuriken: { name: 'Shuriken', rarity: 'common', throw: 'flick', desc: 'Lâmina giratória leve e precisa.' }
+  },
+  /* Animação de arremesso (preparação → lançamento → recuperação), em segundos e radianos.
+     O projétil sai no fim da preparação, exatamente da mão (muzzle). Cada arma escolhe um
+     estilo (WEAPON_ITEMS.throw); disparos extras (1x/2x) usam o curto `quick`.
+       windup/release/recover = duração das fases · back/fwd = inclinação do corpo
+       arc = quanto a arma vai para trás da cabeça · squash = agachar na preparação        */
+  THROW: {
+    flick: { windup: 0.16, release: 0.07, recover: 0.3, back: 0.3, fwd: 0.16, arc: 2.1, squash: 0.05 },
+    heavy: { windup: 0.26, release: 0.09, recover: 0.38, back: 0.42, fwd: 0.24, arc: 2.6, squash: 0.08 },
+    quick: { windup: 0.07, release: 0.06, recover: 0.22, back: 0.16, fwd: 0.1, arc: 1.4, squash: 0.03 }
+  },
   /* Máscara de caminhada (Terrain.walkify): grama, tufos e bordas desenhadas não bloqueiam o passo.
      open = largura (px de mundo) abaixo da qual uma saliência da superfície conta como decoração ·
      smooth = suavização da linha do chão · slope = subida máx. por px (rampa) · cap = altura máx. removida */
@@ -477,6 +530,7 @@ const Config = {
   WALK_ACCEL: 7, WALK_DECEL: 9, WALK_GLIDE: 0.45,   // GLIDE = fração da velocidade que ainda desliza ao soltar a tecla
   WALK_LEAN: 0.045,        // micro-inclinação para frente (rad) em velocidade máxima
   WALK_BOB: 1.4,           // sobe-e-desce extra do corpo inteiro (px de mundo, senoide por passo)
+  WALK_BLEND: 0.45,        // fração final de cada quadro em que o próximo quadro entra em fusão (0 = troca seca)
   CHARGE_RATE: 52,         // pontos de força por segundo
   MAX_HP: 1000,
   RS: 4,                   // resolução dos sprites pré-renderizados
@@ -488,10 +542,10 @@ const Config = {
      cheia) pelo POW. O Tiro Triplo (slot 2) multiplica o projétil base em 3 com SPREAD graus. */
   WEAPONS: {
     /* crater = fração do raio usada para abrir o terreno (o raio do dano não muda) */
-    simple: { name: 'Shuriken', desc: 'Disparo equilibrado e preciso', radius: 40, crater: 0.8, dmg: 250, grav: 1, size: 6 },
-    triple: { name: 'Tiro Triplo', desc: 'Três projéteis em leque', radius: 30, crater: 0.8, dmg: 130, grav: 1, size: 5 },
-    heavy:  { name: 'Bomba Pesada', desc: 'Cratera enorme · arco mais pesado', radius: 72, dmg: 370, grav: 1.1, size: 10 },
-    pow:    { name: 'Fúria Ninja', desc: 'Golpe crítico com a Fúria cheia', radius: 86, dmg: 430, grav: 1, size: 12, crit: true },
+    simple: { name: 'Shuriken', desc: 'Disparo equilibrado e preciso', radius: 40, crater: 0.8, dmg: 250, grav: 1, size: 6, throw: 'flick' },
+    triple: { name: 'Tiro Triplo', desc: 'Três projéteis em leque', radius: 30, crater: 0.8, dmg: 130, grav: 1, size: 5, throw: 'flick' },
+    heavy:  { name: 'Bomba Pesada', desc: 'Cratera enorme · arco mais pesado', radius: 72, dmg: 370, grav: 1.1, size: 10, throw: 'heavy' },
+    pow:    { name: 'Fúria Ninja', desc: 'Golpe crítico com a Fúria cheia', radius: 86, dmg: 430, grav: 1, size: 12, crit: true, throw: 'heavy' },
   },
   SPREAD: 4,
   ICONS: ['simple', 'triple', 'heavy', 'pow', 'powstar'],
@@ -533,6 +587,13 @@ const Config = {
     { id: 'a8', key: '8', img: 'atk_8', label: '+10%', name: 'Dano +10%',   desc: '+10% de dano', cost: 50, boost: 0.10 },
     { id: 'a9', key: '9', img: 'atk_9', label: 'MAX',  name: 'Dano Máximo', desc: 'o maior bônus possível com o chakra disponível', max: true }
   ],
+  /* Bloqueio progressivo da barra lateral: todos começam bloqueados e são liberados pelo progresso
+     do personagem. tutorial = liberado durante/depois do tutorial · mission = ao vencer a missão ·
+     level = ao chegar no nível. Bots e inimigos não têm bloqueio.                               */
+  ATTACK_UNLOCK: {
+    a2: { tutorial: true }, a8: { mission: 'm1' }, a3: { level: 2 }, a7: { level: 3 }, a6: { level: 4 },
+    a1: { level: 5 }, a5: { level: 6 }, a4: { level: 7 }, a9: { level: 8 }
+  },
   /* Selos de mão: sheet 4 × 3 (lida linha a linha). A cada ataque escolhido, alguns selos sorteados
      aparecem um por vez sobre o ninja (curto e sem bloquear o disparo). Sem a sheet, cada selo vira
      um medalhão desenhado com o kanji do zodíaco e o nome.                                          */
@@ -600,6 +661,35 @@ const Config = {
     seus_ninjas: './assets/title_seus_ninjas.png',
     novo_ninja: './assets/title_novo_ninja.png',
     mapa_historia: null
+  },
+  /* Telas de carregamento sorteadas: 4 por vila (./assets/loading/load_<vila>_<n>.jpg, 1280 × 720).
+     Sem o arquivo, a cena é montada na hora com a ilustração da vila (zoom em `focus`, filtro `grade`). */
+  LOADING: {
+    dir: './assets/loading/', villages: ['folha', 'nevoa', 'nuvem', 'pedra', 'areia'],
+    variants: [
+      { label: 'Amanhecer',       focus: [0.5, 0.5],   zoom: 1.06, grade: 'sepia(.18) saturate(1.1) brightness(1.04)' },
+      { label: 'Coração da vila', focus: 'leader',     zoom: 1.9,  grade: 'saturate(1.08)' },
+      { label: 'Entardecer',      focus: 'market',     zoom: 1.55, grade: 'sepia(.35) hue-rotate(-18deg) saturate(1.25)' },
+      { label: 'Noite',           focus: 'forge',      zoom: 1.45, grade: 'brightness(.55) saturate(.7) hue-rotate(12deg)' }
+    ],
+    tips: [
+      'Segure ESPAÇO para carregar a força e solte para lançar.',
+      'O vento muda a cada rodada: confira a seta no topo antes de mirar.',
+      'Andar gasta Chakra. Guarde um pouco para os ataques da barra lateral.',
+      'Com a FÚRIA cheia, aperte B para um golpe crítico.',
+      'Novos ataques da barra lateral são liberados conforme você sobe de nível.',
+      'Armas têm raridade: Comum, Incomum, Raro, Mítico, Lendário e Divina.',
+      'Clique na sua foto para a câmera voltar ao seu ninja.',
+      'Os bônus de dano 4–8 somam entre si e podem ser repetidos no mesmo turno.',
+      'Na Arena de Treino da sua vila você enfrenta bots com aparência sorteada.'
+    ]
+  },
+  /* Professor Ebasu (tutorial): sheet 2 × 3 com o mesmo traço e proporção do base_male.
+     poses: célula de cada pose (coluna, linha) · height = altura na tela (= ninja do jogador) */
+  EBASU: {
+    name: 'Ebasu', src: './assets/characters/ebasu_sheet.png', small: './assets/characters/small/ebasu_sheet.png', cols: 2, rows: 3,
+    poses: { talk: [0, 0], idle: [1, 0], walkA: [0, 1], walkB: [1, 1], seal: [0, 2], throw: [1, 2] },
+    height: 86
   },
   STAGES: {
     training: {
@@ -1168,6 +1258,33 @@ class AssetManager {
       .catch(() => { this.missing.push(urls[1]); console.warn(`[Ninja Strike] imagem não encontrada: ${urls[1]}`); })
       .finally(() => onProgress && onProgress(++done / jobs.length))))
       .then(() => { const p = this.parts.get('ui:icon_simple'); Projectile.single = p ? p.img : null; });   // reserva: imagem única girando
+  }
+  /* Professor Ebasu: recorta as 6 poses da sheet 2 × 3 e mede cada uma (topo da cabeça,
+     centro da cabeça e sola dos pés) para todas ficarem na mesma escala e no mesmo chão. */
+  loadEbasu() {
+    if (this.ebasuP) return this.ebasuP;
+    const E = Config.EBASU;
+    return (this.ebasuP = this.loadImageAny([E.small, E.src]).then(img => {
+      const cw = img.width / E.cols, ch = img.height / E.rows, poses = {};
+      for (const [name, [col, row]] of Object.entries(E.poses)) {
+        const cv = makeCanvas(Math.round(cw), Math.round(ch)), c = cv.getContext('2d');
+        c.drawImage(img, col * cw, row * ch, cw, ch, 0, 0, cv.width, cv.height);
+        let top = 0, bot = cv.height - 1, hx = cv.width / 2;
+        try {
+          const d = c.getImageData(0, 0, cv.width, cv.height).data, W = cv.width, H = cv.height, on = (x, y) => d[(y * W + x) * 4 + 3] > 40;
+          const rowOn = y => { for (let x = 0; x < W; x += 2) if (on(x, y)) return true; return false; };
+          while (top < H - 1 && !rowOn(top)) top++;
+          while (bot > top && !rowOn(bot)) bot--;
+          let a = W, b = 0; const yh = top + Math.round((bot - top) * 0.18);   // linha da testa: centro da cabeça
+          for (let x = 0; x < W; x++) if (on(x, yh)) { a = Math.min(a, x); b = Math.max(b, x); }
+          if (b > a) hx = (a + b) / 2;
+        } catch (e) { /* file:// → usa a célula inteira */ }
+        poses[name] = { img: cv, top, feet: bot, hx };
+      }
+      const ref = poses.idle || Object.values(poses)[0];
+      this.ebasu = { poses, k: E.height / Math.max(1, ref.feet - ref.top) };
+      return this.ebasu;
+    }).catch(() => { this.missing.push(E.src); console.warn('[Ninja Strike] sheet do Ebasu não encontrada: ' + E.src); return null; }));
   }
   /* moldura da janela flutuante já com o tema aplicado (cache por tema) */
   windowFrame(theme = 'classic') {
@@ -2158,6 +2275,7 @@ class Character {
     this.mods = new Set(); this.special = null; this.powOn = false;
     this.t = Math.random() * 10; this.walkPhase = 0; this.walkT = 0; this.walking = 0; this.recoil = 0; this.hurtT = 0; this.flash = 0;
     this.speedK = 0; this.moved = false; this.lastDir = 0; this.dustT = 0; this.walkMul = opts.walkMul || 1;   // caminhada suave (aceleração / deslize)
+    this.throwAnim = null; this.walkMix = 0;   // arremesso em andamento · mistura parado ↔ andando (0..1)
     this.tilt = 0; this.blinkT = rand(1.5, 4); this.celebrate = false; this.defeat = false; this.fellOut = false;
     this.stats = { shots: 0, hits: 0, dmg: 0 };
     this.buf = makeCanvas(BUF.w * this.rs, BUF.h * this.rs); this.bctx = this.buf.getContext('2d');
@@ -2187,6 +2305,8 @@ class Character {
     this.t += dt;
     this.recoil = Math.max(0, this.recoil - dt * 3.2); this.hurtT = Math.max(0, this.hurtT - dt); this.flash = Math.max(0, this.flash - dt * 4);
     this.walking = Math.max(0, this.walking - dt);
+    this.walkMix = clamp(this.walkMix + (this.walking > 0 ? dt * 10 : -dt * 7), 0, 1);   // entra e sai da caminhada sem salto
+    if (this.throwAnim) { const A = this.throwAnim; A.t += dt; if (A.t > A.st.windup + A.st.release + A.st.recover) this.throwAnim = null; }
     this.blinkT -= dt; if (this.blinkT < -0.13) this.blinkT = rand(2, 4.5);
     this.shownHp = lerp(this.shownHp, this.hp, ease(10, dt));
     if (this.lagHp < this.hp) this.lagHp = this.hp;
@@ -2259,6 +2379,20 @@ class Character {
     }
     return true;
   }
+  /* ---------------- arremesso: preparação → lançamento → recuperação ----------------
+     style = chave de Config.THROW. O Game solta o projétil quando a preparação termina
+     (released()), então a arma sai da mão no quadro certo para qualquer arma.          */
+  startThrow(style) { const st = Config.THROW[style] || Config.THROW.flick; this.throwAnim = { t: 0, st, style }; }
+  released() { const A = this.throwAnim; return !A || A.t >= A.st.windup; }
+  /* pose do arremesso agora: inclinação, empurrão, agachar e `arm` (0 = mão na mira, 1 = arma atrás da cabeça) */
+  throwPose() {
+    const A = this.throwAnim; if (!A) return null;
+    const { windup: w, release: r, recover: rc, back, fwd, squash } = A.st, t = A.t;
+    if (t < w) { const p = easeOutCubic(t / w); return { phase: 'windup', rot: -back * p, push: -2.6 * p, sy: 1 - squash * p, sx: 1 + squash * 0.5 * p, arm: p, k: p }; }
+    if (t < w + r) { const q = easeOutCubic((t - w) / r); return { phase: 'release', rot: lerp(-back, fwd, q), push: lerp(-2.6, 3.2, q), sy: lerp(1 - squash, 1 + squash * 0.6, q), sx: 1, arm: 1 - q, k: q }; }
+    const u = clamp((t - w - r) / rc, 0, 1), e = u * u * (3 - 2 * u);
+    return { phase: 'recover', rot: fwd * (1 - e), push: 3.2 * (1 - e), sy: 1 + squash * 0.6 * (1 - e), sx: 1, arm: 0, k: 1 - e };
+  }
   damage(n) {
     this.hp = Math.max(0, this.hp - n); this.hurtT = 0.9; this.flash = 1; this.lagT = 0.55;
     this.fury = Math.min(100, this.fury + n * 0.12);   // fúria = Chakra no HUD
@@ -2278,23 +2412,36 @@ class Character {
     b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, this.buf.width, this.buf.height);
     b.setTransform(RS, 0, 0, RS, BUF.ox * RS, BUF.oy * RS);
     b.rotate(this.tilt);
-    let sy = 1 + br * 0.018, sx = 1 - br * 0.008, lift = 0, rot = this.leanFor(this.angle), push = 0, jx = 0, img = null;
-    if (this.walking > 0) {
-      // andando: quadros da folha de caminhada (~11 FPS sincronizados ao deltaTime × velocidade).
-      // Olhos e cabelo já vêm compostos com o sobe-e-desce da cabeça de cada quadro; por cima,
-      // o corpo inteiro ganha um bob senoidal discreto e uma micro-inclinação para frente.
-      const W = Config.WALK[this.look && this.look.body], k = this.speedK;
-      img = W && sp.walk ? sp.walk(RS, Math.floor(this.walkT * W.fps)) : null;
-      if (img) { sy = 1; sx = 1; lift -= Math.abs(Math.sin(this.walkT * W.fps * Math.PI / 2)) * Config.WALK_BOB * 0.5 * k; }
-      else { rot += Math.sin(this.walkPhase) * 0.035; lift -= Math.abs(Math.cos(this.walkPhase)) * Config.WALK_BOB * k; }   // fallback: base parada
+    let sy = 1 + br * 0.018, sx = 1 - br * 0.008, lift = 0, rot = this.leanFor(this.angle), push = 0, jx = 0, img = null, img2 = null, mix2 = 0, walkA = 0;
+    const W = Config.WALK[this.look && this.look.body], mixW = this.walkMix;
+    if (mixW > 0.01) {
+      // andando: quadros da folha de caminhada (fps × velocidade, no relógio do passo). Entre um quadro
+      // e o próximo, o seguinte entra em fusão suave (WALK_BLEND) → parece ter o dobro de quadros.
+      // walkMix mistura parado ↔ andando ao começar/parar; por cima, bob senoidal contínuo e inclinação.
+      const k = Math.max(this.speedK, 0.35) * mixW;
+      const fpos = W ? this.walkT * W.fps : 0, f0 = Math.floor(fpos), fr = fpos - f0;
+      img = W && sp.walk ? sp.walk(RS, f0) : null;
+      if (img) {
+        const bl = Config.WALK_BLEND; mix2 = bl > 0 ? clamp((fr - (1 - bl)) / bl, 0, 1) : 0; mix2 = mix2 * mix2 * (3 - 2 * mix2);
+        if (mix2 > 0.02) img2 = sp.walk(RS, f0 + 1);
+        sy = lerp(sy, 1, mixW); sx = lerp(sx, 1, mixW); walkA = mixW;
+        lift -= Math.abs(Math.sin(fpos * Math.PI / 2)) * Config.WALK_BOB * 0.5 * k;
+      } else { rot += Math.sin(this.walkPhase) * 0.035 * mixW; lift -= Math.abs(Math.cos(this.walkPhase)) * Config.WALK_BOB * k; }   // fallback: base parada
       rot += Config.WALK_LEAN * k;
     }
+    const TP = this.throwPose();
+    if (TP) { rot += TP.rot; push += TP.push; sy *= TP.sy; sx *= TP.sx; }
     if (this.recoil > 0) { const r = this.recoil; push = -r * r * 5; rot -= r * 0.09; }
     if (this.hurtT > 0) { const h = this.hurtT; jx = Math.sin(t * 60) * 1.5 * h; rot += Math.sin(t * 45) * 0.05 * h; }
     if (this.celebrate) { const h = Math.abs(Math.sin(t * 5)); lift = -h * 10; sy *= 1 + h * 0.04; rot = Math.sin(t * 10) * 0.05; }
     if (this.defeat) { rot = 0.2; sy = 0.95; sx = 1.02; lift = 1; }
     b.translate(jx, lift); b.scale(this.facing, 1); b.translate(push, 0); b.rotate(rot); b.scale(sx, sy);
-    b.drawImage(img || sp.img(RS), sp.left, sp.top, sp.w, sp.h);
+    if (img && walkA < 0.99) { b.globalAlpha = 1 - walkA; b.drawImage(sp.img(RS), sp.left, sp.top, sp.w, sp.h); }   // começo/fim do passo: base parada por baixo
+    if (img) {
+      b.globalAlpha = walkA; b.drawImage(img, sp.left, sp.top, sp.w, sp.h);
+      if (img2) { b.globalAlpha = walkA * mix2; b.drawImage(img2, sp.left, sp.top, sp.w, sp.h); }
+      b.globalAlpha = 1;
+    } else b.drawImage(sp.img(RS), sp.left, sp.top, sp.w, sp.h);
     b.setTransform(1, 0, 0, 1, 0, 0);
     if (this.defeat) { b.globalCompositeOperation = 'source-atop'; b.fillStyle = 'rgba(40,24,70,0.35)'; b.fillRect(0, 0, this.buf.width, this.buf.height); }
     if (this.flash > 0) { b.globalCompositeOperation = 'source-atop'; b.fillStyle = `rgba(255,255,255,${this.flash * 0.8})`; b.fillRect(0, 0, this.buf.width, this.buf.height); }
@@ -2584,6 +2731,89 @@ class AIController {
   }
 }
 
+/* ============================ Raridade das armas ============================
+   Ordem crescente: Comum → Incomum → Raro → Mítico → Lendário → Divina (Config.RARITY).
+   Rarity.frame desenha a borda colorida de uma miniatura (slots, inventário, loja, forja). */
+const Rarity = {
+  get(id) { return Config.RARITY.find(r => r.id === id) || Config.RARITY[0]; },
+  rank(id) { return Math.max(0, Config.RARITY.findIndex(r => r.id === id)); },
+  /* raridade de uma arma do inventário (WEAPON_ITEMS) */
+  ofWeapon(key) { const W = Config.WEAPON_ITEMS[key]; return this.get(W && W.rarity); },
+  /* moldura: fundo escuro, borda dupla na cor da raridade e brilho pulsante a partir de Raro */
+  frame(c, x, y, s, id, o = {}) {
+    const R = this.get(id), t = o.t || 0, r = o.r ?? Math.max(4, s * 0.16);
+    c.save();
+    if (R.glow) { c.shadowColor = R.color; c.shadowBlur = s * (0.22 + 0.12 * Math.sin(t * 3.4)); }
+    rr(c, x, y, s, s, r); const bg = c.createLinearGradient(0, y, 0, y + s);
+    bg.addColorStop(0, o.bg0 || '#3a2e46'); bg.addColorStop(1, o.bg1 || '#14101c'); c.fillStyle = bg; c.fill();
+    c.shadowBlur = 0;
+    const lw = Math.max(2, s * 0.075), gr = c.createLinearGradient(x, y, x + s, y + s);
+    gr.addColorStop(0, R.light); gr.addColorStop(0.5, R.color); gr.addColorStop(1, R.dark);
+    rr(c, x + lw / 2, y + lw / 2, s - lw, s - lw, r); c.lineWidth = lw; c.strokeStyle = gr; c.stroke();
+    rr(c, x - 0.5, y - 0.5, s + 1, s + 1, r + 1); c.lineWidth = 1.2; c.strokeStyle = '#1c1208'; c.stroke();
+    c.restore();
+    return R;
+  },
+  /* miniatura da arma dentro da moldura (Shuriken: 1º quadro da sheet ou o ícone desenhado) */
+  thumb(c, key, x, y, s, o = {}) {
+    const R = this.frame(c, x, y, s, (Config.WEAPON_ITEMS[key] || {}).rarity, o), pad = s * 0.16;
+    const F = Projectile.sheet, img = key === 'shuriken' ? (F && F[0]) || Projectile.single : null;
+    if (img) { const w = s - pad * 2, h = w * img.height / img.width; c.save(); if (o.spin) { c.translate(x + s / 2, y + s / 2); c.rotate(o.spin); c.drawImage(img, -w / 2, -h / 2, w, h); } else c.drawImage(img, x + pad, y + s / 2 - h / 2, w, h); c.restore(); }
+    return R;
+  }
+};
+
+/* ===================== Progresso: ataques liberados aos poucos =====================
+   Config.ATTACK_UNLOCK diz o que libera cada slot. Personagem novo começa sem nenhum;
+   o tutorial libera o Tiro Triplo, a Missão 1 o +10% e o resto chega com os níveis.    */
+const Progress = {
+  rule(id) { return Config.ATTACK_UNLOCK[id] || {}; },
+  attackOpen(ch, id) {
+    const R = this.rule(id); if (!ch) return false;
+    if (R.tutorial) return !!ch.tutorialCompleted;
+    if (R.mission) return (ch.missions || []).includes(R.mission);
+    if (R.level) return MissionManager.levelInfo(ch.xp || 0).level >= R.level;
+    return true;
+  },
+  unlockedAttacks(ch) { return new Set(Config.ATTACKS.map(a => a.id).filter(id => this.attackOpen(ch, id))); },
+  /* texto curto do requisito (dica do slot bloqueado) */
+  needText(id) {
+    const R = this.rule(id);
+    if (R.tutorial) return 'Libera no tutorial';
+    if (R.mission) { const M = MissionManager.get(R.mission); return `Libera ao vencer a Missão ${M ? M.num : ''}`.trim(); }
+    if (R.level) return `Libera no nível ${R.level}`;
+    return '';
+  },
+  shortNeed(id) { const R = this.rule(id); return R.level ? `Nv ${R.level}` : R.mission ? `M${(MissionManager.get(R.mission) || {}).num || ''}` : R.tutorial ? 'Treino' : ''; }
+};
+
+/* ======================= Telas de carregamento sorteadas =======================
+   20 cenas (4 por vila). A cada carregamento uma é sorteada (sem repetir a anterior),
+   de preferência entre as que já chegaram. Sem a imagem pronta, a cena é montada com
+   a ilustração da vila (zoom + filtro) e, sem ela, fica o fundo roxo padrão.        */
+const LoadingCatalog = {
+  list: null, last: null, ok: {},
+  all() {
+    if (this.list) return this.list;
+    const L = Config.LOADING; this.list = [];
+    for (const v of L.villages) L.variants.forEach((va, i) => {
+      const V = VillageCatalog.get(v), sp = va.focus === 'leader' || typeof va.focus === 'string' ? VillageCatalog.spots(v).find(s => s.fn === va.focus) : null;
+      const focus = sp ? [sp.cx, sp.cy] : Array.isArray(va.focus) ? va.focus : [0.5, 0.5];
+      this.list.push({ id: `${v}_${i + 1}`, village: v, n: i + 1, src: `${L.dir}load_${v}_${i + 1}.jpg`, label: `${V ? V.name : v} · ${va.label}`, focus, zoom: va.zoom, grade: va.grade });
+    });
+    return this.list;
+  },
+  /* baixa as 20 em segundo plano (depois da abertura); `ok` marca as que existem */
+  preload() {
+    return Promise.all(this.all().map(e => new Promise(res => { const i = new Image(); i.onload = () => { this.ok[e.id] = true; res(); }; i.onerror = () => { this.ok[e.id] = false; res(); }; i.src = e.src; })));
+  },
+  pick() {
+    const A = this.all(), ready = A.filter(e => this.ok[e.id] && e.id !== this.last), pool = ready.length ? ready : A.filter(e => e.id !== this.last);
+    const e = pool[(Math.random() * pool.length) | 0]; this.last = e.id; return e;
+  },
+  tip() { const T = Config.LOADING.tips; return T[(Math.random() * T.length) | 0]; }
+};
+
 /* ================================ HUD ================================
    Interface de batalha em pergaminho, madeira e metal dourado (posições em HUD.layout):
      [1] topo esq. avatar (+ alvo)   [2] topo centro tempo + PASS (+ vento)   [3] topo dir. minimapa
@@ -2723,7 +2953,7 @@ class HUD {
       if (sm.foot) this.txt(c, sm.foot, cx, y + 6 + smH - 10, 15, '#c8312a', { align: 'center', title: true, weight: 400 });
       y += smH + 18;
     }
-    if (o.note) { this.txt(c, o.note, cx, y + 14, 12, '#8a6a44', { align: 'center', weight: 700 }); y += 24; }
+    if (o.note) { this.txt(c, o.note, cx, y + 14, o.noteColor ? 13 : 12, o.noteColor || '#8a6a44', { align: 'center', weight: o.noteColor ? 900 : 700, maxWidth: innerW }); y += 24; }
     c.restore();
     // botões: mesma largura, centralizados, rótulo em uma linha (encolhe para caber)
     const B = o.buttons || [], gap = 18, n = B.length;
@@ -2861,7 +3091,14 @@ class HUD {
     this.btn('cam:me', x + 8, y + 8, 80, 80);   // clicar na foto: câmera volta para o jogador
     for (const [cx, cy, r] of [[x + 14, y + 84, 8], [x + 26, y + 88, 7], [x + 8, y + 76, 6]]) { c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.fillStyle = '#fff6dc'; c.fill(); c.strokeStyle = '#b8862e'; c.lineWidth = 1.4; c.stroke(); }
     const tx = x + 98;
-    this.txt(c, ch.name, tx, y + 30, 17, '#4a2a12', { title: true, weight: 400, maxWidth: w - 106 });
+    this.txt(c, ch.name, tx, y + 30, 17, '#4a2a12', { title: true, weight: 400, maxWidth: w - 150 });
+    // arma equipada com a borda da raridade (vazio até o Ebasu entregar a Shuriken)
+    const ws = 38, wx = x + w - ws - 10, wy = y + 12;
+    if (ch.equipped && Config.WEAPON_ITEMS[ch.equipped]) {
+      const R = Rarity.thumb(c, ch.equipped, wx, wy, ws, { t: g.time });
+      this.btn('weapon', wx, wy, ws, ws);
+      if (this.hovered('weapon')) this.tip(wx + ws / 2, wy + ws + 52, `${Config.WEAPON_ITEMS[ch.equipped].name} · ${R.name}`, Config.WEAPON_ITEMS[ch.equipped].desc);
+    } else { this.slotFrame(c, wx, wy, ws, false); this.txt(c, '—', wx + ws / 2, wy + ws / 2 + 5, 14, '#8a7a9a', { align: 'center', weight: 900 }); }
     rr(c, tx, y + 38, 52, 18, 9); c.fillStyle = '#c8312a'; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 1.5; c.stroke();
     this.txt(c, `Nv. ${ch.level}`, tx + 26, y + 51, 11, '#fff3d8', { align: 'center' });
     const mine = g.current === ch, st = g.phase === 'over' ? '' : mine ? 'SUA VEZ' : `VEZ DE ${(g.current && g.current.name || '').toUpperCase()}`;
@@ -3012,6 +3249,12 @@ class HUD {
       const y = y0 + i * (s + gap), id = 'c:' + a.id, hv = this.hovered(id), sel = ch.mods.has(a.id);
       const q = g.quote(ch, a.id), off = !human || (!sel && !q.ok);
       const img = art[a.id];
+      if (!g.attackOpen(ch, a.id)) {   // bloqueado: arte apagada + cadeado + requisito
+        this.drawLockedSlot(c, a, img, x, y, s, hv);
+        if (human) this.btn(id, x, y, s, s);
+        if (hv) this.tip(x, y + s / 2, `${a.name} · bloqueado`, Progress.needText(a.id), 'left');
+        return;
+      }
       if (img) {
         c.save(); if (hv && !off) { c.shadowColor = '#9ee8ff'; c.shadowBlur = 10; }
         c.drawImage(img, x - 3, y - 3, s + 6, s + 6); c.restore();
@@ -3032,6 +3275,26 @@ class HUD {
         this.tip(x, y + s / 2, a.name, `${a.desc}${a.cost ? ` · ${a.cost} de Chakra` : now && now.cost ? ` · +${Math.round(now.boost * 100)}% por ${now.cost} de Chakra` : ''}${!q.ok && q.why ? ` · ${q.why}` : ''}`, 'left');
       }
     });
+  }
+  drawLockedSlot(c, a, img, x, y, s, hv) {
+    c.save();
+    if (img) { c.globalAlpha = 0.32; c.filter = 'grayscale(1)'; c.drawImage(img, x - 3, y - 3, s + 6, s + 6); c.filter = 'none'; c.globalAlpha = 1; }
+    else this.slotFrame(c, x, y, s, false);
+    rr(c, x + 1, y + 1, s - 2, s - 2, 4); c.fillStyle = 'rgba(10,6,18,0.62)'; c.fill();
+    if (hv) { rr(c, x - 1, y - 1, s + 2, s + 2, 6); c.strokeStyle = 'rgba(242,199,92,.7)'; c.lineWidth = 1.6; c.stroke(); }
+    this.padlock(c, x + s / 2, y + s * 0.44, s * 0.36);
+    this.txt(c, Progress.shortNeed(a.id), x + s / 2, y + s - 4, Math.max(8, s * 0.22), '#ffd45a', { align: 'center', sw: 2.5, weight: 900 });
+    c.restore();
+  }
+  /* cadeado desenhado (slots bloqueados) */
+  padlock(c, cx, cy, h) {
+    const w = h * 0.86, bh = h * 0.62, by = cy - bh / 2 + h * 0.18;
+    c.save(); c.lineCap = 'round';
+    c.beginPath(); c.arc(cx, by, w * 0.32, Math.PI, 0); c.lineWidth = Math.max(2, h * 0.14); c.strokeStyle = '#c9ced8'; c.stroke();
+    rr(c, cx - w / 2, by, w, bh, h * 0.12); const g = c.createLinearGradient(0, by, 0, by + bh); g.addColorStop(0, '#ffd45a'); g.addColorStop(1, '#a8741c');
+    c.fillStyle = g; c.fill(); c.lineWidth = 1.4; c.strokeStyle = '#2a170a'; c.stroke();
+    c.beginPath(); c.arc(cx, by + bh * 0.42, h * 0.08, 0, TAU); c.fillStyle = '#2a170a'; c.fill(); c.fillRect(cx - h * 0.03, by + bh * 0.42, h * 0.06, bh * 0.32);
+    c.restore();
   }
   /* animação de uso de chakra no botão: brilho azul, anel que se expande e o valor subindo */
   chakraFx(c, id, x, y, s) {
@@ -3219,7 +3482,7 @@ class HUD {
    inimigo, recompensa e remover soon).                                       */
 const MissionManager = {
   LIST: [
-    { id: 'tutorial', num: '✦', name: 'Campo de Treinamento', area: 'Vila Oculta', desc: 'Aprenda a andar, mirar, disparar e usar habilidades com o mestre.', reward: { xp: 50, gold: 100 } },
+    { id: 'tutorial', num: '✦', name: 'Campo de Treinamento', area: 'Vale Neutro', desc: 'O professor Ebasu entrega a sua Shuriken e ensina a andar, mirar, disparar e usar habilidades.', reward: { xp: 50, gold: 100 } },
     { id: 'm1', num: '1', name: 'Trilha das Folhas', area: 'Floresta Kirin', desc: 'Um ninja renegado bloqueia a trilha da vila. Derrote Kage!', reward: { xp: 120, gold: 150 },
       enemy: { name: 'Kage', body: 'male', hairId: '06', eyeId: '05', maxHp: 900, aim: 1.4 }, wind: 4 },
     { id: 'm2', num: '2', name: 'Ponte do Desfiladeiro', area: 'Montes Rubros', desc: 'Atravesse a ponte suspensa sob ventos fortes.', soon: true },
@@ -3247,33 +3510,117 @@ const MissionManager = {
 };
 
 /* ============================ TutorialController ============================
-   Passos curtos e guiados no Campo de Treinamento (pergaminho no topo da tela):
-     1. caminhar até a área marcada (A/D ou ←/→)
-     2. ajustar o ângulo de mira (W/S ou ↑/↓) para a faixa indicada
-     3. carregar e disparar (Espaço) para destruir o espantalho
-     4. usar uma habilidade (F Bomba Pesada ou slot 2 Tiro Triplo) e disparar
-   Sem tempo de turno e sem inimigo: só o jogador e os espantalhos.          */
+   Campo de Treinamento no Vale Neutro (área entre as 5 vilas), guiado pelo professor Ebasu:
+     0. apresentação (falas na caixa de diálogo da base da tela)
+     1. Ebasu entrega a Shuriken (animação no estilo dos selos: miniatura Comum voando até o ninja)
+     2. passos guiados (pergaminho no topo): caminhar → mirar → disparar → habilidade (Tiro Triplo,
+        o primeiro ataque da barra lateral, liberado aqui)
+   Falas `block` seguram o jogo até clique / ESPAÇO / Enter; as outras aparecem enquanto o
+   jogador age. Sem tempo de turno e sem inimigo: só o jogador, Ebasu e os espantalhos.     */
+class Mentor {
+  constructor(game, x) { this.g = game; this.x = x; this.y = 0; this.facing = 1; this.t = 0; this.pose = 'idle'; this.hold = 0; this.walking = false; this.name = Config.EBASU.name; }
+  setPose(p, hold = 0) { this.pose = p; this.hold = hold; }
+  update(dt, talking) {
+    this.t += dt; this.hold = Math.max(0, this.hold - dt);
+    const g = this.g, T = g.terrain, p = g.player;
+    // acompanha o aluno de longe (anda com os quadros de caminhada da sheet)
+    this.walking = false;
+    if (p && !this.hold) {
+      const goal = p.x - 120 * (p.facing || 1), dx = goal - this.x;
+      if (Math.abs(dx) > 150) { this.x += Math.sign(dx) * Math.min(Math.abs(dx), 80 * dt); this.facing = Math.sign(dx); this.walking = true; }
+      else this.facing = p.x >= this.x ? 1 : -1;
+    }
+    this.y = T.standY(this.x, T.surfaceTop(this.x), 60);
+    if (!this.hold) this.pose = this.walking ? (Math.floor(this.t * 6) % 2 ? 'walkB' : 'walkA') : talking ? (Math.floor(this.t * 3.2) % 3 === 2 ? 'idle' : 'talk') : 'idle';
+  }
+  /* pose atual: { img, top, feet, hx } (null sem a sheet) */
+  art(pose = this.pose) { const E = this.g.assets.ebasu; return E ? E.poses[pose] || E.poses.idle : null; }
+  draw(c) {
+    const E = this.g.assets.ebasu, P = this.art(), x = this.x, y = this.y;
+    c.fillStyle = 'rgba(20,10,30,0.35)'; c.beginPath(); c.ellipse(x, y + 1, 16, 3.8, 0, 0, TAU); c.fill();
+    if (!P) {   // reserva: silhueta simples com a bandana da Folha
+      c.save(); c.fillStyle = '#2b3450'; rr(c, x - 12, y - 58, 24, 58, 9); c.fill(); c.beginPath(); c.arc(x, y - 70, 15, 0, TAU); c.fillStyle = '#f2c9a0'; c.fill();
+      c.fillStyle = '#2b3450'; c.fillRect(x - 16, y - 84, 32, 9); c.fillStyle = '#c9ced8'; c.fillRect(x - 8, y - 83, 16, 7); c.restore(); return;
+    }
+    const k = E.k, br = 1 + Math.sin(this.t * 2.4) * 0.012, w = P.img.width * k, h = P.img.height * k;
+    c.save(); c.translate(x, y); c.scale(this.facing, 1); c.scale(1, br);
+    c.drawImage(P.img, -P.hx * k, -P.feet * k, w, h); c.restore();
+  }
+  /* retrato (recorte da cabeça) para a caixa de diálogo */
+  portrait(c, cx, cy, size) {
+    const P = this.art('talk'); if (!P) return false;
+    const side = (P.feet - P.top) * 0.5, sx = P.hx - side / 2, sy = P.top - side * 0.04;
+    c.drawImage(P.img, sx, sy, side, side, cx - size / 2, cy - size / 2, size, size); return true;
+  }
+}
 class TutorialController {
   constructor(game) {
-    this.g = game; this.i = 0; this.t = 0; this.doneT = 0; this.finished = false; this.hint = '';
+    this.g = game; this.i = -1; this.t = 0; this.doneT = 0; this.finished = false; this.hint = '';
+    this.lines = []; this.line = null; this.typed = 0; this.gift = null; this.toast = null;
     this.STEPS = [
-      { title: 'Caminhar', text: 'Ande até a bandeira vermelha.', keys: [['A', 'D'], 'ou', ['←', '→']] },
-      { title: 'Mirar', text: 'Ajuste o ângulo da mira para 40°–55°.', keys: [['W', 'S'], 'ou', ['↑', '↓']] },
-      { title: 'Disparar', text: 'Segure ESPAÇO para carregar a força e solte para acertar o espantalho.', keys: [['ESPAÇO']] },
-      { title: 'Habilidade', text: 'Ative o Tiro Triplo [2] na barra lateral e dispare no último espantalho.', keys: [['2']] }
+      { title: 'Caminhar', text: 'Ande até a bandeira vermelha.', keys: [['A', 'D'], 'ou', ['←', '→']],
+        say: 'Use A/D ou ←/→ para andar até a bandeira vermelha. Andar gasta Chakra, então planeje cada passo!' },
+      { title: 'Mirar', text: 'Ajuste o ângulo da mira para 40°–55°.', keys: [['W', 'S'], 'ou', ['↑', '↓']],
+        say: 'Muito bem! Agora ajuste a mira com W/S ou ↑/↓ até ficar entre 40° e 55°.' },
+      { title: 'Disparar', text: 'Segure ESPAÇO para carregar a força e solte para acertar o espantalho.', keys: [['ESPAÇO']],
+        say: 'Perfeito. Segure ESPAÇO para carregar a força e solte para lançar a Shuriken no espantalho da frente.' },
+      { title: 'Habilidade', text: 'Ative o Tiro Triplo [2] na barra lateral e dispare no último espantalho.', keys: [['2']],
+        intro: 'Que pontaria! Como recompensa, vou liberar o seu primeiro ataque da barra lateral.',
+        say: 'Ative o Tiro Triplo (slot 2 ou tecla 2) e dispare no último espantalho. Os outros ataques chegam conforme você evolui.' }
     ];
   }
   get step() { return this.STEPS[this.i]; }
+  /* ------------------------------ falas ------------------------------ */
+  say(text, o = {}) {
+    const L = { text, block: !!o.block, act: o.act || null, pose: o.pose || null };
+    if (!L.block && this.line && !this.line.block && !this.lines.length) { this.show(L); return; }   // dica nova troca a dica atual
+    this.lines.push(L);
+    if (!this.line || (!this.line.block && this.lines.length === 1)) this.next(true);   // dica na tela dá lugar à fala nova
+  }
+  show(L) { this.line = L; this.typed = 0; if (L.pose) this.mentor.setPose(L.pose, 0.6); if (L.act) L.act(); if (L.text) this.g.log(`${this.mentor.name}: ${L.text}`, '#8a1a14'); }
+  /* avança (clique, ESPAÇO ou Enter): completa a frase sendo escrita ou passa para a próxima */
+  next(force = false) {
+    if (this.gift) return;
+    if (!force && this.line && this.typed < this.line.text.length) { this.typed = this.line.text.length; return; }
+    const L = this.lines.shift(); if (L) { this.show(L); if (!force) this.g.sound.click(); }
+    else if (this.line && this.line.block) this.line = null;
+  }
+  /* o jogo fica parado esperando o jogador (fala que segura, entrega da Shuriken ou apresentação) */
+  locked() { return !this.finished && (!!this.gift || this.i < 0 || !!(this.line && this.line.block)); }
+  onKey(k) {
+    if (!this.locked()) return false;
+    if (k === 'Space' || k === 'Enter' || k === 'KeyE') this.next();
+    return k !== 'Escape';
+  }
+  /* -------------------------- fluxo do treino -------------------------- */
   begin() {
     const g = this.g, p = g.player;
-    p.angle = p.angleAcc = 20;
-    g.log('Mestre Hiro: Bem-vindo ao Campo de Treinamento!', '#8a1a14');
-    this.enter(0);
+    p.angle = p.angleAcc = 20; p.equipped = null;   // de mãos vazias até ganhar a Shuriken
+    this.mentor = new Mentor(g, Math.max(60, p.x - 92)); this.mentor.facing = 1; this.mentor.update(0, false);
+    const tell = (t, o = {}) => this.say(t, { block: true, ...o });
+    tell('Olá! Eu sou Ebasu, professor da Vila da Folha.', { pose: 'talk' });
+    tell('Estamos no Vale Neutro, a área entre as cinco vilas: Folha, Névoa, Nuvem, Pedra e Areia. Aqui todo aprendiz treina em paz.');
+    tell('Mas espere... você está de mãos vazias! Nenhum ninja vai a campo sem uma Shuriken.', { pose: 'idle' });
+    tell('', { act: () => this.startGift() });
+    tell('Ela é sua! Uma arma Comum, mas confiável. Com treino você vai conquistar armas Incomuns, Raras, Míticas, Lendárias... e até Divinas!');
+    tell('Agora mostre o que sabe. Vamos começar pelo básico.', { act: () => { this.queueStart = true; } });
   }
   enter(i) {
-    this.i = i; this.t = 0; this.hint = ''; const g = this.g;
-    if (i < this.STEPS.length) { g.log(`Passo ${i + 1}: ${this.STEPS[i].text}`, '#4a2a12'); g.sound.select(); }
+    this.i = i; this.t = 0; this.hint = ''; const g = this.g, S = this.STEPS[i];
+    if (!S) return;
+    g.sound.select();
     if (i === 1) { g.player.angle = g.player.angleAcc = 20; }
+    if (S.intro) this.say(S.intro, { block: true, act: () => {} });
+    if (i === 3) this.say('', { block: true, act: () => this.unlock('a2') });
+    this.say(S.say);
+  }
+  /* libera um ataque da barra lateral durante o treino (com aviso na tela) */
+  unlock(id) {
+    const g = this.g, p = g.player, A = g.attack(id); if (!p.unlockedAtk) p.unlockedAtk = new Set(); p.unlockedAtk.add(id);
+    this.toast = { title: 'ATAQUE LIBERADO', text: A ? A.name : id, t: 0, id }; g.sound.pow();
+    g.particles.text(p.x, p.y - 118, 'Ataque liberado!', { color: '#9ee8ff', size: 22 });
+    g.log(`Ataque liberado: ${A ? A.name : id}`, '#1f5f8a');
+    this.line = null; this.next(true);
   }
   advance() {
     const g = this.g; g.sound.heal();
@@ -3281,12 +3628,35 @@ class TutorialController {
     if (this.i + 1 >= this.STEPS.length) this.complete(); else this.enter(this.i + 1);
   }
   complete() {
-    if (this.finished) return; this.finished = true; this.i = this.STEPS.length;
-    const g = this.g; g.log('Treinamento concluído! O Mapa da História foi liberado.', '#2e7d32');
+    if (this.finished) return; this.finished = true; this.i = this.STEPS.length; this.line = null; this.lines = [];
+    const g = this.g; g.log('Ebasu: Você está pronto! Agora escolha a vila onde vai viver.', '#2e7d32');
     g.finish(g.player, { tutorial: true });
+  }
+  /* --------------------- entrega da Shuriken (animação) ---------------------
+     0–0.9 s: Ebasu faz o selo e a miniatura surge acima dele num halo de chakra (como os selos)
+     0.9–1.5 s: ele arremessa e a miniatura gira em arco até o aluno
+     1.5–2.6 s: cartão "SHURIKEN RECEBIDA · COMUM"; no fim a arma vai para a mão          */
+  startGift() { this.gift = { t: 0, done: false }; this.mentor.setPose('seal', 0.9); this.g.sound.chakra(); }
+  updateGift(dt) {
+    const G = this.gift, g = this.g; G.t += dt;
+    if (G.t > 0.9 && !G.thrown) { G.thrown = true; this.mentor.setPose('throw', 0.7); g.sound.fire(false); }
+    if (G.t > 1.5 && !G.caught) { G.caught = true; g.player.equipped = 'shuriken'; g.player.heldA = 0; g.sound.heal(); g.particles.text(g.player.x, g.player.y - 112, 'Shuriken!', { color: '#ffffff', size: 22 }); }
+    if (G.t > 2.6) { this.gift = null; this.line = null; this.next(true); }
+  }
+  giftPos() {
+    const G = this.gift, m = this.mentor, p = this.g.player, from = { x: m.x + m.facing * 6, y: m.y - 118 }, to = { x: p.x, y: p.y - 46 };
+    if (G.t < 0.9) return { ...from, s: easeOutBack(Math.min(1, G.t / 0.35)), spin: G.t * 2 };
+    const u = clamp((G.t - 0.9) / 0.6, 0, 1), e = u * u * (3 - 2 * u);
+    return { x: lerp(from.x, to.x, e), y: lerp(from.y, to.y, e) - Math.sin(u * Math.PI) * 70, s: 1 - u * 0.45, spin: G.t * 14 };
   }
   update(dt) {
     if (this.finished) return; const g = this.g, p = g.player; this.t += dt;
+    if (this.mentor) this.mentor.update(dt, !!(this.line && this.typed < this.line.text.length));
+    if (this.line && this.typed < this.line.text.length) this.typed = Math.min(this.line.text.length, this.typed + dt * 52);
+    if (this.toast) { this.toast.t += dt; if (this.toast.t > 2.6) this.toast = null; }
+    if (this.gift) { this.updateGift(dt); return; }
+    if (this.queueStart && !(this.line && this.line.block) && !this.lines.length) { this.queueStart = false; this.enter(0); }
+    if (this.i < 0 || this.locked()) return;
     if (!Object.keys(p.paid).length) p.energy = Config.VIGOR;   // no treino o chakra não acaba (recarrega fora da escolha de ataques)
     if (this.i === 0 && Math.abs(p.x - g.markX) < 26 && p.grounded) this.advance();
     else if (this.i === 1 && p.angle >= 40 && p.angle <= 55 && this.t > 0.3) { this.holdT = (this.holdT || 0) + dt; if (this.holdT > 0.35) { this.holdT = 0; this.advance(); } }
@@ -3295,19 +3665,78 @@ class TutorialController {
   /* eventos vindos do Game */
   onDummyDown(d) { if (this.i === 2 && d.tag === 0) this.advance(); }
   onResolved(shot) {
-    if (this.finished || !shot || shot.step !== this.i) return; const g = this.g;   // tiro disparado num passo anterior não gera dica
+    if (this.finished || !shot || shot.step !== this.i) return;   // tiro disparado num passo anterior não gera dica
     if (this.i === 3 && shot.triple) { this.advance(); return; }
-    if (this.i === 3) { this.hint = 'Use o slot 2 antes de disparar!'; g.log('Dica: ative o slot 2 (Tiro Triplo) antes de disparar.', '#8a1a14'); return; }
+    if (this.i === 3) { this.hint = 'Use o slot 2 antes de disparar!'; this.say('Quase! Ative o slot 2 (Tiro Triplo) antes de disparar.'); return; }
     if (this.i === 2) {
-      const d = g.dummies.find(x => x.tag === 0 && x.alive); if (!d || !shot.boom) return;
+      const g = this.g, d = g.dummies.find(x => x.tag === 0 && x.alive); if (!d || !shot.boom) return;
       const dx = shot.boom.x - d.x;
       this.hint = Math.abs(dx) < 40 ? 'Quase lá! Mais um disparo.' : (dx < 0) === (g.player.x < d.x) ? 'Curto demais: use mais força.' : 'Longe demais: use menos força.';
-      g.log('Dica: ' + this.hint, '#8a1a14');
+      this.say(Math.abs(dx) < 40 ? 'Quase lá! Mais um disparo e ele cai.' : (dx < 0) === (g.player.x < d.x) ? 'Ficou curto: segure ESPAÇO por mais tempo para ganhar força.' : 'Passou do alvo: solte ESPAÇO um pouco antes.');
     }
   }
-  /* pergaminho de instrução no topo central */
+  /* -------------------------------- desenho -------------------------------- */
   draw(c) {
-    const g = this.g, H = g.hud, vw = g.viewW; if (this.finished || g.phase === 'over') return;
+    const g = this.g; if (this.finished || g.phase === 'over') return;
+    if (this.i >= 0 && this.step) this.drawStep(c);
+    if (this.gift) this.drawGiftCard(c);
+    if (this.toast) this.drawToast(c);
+    if (this.line && this.line.text) this.drawDialog(c);
+  }
+  /* caixa de diálogo na base da UI: retrato do Ebasu, nome, fala digitada e "continuar" */
+  drawDialog(c) {
+    const g = this.g, H = g.hud, L = H.layout(), vw = g.viewW, line = this.line;
+    const side = L.log.x + L.log.w + 12, w = Math.min(700, vw - side * 2, vw - 2 * (L.atk.s + 40)), h = 96, x = vw / 2 - w / 2, y = L.power.y - 24 - h;
+    c.save();
+    c.shadowColor = 'rgba(10,4,20,.5)'; c.shadowBlur = 14; c.shadowOffsetY = 4;
+    H.parchment(c, x, y, w, h, 10, 0.98); c.restore();
+    // retrato
+    const ps = 72, px = x + 14, py = y + h / 2 - ps / 2;
+    H.wood(c, px - 3, py - 3, ps + 6, ps + 6, 8);
+    c.save(); rr(c, px, py, ps, ps, 6); c.clip(); const bg = c.createLinearGradient(0, py, 0, py + ps); bg.addColorStop(0, '#cfe6f7'); bg.addColorStop(1, '#8fb4d6'); c.fillStyle = bg; c.fillRect(px, py, ps, ps);
+    if (!this.mentor.portrait(c, px + ps / 2, py + ps / 2 + 4, ps * 1.15)) H.txt(c, 'E', px + ps / 2, py + ps / 2 + 10, 30, '#2b3450', { align: 'center', title: true, weight: 400 });
+    c.restore();
+    // nome
+    const tx = px + ps + 14, tw = x + w - 16 - tx;
+    c.save(); c.font = `900 12px ${Config.FONT}`; const nw = c.measureText('EBASU').width + 22; c.restore();
+    rr(c, tx, y - 11, nw, 22, 11); c.fillStyle = '#c8312a'; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 1.6; c.stroke();
+    H.txt(c, 'EBASU', tx + nw / 2, y + 4, 12, '#fff3d8', { align: 'center', weight: 900 });
+    H.txt(c, 'Professor da Vila da Folha', tx + nw + 8, y + 4, 11, '#fff1d0', { sw: 3, weight: 800 });
+    // fala (digitada)
+    const font = `800 14px ${Config.FONT}`, lines = H.wrap(c, line.text.slice(0, Math.floor(this.typed)), tw, font).slice(0, 3);
+    lines.forEach((l, i) => H.txt(c, l, tx, y + 32 + i * 19, 14, '#3b2412'));
+    if (line.block) {
+      const full = this.typed >= line.text.length;
+      if (full) { const a = 0.55 + 0.45 * Math.sin(g.time * 6); c.save(); c.globalAlpha = a; H.txt(c, '▼', x + w - 22, y + h - 12, 14, '#c8312a', { align: 'center', weight: 900 }); c.restore(); }
+      H.txt(c, full ? 'Clique ou ESPAÇO' : '', x + w - 36, y + h - 12, 10.5, '#8a6a44', { align: 'right', weight: 800 });
+      H.btn('dlg-next', x, y, w, h);
+    }
+  }
+  /* cartão central da entrega (mesmo halo de chakra dos selos de mão) */
+  drawGiftCard(c) {
+    const G = this.gift, g = this.g, H = g.hud; if (G.t < 1.45) return;
+    const u = clamp((G.t - 1.45) / 0.3, 0, 1), out = G.t > 2.35 ? clamp(1 - (G.t - 2.35) / 0.25, 0, 1) : 1, R = Rarity.ofWeapon('shuriken');
+    const vw = g.viewW, cx = vw / 2, cy = g.viewH * 0.36, s = 96 * (0.7 + 0.3 * easeOutBack(u));
+    c.save(); c.globalAlpha = u * out;
+    c.save(); c.globalCompositeOperation = 'lighter'; const gl = g.particles.glowSprite('#6fe0ff'); c.drawImage(gl, cx - s * 1.3, cy - s * 1.3, s * 2.6, s * 2.6); c.restore();
+    Rarity.thumb(c, 'shuriken', cx - s / 2, cy - s / 2, s, { t: g.time, spin: g.time * 3 });
+    H.txt(c, 'SHURIKEN RECEBIDA', cx, cy - s / 2 - 16, 26, '#fff3d0', { align: 'center', title: true, weight: 400, sw: 5 });
+    c.font = `900 13px ${Config.FONT}`; const tw = c.measureText(R.name.toUpperCase()).width + 26;
+    rr(c, cx - tw / 2, cy + s / 2 + 12, tw, 24, 12); c.fillStyle = 'rgba(20,14,28,.85)'; c.fill(); c.lineWidth = 2; c.strokeStyle = R.color; c.stroke();
+    H.txt(c, R.name.toUpperCase(), cx, cy + s / 2 + 29, 13, R.color, { align: 'center', weight: 900 });
+    c.restore();
+  }
+  drawToast(c) {
+    const T = this.toast, g = this.g, H = g.hud, a = Math.min(1, T.t / 0.2) * (T.t > 2.2 ? Math.max(0, 1 - (T.t - 2.2) / 0.4) : 1);
+    const L = H.layout(), s = L.atk.s, A = Config.ATTACKS.findIndex(x => x.id === T.id), sy = L.atk.y + A * (s + L.atk.gap) + s / 2;
+    const w = 210, h = 50, x = L.atk.x - 14 - w, y = sy - h / 2;
+    c.save(); c.globalAlpha = a; H.parchment(c, x, y, w, h, 8, 0.98);
+    H.txt(c, T.title, x + 12, y + 20, 12, '#1f5f8a', { weight: 900 }); H.txt(c, T.text, x + 12, y + 39, 15, '#4a2a12', { weight: 900 });
+    c.restore();
+  }
+  /* pergaminho de instrução no topo central */
+  drawStep(c) {
+    const g = this.g, H = g.hud, vw = g.viewW;
     const s = this.step; if (!s) return;
     const w = Math.min(520, vw - 40, vw - 470), h = 96, x = vw / 2 - w / 2, y = 124 + Math.sin(g.time * 2) * 1.5;
     // varetas do pergaminho
@@ -3343,9 +3772,19 @@ class TutorialController {
     // pontos de progresso
     for (let k = 0; k < this.STEPS.length; k++) { c.beginPath(); c.arc(x + w / 2 - 27 + k * 18, y + h - 14, 4.5, 0, TAU); c.fillStyle = k < this.i ? '#6fae3c' : k === this.i ? '#c8312a' : '#c9ac7a'; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 1.2; c.stroke(); }
   }
+  /* por cima dos ninjas (mundo): miniatura da Shuriken surgindo no halo de chakra e voando até o aluno */
+  drawWorldTop(c) {
+    const g = this.g; if (!this.gift || this.gift.t >= 1.5) return;
+    const P = this.giftPos(), sz = 64 * P.s;
+    c.save(); c.globalCompositeOperation = 'lighter'; const gl = g.particles.glowSprite('#6fe0ff'); c.drawImage(gl, P.x - sz * 1.1, P.y - sz * 1.1, sz * 2.2, sz * 2.2); c.restore();
+    Rarity.thumb(c, 'shuriken', P.x - sz / 2, P.y - sz / 2, sz, { t: g.time, spin: P.spin, bg0: '#4a3d5e', bg1: '#241a30' });
+    if (this.gift.t < 0.9) g.hud.txt(c, 'Shuriken', P.x, P.y - sz / 2 - 10, 15, '#e8fbff', { align: 'center', sw: 4, weight: 900 });
+  }
   /* bandeira da área marcada (mundo) */
   drawWorld(c) {
-    const g = this.g; if (this.finished || this.i !== 0) return;
+    const g = this.g;
+    if (this.mentor && g.phase !== 'over') this.mentor.draw(c);
+    if (this.finished || this.i !== 0) return;
     const x = g.markX, y = g.terrain.standY(x, g.terrain.surfaceTop(x), 40), t = g.time;
     c.save();
     const r = 30 + Math.sin(t * 4) * 3; c.globalAlpha = 0.55 + 0.25 * Math.sin(t * 4);
@@ -3459,7 +3898,21 @@ class LoadingScreen {
     this.el.classList.remove('fade'); this.el.classList.add('on');
     if (!this.active) this.shownAt = performance.now();
     this.active = true; this.block(true);
+    if (!this.el.classList.contains('splash')) this.scene();
     this.titleEl.textContent = title || 'Carregando…'; this.set(0, '');
+  }
+  /* sorteia uma das 20 telas (LoadingCatalog); sem o arquivo, monta a cena com a ilustração da vila */
+  scene() {
+    const sc = this.el.querySelector('.ld-scene i'), cap = this.el.querySelector('.ld-cap'), tip = this.el.querySelector('.ld-tip');
+    if (!sc || typeof LoadingCatalog === 'undefined') return;
+    const e = LoadingCatalog.pick(), st = sc.style;
+    if (LoadingCatalog.ok[e.id] !== false) { st.setProperty('--scene', `url("${e.src}")`); st.setProperty('--fz', 1); st.setProperty('--fg', 'none'); }
+    else {   // reserva: a ilustração da vila com zoom no foco e o filtro da variante
+      st.setProperty('--scene', `url("${VillageCatalog.mapSrc(e.village)[0]}")`);
+      st.setProperty('--fx', e.focus[0] * 100 + '%'); st.setProperty('--fy', e.focus[1] * 100 + '%'); st.setProperty('--fz', e.zoom); st.setProperty('--fg', e.grade);
+    }
+    this.sceneId = e.id; cap.textContent = e.label; tip.textContent = LoadingCatalog.tip();
+    this.el.classList.add('scene');
   }
   /* f = 0..1 (null = sem progresso conhecido: barra animada) */
   set(f, step) {
@@ -3482,7 +3935,7 @@ class LoadingScreen {
       if (splash) { this.el.classList.add('reveal'); void this.el.offsetWidth; }   // transição da abertura: zoom + fade
       this.el.classList.add('fade');
       this.hideT = setTimeout(() => {
-        this.el.classList.remove('on', 'fade', 'reveal', 'splash'); this.active = false; this.block(false); this.hideRes = null; res();
+        this.el.classList.remove('on', 'fade', 'reveal', 'splash', 'scene'); this.active = false; this.block(false); this.hideRes = null; res();
         const g = window.ninjaStrike; if (g && g.ui && g.ui.screen === 'play') g.cv.focus();
       }, splash ? 1000 : 360);
     });
@@ -3761,7 +4214,9 @@ class Game {
   playerChar(T, x) {
     const s = this.selected || { name: 'Ninja', body: 'male', hairId: '17', eyeId: '01', xp: 0 };
     const lv = MissionManager.levelInfo(s.xp || 0).level;
-    return new Character(this, 0, Config.BODIES[s.body].theme, x, false, { name: s.name, look: s, level: lv, maxHp: Config.MAX_HP + 50 * (lv - 1), player: true });
+    const ch = new Character(this, 0, Config.BODIES[s.body].theme, x, false, { name: s.name, look: s, level: lv, maxHp: Config.MAX_HP + 50 * (lv - 1), player: true });
+    ch.unlockedAtk = this.selected ? Progress.unlockedAttacks(s) : null;   // ataques da barra lateral liberados pelo progresso
+    return ch;
   }
   /* salva campos no personagem selecionado (localStorage via AccountUI) */
   saveCharacter(patch) {
@@ -3818,7 +4273,7 @@ class Game {
     if (screen && this.ui) this.ui.show(screen);
   }
   beginMatch() {
-    this.mode = 'play'; this.turnNo = 0; this.winner = null; this.logLines = []; this.confirmExit = false; this.reward = null;
+    this.mode = 'play'; this.turnNo = 0; this.winner = null; this.pendingRelease = false; this.logLines = []; this.confirmExit = false; this.reward = null;
     this.craters = []; this.projectiles = []; this.particles.clear(); this.turnIndex = 0;
     if (this.ui) this.ui.show('play');
   }
@@ -3828,7 +4283,8 @@ class Game {
     this.sound.init(); this.sound.click();
     const S = Config.STAGES.training; let imgs = {};
     return this.transition(S.name, [
-      { label: 'Carregando o cenário', weight: 3, run: r => this.assets.loadStage('training', r).then(v => { imgs = v || {}; }) },
+      { label: 'Carregando o cenário', weight: 3, run: r => Promise.all([this.assets.loadStage('training', r), this.assets.loadEbasu()]).then(([v]) => { imgs = v || {}; }) },
+      { label: 'Chamando o professor Ebasu', weight: 1, run: () => Loader.wait(120) },
       { label: 'Montando o terreno', weight: 2, run: () => { this.leaveVillage(); this.terrain = new Terrain(4242, { world: S.world, image: imgs.terrain, style: 'training' }); } },
       { label: 'Chamando os espantalhos', weight: 1, run: () => this.setupTutorial(S, imgs) }
     ]);
@@ -3844,6 +4300,7 @@ class Game {
     this.player.facing = 1; this.markX = Math.round(T.W * S.mark);
     this.timed = false; this.wind = 0; this.windShown = 0; this.windPrev = null;
     this.tutorial = new TutorialController(this);
+    this.player.unlockedAtk = new Set();   // no treino começa sem ataques: o Tiro Triplo é liberado no passo 4
     this.startTurn(true); this.tutorial.begin(); this.updateCamera(10);
   }
   /* ---------- missão contra a IA ---------- */
@@ -3935,7 +4392,7 @@ class Game {
     const won = !!w && w.isPlayer, M = this.match && MissionManager.get(this.match.id);
     this.reward = null;
     if (won && M && this.selected) {
-      const before = MissionManager.levelInfo(this.selected.xp || 0).level, R = M.reward || { xp: 0, gold: 0 };
+      const before = MissionManager.levelInfo(this.selected.xp || 0).level, R = M.reward || { xp: 0, gold: 0 }, openBefore = Progress.unlockedAttacks(this.selected);
       const firstClear = M.id === 'tutorial' ? !this.selected.tutorialCompleted : !(this.selected.missions || []).includes(M.id);
       const xp = firstClear ? R.xp : Math.round(R.xp * 0.3), gold = firstClear ? R.gold : Math.round(R.gold * 0.3);
       const patch = { xp: (this.selected.xp || 0) + xp, gold: (this.selected.gold || 0) + gold };
@@ -3944,7 +4401,9 @@ class Game {
       const saved = this.onReward ? this.onReward(this.selected.id, patch) : null;
       this.selected = { ...this.selected, ...(saved || patch) };
       const after = MissionManager.levelInfo(this.selected.xp).level;
-      this.reward = { xp, gold, levelUp: after > before ? after : 0, tutorial: M.id === 'tutorial' };
+      const unlocks = [...Progress.unlockedAttacks(this.selected)].filter(id => !openBefore.has(id)).map(id => this.attack(id).name);
+      this.reward = { xp, gold, levelUp: after > before ? after : 0, tutorial: M.id === 'tutorial', unlocks };
+      if (unlocks.length) this.log(`Novo ataque liberado: ${unlocks.join(', ')}`, '#1f5f8a');
       this.log(`Recompensa: +${xp} XP · +${gold} ouro`, '#2e7d32');
     }
     if (won) this.sound.victory(); else this.sound.defeat();
@@ -3999,7 +4458,7 @@ class Game {
       this.timer -= dt;
       const sec = Math.ceil(this.timer); if (sec <= 5 && sec < this.lastTick && sec > 0) { this.lastTick = sec; this.sound.tick(); }
     }
-    if (c.isAI) this.ai.update(dt); else this.handleInput(dt);
+    if (c.isAI) this.ai.update(dt); else if (!(this.tutorial && this.tutorial.locked())) this.handleInput(dt);
     if (this.charging && this.phase === 'aim') { c.power = Math.min(100, c.power + Config.CHARGE_RATE * dt); this.sound.updateCharge(c.power); }
     if (this.timed && this.timer <= 0 && this.phase === 'aim') {
       if (this.charging) this.release();
@@ -4019,7 +4478,7 @@ class Game {
     } else this.angleHold = 0;
   }
   stepAngle(d) { const c = this._cur; c.angleAcc = clamp(Math.round(c.angleAcc) + d, 0, 90); c.angle = c.angleAcc; this.angleHold = 0; this.sound.click(); }
-  canAct() { return this.mode === 'play' && this.phase === 'aim' && !this._cur.isAI && !this.confirmExit; }
+  canAct() { return this.mode === 'play' && this.phase === 'aim' && !this._cur.isAI && !this.confirmExit && !(this.tutorial && this.tutorial.locked()); }
   startCharge() { if (this.mode !== 'play' || this.phase !== 'aim' || this.charging) return; this.charging = true; this._cur.power = 0; this.sound.startCharge(); }
   release() { if (!this.charging) return; this.charging = false; this.mouseCharging = false; this.sound.stopCharge(); this.fire(); }
   /* ------------------- ataques (1–9) e FÚRIA (B) -------------------
@@ -4029,8 +4488,8 @@ class Game {
      Itens (Z X C) e poderes (F R) estão vazios por enquanto.                                     */
   attack(id) { return Config.ATTACKS.find(a => a.id === id); }
   /* slot 9: maior bônus com os slots 4–8 (podendo repetir) dentro de `budget` de chakra */
-  bestBoost(budget) {
-    const B = Config.ATTACKS.filter(a => a.boost), n = Math.max(0, Math.floor(budget));
+  bestBoost(budget, c = null) {
+    const B = Config.ATTACKS.filter(a => a.boost && this.attackOpen(c, a.id)), n = Math.max(0, Math.floor(budget));
     const best = new Array(n + 1).fill(0), pick = new Array(n + 1).fill(-1);
     for (let v = 1; v <= n; v++) {
       best[v] = best[v - 1]; pick[v] = -2;   // -2 = sobra sem uso
@@ -4040,16 +4499,19 @@ class Game {
     while (v > 0) { const i = pick[v]; if (i === -2) { v--; continue; } if (i < 0) break; const a = B[i]; uses[a.id] = (uses[a.id] || 0) + 1; cost += a.cost; v -= a.cost; }
     return { boost: Math.round(best[n] * 100) / 100, cost, uses };
   }
+  /* o slot já foi liberado para este ninja? (bots e inimigos: tudo liberado) */
+  attackOpen(c, id) { return !c || !c.unlockedAtk || c.unlockedAtk.has(id); }
   reservedFor() { return 0; }   // compatibilidade: o chakra agora é descontado na escolha
   /* pode escolher o slot agora? (a escolha não volta atrás) */
   quote(c, id) {
     const a = this.attack(id); if (!a) return { ok: false, why: '' };
+    if (!this.attackOpen(c, id)) return { ok: false, locked: true, why: `Bloqueado · ${Progress.needText(id)}` };
     const has = c.mods.has(id);
     if (has && !a.boost) return { ok: false, why: 'Já escolhido neste turno' };
     if (a.triple && c.powOn) return { ok: false, why: 'Indisponível na FÚRIA' };
     if (a.group === 'count') { const o = Config.ATTACKS.find(x => x.group === 'count' && x.id !== id && c.mods.has(x.id)); if (o) return { ok: false, why: `${o.name} já escolhido` }; }
     let cost = a.cost || 0, pick = null;
-    if (a.max) { pick = this.bestBoost(c.energy); cost = pick.cost; if (pick.boost <= 0) return { ok: false, why: 'Chakra insuficiente', pick }; }
+    if (a.max) { pick = this.bestBoost(c.energy, c); cost = pick.cost; if (pick.boost <= 0) return { ok: false, why: 'Chakra insuficiente', pick }; }
     if (cost > c.energy + 1e-6) return { ok: false, why: 'Chakra insuficiente', pick };
     return { ok: true, cost, pick };
   }
@@ -4119,8 +4581,10 @@ class Game {
     if (c.isPlayer) this.log(`Você disparou ${W.name}${extras ? ' (' + extras + ')' : ''} · ${ang}° · força ${c.lastPower}`, '#4a2a12');
     c.mods.clear(); c.special = null; c.powOn = false; c.weapon = 'simple';
     this.phase = 'flying'; this.flyT = 0; this.lastBoom = null; this.camFree = null;
-    this.fireVolley();
+    this.beginThrow(c, (Config.WEAPONS[plan.wKey] || {}).throw || (Config.WEAPON_ITEMS[c.equipped] || {}).throw);
   }
+  /* começa a animação de arremesso; o voleio sai quando a preparação termina (updateProjectiles) */
+  beginThrow(c, style) { c.startThrow(style || 'flick'); this.pendingRelease = true; }
   /* um voleio: o 1º usa o projétil do plano (POW/Bomba); os extras saem como Shuriken */
   fireVolley() {
     const S = this.shot, c = S.owner, first = this.volleysLeft === S.plan.volleys, wk = first ? S.plan.wKey : 'simple';
@@ -4131,7 +4595,7 @@ class Game {
     for (const a of angs) { const r = a * DEG, p = new Projectile(m.x, m.y, Math.cos(r) * sp * c.facing, -Math.sin(r) * sp, wk, c); p.dmgMul = S.plan.mul; this.projectiles.push(p); }
     c.stats.shots += angs.length;
     if (wk === 'pow') this.particles.powCharge(m.x, m.y);
-    c.recoil = 1; c.flash = Math.max(c.flash, 0.45);
+    c.recoil = 0.45; c.flash = Math.max(c.flash, 0.3);
     this.particles.muzzle(m.x, m.y, S.ang, c.facing, this.projectiles[this.projectiles.length - 1].color);
     this.sound.fire(wk === 'heavy' || wk === 'pow'); this.sound.startWhistle();
     this.shake = Math.max(this.shake, 3);
@@ -4161,6 +4625,10 @@ class Game {
   }
   updateProjectiles(dt) {
     this.flyT += dt; this.stepN = (this.stepN || 0) + 1;
+    if (this.pendingRelease) {   // arremesso em preparação: o projétil sai da mão no fim do movimento
+      const c = this.shot && this.shot.owner;
+      if (!c || c.released() || !c.alive) { this.pendingRelease = false; this.fireVolley(); } else return;
+    }
     for (const p of this.projectiles) {
       if (!p.alive) continue;
       const px = p.x, py = p.y, age = p.age;
@@ -4177,7 +4645,7 @@ class Game {
     if (this.projectiles.length) this.sound.updateWhistle(this.projectiles[0].vy);
     else if (this.volleysLeft > 0) {   // Ataque 1×/2×: próximo disparo com o mesmo ângulo e força
       this.sound.stopWhistle(); this.volleyWait += dt;
-      if (this.volleyWait > 0.45 && this.shot.owner.grounded) { this.volleyWait = 0; this.fireVolley(); }
+      if (this.volleyWait > 0.38 && this.shot.owner.grounded) { this.volleyWait = 0; this.beginThrow(this.shot.owner, 'quick'); }
       else if (this.volleyWait > 4) this.volleysLeft = 0;
     }
     else { this.sound.stopWhistle(); this.phase = 'resolve'; this.resolveT = 0; }
@@ -4298,6 +4766,7 @@ class Game {
       return;
     }
     if (k === 'Escape') { this.onButton('exit'); return; }
+    if (this.tutorial && this.tutorial.onKey(k)) return;   // falas do Ebasu: ESPAÇO / Enter avançam
     if (!this.canAct()) return;
     if (k === 'Space') this.startCharge();
     else if (k === 'KeyW' || k === 'ArrowUp') { if (!this.charging) this.stepAngle(1); }
@@ -4320,6 +4789,7 @@ class Game {
     if (id === 'exit-yes' || id === 'to-map') { this.sound.click(); return this.leaveTo(this.selected && this.selected.tutorialCompleted ? 'map' : 'roster'); }
     if (id === 'again') return this.restartMatch();
     if (id === 'next') { const n = this.nextMission(); return n ? this.startMission(n) : this.leaveTo('map'); }
+    if (id === 'dlg-next') { if (this.tutorial) this.tutorial.next(); return; }
     if (!this.canAct()) return;
     if (id === 'fire') { this.startCharge(); this.mouseCharging = true; return; }
     if (id.startsWith('c:')) this.command(id.slice(2));
@@ -4358,6 +4828,7 @@ class Game {
       for (const p of this.projectiles) p.draw(c, this.particles, t);
       this.particles.draw(c);
       for (const ch of this.targets()) this.hud.drawCharLabel(c, ch);
+      if (this.tutorial) this.tutorial.drawWorldTop(c);
       this.particles.drawTexts(c);
     } else this.particles.draw(c);
     c.restore();
@@ -4417,10 +4888,18 @@ class Game {
     if (!ch.alive || ch.fellOut || ch.isDummy) return;
     const art = Config.WEAPON_ART[ch.equipped || Config.DEFAULT_WEAPON]; if (!art) return;
     // some ao caminhar (ou no ar) e reaparece suave em idle / mirando / carregando
-    const show = ch.walking <= 0 && ch.grounded !== false && this.phase !== 'over';
+    const TP = ch.throwPose(), thrown = TP && TP.phase !== 'windup';   // depois do lançamento a mão fica vazia
+    const show = (ch.walking <= 0 || !!TP) && ch.grounded !== false && this.phase !== 'over' && !thrown;
     const now = this.time, dt = Math.min(0.1, now - (ch.heldT ?? now)); ch.heldT = now;
+    if (thrown) ch.heldA = 0;
+    if (TP && TP.phase !== 'recover') this.drawThrowArc(c, ch, TP);
     ch.heldA = clamp((ch.heldA ?? 1) + (show ? dt * 6 : -dt * 14), 0, 1); if (ch.heldA <= 0.01) return;
-    const fury = ch.powOn && Projectile.fury, A = fury ? art.fury : art.normal, m = ch.muzzle(ch.angle);
+    const fury = ch.powOn && Projectile.fury, A = fury ? art.fury : art.normal;
+    let m = ch.muzzle(ch.angle);
+    if (TP) {   // preparação: a arma vai num arco por trás da cabeça, girando em volta do ombro
+      const sh = ch.shoulder(), a = -TP.arm * TP.k * ch.throwAnim.st.arc * ch.facing, vx = m.x - sh.x, vy = m.y - sh.y;
+      m = { x: sh.x + vx * Math.cos(a) - vy * Math.sin(a), y: sh.y + vx * Math.sin(a) + vy * Math.cos(a) };
+    }
     const busy = this.charging && this.current === ch, D = A.held * (busy ? 1.12 : 1);
     c.save(); c.globalAlpha = ch.heldA; c.translate(m.x, m.y); if (ch.facing < 0) c.scale(-1, 1);
     if (fury) {
@@ -4429,6 +4908,17 @@ class Game {
     } else if (Projectile.sheet && Projectile.sheet.length) {
       const F = Projectile.sheet, f = F[Math.floor(this.time * (busy ? A.fps : 4)) % F.length], h = D * f.height / f.width; c.drawImage(f, -D / 2, -h / 2, D, h);
     } else if (Projectile.single) { c.rotate(this.time * 2); c.drawImage(Projectile.single, -D / 2, -D / 2, D, D); }
+    c.restore();
+  }
+  /* rastro do arremesso: arco claro de trás da cabeça até a mão, no instante do lançamento */
+  drawThrowArc(c, ch, TP) {
+    if (TP.phase !== 'release') return;
+    const sh = ch.shoulder(), m = ch.muzzle(ch.angle), R = Math.hypot(m.x - sh.x, m.y - sh.y), base = Math.atan2(m.y - sh.y, m.x - sh.x);
+    const arc = ch.throwAnim.st.arc, f = ch.facing, a0 = base - arc * f * (1 - TP.k * 0.2), a1 = base - arc * f * (1 - TP.k);
+    c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    for (const [w, al] of [[7, 0.18], [3, 0.5]]) {
+      c.beginPath(); c.arc(sh.x, sh.y, R, Math.min(a0, a1), Math.max(a0, a1)); c.lineWidth = w; c.strokeStyle = `rgba(255,244,214,${al * (1 - TP.k * 0.5)})`; c.stroke();
+    }
     c.restore();
   }
   /* selo atual sobre a cabeça do ninja: quadro da sheet (ou medalhão com o kanji, sem a sheet) */
@@ -4508,7 +4998,7 @@ class Game {
     this.hud.menuPanel(c, {
       ribbon: tut ? 'Treinamento' : arena ? 'Arena de Treino' : 'Resultado', alpha: a, w: 580,
       title, titleSize: tut ? 40 : 54, pulse: true, titleTint: won ? null : { color: '#8a7ab8', amount: 0.55 }, lose: !won,
-      subtitle: sub, summary, buttons
+      subtitle: sub, summary, buttons, note: R && R.unlocks && R.unlocks.length ? `Novo ataque liberado: ${R.unlocks.join(', ')}` : null, noteColor: '#1f5f8a'
     });
   }
   drawConfirm(c) {
@@ -4529,8 +5019,12 @@ class Game {
    Tudo é salvo em localStorage.                                            */
 
 /* ------------------------------ AuthManager ------------------------------ */
+/* Contas locais. A senha nunca é gravada: só o hash SHA-256 com sal.
+   "Lembrar login" grava em ns.remember { email, token } com um token aleatório de 128 bits;
+   a conta guarda apenas o hash desse token (rememberHash). Entrar pelo login lembrado confere
+   o token; desmarcar a opção (ou sair com ela desmarcada) apaga os dois.                    */
 class AuthManager {
-  constructor() { this.KEY = 'ns.accounts'; this.SESSION = 'ns.session'; }
+  constructor() { this.KEY = 'ns.accounts'; this.SESSION = 'ns.session'; this.REMEMBER = 'ns.remember'; }
   get accounts() { const a = Store.get(this.KEY, {}); return a && typeof a === 'object' ? a : {}; }
   get user() { const s = Store.get(this.SESSION, null); return s && this.accounts[s.email] ? s.email : null; }
   static norm(email) { return String(email || '').trim().toLowerCase(); }
@@ -4583,6 +5077,30 @@ class AuthManager {
     return { ok: true, email: e };
   }
   logout() { Store.del(this.SESSION); }
+  /* login lembrado neste aparelho: e-mail (ou null) */
+  remembered() {
+    const r = Store.get(this.REMEMBER, null), a = r && this.accounts[r.email];
+    return a && a.rememberHash && typeof r.token === 'string' ? r.email : null;
+  }
+  async remember(email) {
+    const e = AuthManager.norm(email), acc = this.accounts, a = acc[e]; if (!a) return false;
+    const token = AuthManager.salt() + AuthManager.salt();
+    a.rememberHash = await AuthManager.hash(token, a.salt); Store.set(this.KEY, acc);
+    Store.set(this.REMEMBER, { email: e, token, at: Date.now() }); return true;
+  }
+  forget() {
+    const r = Store.get(this.REMEMBER, null); Store.del(this.REMEMBER);
+    if (r && r.email) { const acc = this.accounts; if (acc[r.email]) { delete acc[r.email].rememberHash; Store.set(this.KEY, acc); } }
+  }
+  /* entra com o token lembrado (sem digitar a senha) */
+  async loginRemembered(email) {
+    const e = AuthManager.norm(email), r = Store.get(this.REMEMBER, null), a = this.accounts[e];
+    if (!r || r.email !== e || !a || !a.rememberHash) return { ok: false, field: 'pass', error: 'Digite a senha.' };
+    const h = await AuthManager.hash(r.token, a.salt, a.rememberHash.split('$')[0]);
+    if (h !== a.rememberHash) { this.forget(); return { ok: false, field: 'pass', error: 'O login lembrado expirou. Digite a senha.' }; }
+    Store.set(this.SESSION, { email: e, at: Date.now() });
+    return { ok: true, email: e };
+  }
 }
 
 /* ----------------------------- CharacterRoster -----------------------------
@@ -4715,7 +5233,8 @@ class AccountUI {
     });
     this.root.querySelectorAll('.logo').forEach(h => NSFont.decorate(h, { tracking: 0.01, scale: 1.3 }));
   }
-  init() { this.show(this.auth.user ? 'roster' : 'auth'); }
+  /* a abertura sempre leva ao login (o "Lembrar login" só preenche e dispensa a senha) */
+  init() { this.auth.logout(); this.tab = 'login'; this.show('auth'); }
   logout() {
     this.g.sound.click(); this.auth.logout(); this.g.selectCharacter(null);
     if (this.g.mode !== 'menu') this.g.toMenu(null);
@@ -4780,13 +5299,20 @@ class AccountUI {
           ${reg ? `<div class="field"><label for="f-conf">Confirmar senha</label>
             <div class="inp"><input id="f-conf" type="password" autocomplete="new-password" maxlength="64">
             <button type="button" class="eye" data-for="f-conf" aria-label="Mostrar senha">Mostrar</button></div></div></div>` : ''}
+          <label class="remember"><input type="checkbox" id="f-remember"><span>Lembrar login neste aparelho</span></label>
           <div class="err" role="alert" aria-live="polite"></div>
           <button class="btn full" type="submit">${reg ? 'Criar Conta' : 'Entrar'}</button>
         </form>
       </div></div>`);
     const $ = s => p.querySelector(s), err = $('.err');
     if (okMsg) { err.textContent = okMsg; err.classList.add('msg-ok'); }
-    $('#f-email').value = prefill;
+    const mem = this.auth.remembered(), remBox = $('#f-remember');
+    $('#f-email').value = prefill || (!reg && mem) || '';
+    remBox.checked = !!mem;
+    // login lembrado: a senha pode ficar em branco enquanto o e-mail for o lembrado
+    const remOk = () => !reg && remBox.checked && mem && AuthManager.norm($('#f-email').value) === mem;
+    const syncPass = () => { const on = remOk(); $('#f-pass').placeholder = on ? 'Senha lembrada neste aparelho' : ''; p.classList.toggle('remembered', !!on); };
+    $('#f-email').addEventListener('input', syncPass); remBox.addEventListener('change', syncPass); syncPass();
     $('#t-login').onclick = () => { if (reg) { this.tab = 'login'; this.renderAuth($('#f-email').value); } };
     $('#t-reg').onclick = () => { if (!reg) { this.tab = 'register'; this.renderAuth($('#f-email').value); } };
     p.querySelectorAll('.eye').forEach(b => b.onclick = () => {
@@ -4803,20 +5329,33 @@ class AccountUI {
       let r;
       try {
         r = reg ? await this.auth.register($('#f-email').value, $('#f-pass').value, $('#f-conf').value)
-                : await this.auth.login($('#f-email').value, $('#f-pass').value);
+            : remOk() && !$('#f-pass').value ? await this.auth.loginRemembered($('#f-email').value)
+            : await this.auth.login($('#f-email').value, $('#f-pass').value);
+        if (r.ok) { if (remBox.checked) await this.auth.remember(r.email); else if (mem) this.auth.forget(); }
       } catch (e) { r = { ok: false, error: 'Não foi possível acessar a conta agora. Tente novamente.' }; }
       submit.disabled = false;
       if (!r.ok) {
         err.textContent = r.error;
         const f = { email: '#f-email', pass: '#f-pass', confirm: '#f-conf' }[r.field];
         if (f && $(f)) { $(f).setAttribute('aria-invalid', 'true'); $(f).focus(); }
-        p.querySelectorAll('input').forEach(i => { if (!i.value) i.setAttribute('aria-invalid', 'true'); });
+        p.querySelectorAll('input:not([type=checkbox])').forEach(i => { if (!i.value && !(i.id === 'f-pass' && remOk())) i.setAttribute('aria-invalid', 'true'); });
         return;
       }
-      this.show('roster');
+      this.enterAfterLogin(r.email);
     };
     this.mount(p);
-    setTimeout(() => ($('#f-email').value ? $('#f-pass') : $('#f-email')).focus(), 0);
+    setTimeout(() => (remOk() ? $('button[type=submit]') : $('#f-email').value ? $('#f-pass') : $('#f-email')).focus(), 0);
+  }
+  /* depois de confirmar o login: tela de carregamento (cena sorteada) e então Seus Ninjas */
+  async enterAfterLogin(email) {
+    const g = this.g, L = window.nsLoading;
+    const steps = [
+      { label: 'Abrindo o pergaminho da conta', weight: 1, run: () => Loader.wait(120) },
+      { label: 'Chamando seus ninjas', weight: 2, run: r => { const list = this.roster.slots(email).filter(Boolean); return Loader.cap(Promise.all(list.map((ch, i) => Loader.frame().then(() => { g.assets.composer.sprite(ch); g.assets.composer.portrait(ch); r((i + 1) / list.length); }))), 3000); } },
+      { label: 'Preparando a vila', weight: 1, run: () => this.show('roster') }
+    ];
+    if (L && !L.running) await L.run('Entrando…', steps, { minTime: 1100 });
+    else for (const st of steps) await st.run(() => {});
   }
 
   /* ------------------------------ previews animados ------------------------------ */
@@ -5287,11 +5826,12 @@ const boot = async () => {
     { label: 'Letras Ninja Story', weight: 1, run: () => Loader.cap(nsFontP, 2500).then(() => loading.showLogo()) },
     { label: 'Preparando os ninjas', weight: 4, run: r => Loader.cap(game.assets.loadCharacterArt((n, t) => r(n / t)), 10000) },
     { label: 'As 5 vilas', weight: 6, run: r => Loader.cap(VillageCatalog.preloadAll(r), 25000) },
-    { label: 'Campo de Treinamento', weight: 2, run: r => Loader.cap(game.assets.loadStage('training', r), 8000) },
+    { label: 'Campo de Treinamento', weight: 2, run: r => Loader.cap(Promise.all([game.assets.loadStage('training', r), game.assets.loadEbasu()]), 8000) },
     { label: 'Arte da batalha', weight: 1, run: r => Loader.cap(game.assets.loadBattleArt(r), 8000) },
     { label: 'Afinando os sons', weight: 1, run: () => game.sound.prepare() },
     { label: 'Abrindo a vila oculta', weight: 1, run: () => { game.ui = new AccountUI(game, auth, roster); game.start(); game.ui.init(); } }
   ], { minTime: 1100 });
+  LoadingCatalog.preload();   // as 20 telas de carregamento chegam em segundo plano
   const A = game.assets, bodiesOk = Object.keys(Config.BODIES).every(b => A.bodyImg[b]);
   const eyesOk = Object.keys(EyeCatalog.SHEETS).every(b => A.eyeSheet(b, 0));
   const mouthsOk = Object.keys(MouthCatalog.SHEETS).every(b => A.mouthSheet(b, 0));
