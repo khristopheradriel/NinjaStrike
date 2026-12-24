@@ -13,7 +13,7 @@ Abra `index.html` por um servidor local (ex.: `python3 -m http.server`) com a pa
 
    Depois digite o **nickname** (3–14 caracteres) e clique em **Concluir Personagem**: ele é salvo e você volta para **Seus Ninjas**, onde o botão **Treinar** abre o tutorial.
 4. **Tutorial — Campo de Treinamento** — 4 passos guiados num pergaminho no topo: caminhar até a bandeira, ajustar o ângulo (40°–55°), carregar e disparar para destruir um espantalho, usar uma habilidade (slot `2`, Tiro Triplo). Ao concluir: `tutorialCompleted: true`, +50 XP, +100 ouro e o Mapa da História é liberado.
-5. **Escolha sua Vila** — logo após o tutorial: Folha, Nuvem, Névoa, Pedra ou Areia (ver *Vilas*). Daí em diante, **Jogar** abre a vila escolhida.
+5. **Escolha sua Vila** — logo após o tutorial: Folha, Nuvem, Névoa, Pedra ou Areia (ver *Vilas*). Daí em diante, **Jogar** abre a vila escolhida, um mapa com locais clicáveis.
 6. **Mapa da História** — Campo de Treinamento (repetível), **Missão 1 — Trilha das Folhas** (duelo contra o ninja Kage, controlado pela IA) e Missões 2–5 marcadas como *Em breve*. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP; cada nível dá +50 de HP máximo.
 
 Personagens criados em versões anteriores são convertidos ao abrir: ganham olhos `01` e não precisam refazer o tutorial.
@@ -91,10 +91,13 @@ Os PNGs originais têm 2048 px (5–8 MB cada). O jogo carrega primeiro as cópi
 Na primeira carga o overlay usa o modo `.splash`: fundo `assets/ui/loading_splash_bg.jpg` (o jogo tenta a cópia leve de `assets/ui/small/`, depois `.jpg` e `.jpeg`) com um zoom lento, logo **NINJA STRIKE** grande na fonte Ninja Story (ou na fonte de título enquanto ela não carrega) e uma barra larga só com a porcentagem, sem o texto das etapas. Ao chegar a 100%, a tela faz uma transição curta (o logo e a barra crescem e somem, o fundo se aproxima, tudo em fade) e revela o login. As transições seguintes voltam ao overlay normal, com título e etapa.
 
 ## Janelas flutuantes
-Moldura padrão para menus e janelas flutuantes: `assets/ui/floating_window.png` (madeira + pergaminho + fita vermelha para o título), desenhada em 9 fatias para esticar sem deformar os cantos. Medidas em `Config.WINDOW`.
+Moldura padrão para menus e janelas flutuantes: `assets/ui/floating_window.png` (madeira + pergaminho), desenhada em 9 fatias para esticar sem deformar os cantos. O jogo usa a cópia simétrica `assets/ui/small/floating_window_sym.png` (metade direita espelhada, sem a fita do canto) e desenha a **faixa vermelha do título centralizada e fixa no topo**. Medidas em `Config.WINDOW`.
 
-- **Canvas:** `hud.floatWindow(c, x, y, w, h, { title, theme, close })` devolve a área útil do pergaminho. Usada no pergaminho das construções da vila, na tela de fim de partida e na confirmação de saída da batalha.
-- **DOM:** `AccountUI.floatWindow({ title, html, theme, onClose })` abre a janela por cima da tela atual (fecha no ×, no Esc ou clicando fora). Usada na confirmação de exclusão de personagem.
+**Layout padrão (vale para todas as janelas, atuais e futuras: loja, forja, missões, inventário, rankings, configurações, confirmações):**
+faixa centralizada no topo → título e subtítulo centralizados → etiqueta/texto → bloco de resumo ou recompensa **simétrico** (colunas de largura igual) → nota → **botões na base com a mesma largura**, centralizados, rótulo numa linha só (encolhe para caber).
+
+- **Canvas:** `hud.menuPanel(c, { ribbon, title, subtitle, tag, text, summary: { head, cols: [{ label, value, color }], foot }, note, buttons: [{ id, label, red }], theme, close })` calcula a altura pelo conteúdo e centraliza a janela. Usado no pergaminho dos locais da vila, na tela de fim de partida (recompensa XP | ouro ou desempenho dano | acertos) e na confirmação de saída. Peças avulsas: `hud.floatWindow(...)` (moldura + área útil) e `hud.ribbon(c, cx, cy, texto)`.
+- **DOM:** `AccountUI.floatWindow({ ribbon, html, theme, onClose })` abre a janela por cima da tela atual (fecha no ×, no Esc ou clicando fora). Dentro dela: `.fwin-q` (título), `.fwin-sub` (subtítulo), `.fwin-summary` (colunas iguais com `<div><small>rótulo</small><b>valor</b></div>`) e `.fwin-acts` (botões de largura igual, sem quebra). Usada na confirmação de exclusão de personagem.
 - **Temas:** `classic`, `gelo`, `jade`, `noite`, `deserto` (filtro CSS sobre a moldura; no DOM, `data-theme`). Um tema também pode apontar para uma variante própria em `assets/ui/`. Cada vila escolhe o seu (`win` em `VillageCatalog.LIST`): Nuvem e Névoa usam `gelo`, Areia `deserto`.
 - **Sem rolagem:** a janela se ajusta a 100dvh (a escala `--u` depende da largura e da altura). Sem a imagem, cai num pergaminho desenhado.
 
@@ -134,13 +137,13 @@ Encaixe: `EyeCatalog.BODY` (`eyeX`, `eyeY`, `eyeWidth`, `eyeOffsetX`, `eyeOffset
 Sem essas imagens, o tutorial usa um Campo de Treinamento procedural no mesmo estilo. As missões usam terreno procedural ao entardecer.
 
 ## Vilas (1 Jogador)
-Depois do tutorial (`tutorialCompleted`), um personagem sem vila abre a tela **Escolha sua Vila**: panorama animado e miniaturas das 5 vilas. A escolha salva `{ villageId, villageSelectedAt, villageX }` no personagem (localStorage), e o botão **Jogar** passa a levar direto para a vila.
+Depois do tutorial (`tutorialCompleted`), um personagem sem vila abre a tela **Escolha sua Vila**: ilustração e miniaturas das 5 vilas. A escolha salva `{ villageId, villageSelectedAt }` no personagem (localStorage), e o botão **Jogar** passa a levar direto para a vila.
 
-- **Mapas panorâmicos** em `assets/villages/vila_{folha,nuvem,nevoa,pedra,areia}_map.jpeg`, com as construções lado a lado (o `.jpg` e o `mapAsset` do arquivo de colisões são tentados se o `.jpeg` faltar). Miniaturas leves (960 px) em `assets/villages/thumbs/*.jpg`.
-- **Colisões e hotspots:** `assets/src/data/villageCollisions.js` (`VILLAGE_COLLISIONS`, módulo ES) entra por `import()` dinâmico na abertura; também é procurado em `./src/data/`. Cada vila define `worldWidth × worldHeight`, `walkableBounds`, `spawn`, `colliders` (`aabb` e `circle`) e `hotspots` (`modal`, `shop`, `training_arena`). Sem o arquivo (ex.: abrindo por `file://`), a vila monta um mundo equivalente com os hotspots internos de `VillageCatalog.LIST`.
-- **Exploração** (`VillageScene`, no canvas): o mapa ocupa a altura da tela e cada unidade do mundo vira px na horizontal e na vertical. A câmera anda só na horizontal, presa em `[0, worldWidth − larguraDaTela]`. O ninja (Character + CharacterComposer) anda em X e Y dentro de `walkableBounds` com **A/D/W/S**, setas ou toque/clique no chão. Ele desliza nas colisões: os eixos são testados separados e, de frente para um círculo, ele escorrega pela tangente. Mais ao fundo da faixa, o ninja fica um pouco menor. `villageX` (e `villageY`, a profundidade) ficam em fração do mundo (0–1), salvos a cada poucos segundos e ao sair. Para ver as colisões: `ninjaStrike.debugCollisions = true`.
-- **Construções:** os hotspots do arquivo, por raio. Ao chegar perto ou passar o mouse, aparece o nome; E, Enter ou clique abre o pergaminho da construção (clicar longe faz o ninja andar até lá). Os hotspots `training_arena` abrem a **Arena de Treino**, presente nas 5 vilas; os demais mostram a função prevista, com o texto escolhido pelo tipo (sede, dojo, mercado, forja/oficina, posto).
-- **HUD da vila:** nome da vila, **HISTÓRIA** (M) abre o Mapa da História (que ganhou **Voltar à vila**), **NINJAS** (Esc) volta para os personagens, mais som e uma faixa com a posição.
+- **Hub clicável (sem caminhada):** cada vila é uma ilustração isométrica 16:9 em `assets/villages/vila_{folha,nuvem,nevoa,pedra,areia}_hub.jpeg` (também aceita `_hub.jpg`). O jogo carrega a cópia leve de 1920 px em `assets/villages/small/`, e só usa o arquivo enviado ou o panorama antigo `_map.jpeg` se ela faltar. Miniaturas (960 px) em `assets/villages/thumbs/*.jpg`, geradas a partir dos hubs.
+- **Locais** (`VillageCatalog.LIST[id].hub`): Sede do Líder, **Arena de Treino**, Forja, Mercado e Quadro de Missões, cada um com uma elipse clicável `[cx, cy, rx, ry]` medida sobre a ilustração (referência 1200 × 675). O mouse por cima acende um brilho quente discreto com contorno pontilhado, e o rótulo (placa pequena) fica mais forte. Um clique abre o pergaminho do local; na Arena, **LUTAR** começa o duelo contra um bot. Pelo teclado: Tab/W/S passam pelos locais e Enter/E/Espaço abre.
+- **Tela:** a ilustração cobre a tela inteira. Em telas estreitas (celular em pé), dá para deslizar com A/D, setas ou tocando perto da borda, e uma barrinha na base mostra a posição.
+- **HUD da vila:** nome da vila, **HISTÓRIA** (M) abre o Mapa da História (que tem **Voltar à vila**), **NINJAS** (Esc) volta para os personagens, mais o botão de som.
+- O arquivo de colisões de caminhada (`villageCollisions.js`) não é mais usado.
 
 ## Fonte Ninja Story (glifos desenhados)
 Os títulos e avisos grandes usam a **Ninja Story**, letras douradas de pincel com contorno escuro, desenhadas em 4 folhas em `assets/fonts/`:
@@ -155,7 +158,7 @@ Os títulos e avisos grandes usam a **Ninja Story**, letras douradas de pincel c
 ## Arquitetura (módulos dentro do arquivo)
 `Config` · `Loader` · `LoadingScreen` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `TutorialController` · `Dummy` (espantalho) · `VillageCatalog` · `VillageScene` · `Game` · `AuthManager` · `CharacterRoster` · `AccountUI`.
 
-Personagem salvo: `{ id, name, body, hairId, eyeId, mouthId, tutorialCompleted, xp, gold, missions, unlocks, villageId, villageSelectedAt, villageX }`.
+Personagem salvo: `{ id, name, body, hairId, eyeId, mouthId, tutorialCompleted, xp, gold, missions, unlocks, villageId, villageSelectedAt }`.
 
 **Telas sem rolagem:** toda tela do menu é montada com `AccountUI.mount()`, que encaixa o pergaminho em 96vw × 94dvh (tamanhos com `clamp()` e, se ainda faltar espaço, `fit()` reduz o painel inteiro). Títulos esculpidos na madeira usam `AccountUI.carved()`; um PNG em `Config.TITLE_IMG` (ex.: `assets/title_seus_ninjas.png`) substitui o texto quando existir.
 
