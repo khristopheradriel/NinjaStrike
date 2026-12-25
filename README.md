@@ -374,21 +374,22 @@ Campo aberto entre as 5 vilas, só para treinos e de acesso compartilhado pelos 
 
 - O arquivo de colisões de caminhada (`villageCollisions.js`) não é mais usado.
 
-## Tipografia temática Ninja Story (fonte web)
-Fonte vetorial gerada das folhas de caracteres (`assets/fonts/ninja_story_*.jpeg`) com `tools/ninja-story-font/vectorize.sh`: `assets/fonts/ninja-story-color.woff2` (colorida: contorno escuro + dourado, com `.ttf` de reserva), `ninja-story-outline.woff2` e `ninja-story-fill.woff2` (mesmas métricas). Ver `assets/fonts/README.md`.
-- **CSS:** `@font-face` com `font-display: swap` e `ascent/descent-override`, para a troca de fonte não mexer no layout; variável `--font-ninja` com fontes de sistema como reserva.
-- **Um padrão para todos os títulos:** mesma fonte, mesmas cores (miolo em gradiente âmbar-dourado `#E5A93C` → `#B56B1E`, contorno `#1F1712`) e a mesma sombra proporcional (`--ns-title-shadow`: `0 .055em .07em`, em `em`, então escala junto com o tamanho). O contorno e o gradiente vêm da própria fonte colorida `'NS Story'` (COLRv1; navegadores só com COLRv0, como o Safari, mostram o miolo em âmbar sólido). É uma camada só, então contorno e miolo nunca se desalinham.
-- **Títulos atuais e futuros, sem classe:** o CSS aplica o padrão direto nos seletores de título: `.carved` (Seus Ninjas, Novo Ninja…), `#ui .head h2` (Escolha seu personagem, Criação de personagem), `.fwin-q` (títulos de janelas e modais: Excluir …?, De qual vila você é?, nomes das missões), `.vsel .vinfo h3`, `.node h3`, `.im-title`, `.im-h`, `.eq-h` (cabeçalhos de painel), título das telas de carregamento e `.credits-title`. **Título novo:** use um desses seletores, a classe `.font-ninja-title` / `.font-ninja-display` ou o atributo `data-ns-title`. Filhos (`<b>`, `<span>`) herdam o estilo; `<small>` (contadores como "0 jutsus") fica na fonte regular.
-- **Canvas:** `NinjaType.draw` desenha na mesma fonte colorida, com a mesma sombra proporcional (`NinjaType.SHADOW`) e o mesmo espaçamento (`.04em`). Aparece em VITÓRIA!, DERROTA, TREINO CONCLUÍDO!, SUA VEZ! / VEZ DE …, no nome da vila e do Vale, no "Shunshin aprendido", no "Chegando à vila…" e no número do nível. **Título novo no canvas:** `HUD.heading(c, texto, x, y, tamanho, { align, maxWidth })`. Os selos de ranking dos jutsus (D…SS) usam o mesmo contorno, com o miolo na cor da raridade.
-- **Contadores:** ouro, EXP, quantidades e porcentagem usam `font-variant-numeric: tabular-nums` na fonte regular, para os números não "pularem".
-- **Sem flash de fonte errada:** o boot espera `document.fonts.load` + `document.fonts.ready` (teto de 2,5 s) antes do primeiro quadro.
-- **Acentos:** Á É Í Ó Ú Â Ê Ô Ã Õ Ç, números e `! ? : - + / & # @ * .`. Minúsculas usam os mesmos glifos.
-- **Fonte regular:** contadores, menus, botões e textos corridos continuam na fonte regular uniforme. A logo gráfica da abertura não muda.
+## Títulos (fonte Oswald)
+Todos os títulos usam uma fonte pronta e livre, a **Oswald** 700 (Google Fonts, licença OFL, `assets/fonts/oswald.woff2`). É uma sans-serif condensada e pesada, no estilo da letra do banner de créditos, em dourado com contorno escuro e sombra. As fontes geradas das folhas Ninja Story foram removidas do jogo.
+- **Um padrão para todos:** gradiente dourado `#fff3c4` → `#f2b13d` → `#9c5a16` (`--ninja-gold`), contorno `#24140a` (`--ninja-ink`, `--ns-stroke: .12em`) e sombra `0 .06em .07em` (`--ns-title-shadow`). Tudo em `em`, então a proporção é a mesma em qualquer tamanho.
+- **Títulos atuais e futuros, sem classe:** o CSS aplica o padrão direto nos seletores `.carved` (Seus Ninjas, Novo Ninja…), `#ui .head h2`, `.fwin-q` (títulos de janelas e modais, nomes das missões), `.vsel .vinfo h3`, `.node h3`, `.im-title`, `.im-h`, `.eq-h`, títulos de carregamento e `.credits-title`. **Título novo:** use um desses seletores, a classe `.font-ninja-title` / `.font-ninja-display` ou o atributo `data-ns-title`.
+- **Como é desenhado (DOM):** duas cópias do texto na mesma fonte, então caem no mesmo pixel. Embaixo fica o contorno (texto escuro + `-webkit-text-stroke`, com a sombra); em cima, um `::after` com o gradiente, repetido por linha (`1lh`). O `NinjaType` copia o texto para `data-text` e mantém isso em telas novas (MutationObserver). Filhos (`<b>`, `<span>`) herdam o estilo. Num título com contador `<small>` ("Jutsus 0 jutsus"), o texto do título vai para um `span.ns-tt` e o contador fica na fonte regular.
+- **Canvas:** `NinjaType.draw` (contorno com `strokeText` + gradiente com `fillText`, mesmas proporções do CSS) em VITÓRIA!, DERROTA, TREINO CONCLUÍDO!, SUA VEZ! / VEZ DE …, placa da vila e do Vale, "Shunshin aprendido", "Chegando à vila…", número do nível e selos de ranking dos jutsus (miolo na cor da raridade). **Título novo no canvas:** `HUD.heading(c, texto, x, y, tamanho, { align, maxWidth })`.
+- **Reserva:** sem a Oswald, Anton, Impact, Arial Narrow…, no mesmo estilo. O boot espera a fonte (`document.fonts.load` + `document.fonts.ready`, teto de 2,5 s) antes do primeiro quadro, então nada pisca. A Oswald cobre todos os acentos do português, números e pontuação.
+- **Contadores:** ouro, EXP, quantidades e porcentagem usam `font-variant-numeric: tabular-nums` na fonte regular.
+- **Fonte regular:** menus, botões, contadores e textos corridos continuam na fonte regular uniforme. A logo gráfica da abertura não muda.
 
 ## Créditos
 O botão **Créditos**, no canto do login, abre uma janela flutuante com o banner restaurado em alta resolução `assets/ui/ninja_story_banner_hd.jpg` (cópia leve de reserva em `assets/ui/small/`, `Config.UI_ART.creditsBanner`). O banner aparece inteiro (`object-fit: contain`, proporção 16:9), sem cortes em qualquer tela.
 
-## Fonte Ninja Story (glifos desenhados)
+## Atlas Ninja Story (ferramenta interna)
+**Fora do jogo:** o jogo não carrega mais o atlas (os títulos usam a Oswald). O renderizador `NinjaStoryFontRenderer` e o atlas continuam só para o painel de fonte da ferramenta interna de calibração. O texto abaixo descreve esse renderizador.
+
 **Desligada na interface:** títulos, contadores e menus usam a fonte regular uniforme (`NSFont.ui = false`; `NSFont.uiDraw` desenha esses textos na fonte da UI com o mesmo contorno). Os títulos talhados com PNG próprio (`Config.TITLE_IMG`) continuam como imagem. Para voltar às letras desenhadas, basta `NSFont.ui = true`. O renderizador segue disponível para a ferramenta interna de calibração.
 
 Quando ligada, os títulos e avisos grandes usam a **Ninja Story**: letras retas de madeira em âmbar-dourado com contorno escuro e sombra, desenhadas em 4 folhas coesas em `assets/fonts/`:
