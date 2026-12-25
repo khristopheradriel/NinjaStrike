@@ -275,6 +275,12 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .ms-ico:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 .ms-ico.big{width:64px;height:64px}
 /* quadro de missões: botão padrão (.btn) no lugar dos ícones só nesta janela */
+.ju-rank{position:absolute;right:2px;bottom:2px;min-width:16px;padding:0 3px;border-radius:5px;background:rgba(16,10,24,.9);border:1.5px solid var(--rc);color:var(--rc);font:900 10px/14px var(--font-ui);font-style:normal;text-align:center;pointer-events:none}
+.ju-layer .eq-tabs{display:none}
+.ju-acts{display:flex;gap:6px}
+.ju-acts .btn{min-width:0;flex:1;white-space:nowrap}
+@media (max-width:640px){ .ju-acts{grid-column:1 / -1} }
+@media (max-height:520px){ .ju-acts .btn{min-height:32px;padding:0 10px;font-size:13px} }
 .ms-row .btn.ms-play{min-width:104px}
 .ms-cur .btn.ms-play{min-width:200px}
 .ms-row .btn.ms-play:disabled,.ms-cur .btn.ms-play:disabled{cursor:default;filter:saturate(.35) brightness(.9);opacity:.8}
@@ -650,18 +656,31 @@ const Config = {
       },
       icon: [270, 1120, 1130, 1180]   // recorte da miniatura (px da base): da gola aos pés
     },
-    /* Poderes Especiais: item com img própria (miniatura recortada, fundo transparente) e power = efeito em batalha */
+    /* Itens (slot 'item'): ficam na Mochila e não se equipam; img = miniatura própria (fundo transparente) */
     bomba_fumaca: {
-      name: 'Bomba de Fumaça', slot: 'power_f', rarity: 'common',
-      desc: 'Poder Especial (F): arremesse uma pedra; onde ela cair, você some numa cortina de fumaça e reaparece lá.',
-      img: { src: './assets/items/bomba_fumaca_comum.png', small: './assets/items/small/bomba_fumaca_comum.png' },
+      name: 'Bomba de Fumaça', slot: 'item', rarity: 'common',
+      desc: 'Item ninja. O Ebasu vai mostrar uma nova utilidade para ela no próximo treino.',
+      img: { src: './assets/items/bomba_fumaca_comum.png', small: './assets/items/small/bomba_fumaca_comum.png' }
+    }
+  },
+  /* Jutsus: aprendidos com os mestres (não ficam na Mochila) e equipados só no menu de Jutsus.
+     rank D…SS usa as cores da raridade dos itens (JUTSU_RANKS). power = efeito em batalha.     */
+  JUTSUS: {
+    shunshin: {
+      name: 'Shunshin', rank: 'D',
+      desc: 'Jutsu de movimento: arremesse uma pedra; onde ela cair, você some numa cortina de fumaça e reaparece lá.',
+      img: { src: './assets/jutsus/shunshin_d.png', small: './assets/jutsus/small/shunshin_d.png' },
       power: { kind: 'teleport', cost: 100 }
     }
   },
-  /* Slots do menu de Poderes (mesmo layout de Equipamentos + Mochila). key = tecla na batalha. */
-  POWER_SLOTS: [
-    { id: 'power_f', name: 'Poder F', key: 'F', side: 'L', glyph: '煙' },
-    { id: 'power_r', name: 'Poder R', key: 'R', side: 'R', glyph: '術', soon: true }
+  JUTSU_RANKS: [
+    { id: 'D', rarity: 'common' }, { id: 'C', rarity: 'uncommon' }, { id: 'B', rarity: 'rare' },
+    { id: 'A', rarity: 'mythic' }, { id: 'S', rarity: 'legendary' }, { id: 'SS', rarity: 'divine' }
+  ],
+  /* slots de Jutsu (teclas F e R na batalha): qualquer jutsu entra em qualquer slot */
+  JUTSU_SLOTS: [
+    { id: 'f', name: 'Slot F', key: 'F', side: 'L', glyph: '術' },
+    { id: 'r', name: 'Slot R', key: 'R', side: 'R', glyph: '術' }
   ],
   /* Slots do painel de Equipamentos, na ordem do boneco (esquerda: cabeça → corpo; direita: mãos → acessórios).
      soon = slot já desenhado, sem itens por enquanto.                                                         */
@@ -674,7 +693,7 @@ const Config = {
     { id: 'ring',   name: 'Anel',      side: 'R', glyph: '環', soon: true }
   ],
   /* Mochila: 4 × 4 por página e filtros por tipo */
-  BAG: { cols: 4, rows: 4, filters: [{ id: 'all', name: 'Todos' }, { id: 'weapon', name: 'Armas' }, { id: 'outfit', name: 'Roupas' }, { id: 'power', name: 'Poderes' }, { id: 'other', name: 'Outros' }] },
+  BAG: { cols: 4, rows: 4, filters: [{ id: 'all', name: 'Todos' }, { id: 'weapon', name: 'Armas' }, { id: 'outfit', name: 'Roupas' }, { id: 'hat', name: 'Chapéus' }, { id: 'item', name: 'Itens' }, { id: 'other', name: 'Outros' }] },
   /* Animação de arremesso (preparação → lançamento → recuperação), em segundos e radianos.
      O projétil sai no fim da preparação, exatamente da mão (muzzle). Cada arma escolhe um
      estilo (WEAPON_ITEMS.throw); disparos extras (1x/2x) usam o curto `quick`.
@@ -710,7 +729,7 @@ const Config = {
     heavy:  { name: 'Bomba Pesada', desc: 'Cratera enorme · arco mais pesado', radius: 72, dmg: 370, grav: 1.1, size: 10, throw: 'heavy' },
     pow:    { name: 'Fúria Ninja', desc: 'Golpe crítico com a Fúria cheia', radius: 86, dmg: 430, grav: 1, size: 12, crit: true, throw: 'heavy' },
     /* Bomba de Fumaça (Poder F): a pedra não fere nem abre cratera; marca onde o ninja reaparece */
-    rock:   { name: 'Pedra', desc: 'Marca o ponto do teleporte', radius: 0, dmg: 0, grav: 1, size: 5, throw: 'flick', teleport: true },
+    rock:   { name: 'Pedra (Shunshin)', desc: 'Marca o ponto do teleporte', radius: 0, dmg: 0, grav: 1, size: 5, throw: 'flick', teleport: true },
   },
   SPREAD: 4,
   ICONS: ['simple', 'triple', 'heavy', 'pow', 'powstar'],
@@ -771,7 +790,7 @@ const Config = {
   /* [7] Itens (Z X C) e [9] Poderes (F R): slots vazios por enquanto */
   ITEMS: [{ id: 'z', key: 'Z' }, { id: 'x', key: 'X' }, { id: 'c', key: 'C' }],
   POWERS: [{ id: 'f', key: 'F' }, { id: 'r', key: 'R' }],
-  KEYMAP: { KeyB: 'pow', KeyP: 'pass', KeyF: 'special' },
+  KEYMAP: { KeyB: 'pow', KeyP: 'pass', KeyF: 'jutsu:f', KeyR: 'jutsu:r' },
   /* Progressão: XP necessário por nível = LEVEL_XP × nível atual */
   LEVEL_XP: 100,
   /* Rankings ninja (o nível mínimo de cada um). Todo personagem começa como Ninja Gakusei. */
@@ -1528,7 +1547,7 @@ class AssetManager {
       jobs.push([a.small || a.src, img => { this.outfitImg[id + ':' + b] = img; }, a.small ? a.src : null]);
       if (a.walk) jobs.push([a.walk, img => { this.outfitWalk[id + ':' + b] = img; }]);
     }
-    for (const [id, it] of Object.entries(Config.GEAR_ITEMS)) if (it.img) jobs.push([it.img.small || it.img.src, img => { (this.itemImg ||= {})[id] = img; }, it.img.small ? it.img.src : null]);
+    for (const [id, it] of [...Object.entries(Config.GEAR_ITEMS), ...Object.entries(Config.JUTSUS)]) if (it.img) jobs.push([it.img.small || it.img.src, img => { (this.itemImg ||= {})[id] = img; }, it.img.small ? it.img.src : null]);
     for (const [b, list] of Object.entries(MouthCatalog.SHEETS))
       list.forEach((src, i) => jobs.push([src, img => { const t = this.whiteToAlpha(img); if (t) (this.mouthSheets[b] ||= [])[i] = t; }, src.replace(/\.jpe?g$/, '.png')]));
     return jobs;
@@ -2584,7 +2603,7 @@ class Character {
     return { phase: 'recover', rot: fwd * (1 - e), push: 3.2 * (1 - e), sy: 1 + squash * 0.6 * (1 - e), sx: 1, arm: 0, k: 1 - e };
   }
   damage(n) {
-    this.hp = Math.max(0, this.hp - n); this.hurtT = 0.9; this.flash = 1; this.lagT = 0.55;
+    this.hp = Math.max(this.guard ? 1 : 0, this.hp - n); this.hurtT = 0.9; this.flash = 1; this.lagT = 0.55;   // guard: no treino ninguém é derrotado
     this.fury = Math.min(100, this.fury + n * 0.12);   // fúria = Chakra no HUD
     if (this.hp <= 0) this.defeat = true;
   }
@@ -2858,10 +2877,19 @@ class ParticleSystem {
 class AIController {
   constructor(game) { this.g = game; this.state = 'idle'; }
   begin(me, foe) { this.me = me; this.foe = foe; this.state = 'think'; this.t = rand(0.7, 1.3); me.facing = foe.x > me.x ? 1 : -1; me.angleAcc = me.angle; }
+  /* direção do disparo (o Shunshin pode mirar para longe do adversário) */
+  aimFacing() { const me = this.me; return me.weapon === 'rock' && this.tpX != null ? (this.tpX > me.x ? 1 : -1) : (this.foe.x > me.x ? 1 : -1); }
   /* a IA usa as mesmas regras do jogador (FÚRIA e slots, gastando chakra) */
   chooseWeapon() {
     const me = this.me, g = this.g;
-    if (me.simple) { if (me.combo && me.energy >= 110) g.toggleAttack('a3'); return g.shotPlan(me).wKey; }   // companheiro do treino: só Shuriken (+1x na demonstração)
+    if (me.simple) {   // BOT do 2º treino: alterna Shunshin (teleporte) e o ataque básico (Shuriken)
+      me.useJutsu = !me.useJutsu && !!(me.jutsu && me.jutsu.f);
+      if (me.useJutsu) {
+        g.toggleSpecial('f');
+        if (me.special) { const T = g.terrain, foe = this.foe, side = me.x >= foe.x ? 1 : -1; this.tpX = clamp(foe.x + side * rand(380, 620), 60, T.W - 60); }
+      }
+      return g.shotPlan(me).wKey;
+    }
     if (me.fury >= 100) g.togglePow();
     else if (Math.random() < 0.4) g.toggleAttack('a2');
     const r2 = Math.random();
@@ -2875,6 +2903,7 @@ class AIController {
   score(a, p) {
     const me = this.me, foe = this.foe, W = Config.WEAPONS[me.weapon];
     const h = this.g.simulate(me, a, p, me.weapon); if (!h) return 1e6;
+    if (me.weapon === 'rock') return Math.abs(h.x - this.tpX) + (h.hit ? 400 : 0);   // Shunshin: pedra no ponto escolhido
     let d = h.hit === foe ? 0 : foe.distTo(h.x, h.y).d;
     if (me.distTo(h.x, h.y).d < (W.radius || 40) + 26) d += 3000;
     return d;
@@ -2904,6 +2933,7 @@ class AIController {
         this.t -= dt;
         if (this.t <= 0) {
           me.weapon = this.chooseWeapon();
+          if (me.weapon === 'rock') me.facing = this.aimFacing();
           if (!me.simple && Math.random() < 0.4) { const toward = this.foe.x > me.x ? 1 : -1; this.walkDir = Math.random() < 0.6 ? toward : -toward; this.walkT = rand(0.4, 1.2); this.state = 'walk'; }
           else this.startPlan();
         }
@@ -2957,7 +2987,49 @@ const Rarity = {
       const box = s - pad * 2, k = Math.min(box / img.width, box / img.height), w = img.width * k, h = img.height * k;
       c.save(); if (o.spin) { c.translate(x + s / 2, y + s / 2); c.rotate(o.spin); c.drawImage(img, -w / 2, -h / 2, w, h); } else c.drawImage(img, x + s / 2 - w / 2, y + s / 2 - h / 2, w, h); c.restore();
     }
+    if (it && it.rank && s >= 30 && !o.noRank) {   // jutsu: selo do ranking (D…SS) na cor da raridade
+      const Rr = this.get(it.rarity), fs = Math.max(9, s * 0.2), bw = fs * (it.rank.length > 1 ? 1.9 : 1.35), bh = fs * 1.3, bx = x + s - bw - s * 0.04, by = y + s - bh - s * 0.04;
+      c.save(); rr(c, bx, by, bw, bh, bh * 0.35); c.fillStyle = 'rgba(16,10,24,.88)'; c.fill(); c.lineWidth = Math.max(1.2, s * 0.025); c.strokeStyle = Rr.color; c.stroke();
+      c.fillStyle = Rr.color; c.font = `900 ${fs}px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(it.rank, bx + bw / 2, by + bh / 2 + 1); c.restore();
+    }
     return R;
+  }
+};
+
+/* ================================== Jutsus ==================================
+   Personagem salvo: jutsus = ['shunshin', …] (aprendidos) e jutsuEquip = { f, r } (slots da batalha).
+   Ranking D…SS com as cores da raridade dos itens (Config.JUTSU_RANKS).                         */
+const Jutsu = {
+  get(id) { return Config.JUTSUS[id] || null; },
+  rank(r) { return Config.JUTSU_RANKS.find(x => x.id === r) || Config.JUTSU_RANKS[0]; },
+  rarity(r) { return this.rank(r).rarity; },
+  /* { name: 'Comum', color, … } da raridade alinhada ao ranking */
+  style(id) { const J = this.get(id); return Rarity.get(this.rarity(J ? J.rank : 'D')); },
+  learned(c) { return (c && Array.isArray(c.jutsus) ? c.jutsus : []).filter(id => this.get(id)); },
+  equipped(c, slot) { const id = c && c.jutsuEquip && c.jutsuEquip[slot]; return id && this.learned(c).includes(id) ? id : null; },
+  slotOf(c, id) { const E = (c && c.jutsuEquip) || {}; return Config.JUTSU_SLOTS.find(S => E[S.id] === id) || null; },
+  /* aprende (e equipa no 1º slot livre, se pedido) → patch */
+  learn(c, id, o = {}) {
+    const jutsus = [...new Set([...this.learned(c), id])], jutsuEquip = { ...((c && c.jutsuEquip) || {}) };
+    if (o.equip && !this.slotOf(c, id)) { const S = Config.JUTSU_SLOTS.find(S => !jutsuEquip[S.id]); if (S) jutsuEquip[S.id] = id; }
+    return { jutsus, jutsuEquip };
+  },
+  /* equipa num slot (sai do outro, se já estava) → patch */
+  equip(c, id, slot) {
+    const jutsuEquip = { ...((c && c.jutsuEquip) || {}) };
+    for (const k of Object.keys(jutsuEquip)) if (jutsuEquip[k] === id) delete jutsuEquip[k];
+    jutsuEquip[slot] = id; return { jutsuEquip };
+  },
+  unequip(c, slot) { const jutsuEquip = { ...((c && c.jutsuEquip) || {}) }; delete jutsuEquip[slot]; return { jutsuEquip }; },
+  /* dados salvos válidos. Quem concluiu o 2º treino na versão anterior (Bomba de Fumaça como poder)
+     aprende o Shunshin já equipado no slot F; a Bomba de Fumaça continua na Mochila, agora como item. */
+  norm(c) {
+    let jutsus = this.learned(c);
+    const old = !Array.isArray(c.jutsus) && Array.isArray(c.missions) && c.missions.includes('tutorial2');
+    if (old) jutsus = ['shunshin'];
+    const src = c.jutsuEquip && typeof c.jutsuEquip === 'object' ? c.jutsuEquip : old ? { f: 'shunshin' } : {}, jutsuEquip = {}, used = new Set();
+    for (const S of Config.JUTSU_SLOTS) { const id = src[S.id]; if (jutsus.includes(id) && !used.has(id)) { jutsuEquip[S.id] = id; used.add(id); } }
+    return { jutsus, jutsuEquip };
   }
 };
 
@@ -2968,25 +3040,24 @@ const Rarity = {
 const Gear = {
   item(id) {
     const W = Config.WEAPON_ITEMS[id]; if (W) return { id, slot: 'weapon', ...W };
-    const G = Config.GEAR_ITEMS[id]; return G ? { id, ...G } : null;
+    const G = Config.GEAR_ITEMS[id]; if (G) return { id, ...G };
+    const J = Config.JUTSUS[id]; return J ? { id, slot: 'jutsu', rarity: Jutsu.rarity(J.rank), ...J } : null;   // miniatura/borda dos jutsus
   },
   slotOf(id) { const it = this.item(id); return it ? it.slot : null; },
-  slots() { return [...Config.EQUIP_SLOTS, ...Config.POWER_SLOTS]; },
-  slot(id) { return this.slots().find(S => S.id === id) || null; },
-  isPower(id) { const sl = this.slotOf(id); return !!sl && sl.startsWith('power'); },
-  /* poder equipado num slot de batalha ('f' | 'r') → id do item (ou null) */
-  powerOf(c, key = 'f') { const id = this.equippedId(c, 'power_' + key); return id && this.item(id) && this.item(id).power ? id : null; },
+  slot(id) { return Config.EQUIP_SLOTS.find(S => S.id === id) || null; },
+  /* pode ficar na Mochila? (jutsus nunca: são aprendidos e vivem no menu de Jutsus) */
+  bagItem(id) { const it = this.item(id); return !!it && it.slot !== 'jutsu'; },
   /* inventário + equipamento válidos de um personagem salvo (personagens antigos que já fizeram o
      tutorial ganham a Shuriken equipada e a Roupa Ninja na mochila)                              */
   norm(c) {
     const seenU = new Set(), inv = [];
     for (const x of Array.isArray(c.inventory) ? c.inventory : []) {
-      if (!x || typeof x.uid !== 'string' || !this.item(x.id) || seenU.has(x.uid)) continue;
+      if (!x || typeof x.uid !== 'string' || !this.bagItem(x.id) || seenU.has(x.uid)) continue;
       seenU.add(x.uid); inv.push({ uid: x.uid, id: x.id, seen: !!x.seen });
     }
     if (!Array.isArray(c.inventory) && c.tutorialCompleted) inv.push({ uid: 'shuriken#1', id: 'shuriken', seen: true }, { uid: 'roupa_ninja#1', id: 'roupa_ninja', seen: false });
     const src = c.equip && typeof c.equip === 'object' ? c.equip : {}, equip = {};
-    for (const S of this.slots()) { const it = inv.find(x => x.uid === src[S.id]); if (it && this.slotOf(it.id) === S.id) equip[S.id] = it.uid; }
+    for (const S of Config.EQUIP_SLOTS) { const it = inv.find(x => x.uid === src[S.id]); if (it && this.slotOf(it.id) === S.id) equip[S.id] = it.uid; }
     if (!equip.weapon && c.tutorialCompleted) { const w = inv.find(x => this.slotOf(x.id) === 'weapon'); if (w) equip.weapon = w.uid; }
     return { inventory: inv, equip };
   },
@@ -3004,7 +3075,7 @@ const Gear = {
   give(c, ids, o = {}) {
     const inv = [...(c.inventory || [])], equip = { ...(c.equip || {}) };
     for (const id of ids) {
-      if (!this.item(id)) continue;
+      if (!this.bagItem(id)) continue;
       const uid = this.newUid(id, inv); inv.push({ uid, id, seen: !!o.seen });
       const sl = this.slotOf(id); if (o.equip && !equip[sl]) equip[sl] = uid;
     }
@@ -3244,9 +3315,10 @@ class HUD {
           const I = Gear.item(it.id); if (!I) continue;
           const R = Rarity.thumb(c, it.id, ix, iy + 12, ts, { t: g.time, body: it.body, bg0: '#4a3a56', bg1: '#1e1828' });
           this.txt(c, I.name, ix + ts + 12, iy + 38, 17, '#4a2a12', { title: true, weight: 400 });
-          c.font = `900 10.5px ${Config.FONT}`; const tw = c.measureText(R.name.toUpperCase()).width + 16;
+          const tag = I.rank ? `JUTSU · RANKING ${I.rank}` : R.name.toUpperCase();   // jutsu: ranking na cor da raridade
+          c.font = `900 10.5px ${Config.FONT}`; const tw = c.measureText(tag).width + 16;
           rr(c, ix + ts + 12, iy + 48, tw, 18, 9); c.fillStyle = R.color; c.fill(); c.strokeStyle = R.dark; c.lineWidth = 1.2; c.stroke();
-          this.txt(c, R.name.toUpperCase(), ix + ts + 12 + tw / 2, iy + 61, 10.5, '#2a1a0a', { align: 'center', weight: 900 });
+          this.txt(c, tag, ix + ts + 12 + tw / 2, iy + 61, 10.5, '#2a1a0a', { align: 'center', weight: 900 });
           c.font = `400 17px ${Config.TITLE_FONT}`; ix += wOf(I) + 22;
         }
       }
@@ -3686,14 +3758,14 @@ class HUD {
     const g = this.g, ch = g.player;
     list.forEach((d, i) => {
       const x = P.x + i * (P.s + P.gap), y = P.y, s = P.s;
-      const pw = kind === 'p' && d.id === 'f' && ch && ch.powerF;   // Poder Especial equipado (menu de Poderes)
-      const id = pw ? 'c:special' : `c:empty:${d.key}`, hv = this.hovered(id);
+      const pw = kind === 'p' && ch && ch.jutsu && ch.jutsu[d.id];   // Jutsu equipado no slot (menu de Jutsus)
+      const id = pw ? 'c:jutsu:' + d.id : `c:empty:${d.key}`, hv = this.hovered(id);
       this.slotFrame(c, x, y, s, hv);
       if (pw) {
-        const it = Gear.item(pw), on = ch.special === 'smoke', can = !on && ch.energy >= (it.power.cost || 0) && !ch.mods.size && !ch.powOn;
+        const it = Jutsu.get(pw), on = ch.special === 'smoke' && ch.specialSlot === d.id, can = !on && ch.energy >= (it.power.cost || 0) && !ch.mods.size && !ch.powOn;
         c.save(); if (!on && !can) c.globalAlpha = 0.5; Rarity.thumb(c, pw, x + 2, y + 2, s - 4, { t: g.time }); c.restore();
         if (on) { c.save(); c.shadowColor = '#bfe9ff'; c.shadowBlur = 12; c.strokeStyle = '#e8f7ff'; c.lineWidth = 3; rr(c, x - 1, y - 1, s + 2, s + 2, 7); c.stroke(); c.restore(); }
-        if (hv) this.tip(x + s / 2, y - 10, it.name, `Poder Especial · ${it.power.cost} de Chakra · ${it.desc}`);
+        if (hv) this.tip(x + s / 2, y - 10, it.name, `Jutsu Ranking ${it.rank} · ${it.power.cost} de Chakra · ${it.desc}`);
       }
       this.btn(id, x, y, s, s);
       this.txt(c, d.key, x + s / 2, y + s + 13, 12, '#fff3d0', { align: 'center', sw: 3, weight: 900 });   // só a letra do atalho
@@ -3712,7 +3784,7 @@ class HUD {
     else {
       const W = Config.WEAPONS[plan.wKey], bits = [W.name];
       if (plan.triple) bits.push('triplo'); if (plan.volleys > 1) bits.push(`${plan.volleys} disparos`);
-      bits.push(plan.smoke ? 'teleporte (Bomba de Fumaça)' : `dano ${Math.round(plan.mul * 100)}%`);
+      bits.push(plan.smoke ? 'teleporte (Shunshin)' : `dano ${Math.round(plan.mul * 100)}%`);
       s = bits.join(' · ');
     }
     if (s) this.txt(c, s, x + w, y - 9, 11, mine ? '#ffe3a8' : '#ffb4a4', { align: 'right', sw: 3 });
@@ -3792,8 +3864,8 @@ class HUD {
 const MissionManager = {
   LIST: [
     { id: 'tutorial', num: '✦', name: 'Campo de Treinamento', area: 'Vale Verdejante', desc: 'O professor Ebasu entrega a sua Shuriken e ensina a andar, mirar, disparar e usar habilidades.', reward: { xp: 50, gold: 100 } },
-    { id: 'tutorial2', num: '✦', name: 'Fumaça e Vento', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial', training: true,
-      desc: 'Ebasu entrega a Bomba de Fumaça e ensina o "voo" (teleporte com cortina de fumaça), o vento e as combinações dos ataques 1 e 3.', reward: { xp: 80, gold: 120 } },
+    { id: 'tutorial2', num: '✦', name: 'Shunshin e Vento', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial', training: true,
+      desc: 'Ebasu ensina o Jutsu Shunshin (Ranking D: teleporte com cortina de fumaça), o vento e as combinações dos ataques 1 e 3, contra um adversário.', reward: { xp: 80, gold: 120 } },
     { id: 'm1', num: '1', name: 'Trilha das Folhas', area: 'Floresta Kirin', after: 'tutorial', desc: 'Um ninja renegado bloqueia a trilha da vila. Derrote Kage!', reward: { xp: 120, gold: 150 },
       enemy: { name: 'Kage', body: 'male', hairId: '06', eyeId: '05', maxHp: 900, aim: 1.4 }, wind: 4 },
     { id: 'm2', num: '2', name: 'Ponte do Desfiladeiro', area: 'Montes Rubros', desc: 'Atravesse a ponte suspensa sob ventos fortes.', soon: true },
@@ -4084,11 +4156,12 @@ class TutorialController {
     const vw = g.viewW, cx = vw / 2, cy = g.viewH * 0.36, s = 96 * (0.7 + 0.3 * easeOutBack(u));
     c.save(); c.globalAlpha = u * out;
     c.save(); c.globalCompositeOperation = 'lighter'; const gl = g.particles.glowSprite('#6fe0ff'); c.drawImage(gl, cx - s * 1.3, cy - s * 1.3, s * 2.6, s * 2.6); c.restore();
+    const GI = Gear.item(G.key) || {}, tag = GI.rank ? `JUTSU · RANKING ${GI.rank}` : R.name.toUpperCase();   // jutsu ensinado: ranking na cor da raridade
     Rarity.thumb(c, G.key, cx - s / 2, cy - s / 2, s, { t: g.time, spin: G.key === 'shuriken' ? g.time * 3 : Math.sin(g.time * 3) * 0.12 });
-    H.txt(c, `${G.name.toUpperCase()} RECEBIDA`, cx, cy - s / 2 - 16, 26, '#fff3d0', { align: 'center', title: true, weight: 400, sw: 5 });
-    c.font = `900 13px ${Config.FONT}`; const tw = c.measureText(R.name.toUpperCase()).width + 26;
+    H.txt(c, `${G.name.toUpperCase()} ${GI.rank ? 'APRENDIDO' : 'RECEBIDA'}`, cx, cy - s / 2 - 16, 26, '#fff3d0', { align: 'center', title: true, weight: 400, sw: 5 });
+    c.font = `900 13px ${Config.FONT}`; const tw = c.measureText(tag).width + 26;
     rr(c, cx - tw / 2, cy + s / 2 + 12, tw, 24, 12); c.fillStyle = 'rgba(20,14,28,.85)'; c.fill(); c.lineWidth = 2; c.strokeStyle = R.color; c.stroke();
-    H.txt(c, R.name.toUpperCase(), cx, cy + s / 2 + 29, 13, R.color, { align: 'center', weight: 900 });
+    H.txt(c, tag, cx, cy + s / 2 + 29, 13, R.color, { align: 'center', weight: 900 });
     c.restore();
   }
   drawToast(c) {
@@ -4168,19 +4241,20 @@ class TutorialController {
    Espantalho de treino: alvo destrutível (palha + saco com alvo pintado).
    Usa a mesma interface de colisão/dano do Character.                       */
 /* ============================ 2º treino com o Ebasu ============================
-   Vale Verdejante, depois do 1º treino (missão 'tutorial2', NPC Ebasu no Vale):
-   "voo" ninja → entrega da Bomba de Fumaça → Poder Especial F → teleporte com a pedra →
-   companheiro de treino → vento → combinações dos ataques 1 e 3 com o Tiro Triplo → despedida. */
+   Vale Verdejante, depois do 1º treino (missão 'tutorial2', NPC Ebasu no Vale), sem espantalhos:
+   movimento ninja → Ebasu ensina o Jutsu Shunshin (Ranking D, slot F) → teleporte com a pedra →
+   BOT adversário (mais fraco, alterna Shunshin e Shuriken) → vento → combinações 1/3 + Tiro Triplo.
+   Enquanto Ebasu explica (fala que segura), jogador e BOT ficam totalmente parados.               */
 class Tutorial2Controller extends TutorialController {
   constructor(game) {
     super(game);
     this.STEPS = [
-      { title: 'Poder Especial', text: 'Aperte F para preparar a Bomba de Fumaça (custa 100 de Chakra).', keys: [['F']],
-        say: 'Aperte F para preparar a Bomba de Fumaça. Ela usa 100 de Chakra, então sobra pouco para andar neste turno.' },
-      { title: 'Teleporte', text: 'Com a Bomba de Fumaça pronta, arremesse a pedra perto da bandeira e reapareça lá.', keys: [['F'], '+', ['ESPAÇO']],
+      { title: 'Shunshin', text: 'Aperte F para preparar o Shunshin (custa 100 de Chakra).', keys: [['F']],
+        say: 'Aperte F para preparar o Shunshin. Ele usa 100 de Chakra, então sobra pouco para andar neste turno.' },
+      { title: 'Teleporte', text: 'Com o Shunshin pronto, arremesse a pedra perto da bandeira e reapareça lá.', keys: [['F'], '+', ['ESPAÇO']],
         say: 'Agora arremesse a pedra como uma Shuriken (segure e solte ESPAÇO). Mire perto da bandeira: onde ela cair, você reaparece.' },
-      { title: 'Vento', text: 'Acerte um espantalho levando o vento em conta (veja a seta no topo).', keys: [['W', 'S'], '+', ['ESPAÇO']],
-        say: 'Olhe a seta do vento no topo da tela. Vento a favor leva a Shuriken mais longe; contra, ela cai antes. Acerte um espantalho!' },
+      { title: 'Vento', text: 'Acerte o adversário levando o vento em conta (veja a seta no topo).', keys: [['W', 'S'], '+', ['ESPAÇO']],
+        say: 'Olhe a seta do vento no topo da tela. Vento a favor leva a Shuriken mais longe; contra, ela cai antes. Acerte o adversário!' },
       { title: 'Combinação 3 + 2', text: 'Ative o Ataque 1x [3] e o Tiro Triplo [2] no mesmo disparo.', keys: [['3'], '+', ['2']],
         say: 'Ative o slot 3 (Ataque 1x, 110 de Chakra) e o slot 2 (Tiro Triplo) e dispare: são dois arremessos triplos!' },
       { title: 'Combinação 1 + 2', text: 'Ative o Ataque 2x [1] e o Tiro Triplo [2] no mesmo disparo.', keys: [['1'], '+', ['2']],
@@ -4190,32 +4264,32 @@ class Tutorial2Controller extends TutorialController {
   flagStep() { return this.i === 1; }
   begin() {
     const g = this.g, p = g.player;
-    p.angle = p.angleAcc = 30; p.powerF = null;   // a Bomba de Fumaça só vai para o slot F na entrega
+    p.angle = p.angleAcc = 30; p.jutsu = {}; p.guard = true;   // o Shunshin só entra no slot F quando Ebasu ensina
     this.mentor = new Mentor(g, Math.max(60, p.x - 92)); this.mentor.facing = 1; this.mentor.update(0, false);
     const tell = (t, o = {}) => this.say(t, { block: true, ...o });
     tell('Que bom que voltou! E já está de Roupa Ninja, hein? Hoje a aula é especial.', { pose: 'talk' });
-    tell('Você já reparou como os ninjas parecem "voar" pelos telhados nas histórias de Naruto? Eles não voam de verdade.');
-    tell('É o Shunshin: um movimento tão rápido que o olho não acompanha. Uma bomba de fumaça esconde o ninja, ele some ali e reaparece em outro ponto, também no meio da fumaça.', { pose: 'idle' });
-    tell('Para isso você vai precisar disto aqui.', { pose: 'talk' });
-    tell('', { act: () => this.startGift('bomba_fumaca') });
-    tell('É sua! Uma Bomba de Fumaça Comum. Ela fica no seu slot de Poder Especial, na tecla F.');
-    tell('Funciona assim: com ela pronta, você arremessa uma pedra, do mesmo jeito que a Shuriken. A bomba estoura aos seus pés e a fumaça te esconde por completo.');
+    tell('Você já notou como os ninjas se movimentam?');
+    tell('Muito bem, esse é o princípio básico do Shunshin. Ele é um Jutsu de Ranking D. No mundo ninja, os Jutsus são ranqueados em D, C, B, A, S e SS.', { pose: 'idle' });
+    tell('', { act: () => this.startGift('shunshin') });
+    tell('Agora o Shunshin é seu! Ele fica no seu slot de Jutsu, na tecla F.', { pose: 'talk' });
+    tell('Funciona assim: com ele pronto, você arremessa uma pedra, do mesmo jeito que a Shuriken. Uma bomba de fumaça estoura aos seus pés e a fumaça te esconde por completo.');
     tell('Onde a pedra cair, outra cortina de fumaça se abre, e é dali que você reaparece. A pedra não fere ninguém: ela só marca o lugar.', { pose: 'idle' });
     tell('Vamos tentar!', { act: () => { this.queueStart = true; } });
   }
   onGiftCaught() {
-    const p = this.g.player; p.powerF = 'bomba_fumaca';
-    this.toast = { title: 'PODER ESPECIAL · F', text: 'Bomba de Fumaça', t: 0, power: true };
+    this.g.player.jutsu = { f: 'shunshin' };
+    this.toast = { title: 'JUTSU · SLOT F', text: 'Shunshin · Ranking D', t: 0, power: true, key: 'shunshin' };
   }
   enter(i) {
-    this.i = i; this.t = 0; this.hint = ''; const g = this.g, S = this.STEPS[i], p = g.player;
+    this.i = i; this.t = 0; this.hint = ''; const g = this.g, S = this.STEPS[i];
     if (!S) return;
     g.sound.select();
     const tell = (t, o = {}) => this.say(t, { block: true, ...o });
     if (i === 2) {
+      const look = g.rollBot();   // sorteado já aqui para o Ebasu dizer o nome
       tell('Isso! Sumiu e reapareceu na fumaça. Esse é o "voo" ninja.', { pose: 'talk' });
-      tell('Agora ninguém treina sozinho. Chamei um colega da Academia para treinar com você.', { act: () => this.addAlly() });
-      tell(`${this.ally ? this.ally.name : 'Ele'} usa a Roupa Ninja e a Shuriken, como você, mas ainda é mais fraco: menos vida e menos dano. Vocês se revezam nos turnos e um não fere o outro.`, { pose: 'idle' });
+      tell('Chega de alvos parados: chamei um colega da Academia para ser seu adversário.', { act: () => this.addBot(look) });
+      tell(`${look.name} ainda está mais fraco que você, com menos vida e menos dano, mas também sabe usar o Shunshin e vai alternar entre sumir na fumaça e atacar com a Shuriken.`, { pose: 'idle' });
       tell('E sinta isso: hoje está ventando. O vento empurra tudo o que voa, inclusive a Shuriken e a pedra.', { act: () => { g.wind = (Math.random() < 0.5 ? -1 : 1) * 2.6; g.windShown = g.wind; g.log(`Vento ${g.windText()}`, '#1f5f8a'); } });
     }
     if (i === 3) {
@@ -4224,53 +4298,62 @@ class Tutorial2Controller extends TutorialController {
       tell('', { act: () => { this.unlock('a1'); } });
       tell('O slot 3 (Ataque 1x) dá um arremesso extra e o slot 1 (Ataque 2x) dá dois. Cada um custa 110 de Chakra.');
       tell('Você tem 240 de Chakra por turno. Os dois juntos não dá: os slots 1 e 3 são do mesmo tipo, então escolha só um por disparo.', { pose: 'idle' });
-      tell('Mas os dois combinam com o Tiro Triplo (slot 2), que não custa nada. E lembre: o Chakra que sobrar é o que você tem para andar.', { act: () => { if (this.ally) this.ally.combo = true; } });
+      tell('Mas os dois combinam com o Tiro Triplo (slot 2), que não custa nada. E lembre: o Chakra que sobrar é o que você tem para andar.');
     }
     if (i === 4) tell('Ótimo! Viu como o Chakra caiu para 130? Agora a combinação mais forte.', { pose: 'talk' });
     this.say(S.say);
   }
-  /* companheiro: visual aleatório, Roupa Ninja + Shuriken, atributos mais fracos, mesmo time (sem fogo amigo) */
-  addAlly() {
-    const g = this.g, T = g.terrain, p = g.player, bot = g.rollBot();
-    const x = clamp(p.x - 70, 40, T.W - 40);
+  /* BOT adversário: visual aleatório, Roupa Ninja + Shuriken + Shunshin, vida e dano reduzidos */
+  addBot(bot = this.g.rollBot()) {
+    const g = this.g, T = g.terrain, p = g.player;
+    const x = clamp(p.x + 520, 80, T.W - 80);
     const a = new Character(g, 1, Config.BODIES[bot.body].theme, x, true, { name: bot.name, look: { ...bot, outfit: 'roupa_ninja' }, level: 1, maxHp: 600 });
-    a.y = T.surfaceTop(x); a.grounded = true; a.facing = 1; a.equipped = 'shuriken'; a.team = 'p';
-    a.simple = true; a.aimErr = 2.4; a.dmgK = 0.6; a.unlockedAtk = new Set(['a3']); a.isAlly = true;
-    g.chars.push(a); this.ally = a; g.smokeCloud(x, a.y - 30, 54);
-    g.log(`${a.name} entrou no treino (aliado).`, '#2e7d32');
-    this.line = null; this.next(true);
+    a.y = T.surfaceTop(x); a.grounded = true; a.facing = -1; a.equipped = 'shuriken'; a.homeX = x;
+    a.simple = true; a.aimErr = 2.2; a.dmgK = 0.6; a.jutsu = { f: 'shunshin' }; a.unlockedAtk = new Set(); a.guard = true; a.isTutorialBot = true;
+    g.chars.push(a); this.bot = a; g.smokeCloud(x, a.y - 30, 54);
+    g.log(`${a.name} entrou no treino como seu adversário.`, '#8a1a14');
   }
-  /* depois do disparo do aluno, o companheiro joga (a partir do passo do vento) */
+  /* depois do disparo do aluno, o BOT joga (a partir do passo do vento) */
   nextTurn(cur) {
-    const a = this.ally; if (!a || !a.alive || this.ending || this.finished || this.i < 2) return 0;
+    const a = this.bot; if (!a || this.ending || this.finished || this.i < 2) return 0;
     return cur === 0 ? 1 : 0;
   }
   update(dt) {
     if (this.finished) return; const g = this.g, p = g.player;
     super.update(dt);
-    if (this.i === 0 && !this.locked() && p.special === 'smoke') this.advance();
+    if (this.locked()) return;
+    if (this.i === 0 && p.special === 'smoke') this.advance();
+    // treino: ninguém sai derrotado. Vida baixa → Ebasu cura; quem cair do mapa volta ao chão firme
+    for (const c of g.chars) {
+      if (c.fellOut) {
+        const T = g.terrain, x = clamp(c.homeX ?? c.x, 60, T.W - 60);
+        c.fellOut = false; c.defeat = false; c.x = x; c.y = T.surfaceTop(x); c.vy = 0; c.grounded = true; c.hp = Math.max(c.hp, c.maxHp * 0.5);
+        g.smokeCloud(c.x, c.y - 30, 48);
+      }
+      if (c.hp < c.maxHp * 0.3 && g.phase === 'aim') {
+        c.hp = c.maxHp; c.defeat = false; g.particles.text(c.x, c.y - 120, 'Ebasu curou!', { color: '#9ff06a', size: 20 }); g.sound.heal();
+        g.log(`Ebasu curou ${c.isPlayer ? 'você' : c.name}.`, '#2e7d32');
+      }
+    }
   }
-  /* os espantalhos sempre voltam (treino livre de alvos) */
-  respawnDummies(dt) {
-    const g = this.g; if (this.finished || this.ending) return;
-    for (const d of g.dummies) { if (d.alive) { d.downT = 0; continue; } d.downT = (d.downT || 0) + dt; if (d.downT > 1.4) this.respawn(d); }
-  }
+  respawnDummies() {}   // sem espantalhos no 2º treino
   onDummyDown() {}
   onResolved(shot) {
     const g = this.g, p = g.player;
     if (this.finished || !shot || shot.who !== p || shot.step !== this.i) return;
     if (this.i === 1) {
-      if (!shot.smoke) { this.hint = 'Aperte F antes de arremessar!'; this.say('Primeiro aperte F para preparar a Bomba de Fumaça, depois arremesse a pedra.'); return; }
+      if (!shot.smoke) { this.hint = 'Aperte F antes de arremessar!'; this.say('Primeiro aperte F para preparar o Shunshin, depois arremesse a pedra.'); return; }
       if (Math.abs(p.x - g.markX) < 140) { this.advance(); return; }
       this.hint = 'Longe da bandeira: tente de novo.';
       this.say((p.x < g.markX) ? 'Você reapareceu antes da bandeira. Aperte F de novo e arremesse com mais força.' : 'Passou da bandeira! Aperte F de novo e arremesse com menos força.');
       return;
     }
-    const near = shot.boom && g.dummies.some(d => Math.hypot(d.x - shot.boom.x, d.y - 34 - shot.boom.y) < 80);
+    const b = this.bot;
     if (this.i === 2) {
+      if (shot.smoke) { this.hint = 'Agora acerte o adversário!'; this.say('Bom Shunshin! Mas agora mostre a pontaria: acerte o adversário com a Shuriken.'); return; }
+      const near = shot.boom && b && Math.hypot(b.x - shot.boom.x, b.y - 34 - shot.boom.y) < 80;
       if (near) { this.advance(); return; }
-      const d = g.dummies.filter(x => x.alive).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
-      const short = shot.boom && d && (shot.boom.x - d.x < 0) === (p.x < d.x);
+      const short = shot.boom && b && (shot.boom.x - b.x < 0) === (p.x < b.x);
       this.hint = short ? 'Curto: mais força ou vento a favor.' : 'Longo: menos força.';
       this.say(`${short ? 'Ficou curto' : 'Passou do alvo'}. O vento está ${g.windText()}: compense na força ou no ângulo.`);
       return;
@@ -4287,19 +4370,18 @@ class Tutorial2Controller extends TutorialController {
   complete() {
     if (this.finished || this.ending) return; this.ending = true; this.i = this.STEPS.length; this.line = null; this.lines = []; this.hint = '';
     const tell = (t, o = {}) => this.say(t, { block: true, ...o });
-    tell('Perfeito! Fumaça, vento e combinações: você está pronto para encarar missões de verdade.', { pose: 'talk' });
-    if (this.ally) tell(`${this.ally.name} também aprendeu bastante hoje. Bom trabalho, vocês dois!`);
-    tell('A Bomba de Fumaça fica com você, no slot F. Você pode trocar ou tirar no menu de Poderes da vila, quando quiser.', { pose: 'idle' });
+    tell('Perfeito. Aprendeu sobre o Shunshin, vento e combinações. Você está pronto para novas missões.', { pose: 'talk' });
+    tell('Shunshin ficará equipado no botão F. Você poderá ou trocar sempre que quiser no menu.', { pose: 'idle' });
     tell('Na próxima vez que vier ao Vale, vou te mostrar como aumentar o dano infundindo chakra nas suas armas.', { pose: 'talk' });
     tell('', { act: () => { this.finished = true; this.line = null; this.lines = []; this.g.finish(this.g.player, { tutorial: true }); } });
   }
   drawToast(c) {
     if (!this.toast.power) return super.drawToast(c);
     const T = this.toast, g = this.g, H = g.hud, a = Math.min(1, T.t / 0.2) * (T.t > 2.2 ? Math.max(0, 1 - (T.t - 2.2) / 0.4) : 1);
-    const L = H.layout(), sl = L.powers && L.powers[0], w = 220, h = 54;
+    const L = H.layout(), sl = L.powers, w = 230, h = 54;
     const x = sl ? clamp(sl.x + sl.s / 2 - w / 2, 10, g.viewW - w - 10) : g.viewW / 2 - w / 2, y = sl ? sl.y - h - 12 : g.viewH * 0.5;
     c.save(); c.globalAlpha = a; H.parchment(c, x, y, w, h, 8, 0.98);
-    Rarity.thumb(c, 'bomba_fumaca', x + 8, y + 7, 40, { t: g.time });
+    Rarity.thumb(c, T.key, x + 8, y + 7, 40, { t: g.time, noRank: true });
     H.txt(c, T.title, x + 56, y + 22, 12, '#1f5f8a', { weight: 900 }); H.txt(c, T.text, x + 56, y + 41, 15, '#4a2a12', { weight: 900 });
     c.restore();
   }
@@ -4594,14 +4676,14 @@ const UIIcons = {
     c.fillStyle = this.INK; c.beginPath(); c.arc(-3, 5, 1.9, 0, TAU); c.arc(9, 5, 1.9, 0, TAU); c.fill();
     c.beginPath(); c.moveTo(0, 11); c.quadraticCurveTo(3, 13, 6, 11); c.lineWidth = 1.8; c.stroke();
   },
-  /* bomba de fumaça com pavio aceso e nuvem (menu de Poderes) */
-  powers(c) {
-    c.beginPath(); c.arc(-6, -9, 7, 0, TAU); c.arc(4, -13, 8, 0, TAU); c.arc(13, -6, 6, 0, TAU); this.fs(c, this.grad(c, -21, 0, '#ffffff', '#c4ccd2'));
-    c.beginPath(); c.arc(-2, 6, 13, 0, TAU); this.fs(c, this.grad(c, -7, 19, '#f4e6b8', '#b89a5a'));
-    c.lineWidth = 1.8; c.strokeStyle = 'rgba(110,80,30,.8)';
-    c.beginPath(); c.moveTo(-14, 2); c.quadraticCurveTo(-2, 9, 10, 0); c.moveTo(-12, 12); c.quadraticCurveTo(0, 4, 9, 14); c.moveTo(-6, -6); c.quadraticCurveTo(-3, 6, -8, 18); c.stroke();
-    c.lineWidth = 2.6; c.strokeStyle = this.INK; c.beginPath(); c.moveTo(7, -5); c.quadraticCurveTo(13, -10, 17, -16); c.stroke();
-    c.fillStyle = '#ff9a2a'; c.beginPath(); c.arc(18, -17, 3.6, 0, TAU); c.fill(); c.fillStyle = '#fff3a0'; c.beginPath(); c.arc(18, -17, 1.6, 0, TAU); c.fill();
+  /* pergaminho de jutsu aberto com a espiral de chakra azul (menu de Jutsus) */
+  jutsus(c) {
+    c.beginPath(); rr(c, -13, -17, 26, 34, 3); this.fs(c, this.grad(c, -17, 17, '#fff4cc', '#e6c27a'));
+    for (const y of [-18, 18]) { c.beginPath(); rr(c, -17, y - 4, 34, 8, 4); this.fs(c, this.grad(c, y - 4, y + 4, '#d0503a', '#8a1e14')); }
+    c.lineWidth = 5.5; c.strokeStyle = this.INK; c.beginPath();
+    for (let t = 0; t <= 1; t += 0.02) { const a = t * Math.PI * 3.2, r = 1.5 + t * 9; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.stroke();
+    c.lineWidth = 2.6; c.strokeStyle = '#3fa8ff'; c.stroke();
+    c.fillStyle = '#bfe6ff'; c.beginPath(); c.arc(0, 0, 2, 0, TAU); c.fill();
   },
   /* casa de telhado vermelho (voltar à vila natal) */
   home(c) {
@@ -4822,7 +4904,7 @@ class VillageScene {
     // botões em ícones coloridos (canto inferior direito); no Vale só a volta para a vila natal
     const snd = { id: 'mute', icon: 'sound', label: 'Som', muted: g.sound.muted };
     const B = this.def.open ? [{ id: 'v-home', icon: 'home', label: 'Voltar à vila' }, snd]
-      : [{ id: 'v-missions', icon: 'missions', label: 'Missões' }, { id: 'v-bag', icon: 'bag', label: 'Mochila' }, { id: 'v-powers', icon: 'powers', label: 'Poderes' }, { id: 'v-roster', icon: 'ninjas', label: 'Ninjas' }, snd];
+      : [{ id: 'v-missions', icon: 'missions', label: 'Missões' }, { id: 'v-bag', icon: 'bag', label: 'Mochila' }, { id: 'v-jutsus', icon: 'jutsus', label: 'Jutsus' }, { id: 'v-roster', icon: 'ninjas', label: 'Ninjas' }, snd];
     const R = vw < 520 ? 24 : 28, gap = vw < 520 ? 12 : 18, cyB = vh - R - 26;
     B.forEach((b, i) => {
       const cx = vw - 22 - R - (B.length - 1 - i) * (R * 2 + gap);
@@ -4936,7 +5018,7 @@ class Game {
     this.bindInput();
   }
   /* janela DOM aberta por cima do jogo (bloqueia teclado e cliques do canvas) */
-  overlay() { return [this.bag, this.powers, this.missions, this.vpick].find(o => o && o.open && o.L) || null; }
+  overlay() { return [this.bag, this.jutsus, this.missions, this.vpick].find(o => o && o.open && o.L) || null; }
   openMissions() { if (this.missions) this.missions.show(); }
   selectCharacter(ch) {
     const look = ch && HairCatalog.normLook(ch);
@@ -4962,7 +5044,7 @@ class Game {
     const ch = new Character(this, 0, Config.BODIES[s.body].theme, x, false, { name: s.name, look: s, level: lv, maxHp: Config.MAX_HP + 50 * (lv - 1), player: true });
     ch.unlockedAtk = this.selected ? Progress.unlockedAttacks(s) : null;   // ataques da barra lateral liberados pelo progresso
     ch.equipped = Gear.weaponOf(s);   // arma equipada na Mochila
-    ch.powerF = this.selected ? Gear.powerOf(s, 'f') : null;   // Poder Especial na tecla F (menu de Poderes)
+    ch.jutsu = this.selected ? { f: Jutsu.equipped(s, 'f'), r: Jutsu.equipped(s, 'r') } : {};   // Jutsus nas teclas F e R (menu de Jutsus)
     ch.team = 'p';
     return ch;
   }
@@ -5045,9 +5127,9 @@ class Game {
     if (!this.selected || this.busy) return;
     this.sound.init(); this.sound.click();
     const S = Config.STAGES.training; let imgs = {};
-    return this.transition('Treino · Fumaça e Vento', [
+    return this.transition('Treino · Shunshin e Vento', [
       { label: 'Carregando o cenário', weight: 3, run: r => Promise.all([this.assets.loadStage('training', r), this.assets.loadEbasu()]).then(([v]) => { imgs = v || {}; }) },
-      { label: 'Ebasu prepara a Bomba de Fumaça', weight: 1, run: () => Loader.wait(120) },
+      { label: 'Ebasu prepara o Shunshin', weight: 1, run: () => Loader.wait(120) },
       { label: 'Montando o terreno', weight: 2, run: () => { this.leaveVillage(); this.terrain = new Terrain(4243, { world: S.world, image: imgs.terrain, style: 'training' }); } },
       { label: 'Chamando os espantalhos', weight: 1, run: () => this.setupTutorial(S, imgs, 2) }
     ]);
@@ -5058,7 +5140,7 @@ class Game {
     const T = this.terrain;
     this.beginMatch();
     this.chars = [this.playerChar(T, Math.round(T.W * S.spawn))];
-    this.dummies = S.dummies.map((f, i) => new Dummy(this, Math.round(T.W * f), i));
+    this.dummies = n === 2 ? [] : S.dummies.map((f, i) => new Dummy(this, Math.round(T.W * f), i));   // 2º treino: só contra o BOT
     for (const c of this.targets()) { c.y = T.surfaceTop(c.x); c.grounded = true; }
     this.player.facing = 1; this.markX = Math.round(T.W * (n === 2 ? S.mark2 : S.mark));
     this.timed = false; this.wind = 0; this.windShown = 0; this.windPrev = null;
@@ -5173,16 +5255,15 @@ class Game {
           patch.inventory = c.inventory; patch.equip = c.equip;
         }
       } else patch.missions = [...new Set([...(this.selected.missions || []), M.id])];
-      if (M.id === 'tutorial2' && !(this.selected.inventory || []).some(x => x.id === 'bomba_fumaca')) {   // a Bomba de Fumaça fica com o aluno, já no slot F
-        const g2 = Gear.give({ ...this.selected, ...patch }, ['bomba_fumaca'], { equip: true });
-        patch.inventory = g2.inventory; patch.equip = g2.equip; items.push('bomba_fumaca');
+      if (M.id === 'tutorial2' && !Jutsu.learned(this.selected).includes('shunshin')) {   // Shunshin aprendido, já no slot F
+        Object.assign(patch, Jutsu.learn(this.selected, 'shunshin', { equip: true })); items.push('shunshin');
       }
       const saved = this.onReward ? this.onReward(this.selected.id, patch) : null;
       this.selected = { ...this.selected, ...(saved || patch) };
       const after = MissionManager.levelInfo(this.selected.xp).level;
       const unlocks = [...Progress.unlockedAttacks(this.selected)].filter(id => !openBefore.has(id)).map(id => this.attack(id).name);
       this.reward = { xp, gold, levelUp: after > before ? after : 0, tutorial: MissionManager.isTraining(M.id), unlocks, items };
-      if (items.length) this.log(`Item recebido: ${items.map(id => Gear.item(id).name).join(', ')}`, '#6b4a2a');
+      if (items.length) this.log(`${items.some(id => Jutsu.get(id)) ? 'Aprendido' : 'Item recebido'}: ${items.map(id => Gear.item(id).name).join(', ')}`, '#6b4a2a');
       if (unlocks.length) this.log(`Novo ataque liberado: ${unlocks.join(', ')}`, '#1f5f8a');
       this.log(`Recompensa: +${xp} XP · +${gold} ouro`, '#2e7d32');
     }
@@ -5220,9 +5301,10 @@ class Game {
     this.particles.update(dt, this.terrain);
     if (this.tutorial && this.phase !== 'over') this.tutorial.update(dt);
     switch (this.phase) {
-      case 'banner': this.bannerT += dt; if (this.bannerT >= 1.2) {
+      case 'banner': if (this._cur.isAI && this.tutorial && this.tutorial.locked()) break;   // Ebasu explicando: o BOT não começa o turno (o jogador já fica travado pelo canAct)
+        this.bannerT += dt; if (this.bannerT >= 1.2) {
         this.phase = 'aim';
-        if (this._cur.isAI) {   // companheiro de equipe (treino) mira nos espantalhos, não no jogador
+        if (this._cur.isAI) {   // companheiro do mesmo time miraria nos espantalhos; adversário mira no jogador
           const foe = this._cur.team && this.other && this._cur.team === this.other.team ? this.dummies.find(d => d.alive) : this.other;
           if (foe) this.ai.begin(this._cur, foe); else this.passTurn();
         }
@@ -5245,7 +5327,9 @@ class Game {
       this.timer -= dt;
       const sec = Math.ceil(this.timer); if (sec <= 5 && sec < this.lastTick && sec > 0) { this.lastTick = sec; this.sound.tick(); }
     }
-    if (c.isAI) this.ai.update(dt); else if (!(this.tutorial && this.tutorial.locked())) this.handleInput(dt);
+    const hold = this.tutorial && this.tutorial.locked();   // Ebasu explicando: jogador e BOT parados
+    if (hold) { if (this.charging) { this.charging = false; this.mouseCharging = false; this.sound.stopCharge(); c.power = 0; } return; }
+    if (c.isAI) this.ai.update(dt); else this.handleInput(dt);
     if (this.charging && this.phase === 'aim') { c.power = Math.min(100, c.power + Config.CHARGE_RATE * dt); this.sound.updateCharge(c.power); }
     if (this.timed && this.timer <= 0 && this.phase === 'aim') {
       if (this.charging) this.release();
@@ -5293,7 +5377,7 @@ class Game {
   quote(c, id) {
     const a = this.attack(id); if (!a) return { ok: false, why: '' };
     if (!this.attackOpen(c, id)) return { ok: false, locked: true, why: `Bloqueado · ${Progress.needText(id)}` };
-    if (c.special) return { ok: false, why: 'Bomba de Fumaça já escolhida' };
+    if (c.special) return { ok: false, why: 'Shunshin já escolhido' };
     const has = c.mods.has(id);
     if (has && !a.boost) return { ok: false, why: 'Já escolhido neste turno' };
     if (a.triple && c.powOn) return { ok: false, why: 'Indisponível na FÚRIA' };
@@ -5340,23 +5424,23 @@ class Game {
     const c = this._cur; if (this.charging) return;
     if (c.powOn) { c.powOn = false; this.sound.select(); return; }
     if (c.fury < 100) return this.deny(c, 'Fúria insuficiente');
-    if (c.special) return this.deny(c, 'Bomba de Fumaça já escolhida');
+    if (c.special) return this.deny(c, 'Shunshin já escolhido');
     if (c.mods.has('a2')) return this.deny(c, 'Tiro Triplo já escolhido');
     c.powOn = true; c.special = null; this.sound.pow();
   }
-  /* F: Poder Especial equipado (Bomba de Fumaça) → o próximo disparo é a pedra do teleporte.
+  /* F / R: Jutsu equipado no slot (Shunshin) → o próximo disparo é a pedra do teleporte.
      Como os ataques, o Chakra sai na hora e a escolha vale para o turno; não combina com 1–9 nem com a FÚRIA. */
-  toggleSpecial() {
+  toggleSpecial(slot = 'f') {
     const c = this._cur; if (this.charging) return;
-    const id = c.powerF, it = id && Gear.item(id);
-    if (!it || !it.power) return this.deny(c, 'Nenhum poder no slot F');
+    const id = c.jutsu && c.jutsu[slot], it = id && Jutsu.get(id);
+    if (!it || !it.power) return this.deny(c, `Nenhum jutsu no slot ${slot.toUpperCase()}`);
     if (c.special) return this.deny(c, 'Já escolhido neste turno');
     if (c.mods.size || c.powOn) return this.deny(c, 'Não combina com ataques');
     const cost = it.power.cost || 0; if (cost > c.energy + 1e-6) return this.deny(c, 'Chakra insuficiente');
-    c.energy -= cost; c.paid.special = cost; c.special = 'smoke';
+    c.energy -= cost; c.paid.special = cost; c.special = 'smoke'; c.specialSlot = slot;
     this.chakraFx(c, 'special', -cost); this.sound.select(); if (cost) this.sound.chakra();
     this.particles.text(c.x, c.y - 112, it.name + '!', { color: '#e6ecf0', size: 18 });
-    if (c.isPlayer) { this.playSeals(c); this.log(`${it.name} preparada: a pedra marca onde você vai reaparecer.`, '#1f5f8a'); }
+    if (c.isPlayer) { this.playSeals(c); this.log(`${it.name} preparado: a pedra marca onde você vai reaparecer.`, '#1f5f8a'); }
   }
   /* Passar: encerra o turno sem disparar */
   passTurn() {
@@ -5370,7 +5454,8 @@ class Game {
   command(id) {
     if (id === 'pass') return this.passTurn();
     if (id === 'pow') return this.togglePow();
-    if (id === 'special') return this.toggleSpecial();
+    if (id === 'special') return this.toggleSpecial('f');
+    if (id.startsWith('jutsu:')) return this.toggleSpecial(id.slice(6));
     if (/^a[1-9]$/.test(id)) return this.toggleAttack(id);
   }
   fire() {
@@ -5383,7 +5468,7 @@ class Game {
     this.volleysLeft = plan.volleys; this.volleyWait = 0;
     this.lastShot = { weapon: plan.wKey, triple: plan.triple, extra: plan.volleys - 1, smoke: !!plan.smoke, who: c, boom: null, step: this.tutorial ? this.tutorial.i : -1 };
     const W = Config.WEAPONS[plan.wKey], extras = [plan.triple ? 'triplo' : '', plan.volleys > 1 ? `${plan.volleys} disparos` : '', plan.boost ? `+${Math.round(plan.boost * 100)}%` : ''].filter(Boolean).join(' · ');
-    if (c.isPlayer) this.log(plan.smoke ? `Você arremessou a pedra da Bomba de Fumaça · ${ang}° · força ${c.lastPower}` : `Você disparou ${W.name}${extras ? ' (' + extras + ')' : ''} · ${ang}° · força ${c.lastPower}`, '#4a2a12');
+    if (c.isPlayer) this.log(plan.smoke ? `Você arremessou a pedra do Shunshin · ${ang}° · força ${c.lastPower}` : `Você disparou ${W.name}${extras ? ' (' + extras + ')' : ''} · ${ang}° · força ${c.lastPower}`, '#4a2a12');
     c.mods.clear(); c.special = null; c.powOn = false; c.weapon = 'simple';
     this.phase = 'flying'; this.flyT = 0; this.lastBoom = null; this.camFree = null;
     this.beginThrow(c, (Config.WEAPONS[plan.wKey] || {}).throw || (Config.WEAPON_ITEMS[c.equipped] || {}).throw);
@@ -5631,7 +5716,7 @@ class Game {
         const n = V.npcs()[0]; if (n && (k === 'Enter' || k === 'KeyE' || k === 'Space')) return this.onButton('npc:' + n.id);
         return;
       }
-      if (!V.modal && k === 'KeyO') return this.onButton('v-powers');
+      if (!V.modal && k === 'KeyJ') return this.onButton('v-jutsus');
       if (!V.modal && k === 'KeyI') return this.onButton('v-bag');
       if (!V.modal && k === 'KeyN') return this.onButton('v-missions');
       if (!V.modal && k === 'Escape') return this.onButton('v-roster');
@@ -5661,7 +5746,7 @@ class Game {
       if (id.startsWith('npc:')) id = id.replace(/:mark$/, '');
       if (this.village && this.village.def.open && id !== 'v-home' && !id.startsWith('npc:')) return;   // no Vale não há menus de vila (só NPCs)
       if (id === 'v-bag') { if (this.bag) this.bag.show(); return; }
-      if (id === 'v-powers') { if (this.powers) this.powers.show(); return; }
+      if (id === 'v-jutsus') { if (this.jutsus) this.jutsus.show(); return; }
       if (id === 'v-missions') return this.openMissions();
       if (id === 'v-roster') { this.sound.click(); return this.leaveTo('roster'); }
       return this.village && this.village.onButton(id);
@@ -5873,7 +5958,7 @@ class Game {
     const title = tut && won ? 'TREINO CONCLUÍDO!' : !w ? 'EMPATE' : won ? 'VITÓRIA!' : 'DERROTA';
     const needVillage = tut && won && this.selected && !VillageCatalog.valid(this.selected.villageId), home = this.selected && VillageCatalog.get(this.selected.villageId);
     const t2 = tut && this.match.id === 'tutorial2';
-    const sub = t2 && won ? 'A Bomba de Fumaça está no seu slot F. Troque no menu de Poderes da vila.' : needVillage ? 'Agora escolha a vila onde seu ninja vai viver!' : tut && won && home ? `Hora de voltar para a ${home.name}. Vista a Roupa Ninja na Mochila!` : tut && won ? 'A Missão 1 te espera no painel de Missões da vila!' : won ? `${w.name} venceu o duelo!` : w ? `${w.name} venceu. Treine e tente de novo!` : 'Os dois caíram ao mesmo tempo!';
+    const sub = t2 && won ? 'O Shunshin está no seu slot F. Troque no menu de Jutsus da vila.' : needVillage ? 'Agora escolha a vila onde seu ninja vai viver!' : tut && won && home ? `Hora de voltar para a ${home.name}. Vista a Roupa Ninja na Mochila!` : tut && won ? 'A Missão 1 te espera no painel de Missões da vila!' : won ? `${w.name} venceu o duelo!` : w ? `${w.name} venceu. Treine e tente de novo!` : 'Os dois caíram ao mesmo tempo!';
     // bloco de resumo simétrico: recompensa (XP | ouro) ou desempenho (dano | acertos)
     const p = this.player;
     const summary = R ? { head: 'RECOMPENSA', cols: [{ label: 'EXPERIÊNCIA', value: `+${R.xp} XP`, color: '#2e7d32' }, { label: 'OURO', value: `+${R.gold}`, color: '#a8741c' }], foot: R.levelUp ? `Subiu para o nível ${R.levelUp}!` : null,
@@ -6012,7 +6097,7 @@ class CharacterRoster {
     const L = HairCatalog.normLook(c); if (!L) return null;
     const legacy = !('tutorialCompleted' in c), done = legacy ? true : !!c.tutorialCompleted;
     return {
-      ...c, ...L, ...Gear.norm({ ...c, tutorialCompleted: done }),   // mochila + equipamentos
+      ...c, ...L, ...Gear.norm({ ...c, tutorialCompleted: done }), ...Jutsu.norm(c),   // mochila + equipamentos + jutsus
       eyeId: L.eyeId === 'none' && legacy ? '01' : L.eyeId,
       tutorialCompleted: legacy ? true : !!c.tutorialCompleted,
       xp: Math.max(0, c.xp | 0), gold: Math.max(0, c.gold | 0),
@@ -6299,7 +6384,7 @@ class EquipUI {
   }
   list() {
     const ch = this.ch, F = this.filter, main = ['weapon', 'outfit', 'hat'];
-    return ch.inventory.filter(x => { const sl = Gear.slotOf(x.id); return this.shows(x.id) && (F === 'all' || (F === 'power' ? Gear.isPower(x.id) : F === 'other' ? !main.includes(sl) && !Gear.isPower(x.id) : sl === F)); })
+    return ch.inventory.filter(x => { const sl = Gear.slotOf(x.id); return this.shows(x.id) && (F === 'all' || (F === 'other' ? !main.includes(sl) && sl !== 'item' : sl === F)); })
       .sort((a, b) => Rarity.rank(Gear.item(b.id).rarity) - Rarity.rank(Gear.item(a.id).rarity) || a.uid.localeCompare(b.uid));
   }
   renderBag() {
@@ -6344,9 +6429,10 @@ class EquipUI {
       <div><b></b><p></p></div><button type="button" class="btn sm ${on ? 'wood' : 'gold'}"></button>`;
     box.querySelector('b').textContent = it.name;
     box.querySelector('b').insertAdjacentHTML('beforeend', `<span class="tag" style="background:${R.color};border:1px solid ${R.dark}">${R.name.toUpperCase()}</span>`);
-    box.querySelector('p').textContent = `${S ? S.name : ''} · ${it.desc || ''}`;
+    box.querySelector('p').textContent = `${S ? S.name : it.slot === 'item' ? 'Item' : ''} · ${it.desc || ''}`;
     const btn = box.querySelector('button');
-    if (on && !Gear.canUnequip(it.slot)) { btn.textContent = 'Equipado'; btn.disabled = true; btn.title = 'Sempre há uma arma equipada: troque por outra arma'; }
+    if (!S) { btn.textContent = 'Item'; btn.disabled = true; btn.title = 'Itens não se equipam'; }   // itens (ex.: Bomba de Fumaça) só ficam na Mochila
+    else if (on && !Gear.canUnequip(it.slot)) { btn.textContent = 'Equipado'; btn.disabled = true; btn.title = 'Sempre há uma arma equipada: troque por outra arma'; }
     else { btn.textContent = on ? 'Desequipar' : 'Equipar'; btn.onclick = () => this.toggle(x.uid); }
   }
   toggle(uid) {
@@ -6361,17 +6447,98 @@ class EquipUI {
   }
 }
 
-/* ============================== Menu de Poderes ==============================
-   Mesmo layout de Equipamentos + Mochila: à esquerda os slots de Poder Especial (F e R) ao redor
-   do ninja; à direita só os poderes do inventário. Equipar/desequipar a qualquer momento na vila. */
-class PowersUI extends EquipUI {
-  get text() { return { ribbon: 'Poderes', aria: 'Poderes Especiais', left: 'Poderes Equipados', right: 'Poderes', cls: 'pw-layer' }; }
-  slotList() { return Config.POWER_SLOTS; }
-  filters() { return [{ id: 'all', name: 'Todos' }, { id: 'power_f', name: 'Tecla F' }, { id: 'power_r', name: 'Tecla R' }]; }
-  shows(id) { return Gear.isPower(id); }
-  emptyText(ch) {
-    return ch.inventory.some(x => Gear.isPower(x.id)) ? 'Selecione um poder. Duplo clique equipa ou desequipa. Na batalha, use a tecla do slot.'
-      : 'Nenhum poder ainda. Fale com o Ebasu no Vale Verdejante para ganhar a Bomba de Fumaça.';
+/* ============================== Menu de Jutsus ==============================
+   Mesmo layout de Equipamentos + Mochila: à esquerda o ninja com os slots de Jutsu (F e R), à direita
+   os jutsus aprendidos com o selo do ranking (D…SS, cores da raridade). Qualquer jutsu entra em
+   qualquer slot: clique num slot e depois no jutsu (ou o contrário), duplo clique equipa/desequipa. */
+class JutsusUI extends EquipUI {
+  get text() { return { ribbon: 'Jutsus', aria: 'Jutsus', left: 'Jutsus Equipados', right: 'Jutsus', cls: 'ju-layer' }; }
+  filters() { return []; }
+  shows() { return false; }   // nada da Mochila aparece aqui
+  iconHTML(id, body) {
+    const J = Jutsu.get(id), R = Jutsu.style(id);
+    return super.iconHTML(id, body) + (J ? `<em class="ju-rank" style="--rc:${R.color}">${J.rank}</em>` : '');
+  }
+  equipTo(jid, slot) { this.save(Jutsu.equip(this.ch, jid, slot)); this.sel = { jid }; this.g.sound.select(); this.render(); }
+  toggle(jid) {
+    const ch = this.ch; if (!ch || !Jutsu.get(jid)) return;
+    const S = Jutsu.slotOf(ch, jid);
+    if (S) { this.save(Jutsu.unequip(ch, S.id)); this.sel = { jid }; this.g.sound.click(); this.render(); return; }
+    const free = Config.JUTSU_SLOTS.find(x => !Jutsu.equipped(ch, x.id)) || Config.JUTSU_SLOTS[0];
+    this.equipTo(jid, free.id);
+  }
+  renderDoll() {
+    const ch = this.ch, L = this.L; if (!ch || !L) return;
+    L.querySelector('.eq-fig p').textContent = ch.name;
+    for (const side of ['L', 'R']) {
+      const col = L.querySelector('.eq-col.' + side); col.innerHTML = '';
+      for (const S of Config.JUTSU_SLOTS.filter(x => x.side === side)) {
+        const jid = Jutsu.equipped(ch, S.id), J = jid && Jutsu.get(jid);
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.slot = S.id;
+        b.className = 'eq-slot' + ((this.sel && this.sel.slot === S.id) || (jid && this.sel && this.sel.jid === jid) ? ' sel' : '');
+        if (J) { b.setAttribute('style', this.rarStyle(jid)); b.innerHTML = this.iconHTML(jid, ch.body); }
+        else b.innerHTML = `<i aria-hidden="true">${S.glyph}</i>`;
+        b.insertAdjacentHTML('beforeend', '<span></span>'); b.querySelector('span').textContent = S.name;
+        b.setAttribute('aria-label', J ? `${S.name}: ${J.name}, Ranking ${J.rank}` : `${S.name}: vazio`);
+        b.title = J ? `${J.name} · Ranking ${J.rank}` : `${S.name} · vazio`;
+        b.onclick = () => {
+          this.g.sound.click();
+          const pick = this.sel && this.sel.jid && !this.sel.slot ? this.sel.jid : null;
+          if (pick && pick !== jid) return this.equipTo(pick, S.id);   // jutsu escolhido + slot = equipa nele
+          this.sel = jid ? { jid } : { slot: S.id }; this.render();
+        };
+        if (J) b.ondblclick = () => this.toggle(jid);
+        col.appendChild(b);
+      }
+    }
+  }
+  list() { return Jutsu.learned(this.ch).sort((a, b) => Config.JUTSU_RANKS.findIndex(r => r.id === Jutsu.get(b).rank) - Config.JUTSU_RANKS.findIndex(r => r.id === Jutsu.get(a).rank)); }
+  renderBag() {
+    const ch = this.ch, L = this.L; if (!ch || !L) return;
+    const B = Config.BAG, per = B.cols * B.rows, items = this.list(), pages = Math.max(1, Math.ceil(items.length / per));
+    this.page = clamp(this.page, 0, pages - 1);
+    L.querySelector('.eq-h small').textContent = `${items.length} ${items.length === 1 ? 'jutsu' : 'jutsus'}`;
+    const box = L.querySelector('.eq-cells'); box.innerHTML = '';
+    for (let i = 0; i < per; i++) {
+      const jid = items[this.page * per + i], b = document.createElement('button'); b.type = 'button'; b.className = 'eq-cell';
+      if (!jid) { b.disabled = true; b.setAttribute('aria-hidden', 'true'); b.tabIndex = -1; box.appendChild(b); continue; }
+      const J = Jutsu.get(jid), S = Jutsu.slotOf(ch, jid), R = Jutsu.style(jid);
+      b.setAttribute('style', this.rarStyle(jid)); b.innerHTML = this.iconHTML(jid, ch.body); b.dataset.jid = jid;
+      if (this.sel && this.sel.jid === jid) b.classList.add('sel');
+      if (S) b.insertAdjacentHTML('beforeend', `<b class="on" title="Equipado no ${S.name}">${S.key}</b>`);
+      b.title = `${J.name} · Ranking ${J.rank} (${R.name})${S ? ' · ' + S.name : ''}`; b.setAttribute('aria-label', b.title);
+      b.onclick = () => {
+        this.g.sound.click();
+        if (this.sel && this.sel.slot) return this.equipTo(jid, this.sel.slot);   // slot escolhido + jutsu = equipa nele
+        this.sel = { jid }; this.render();
+      };
+      b.ondblclick = () => this.toggle(jid);
+      box.appendChild(b);
+    }
+    L.querySelector('.eq-pager span').textContent = `${this.page + 1} / ${pages}`;
+    L.querySelector('.prev').disabled = this.page <= 0; L.querySelector('.next').disabled = this.page >= pages - 1;
+  }
+  renderInfo() {
+    const ch = this.ch, box = this.L && this.L.querySelector('.eq-info'); if (!ch || !box) return;
+    const jid = this.sel && this.sel.jid, J = jid && Jutsu.get(jid);
+    if (!J) {
+      const S = this.sel && this.sel.slot && Config.JUTSU_SLOTS.find(x => x.id === this.sel.slot);
+      box.className = 'eq-info empty';
+      box.textContent = S ? `${S.name}: escolha um jutsu à direita para equipar neste slot.`
+        : Jutsu.learned(ch).length ? 'Selecione um jutsu. Ele pode ir para qualquer slot (F ou R); na batalha, use a tecla do slot.'
+          : 'Nenhum jutsu ainda. Fale com o Ebasu no Vale Verdejante para aprender o Shunshin.';
+      return;
+    }
+    const R = Jutsu.style(jid), S = Jutsu.slotOf(ch, jid);
+    box.className = 'eq-info';
+    box.innerHTML = `<div class="eq-cell" style="${this.rarStyle(jid)}">${this.iconHTML(jid, ch.body)}</div><div><b></b><p></p></div><div class="ju-acts"></div>`;
+    box.querySelector('b').textContent = J.name;
+    box.querySelector('b').insertAdjacentHTML('beforeend', `<span class="tag" style="background:${R.color};border:1px solid ${R.dark}">RANKING ${J.rank} · ${R.name.toUpperCase()}</span>`);
+    box.querySelector('p').textContent = `${S ? 'Equipado no ' + S.name : 'Não equipado'} · ${J.power ? J.power.cost + ' de Chakra · ' : ''}${J.desc}`;
+    const acts = box.querySelector('.ju-acts');
+    const add = (label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ' + cls; b.textContent = label; b.onclick = fn; acts.appendChild(b); };
+    if (S) add('Desequipar', 'wood', () => this.toggle(jid));
+    for (const T of Config.JUTSU_SLOTS) if (!S || S.id !== T.id) add(S ? `Mover p/ ${T.key}` : `Equipar no ${T.key}`, 'gold', () => this.equipTo(jid, T.id));
   }
 }
 
@@ -7026,7 +7193,7 @@ const boot = async () => {
     { label: 'Campo de Treinamento', weight: 2, run: r => Loader.cap(Promise.all([game.assets.loadStage('training', r), game.assets.loadEbasu()]), 8000) },
     { label: 'Arte da batalha', weight: 1, run: r => Loader.cap(game.assets.loadBattleArt(r), 8000) },
     { label: 'Afinando os sons', weight: 1, run: () => game.sound.prepare() },
-    { label: 'Abrindo a vila oculta', weight: 1, run: () => { game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.powers = new PowersUI(game, auth, roster); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
+    { label: 'Abrindo a vila oculta', weight: 1, run: () => { game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.jutsus = new JutsusUI(game, auth, roster); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
   ], { minTime: 1100 });
   LoadingCatalog.preload();   // as 20 telas de carregamento chegam em segundo plano
   const A = game.assets, bodiesOk = Object.keys(Config.BODIES).every(b => A.bodyImg[b]);
