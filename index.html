@@ -72,7 +72,9 @@
 :is(.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title,.ns-tt){
   font-family:var(--font-ninja)!important;font-weight:700!important;font-style:normal!important;font-synthesis:none;letter-spacing:.01em;
   color:var(--ninja-ink)!important;-webkit-text-stroke:var(--ns-stroke) var(--ninja-ink);paint-order:stroke fill;text-shadow:var(--ns-title-shadow)!important;font-variant-numeric:tabular-nums}
-:is(.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title,.ns-tt)[data-text]::after{content:attr(data-text);position:absolute;inset:0;padding:inherit;box-sizing:border-box;font:inherit;letter-spacing:inherit;text-align:inherit;
+:is(.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title,.ns-tt)[data-text]::after{content:attr(data-text);position:absolute;inset:0;padding:inherit;box-sizing:border-box;
+  display:inherit;place-items:inherit;place-content:inherit;flex-direction:inherit;   /* títulos centrados por grid/flex: o dourado centra igual à base */
+  font:inherit;letter-spacing:inherit;text-align:inherit;
   white-space:inherit;text-transform:inherit;line-height:inherit;text-indent:inherit;word-spacing:inherit;color:transparent;-webkit-text-stroke:0;text-shadow:none;
   background:var(--ninja-gold-line) 0 0/100% 100%;background:var(--ninja-gold-line) 0 0/100% 1lh repeat-y;-webkit-background-clip:text;background-clip:text;pointer-events:none}
 :where(.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title,.ns-tt){position:relative}   /* sem especificidade: quem já é absolute (talhados, .eq-h) continua */
@@ -351,7 +353,6 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .ms-ico.big{width:64px;height:64px}
 /* quadro de missões: botão padrão (.btn) no lugar dos ícones só nesta janela */
 .ju-rank{position:absolute;right:2px;bottom:2px;min-width:16px;padding:0 3px;border-radius:5px;background:rgba(16,10,24,.9);border:1.5px solid var(--rc);color:var(--rc);font:900 10px/14px var(--font-ui);font-style:normal;text-align:center;pointer-events:none}
-.ju-layer .eq-tabs{display:none}
 .ju-acts{display:flex;gap:6px}
 .ju-acts .btn{min-width:0;flex:1;white-space:nowrap}
 @media (max-width:640px){ .ju-acts{grid-column:1 / -1} }
@@ -379,32 +380,11 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
    slots de equipamento (borda da raridade) e a Mochila (filtros + páginas 4 × 4). Clique seleciona,
    duplo clique (ou o botão) equipa/desequipa. Sem rolagem: em telas estreitas os painéis empilham.     */
 .eq-layer{z-index:30}
-.eq-layer .fwin{width:min(calc(var(--u) * 2400),94vw);max-width:860px}
-.eq-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:14px;align-items:stretch;text-align:left}
-.eq-panel{position:relative;display:flex;flex-direction:column;border-radius:12px;padding:30px 12px 12px;background:linear-gradient(180deg,#3a2c44,#1d1626);border:2.5px solid var(--line);
-  box-shadow:inset 0 0 0 1.5px rgba(242,199,92,.75),0 4px 0 rgba(42,23,10,.45)}
-.eq-h{position:absolute;left:50%;top:0;transform:translate(-50%,-45%);margin:0;padding:4px 18px 5px;border-radius:8px;white-space:nowrap;
-  font:600 17px/1.1 var(--font-title);color:#fff3d0;background:linear-gradient(180deg,#9a6232,#4a2a12);border:2px solid var(--line);box-shadow:inset 0 0 0 1px rgba(242,199,92,.85)}
-.eq-h small{font:800 11px var(--font-ui);color:#ffe08a;margin-left:6px;letter-spacing:.03em}
-.eq-doll{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:stretch}
-.eq-col{display:grid;align-content:space-evenly;gap:16px}
-.eq-fig{position:relative;height:100%;min-height:clamp(150px,30dvh,250px);border-radius:10px;background:radial-gradient(ellipse at 50% 85%,rgba(255,214,120,.22),rgba(0,0,0,0) 60%),linear-gradient(180deg,#2a2034,#15101c);border:1.5px solid rgba(242,199,92,.35)}
-.eq-fig canvas{position:absolute;inset:0;width:100%;height:100%}
-.eq-fig p{position:absolute;left:0;right:0;bottom:6px;margin:0;text-align:center;font:600 15px var(--font-title);color:#fff3d0;text-shadow:0 2px 0 #1c1208}
-.eq-slot,.eq-cell{--rc:#5a4a66;--rl:#7a6a86;position:relative;display:grid;place-items:center;padding:0;cursor:pointer;border-radius:10px;
+.eq-cell{--rc:#5a4a66;--rl:#7a6a86;position:relative;display:grid;place-items:center;padding:0;cursor:pointer;border-radius:10px;
   background:linear-gradient(180deg,#3a2e46,#14101c);border:3px solid var(--rc);box-shadow:inset 0 0 0 1px var(--rl),0 0 0 1px #1c1208;color:#8a7a9a}
-.eq-slot{width:clamp(48px,7.2dvh,62px);height:clamp(48px,7.2dvh,62px)}
-.eq-slot i{font:900 clamp(18px,2.8dvh,24px)/1 serif;font-style:normal;opacity:.5}
-.eq-slot span{position:absolute;left:50%;bottom:-2px;transform:translate(-50%,50%);padding:0 6px;border-radius:6px;background:#1c1208;color:#e8d6b0;font:800 9.5px/15px var(--font-ui);white-space:nowrap}
-.eq-slot.soon{cursor:default;opacity:.55}
-.eq-slot img,.eq-cell img{width:76%;height:76%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
-.eq-slot.sel,.eq-cell.sel{outline:3px solid #ffcf4a;outline-offset:2px}
-.eq-slot:focus-visible,.eq-cell:focus-visible,.eq-tabs button:focus-visible{outline:3px solid #ffcf4a;outline-offset:2px}
-.eq-tabs{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:8px}
-.eq-tabs button{padding:3px 10px;border-radius:999px;border:1.5px solid rgba(242,199,92,.6);background:rgba(0,0,0,.25);color:#e8d6b0;font:800 11.5px var(--font-ui);cursor:pointer}
-.eq-tabs button[aria-selected=true]{background:linear-gradient(180deg,#f0573f,#8a1a14);color:#fff;border-color:#2a170a}
-.eq-cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.eq-cell{aspect-ratio:1;width:100%;max-height:clamp(44px,8dvh,72px);justify-self:center}
+.eq-cell img{width:76%;height:76%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.eq-cell.sel{outline:3px solid #ffcf4a;outline-offset:2px}
+.eq-cell:focus-visible,.im-tab:focus-visible,.im-slot:focus-visible{outline:3px solid #ffcf4a;outline-offset:2px}
 .eq-cell:disabled{cursor:default;opacity:.45}
 .eq-cell .new{position:absolute;top:-6px;right:-6px;padding:1px 5px;border-radius:6px;background:#c8312a;color:#fff;font:900 9px/1.3 var(--font-ui);font-style:normal;border:1.5px solid #2a170a}
 /* menu de Itens: arte items_menu_frame.png (Config.UI_ART.itemsFrame) com os elementos posicionados
@@ -448,6 +428,27 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .im-acts .btn{min-width:0;min-height:0;height:max(26px,4.6cqw);padding:0 1.4cqw;font-size:max(11px,1.6cqw);white-space:nowrap}
 .im-acts .btn.on{box-shadow:0 0 0 .25cqw #2e7d32}
 @media(max-width:560px){.im-info{gap:1cqw;padding:0 1cqw}.im-info .tx p{-webkit-line-clamp:1}.im-acts .btn{padding:0 1cqw}}
+/* Equipamentos + Mochila (backpack_menu_frame.png) e Jutsus (jutsus_menu_frame.png): mesmo padrão do
+   menu de Itens (.im-win, medidas em EquipUI.box / JutsusUI.box). A grade 4 × 4 ocupa a área das células */
+.im-win.eqf-bag{background-image:url("./assets/ui/small/backpack_menu_frame.png")}
+.im-win.eqf-ju{background-image:url("./assets/ui/small/jutsus_menu_frame.png")}
+.eqf-win .eq-cells{display:grid;grid-template-columns:repeat(4,22.08%);grid-template-rows:repeat(4,22.03%);justify-content:space-between;align-content:space-between;gap:0}
+.eqf-win .eq-cells .eq-cell{width:100%;height:100%;max-height:none;aspect-ratio:auto;border:0;border-radius:1cqw;background:transparent;box-shadow:inset 0 0 0 .25cqw var(--rc);color:#fff}
+.eqf-win .eq-cells .eq-cell:disabled{opacity:1;box-shadow:none}
+.eqf-win .eq-cells .eq-cell:not(:disabled):hover{background:rgba(255,230,170,.10)}
+.eqf-win .eq-cell img{width:78%;height:78%}
+.eqf-slot{box-shadow:inset 0 0 0 .25cqw var(--rc,transparent)}
+.eqf-slot>i{font-family:serif}
+.eqf-slot span{position:absolute;left:50%;bottom:0;transform:translate(-50%,62%);padding:0 .7cqw;border-radius:.6cqw;background:#1c1208;color:#e8d6b0;font:800 max(8px,1.15cqw)/1.5 var(--font-ui);white-space:nowrap}
+.eqf-name{display:grid;place-items:center;font:600 max(11px,1.9cqw)/1 var(--font-title);color:#fff1cf;text-shadow:0 1px 0 #2a170a,0 0 2px #2a170a;white-space:nowrap;overflow:hidden}
+.eqf-ju .im-fig canvas{height:100%}
+.eqf-win .eq-info{margin:0;min-height:0;padding:0 1.6cqw;gap:1.4cqw;background:transparent;border:0;border-radius:0}
+.eqf-win .eq-info .eq-cell{width:7.5cqw;height:7.5cqw;border:0;border-radius:1cqw;background:#2a1d33;box-shadow:inset 0 0 0 .3cqw var(--rc)}
+.eqf-win .eq-info b{font-size:max(12px,2cqw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqf-win .eq-info p{font-size:max(10px,1.4cqw);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.eqf-win .eq-info.empty{font-size:max(10px,1.4cqw)}
+.eqf-win .eq-info .btn{min-width:0;min-height:0;height:max(26px,4.6cqw);padding:0 1.4cqw;font-size:max(11px,1.6cqw);white-space:nowrap}
+@media(max-width:560px){.eqf-win .eq-info p{-webkit-line-clamp:1}.eqf-win .ju-acts{flex-direction:column;gap:3px}}
 /* janela de Status Base: arte status_menu_frame.png (Config.UI_ART.statusFrame) com os elementos em %
    (StatusUI.BOX, base 1000 × 928). Reaproveita .im-title/.im-x/.im-h/.im-fig do menu de Itens       */
 .st-win{position:relative;container-type:inline-size;width:min(96vw,calc(96dvh * 1100 / 1021),860px);aspect-ratio:1100/1021;
@@ -479,9 +480,6 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 @media(max-width:560px){.st-info p{-webkit-line-clamp:2}.st-bar em{display:none}.st-side{padding:0 .4cqw}.st-side b{font-size:10px;word-break:break-word}}
 .eq-cell .qty{position:absolute;right:4px;bottom:2px;font:900 13px/1 var(--font-ui);font-style:normal;color:#fff;text-shadow:0 0 2px #1c1208,0 1px 0 #1c1208,1px 0 0 #1c1208,-1px 0 0 #1c1208}
 .eq-cell .on{position:absolute;left:3px;bottom:3px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#2e7d32;color:#fff;font:900 10px/1 var(--font-ui);border:1.5px solid #10300f}
-.eq-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px;color:#e8d6b0;font:800 12px var(--font-ui)}
-.eq-pager button{width:30px;height:26px;border-radius:7px;border:2px solid var(--line);background:linear-gradient(180deg,#d39a5a,#5e3618);color:#fff1cf;font:900 13px/1 var(--font-ui);cursor:pointer}
-.eq-pager button:disabled{filter:grayscale(.9) brightness(.7);cursor:default}
 .eq-info{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px;padding:8px 12px;border-radius:10px;background:rgba(255,250,236,.6);border:1.5px solid rgba(138,85,40,.6);text-align:left;min-height:64px}
 .eq-info .eq-cell{width:52px;height:52px;cursor:default}
 .eq-info b{display:block;font:600 18px/1.15 var(--font-title);color:var(--wood2)}
@@ -490,34 +488,9 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .eq-info .btn{min-width:130px}
 .eq-info.empty{grid-template-columns:1fr;text-align:center;color:var(--muted);font:700 13px var(--font-body)}
 @media (max-width:640px),(max-height:520px) and (max-width:900px){
-  .eq-body{grid-template-columns:1fr;gap:18px}
-  .eq-fig{min-height:120px}
-  .eq-cells{grid-template-columns:repeat(4,minmax(0,52px));justify-content:center;gap:6px}
-  .eq-cell{max-height:52px}
-  .eq-info{grid-template-columns:auto minmax(0,1fr)}
-  .eq-info .btn{grid-column:1 / -1;width:100%}
 }
 @media (max-height:520px){
   .eq-layer{padding:1dvh 2vw}
-  .eq-layer .fwin{padding:calc(var(--u) * 110 + 16px) calc(var(--u) * 60 + 14px) calc(var(--u) * 80 + 8px);max-width:760px}
-  .eq-body{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:10px}
-  .eq-panel{padding:20px 8px 8px}
-  .eq-h{font-size:14px;padding:3px 12px 4px}
-  .eq-fig{min-height:96px}
-  .eq-slot{width:38px;height:38px}
-  .eq-slot i{font-size:16px}
-  .eq-col{gap:12px}
-  .eq-tabs{flex-wrap:nowrap;gap:3px;margin-bottom:5px}
-  .eq-tabs button{padding:2px 7px;font-size:10px}
-  .eq-cells{gap:5px;grid-template-columns:repeat(4,minmax(0,40px));justify-content:center}
-  .eq-cell{max-height:40px}
-  .eq-pager{margin-top:4px}
-  .eq-pager button{height:22px}
-  .eq-info{margin-top:8px;min-height:44px;padding:5px 10px;gap:8px;grid-template-columns:auto minmax(0,1fr) auto}
-  .eq-info .eq-cell{width:38px;height:38px}
-  .eq-info b{font-size:15px}
-  .eq-info p{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .eq-info .btn{min-width:104px;min-height:34px;grid-column:auto;width:auto}
 }
 /* Raridade das armas no DOM (inventário, loja, forja, recompensas): <span class="rar" data-r="common">…</span>
    Mesmas cores de Config.RARITY: Comum, Incomum, Raro, Mítico, Lendário, Divina. */
@@ -775,6 +748,9 @@ const Config = {
   MAX_SPEED: 1120,         // velocidade com força 100
   WIND_ACCEL: 13,          // aceleração por unidade de vento
   TURN_TIME: 20,
+  /* aviso de turno (SUA VEZ! / VEZ DE …): `lock` s de espera antes de mirar; a faixa fica na tela até `show` s
+     (entra em 0,3 s e sai nos últimos 0,35 s), também durante a mira; some ao disparar */
+  TURN_BANNER: { lock: 1.1, show: 2.8 },
   /* CHAKRA (energia do turno; o nome interno continua VIGOR): andar gasta MOVE_COST/s e cada ataque
      da barra lateral desconta o seu custo assim que é escolhido */
   VIGOR: 240, MOVE_COST: 60, WALK_SPEED: 64, MAX_STEP: 7,
@@ -888,7 +864,7 @@ const Config = {
   ],
   /* Mochila: 4 × 4 por página e filtros por tipo */
   /* Mochila: só equipamentos (consumíveis ficam no menu de Itens); 'acc' = Máscaras, Colares e Anéis */
-  BAG: { cols: 4, rows: 4, filters: [{ id: 'all', name: 'Todos' }, { id: 'weapon', name: 'Armas' }, { id: 'outfit', name: 'Roupas' }, { id: 'hat', name: 'Chapéus' }, { id: 'acc', name: 'Acessórios', slots: ['face', 'neck', 'ring'] }] },
+  BAG: { cols: 4, rows: 4, filters: [{ id: 'all', name: 'Todos' }, { id: 'weapon', name: 'Armas' }, { id: 'outfit', name: 'Roupas' }, { id: 'hat', name: 'Chapéus' }] },   // 4 abas, como na moldura
   /* Animação de arremesso (preparação → lançamento → recuperação), em segundos e radianos.
      O projétil sai no fim da preparação, exatamente da mão (muzzle). Cada arma escolhe um
      estilo (WEAPON_ITEMS.throw); disparos extras (1x/2x) usam o curto `quick`.
@@ -975,17 +951,18 @@ const Config = {
   FURY_UNLOCK: 'tutorial4',
   ATTACK_UNLOCK: {
     a2: { tutorial: true }, a3: { mission: ['tutorial2', 'tutorial4'], level: 2 }, a1: { mission: ['tutorial2', 'tutorial4'], level: 5 },
-    a8: { mission: ['m1', 'tutorial3', 'tutorial4'] }, a7: { mission: ['tutorial3', 'tutorial4'], level: 3 }, a6: { mission: ['tutorial3', 'tutorial4'], level: 4 },
+    a8: { mission: ['tutorial3', 'tutorial4'] }, a7: { mission: ['tutorial3', 'tutorial4'], level: 3 }, a6: { mission: ['tutorial3', 'tutorial4'], level: 4 },
     a5: { mission: ['tutorial3', 'tutorial4'], level: 6 }, a4: { mission: ['tutorial3', 'tutorial4'], level: 7 }, a9: { mission: ['tutorial3', 'tutorial4'], level: 8 }
   },
-  /* Selos de mão: sheet 4 × 3 (lida linha a linha). A cada ataque escolhido, alguns selos sorteados
-     aparecem um por vez sobre o ninja (curto e sem bloquear o disparo). Sem a sheet, cada selo vira
-     um medalhão desenhado com o kanji do zodíaco e o nome.                                          */
+  /* Selos de mão: sheet 4 × 3 (lida linha a linha). Ataques 1, 2 e 3 não mostram selo; cada ataque
+     de 4 a 9 escolhido mostra 1 selo sorteado sobre o ninja (`attacks`), por `step` segundos, sem
+     bloquear o disparo (segue na tela mesmo depois dele). Sem a sheet, o selo vira um medalhão
+     desenhado com o kanji do zodíaco e o nome.                                                      */
   SEALS: {
     src: './assets/fx/hand_seals_sheet.png', small: './assets/fx/small/hand_seals_sheet.png', cols: 4, rows: 3,
     names: ['Dragão', 'Tigre', 'Cão', 'Rato', 'Carneiro', 'Cavalo', 'Macaco', 'Pássaro', 'Boi', 'Serpente', 'Lebre', 'Javali'],
     kanji: ['辰', '寅', '戌', '子', '未', '午', '申', '酉', '丑', '巳', '卯', '亥'],
-    count: 3, step: 0.16, size: 92
+    attacks: ['a4', 'a5', 'a6', 'a7', 'a8', 'a9'], count: 1, step: 1.4, size: 92
   },
   /* [7] Itens (Z X C): os itens usáveis da Mochila entram nos slots em ordem, com o contador da pilha.
      [9] Jutsus (F R): os equipados no menu de Jutsus */
@@ -993,7 +970,7 @@ const Config = {
   POWERS: [{ id: 'f', key: 'F' }, { id: 'r', key: 'R' }],
   KEYMAP: { KeyB: 'pow', KeyP: 'pass', KeyF: 'jutsu:f', KeyR: 'jutsu:r', KeyZ: 'item:z', KeyX: 'item:x', KeyC: 'item:c' },
   /* Arte da interface (./assets/ui; cópias leves em ./assets/ui/small):
-     hudIcons  = hud_icons_pack.png, 5 medalhões na ordem `order` (tira leve de 5 × 160 px)
+     hudIcons  = hud_icons_clean.png, 8 ícones sem círculo na ordem `order` (tira leve de 8 × 160 px; a folha é o emblema da trilha do Vale)
      slotLocked = jutsu_slot_locked.png, só o cadeado, para qualquer slot bloqueado
      header    = menu_header_banner.png, faixa de título de TODAS as janelas (canvas e DOM), recortada em
                  ponta esquerda (l), miolo com o ornamento (c), ponta direita (r) e uma tira lisa (fill)
@@ -1001,7 +978,7 @@ const Config = {
                  text = área vermelha útil [x0, x1] (o texto fica centralizado, na altura `mid`)          */
   UI_ART: {
     /* o 6º medalhão (Itens) foi montado com a moldura do pacote e a arte da Bomba de Fumaça */
-    hudIcons: { src: './assets/ui/hud_icons_pack.png', small: './assets/ui/small/hud_icons_pack.png', order: ['missions', 'bag', 'jutsus', 'ninjas', 'sound', 'items'] },
+    hudIcons: { src: './assets/ui/hud_icons_clean.png', small: './assets/ui/small/hud_icons_clean.png', order: ['home', 'missions', 'bag', 'jutsus', 'items', 'ninjas', 'sound', 'vale'] },
     /* menu de Itens: items_menu_frame.png recortado (cópia leve 1100 × 1021). Medidas dos elementos
        (painéis, slots Z X C, grade 4 × 4, abas, setas e caixa de informação) em ItemsUI.BOX */
     itemsFrame: { src: './assets/ui/items_menu_frame.png', small: './assets/ui/small/items_menu_frame.png' },
@@ -1009,6 +986,8 @@ const Config = {
     creditsBanner: { src: './assets/ui/ninja_story_banner_hd.jpg', fallback: './assets/ui/small/ninja_story_banner.jpg' },   // banner de créditos (alta resolução; cópia leve de reserva)
     logo: { src: './assets/ui/ninja_story_logo.png', small: './assets/ui/small/ninja_story_logo.png' },   // logo Ninja Strike (abertura, login e telas da conta)
     statusFrame: { src: './assets/ui/status_menu_frame.png', small: './assets/ui/small/status_menu_frame.png' },
+    bagFrame: { src: './assets/ui/backpack_menu_frame.png', small: './assets/ui/small/backpack_menu_frame.png' },   // Equipamentos + Mochila (EquipUI)
+    jutsuFrame: { src: './assets/ui/jutsus_menu_frame.png', small: './assets/ui/small/jutsus_menu_frame.png' },     // Jutsus (JutsusUI)
     slotLocked: { src: './assets/ui/jutsu_slot_locked.png', small: './assets/ui/small/jutsu_slot_locked.png' },
     header: { src: './assets/ui/menu_header_banner.png', parts: { l: './assets/ui/small/menu_header_l.png', c: './assets/ui/small/menu_header_c.png', r: './assets/ui/small/menu_header_r.png', fill: './assets/ui/small/menu_header_fill.png' },
       W: 940, H: 319, text: [214, 726], mid: 0.5 }
@@ -4289,13 +4268,7 @@ const MissionManager = {
     { id: 'tutorial3', num: '✦', name: 'Itens e Chakra', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial2', training: true,
       desc: 'Ebasu entrega a Bomba de Fumaça, mostra o efeito dela contra um adversário e ensina a infundir chakra nas armas (ataques 4 a 9).', reward: { xp: 100, gold: 150 } },
     { id: 'tutorial4', num: '✦', name: 'A Fúria', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial3', training: true,
-      desc: 'O último encontro com o Ebasu, por enquanto: ele ensina a Fúria contra um adversário e libera a Fúria e os ataques que faltarem.', reward: { xp: 150, gold: 250 } },
-    { id: 'm1', num: '1', name: 'Trilha das Folhas', area: 'Floresta Kirin', after: 'tutorial', desc: 'Um ninja renegado bloqueia a trilha da vila. Derrote Kage!', reward: { xp: 120, gold: 150 },
-      enemy: { name: 'Kage', body: 'male', hairId: '06', eyeId: '05', maxHp: 900, aim: 1.4 }, wind: 4 },
-    { id: 'm2', num: '2', name: 'Ponte do Desfiladeiro', area: 'Montes Rubros', desc: 'Atravesse a ponte suspensa sob ventos fortes.', soon: true },
-    { id: 'm3', num: '3', name: 'Antigo Templo do Milênio', area: 'Deserto Dourado', desc: 'Ruínas guardadas por uma kunoichi das areias.', soon: true },
-    { id: 'm4', num: '4', name: 'Vale das Cinzas', area: 'Vulcão Adormecido', desc: 'Rochas incandescentes caem do céu.', soon: true },
-    { id: 'm5', num: '5', name: 'Covil do Sapo Gigante', area: 'Pântano Sombrio', desc: 'O chefe final da primeira saga.', soon: true }
+      desc: 'O último encontro com o Ebasu, por enquanto: ele ensina a Fúria contra um adversário e libera a Fúria e os ataques que faltarem.', reward: { xp: 150, gold: 250 } }
   ],
   get(id) { return this.LIST.find(m => m.id === id) || null; },
   /* done | open | locked | soon */
@@ -5616,17 +5589,19 @@ class VillageScene {
     // trilhas ficam nas bordas da ilustração: a placa vai logo abaixo da passagem, sem sair da tela
     const label = s.trail ? s.name + ' ➜' : s.name, bob = Math.sin(this.t * 2.4 + s.cx * 9) * (on ? 2.5 : 1.2);
     c.save(); c.font = `800 ${on ? 14 : 12.5}px ${Config.FONT}`;
-    const w = c.measureText(label).width + (on ? 26 : 20), h = on ? 28 : 24;
-    const y = (s.trail ? P.y + P.ry * 0.9 + h : P.y - P.ry * 0.55) + bob, x = clamp(P.x - w / 2, 8, this.vw - w - 8);
+    const leaf = s.trail && this.g.assets.hudIcons && this.g.assets.hudIcons.vale, lw = leaf ? (on ? 42 : 38) : 0;   // emblema da folha (hud_icons_clean) na placa da trilha
+    const w = c.measureText(label).width + (on ? 26 : 20) + (leaf ? lw * 0.3 : 0), h = on ? 28 : 24;
+    const y = (s.trail ? P.y + P.ry * 0.9 + h : P.y - P.ry * 0.55) + bob, x = clamp(P.x - w / 2, 8 + lw * 0.6, this.vw - w - 8);
     c.globalAlpha = on ? 1 : 0.82;
     if (on) { c.shadowColor = 'rgba(255,207,106,.8)'; c.shadowBlur = 14; }
     rr(c, x, y - h, w, h, h / 2); const gd = c.createLinearGradient(0, y - h, 0, y); gd.addColorStop(0, s.arena ? '#c8312a' : s.trail ? '#3f9a3a' : '#7a4a24'); gd.addColorStop(1, s.arena ? '#7c1510' : s.trail ? '#1d5a1c' : '#3e2210');
     c.fillStyle = gd; c.fill(); c.shadowBlur = 0; c.lineWidth = 1.6; c.strokeStyle = on ? '#ffe08a' : 'rgba(242,199,92,.75)'; c.stroke();
-    c.fillStyle = '#fff3d0'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(label, x + w / 2, y - h / 2 + 1);
+    c.fillStyle = '#fff3d0'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(label, x + w / 2 + (leaf ? lw * 0.15 : 0), y - h / 2 + 1);
+    if (leaf) { c.globalAlpha = 1; c.shadowColor = 'rgba(10,4,0,.85)'; c.shadowBlur = 5; c.shadowOffsetY = 1; c.drawImage(leaf, x - lw * 0.6, y - h / 2 - lw / 2 - 2, lw, lw); }
     c.restore();
   }
   /* HUD da vila: cartão do personagem (retrato no anel dourado, nome, nível, ouro, ranking e EXP),
-     placa do local no topo e botões em ícones coloridos (Missões, Mochila, Ninjas; no Vale, só Voltar à vila). */
+     placa do local no topo e botões em ícones sem círculo (hud_icons_clean); no Vale, mais a casa de Voltar à vila. */
   drawHud(c, vw, vh) {
     const g = this.g, hud = g.hud;
     this.drawCharCard(c, g.selected);
@@ -5669,9 +5644,9 @@ class VillageScene {
   /* botão redondo com ícone colorido e contorno escuro; legenda curta embaixo (ou ao passar o mouse) */
   iconButton(c, b, cx, cy, R, hideLabel) {
     const g = this.g, hov = g.hoverId === b.id, k = hov ? 1.08 : 1, r = R * k, art = g.assets.hudIcons && g.assets.hudIcons[b.icon];
-    if (art) {   // medalhão do pacote hud_icons_pack.png (Config.UI_ART.hudIcons)
-      const d = r * 2.16;
-      c.save(); c.shadowColor = hov ? 'rgba(255,207,106,.9)' : 'rgba(10,4,0,.45)'; c.shadowBlur = hov ? 16 : 8; c.shadowOffsetY = hov ? 0 : 3;
+    if (art) {   // ícone sem círculo do pacote hud_icons_clean.png (Config.UI_ART.hudIcons)
+      const d = r * 2.05;
+      c.save(); c.shadowColor = hov ? 'rgba(255,207,106,.95)' : 'rgba(10,4,0,.7)'; c.shadowBlur = hov ? 14 : 5; c.shadowOffsetY = hov ? 0 : 2;
       c.drawImage(art, cx - d / 2, cy - d / 2, d, d); c.restore();
       if (b.icon === 'sound' && b.muted) {   // som desligado: risco vermelho sobre o alto-falante
         c.save(); c.lineCap = 'round'; c.lineWidth = Math.max(3, r * 0.14); c.strokeStyle = '#1c1208'; c.beginPath(); c.moveTo(cx - r * 0.55, cy - r * 0.55); c.lineTo(cx + r * 0.55, cy + r * 0.55); c.stroke();
@@ -5705,9 +5680,15 @@ class VillageScene {
     c.lineWidth = 2.5; c.strokeStyle = '#2a170a'; c.stroke(); rr(c, px + 3, y0 + 11, pw - 6, 68, 10); c.lineWidth = 1.2; c.strokeStyle = 'rgba(190,140,60,.7)'; c.stroke();
     c.strokeStyle = 'rgba(138,85,40,.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(px + 34, y0 + 40); c.lineTo(px + pw - 12, y0 + 40); c.stroke(); c.restore();
     hud.txt(c, ch.name, px + 36, y0 + 32, 19, '#4a2a12', { title: true, weight: 400, maxWidth: pw - 120 });
-    hud.txt(c, 'Lv', px + pw - 52, y0 + 32, 13, '#4a2a12', { align: 'right', weight: 900 });
-    if (NinjaType.on) NinjaType.draw(c, String(L.level), px + pw - 10, y0 + 35, { size: 28, align: 'right' });   // destaque: nível nas letras da folha
-    else hud.txt(c, String(L.level), px + pw - 10, y0 + 35, 26, '#ffd23a', { align: 'right', title: true, weight: 400, sw: 3, tint: { color: '#ffd23a', amount: 0.75 } });
+    // selo do nível: pílula de madeira à direita do nome, com "Nv" + número centralizados juntos
+    const lv = String(L.level), bw = 56 + Math.max(0, lv.length - 1) * 9, bh = 22, bx = px + pw - 12 - bw, by = y0 + 15, bcx = bx + bw / 2, bcy = by + bh / 2;
+    c.save(); rr(c, bx, by, bw, bh, bh / 2); const bg2 = c.createLinearGradient(0, by, 0, by + bh); bg2.addColorStop(0, '#7a4a22'); bg2.addColorStop(1, '#3e2410');
+    c.fillStyle = bg2; c.fill(); c.lineWidth = 1.6; c.strokeStyle = '#2a170a'; c.stroke(); rr(c, bx + 2, by + 2, bw - 4, bh - 4, bh / 2 - 2); c.lineWidth = 1; c.strokeStyle = 'rgba(242,199,92,.55)'; c.stroke();
+    c.font = `900 10px ${Config.FONT}`; const nvW = c.measureText('Nv').width; c.font = `700 16px ${NinjaType.STACK}`; const numW = c.measureText(lv).width;
+    const gx = bcx - (nvW + 4 + numW) / 2; c.restore();
+    hud.txt(c, 'Nv', gx, bcy + 3.5, 10, '#f3dcb0', { weight: 900 });
+    if (NinjaType.on) NinjaType.draw(c, lv, gx + nvW + 4, bcy + 6, { size: 16, align: 'left' });
+    else hud.txt(c, lv, gx + nvW + 4, bcy + 6, 16, '#ffd23a', { weight: 900, sw: 2.5 });
     // ouro
     const coinX = px + 46, rowY = y0 + 60;
     c.save(); c.beginPath(); c.arc(coinX, rowY - 4, 8, 0, TAU); const cg = c.createRadialGradient(coinX - 3, rowY - 7, 1, coinX, rowY - 4, 8); cg.addColorStop(0, '#fff3b0'); cg.addColorStop(1, '#c8902a');
@@ -6037,7 +6018,7 @@ class Game {
       if (this.match && (this.match.kind === 'mission' || this.match.kind === 'arena' || this.match.kind === 'vale')) this.wind = clamp(Math.round((this.wind * 0.35 + rand(-8, 8) * 0.8) * 10) / 10, -10, 10);
     }
     this.timer = Config.TURN_TIME; this.lastTick = 6; this.charging = false; this.mouseCharging = false; this.angleHold = 0;
-    this.phase = 'banner'; this.bannerT = first ? 0 : 0.5; this.ai.state = 'idle'; this.lastBoom = null; this.lastShot = null;
+    this.phase = 'banner'; this.bannerT = 0; this.ai.state = 'idle'; this.lastBoom = null; this.lastShot = null;
     this.sound.turn();
     if (this.chars.length > 1) this.log(c.isPlayer ? `Sua vez! Vento ${this.windText()}.` : `Vez de ${c.name}.`, c.isPlayer ? '#1f5f8a' : '#8a1a14');
     if (c.fury >= 100 && !c.isAI && c.furyOpen) { this.particles.text(c.x, c.y - 112, 'FÚRIA CHEIA!', { color: '#ffd45a', size: 20 }); this.sound.pow(); }
@@ -6135,7 +6116,7 @@ class Game {
   update(dt) {
     this.time += dt;
     this.windShown = lerp(this.windShown, this.wind, ease(4, dt));
-    if (this.seals) { this.seals.t += dt; if (this.seals.t > Config.SEALS.step * this.seals.seq.length + 0.12 || this.mode !== 'play') this.seals = null; }
+    if (this.seals) { this.seals.t += dt; if (this.seals.t > Config.SEALS.step * this.seals.seq.length || this.mode !== 'play') this.seals = null; }
     this.bg.update(dt, this.wind, this.viewW, this.viewH);
     this.shake = Math.max(0, this.shake - dt * 26); this.screenFlash = Math.max(0, this.screenFlash - dt * 2.4);
     if (this.mode === 'village') { if (this.village) this.village.update(dt); return; }   // sem cena = trocando de tela (loading)
@@ -6148,14 +6129,14 @@ class Game {
     if (this.tutorial && this.phase !== 'over') this.tutorial.update(dt);
     switch (this.phase) {
       case 'banner': if (this._cur.isAI && this.tutorial && this.tutorial.locked()) break;   // Ebasu explicando: o BOT não começa o turno (o jogador já fica travado pelo canAct)
-        this.bannerT += dt; if (this.bannerT >= 1.2) {
+        this.bannerT += dt; if (this.bannerT >= Config.TURN_BANNER.lock) {
         this.phase = 'aim';
         if (this._cur.isAI) {   // companheiro do mesmo time miraria nos espantalhos; adversário mira no jogador
           const foe = this._cur.team && this.other && this._cur.team === this.other.team ? this.dummies.find(d => d.alive) : this.other;
           if (foe) this.ai.begin(this._cur, foe); else this.passTurn();
         }
       } break;
-      case 'aim': this.updateAim(dt); break;
+      case 'aim': this.bannerT += dt; this.updateAim(dt); break;   // a faixa de turno segue na tela por um tempo
       case 'flying': this.updateProjectiles(dt); break;
       case 'resolve': {
         this.resolveT += dt;
@@ -6257,12 +6238,13 @@ class Game {
     c.energy -= q.cost; c.mods.add(id); c.paid[id] = (c.paid[id] || 0) + q.cost; c.stack[id] = (c.stack[id] || 0) + 1;
     if (a.max) c.maxPick = q.pick;
     this.chakraFx(c, id, -q.cost); this.sound.select(); if (q.cost) this.sound.chakra();
-    if (c.isPlayer) this.playSeals(c);
+    if (c.isPlayer && Config.SEALS.attacks.includes(id)) this.playSeals(c);   // só ataques 4–9
   }
-  /* selos de mão sorteados (um por vez) sobre o ninja; só visual, nunca segura o disparo */
+  /* selo de mão sorteado sobre o ninja (1 por ataque de 4 a 9); só visual, nunca segura o disparo.
+     Um 2º ataque escolhido logo depois troca por outro selo (diferente do atual)                   */
   playSeals(c) {
-    const H = Config.SEALS, n = H.names.length, seq = [];
-    while (seq.length < H.count) { const k = Math.floor(Math.random() * n); if (seq[seq.length - 1] !== k) seq.push(k); }
+    const H = Config.SEALS, n = H.names.length, seq = [], prev = this.seals && this.seals.seq[this.seals.seq.length - 1];
+    while (seq.length < H.count) { const k = Math.floor(Math.random() * n); if (k !== (seq.length ? seq[seq.length - 1] : prev)) seq.push(k); }
     this.seals = { who: c, seq, t: 0 };
   }
   /* B: ativa a FÚRIA para o próximo disparo */
@@ -6339,7 +6321,7 @@ class Game {
     const c = this._cur, plan = this.shotPlan(c);
     const power = Math.max(5, c.power), ang = c.angle;
     c.lastAngle = ang; c.lastPower = Math.round(power);
-    c.reserved = 0; c.paid = {}; c.maxPick = null; c.stack = {}; this.seals = null;   // o chakra já foi descontado na escolha; os selos param no disparo
+    c.reserved = 0; c.paid = {}; c.maxPick = null; c.stack = {};   // o chakra já foi descontado na escolha; o selo termina o tempo dele na tela
     if (plan.wKey === 'pow') { c.fury = 0; this.screenFlash = 0.45; this.flashColor = '#ffd45a'; this.sound.pow(); }
     this.shot = { plan, ang, power, owner: c };
     this.volleysLeft = plan.volleys; this.volleyWait = 0;
@@ -6716,7 +6698,7 @@ class Game {
       this.drawOffscreen(c, cam); this.drawProjectileMarker(c, cam);
       this.hud.draw(c);
       if (this.tutorial) this.tutorial.draw(c);
-      if (this.phase === 'banner' && this.chars.length > 1) this.drawBanner(c);
+      if ((this.phase === 'banner' || this.phase === 'aim') && this.bannerT < Config.TURN_BANNER.show && this.chars.length > 1) this.drawBanner(c);
       if (this.phase === 'over') this.drawOver(c);
       if (this.confirmExit) this.drawConfirm(c);
     }
@@ -6803,8 +6785,8 @@ class Game {
   drawSeals(c) {
     const S = this.seals, H = Config.SEALS, who = S.who; if (!who || !who.alive) return;
     const i = Math.min(S.seq.length - 1, Math.floor(S.t / H.step)), lt = (S.t - i * H.step) / H.step, k = S.seq[i];
-    const pop = i === S.seq.length - 1 ? Math.min(1, lt * 3) : Math.min(1, lt * 3) * (lt < 0.8 ? 1 : 1 - (lt - 0.8) * 3);
-    const sz = H.size * (0.82 + 0.18 * Math.min(1, lt * 3)), cx = who.x - who.facing * (H.size * 0.5 + 42), cy = who.y - 62;   // ao lado do ninja (atrás da mira), longe do HUD do topo
+    const pop = Math.min(1, lt * 8) * (lt < 0.85 ? 1 : (1 - lt) / 0.15);   // entra rápido, fica e some no fim
+    const sz = H.size * (0.82 + 0.18 * Math.min(1, lt * 8)), cx = who.x - who.facing * (H.size * 0.5 + 42), cy = who.y - 62;   // ao lado do ninja (atrás da mira), longe do HUD do topo
     c.save(); c.globalAlpha = clamp(pop, 0, 1);
     // halo de chakra
     c.save(); c.globalCompositeOperation = 'lighter'; const gl = this.particles.glowSprite('#6fe0ff'); c.drawImage(gl, cx - sz * 0.9, cy - sz * 0.9, sz * 1.8, sz * 1.8); c.restore();
@@ -6833,7 +6815,7 @@ class Game {
   }
   drawBanner(c) {
     const vw = this.viewW, vh = this.viewH, k = this.bannerT, ch = this._cur;
-    const inT = easeOutCubic(clamp(k / 0.3, 0, 1)), outT = easeInCubic(clamp((k - 0.9) / 0.3, 0, 1));
+    const S = Config.TURN_BANNER.show, inT = easeOutCubic(clamp(k / 0.3, 0, 1)), outT = easeInCubic(clamp((k - (S - 0.35)) / 0.35, 0, 1));
     const off = (1 - inT) * -vw + outT * vw, y = vh * 0.38, h = 70, w = Math.min(560, vw - 60), x = vw / 2 - w / 2;
     c.save(); c.translate(off, 0);
     this.hud.parchment(c, x, y - h / 2, w, h, 4, 0.97);
@@ -7198,33 +7180,32 @@ class EquipUI {
     const ch = this.ch; if (!ch || this.open) return;
     this.open = true; this.filter = 'all'; this.page = 0; this.sel = null;
     this.fresh = new Set(ch.inventory.filter(x => !x.seen && this.shows(x.id)).map(x => x.uid));   // "NOVO" até fechar a janela
-    const L = document.createElement('div');
-    const T = this.text;
+    const L = document.createElement('div'), T = this.text, B = this.box, P = ItemsUI.pos;
     L.className = 'fwin-layer eq-layer ' + (T.cls || ''); L.setAttribute('role', 'dialog'); L.setAttribute('aria-modal', 'true'); L.setAttribute('aria-label', T.aria);
-    L.innerHTML = `<div class="fwin"><div class="fwin-sheet" aria-hidden="true"></div><p class="fwin-ribbon">${T.ribbon}</p>
-      <button type="button" class="fwin-x" aria-label="Fechar">×</button>
-      <div class="eq-body">
-        <section class="eq-panel" aria-label="${T.left}"><h3 class="eq-h">${T.left}</h3>
-          <div class="eq-doll"><div class="eq-col L"></div><div class="eq-fig"><canvas aria-hidden="true"></canvas><p></p></div><div class="eq-col R"></div></div></section>
-        <section class="eq-panel" aria-label="${T.right}"><h3 class="eq-h">${T.right} <small></small></h3>
-          <div class="eq-tabs" role="tablist" aria-label="Filtrar itens"></div><div class="eq-cells"></div>
-          <div class="eq-pager"><button type="button" class="prev" aria-label="Página anterior">◀</button><span></span><button type="button" class="next" aria-label="Próxima página">▶</button></div></section>
-      </div>
-      <div class="eq-info" aria-live="polite"></div></div>`;
-    L.querySelector('.fwin-x').onclick = () => this.close();
+    /* moldura do padrão de Status e Itens (Config.UI_ART.bagFrame / jutsuFrame) com os elementos em % (this.box, base 1000 × 928) */
+    L.innerHTML = `<div class="im-win eqf-win ${T.frame}">
+      <p class="im-title" style="${P(B.title)}">${T.ribbon}</p>
+      <button type="button" class="im-x" style="${P(B.close)}" aria-label="Fechar">×</button>
+      <h3 class="im-h" style="${P(B.hl)}">${T.left}</h3>
+      <div class="im-fig" style="${P(B.fig)}"><canvas aria-hidden="true"></canvas>${B.name ? '' : '<p></p>'}</div>
+      ${B.name ? `<p class="eqf-name" style="${P(B.name)}"></p>` : ''}
+      ${this.slotList().filter(S => B.slots[S.id]).map(S => `<button type="button" class="im-slot eqf-slot" data-slot="${S.id}" style="${P(B.slots[S.id])}"></button>`).join('')}
+      <h3 class="im-h eqf-hr" style="${P(B.hr)}">${T.right}<small></small></h3>
+      ${this.filters().map((F, i) => `<button type="button" class="im-tab" role="tab" data-f="${F.id}" style="${P(B.tabs[i])}">${F.name}</button>`).join('')}
+      <div class="eq-cells" style="${P(B.grid)}"></div>
+      <button type="button" class="im-arrow prev" style="${P(B.prev)}" aria-label="Página anterior">◀</button>
+      <span class="im-page" style="${P(B.page)}"></span>
+      <button type="button" class="im-arrow next" style="${P(B.next)}" aria-label="Próxima página">▶</button>
+      <div class="eq-info" style="${P(B.info)}" aria-live="polite"></div></div>`;
+    L.querySelector('.im-x').onclick = () => this.close();
     L.addEventListener('mousedown', e => { if (e.target === L) this.close(); });
     L.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); this.close(); } });
     L.querySelector('.prev').onclick = () => { this.g.sound.click(); this.page--; this.renderBag(); };
     L.querySelector('.next').onclick = () => { this.g.sound.click(); this.page++; this.renderBag(); };
-    const tabs = L.querySelector('.eq-tabs');
-    for (const F of this.filters()) {
-      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.f = F.id; b.textContent = F.name;
-      b.onclick = () => { this.g.sound.click(); this.filter = F.id; this.page = 0; this.render(); };
-      tabs.appendChild(b);
-    }
+    L.querySelectorAll('.im-tab').forEach(b => { b.onclick = () => { this.g.sound.click(); this.filter = b.dataset.f; this.page = 0; this.render(); }; });
     document.body.appendChild(L); this.L = L;
     this.g.keys.clear(); this.g.sound.click();
-    const cv = L.querySelector('.eq-fig canvas');
+    const cv = L.querySelector('.im-fig canvas');
     this.fig = new Character(this.g, 0, Config.BODIES[ch.body].theme, 0, false, { rs: Config.RS * 2, look: ch });
     this.fig.facing = 1; this.fig.angle = 32; this.fig.grounded = true; this.fig.equipped = null;
     let last = performance.now();
@@ -7234,7 +7215,7 @@ class EquipUI {
     };
     this.raf = requestAnimationFrame(loop);
     this.render();
-    setTimeout(() => { const f = L.querySelector('.eq-cell:not(:disabled)') || L.querySelector('.fwin-x'); if (f) f.focus(); }, 0);
+    setTimeout(() => { const f = L.querySelector('.eq-cell:not(:disabled)') || L.querySelector('.im-x'); if (f) f.focus(); }, 0);
   }
   close() {
     if (!this.open) return;
@@ -7264,31 +7245,33 @@ class EquipUI {
     return url ? `<img src="${url}" alt="">` : `<i>${(Gear.slot(it.slot) || {}).glyph || '?'}</i>`;
   }
   /* textos e conjuntos da janela (o menu de Poderes troca só isto) */
-  get text() { return { ribbon: 'Equipamentos', aria: 'Equipamentos e Mochila', left: 'Equipamentos', right: 'Mochila' }; }
+  get text() { return { ribbon: 'Equipamentos', aria: 'Equipamentos e Mochila', left: 'Equipamentos', right: 'Mochila', frame: 'eqf-bag' }; }
+  /* medidas na moldura recortada (base 1000 × 928, as mesmas do menu de Itens): os 3 quadros da barra
+     de baixo são Chapéu, Roupa e Arma; grade 4 × 4 = área das células do ItemsUI.BOX               */
+  get box() {
+    const I = ItemsUI.BOX, S = I.slots;
+    return { ...I, grid: [I.cols[0], I.rows[0], I.cols[3] + I.cell - I.cols[0], I.rows[3] + I.cell - I.rows[0]], slots: { hat: S[0], outfit: S[1], weapon: S[2] } };
+  }
   slotList() { return Config.EQUIP_SLOTS; }
   filters() { return Config.BAG.filters; }
   shows(id) { return Gear.isEquipment(id); }   // Mochila: só equipamentos (consumíveis → menu de Itens)
   emptyText(ch) { return ch.inventory.length ? 'Selecione um item. Duplo clique equipa ou desequipa.' : 'A Mochila está vazia. Complete o treino para ganhar seus primeiros itens.'; }
   render() { this.renderDoll(); this.renderBag(); this.renderInfo(); }
+  /* nome do ninja: na placa da moldura (Jutsus) ou embaixo do boneco */
+  setName(ch) { const n = this.L.querySelector('.eqf-name') || this.L.querySelector('.im-fig p'); if (n) n.textContent = ch.name; }
   renderDoll() {
     const ch = this.ch, L = this.L; if (!ch || !L) return;
-    L.querySelector('.eq-fig p').textContent = ch.name;
-    for (const side of ['L', 'R']) {
-      const col = L.querySelector('.eq-col.' + side); col.innerHTML = '';
-      for (const S of this.slotList().filter(x => x.side === side)) {
-        const uid = ch.equip[S.id], it = uid && ch.inventory.find(x => x.uid === uid);
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'eq-slot' + (S.soon ? ' soon' : '') + (this.sel && this.sel.slot === S.id && !this.sel.uid ? ' sel' : '') + (it && this.sel && this.sel.uid === it.uid ? ' sel' : '');
-        b.dataset.slot = S.id;
-        if (it) { b.setAttribute('style', this.rarStyle(it.id)); b.innerHTML = this.iconHTML(it.id, ch.body); }
-        else b.innerHTML = `<i aria-hidden="true">${S.glyph}</i>`;
-        b.insertAdjacentHTML('beforeend', '<span></span>'); b.querySelector('span').textContent = S.name;
-        b.setAttribute('aria-label', it ? `${S.name}: ${Gear.item(it.id).name}` : `${S.name}: vazio${S.soon ? ' (em breve)' : ''}`);
-        b.title = it ? Gear.item(it.id).name : S.soon ? `${S.name} · em breve` : `${S.name} · vazio`;
-        b.onclick = () => { this.g.sound.click(); this.sel = it ? { uid: it.uid } : { slot: S.id }; this.render(); };
-        if (it) b.ondblclick = () => this.toggle(it.uid);
-        col.appendChild(b);
-      }
-    }
+    this.setName(ch);
+    L.querySelectorAll('.eqf-slot').forEach(b => {
+      const S = Gear.slot(b.dataset.slot), uid = ch.equip[S.id], it = uid && ch.inventory.find(x => x.uid === uid);
+      b.className = 'im-slot eqf-slot' + (this.sel && this.sel.slot === S.id && !this.sel.uid ? ' sel' : '') + (it && this.sel && this.sel.uid === it.uid ? ' sel' : '');
+      b.removeAttribute('style'); b.setAttribute('style', ItemsUI.pos(this.box.slots[S.id]) + (it ? ';' + this.rarStyle(it.id) : ''));
+      b.innerHTML = (it ? this.iconHTML(it.id, ch.body) : `<i aria-hidden="true">${S.glyph}</i>`) + '<span></span>'; b.querySelector('span').textContent = S.name;
+      b.setAttribute('aria-label', it ? `${S.name}: ${Gear.item(it.id).name}` : `${S.name}: vazio`);
+      b.title = it ? Gear.item(it.id).name : `${S.name} · vazio`;
+      b.onclick = () => { this.g.sound.click(); this.sel = it ? { uid: it.uid } : { slot: S.id }; this.render(); };
+      b.ondblclick = it ? () => this.toggle(it.uid) : null;
+    });
   }
   list() {
     const ch = this.ch, F = this.filters().find(f => f.id === this.filter) || { id: 'all' };
@@ -7300,8 +7283,8 @@ class EquipUI {
     const B = Config.BAG, per = B.cols * B.rows, items = this.list(), pages = Math.max(1, Math.ceil(items.length / per));
     this.page = clamp(this.page, 0, pages - 1);
     const n = ch.inventory.filter(x => this.shows(x.id)).length;
-    L.querySelector('.eq-h small').textContent = `${n} ${n === 1 ? 'item' : 'itens'}`;
-    L.querySelectorAll('.eq-tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.f === this.filter)));
+    L.querySelector('.eqf-hr small').textContent = `${n} ${n === 1 ? 'item' : 'itens'}`;
+    L.querySelectorAll('.im-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.f === this.filter)));
     const box = L.querySelector('.eq-cells'); box.innerHTML = '';
     for (let i = 0; i < per; i++) {
       const x = items[this.page * per + i], b = document.createElement('button'); b.type = 'button'; b.className = 'eq-cell';
@@ -7319,7 +7302,7 @@ class EquipUI {
       box.appendChild(b);
     }
     if (!items.length) box.insertAdjacentHTML('afterbegin', '');
-    L.querySelector('.eq-pager span').textContent = `${this.page + 1} / ${pages}`;
+    L.querySelector('.im-page').textContent = `${this.page + 1} / ${pages}`;
     L.querySelector('.prev').disabled = this.page <= 0; L.querySelector('.next').disabled = this.page >= pages - 1;
   }
   renderInfo() {
@@ -7597,7 +7580,11 @@ class ItemsUI extends EquipUI {
    os jutsus aprendidos com o selo do ranking (D…SS, cores da raridade). Qualquer jutsu entra em
    qualquer slot: clique num slot e depois no jutsu (ou o contrário), duplo clique equipa/desequipa. */
 class JutsusUI extends EquipUI {
-  get text() { return { ribbon: 'Jutsus', aria: 'Jutsus', left: 'Jutsus Equipados', right: 'Jutsus', cls: 'ju-layer' }; }
+  get text() { return { ribbon: 'Jutsus', aria: 'Jutsus', left: 'Jutsus Equipados', right: 'Jutsus', cls: 'ju-layer', frame: 'eqf-ju' }; }
+  /* moldura jutsus_menu_frame: boneco no meio com a placa do nome embaixo, Slot F à esquerda e Slot R
+     à direita (os nomes dos slots já estão na arte); à direita a mesma grade do menu de Itens        */
+  get box() { return { ...super.box, fig: [164, 281, 204, 356], name: [196, 639, 139, 32], slots: { f: [86, 436, 61, 62], r: [384, 436, 61, 62] } }; }
+  slotList() { return Config.JUTSU_SLOTS; }
   filters() { return []; }
   shows() { return false; }   // nada da Mochila aparece aqui
   iconHTML(id, body) {
@@ -7614,35 +7601,29 @@ class JutsusUI extends EquipUI {
   }
   renderDoll() {
     const ch = this.ch, L = this.L; if (!ch || !L) return;
-    L.querySelector('.eq-fig p').textContent = ch.name;
-    for (const side of ['L', 'R']) {
-      const col = L.querySelector('.eq-col.' + side); col.innerHTML = '';
-      for (const S of Config.JUTSU_SLOTS.filter(x => x.side === side)) {
-        const jid = Jutsu.equipped(ch, S.id), J = jid && Jutsu.get(jid);
-        const b = document.createElement('button'); b.type = 'button'; b.dataset.slot = S.id;
-        b.className = 'eq-slot' + ((this.sel && this.sel.slot === S.id) || (jid && this.sel && this.sel.jid === jid) ? ' sel' : '');
-        if (J) { b.setAttribute('style', this.rarStyle(jid)); b.innerHTML = this.iconHTML(jid, ch.body); }
-        else b.innerHTML = `<i aria-hidden="true">${S.glyph}</i>`;
-        b.insertAdjacentHTML('beforeend', '<span></span>'); b.querySelector('span').textContent = S.name;
-        b.setAttribute('aria-label', J ? `${S.name}: ${J.name}, Ranking ${J.rank}` : `${S.name}: vazio`);
-        b.title = J ? `${J.name} · Ranking ${J.rank}` : `${S.name} · vazio`;
-        b.onclick = () => {
-          this.g.sound.click();
-          const pick = this.sel && this.sel.jid && !this.sel.slot ? this.sel.jid : null;
-          if (pick && pick !== jid) return this.equipTo(pick, S.id);   // jutsu escolhido + slot = equipa nele
-          this.sel = jid ? { jid } : { slot: S.id }; this.render();
-        };
-        if (J) b.ondblclick = () => this.toggle(jid);
-        col.appendChild(b);
-      }
-    }
+    this.setName(ch);
+    L.querySelectorAll('.eqf-slot').forEach(b => {
+      const S = Config.JUTSU_SLOTS.find(x => x.id === b.dataset.slot), jid = Jutsu.equipped(ch, S.id), J = jid && Jutsu.get(jid);
+      b.className = 'im-slot eqf-slot' + ((this.sel && this.sel.slot === S.id) || (jid && this.sel && this.sel.jid === jid) ? ' sel' : '');
+      b.setAttribute('style', ItemsUI.pos(this.box.slots[S.id]) + (J ? ';' + this.rarStyle(jid) : ''));
+      b.innerHTML = J ? this.iconHTML(jid, ch.body) : `<i aria-hidden="true">${S.glyph}</i>`;   // "Slot F" / "Slot R" já escritos na moldura
+      b.setAttribute('aria-label', J ? `${S.name}: ${J.name}, Ranking ${J.rank}` : `${S.name}: vazio`);
+      b.title = J ? `${J.name} · Ranking ${J.rank}` : `${S.name} · vazio`;
+      b.onclick = () => {
+        this.g.sound.click();
+        const pick = this.sel && this.sel.jid && !this.sel.slot ? this.sel.jid : null;
+        if (pick && pick !== jid) return this.equipTo(pick, S.id);   // jutsu escolhido + slot = equipa nele
+        this.sel = jid ? { jid } : { slot: S.id }; this.render();
+      };
+      b.ondblclick = J ? () => this.toggle(jid) : null;
+    });
   }
   list() { return Jutsu.learned(this.ch).sort((a, b) => Config.JUTSU_RANKS.findIndex(r => r.id === Jutsu.get(b).rank) - Config.JUTSU_RANKS.findIndex(r => r.id === Jutsu.get(a).rank)); }
   renderBag() {
     const ch = this.ch, L = this.L; if (!ch || !L) return;
     const B = Config.BAG, per = B.cols * B.rows, items = this.list(), pages = Math.max(1, Math.ceil(items.length / per));
     this.page = clamp(this.page, 0, pages - 1);
-    L.querySelector('.eq-h small').textContent = `${items.length} ${items.length === 1 ? 'jutsu' : 'jutsus'}`;
+    L.querySelector('.eqf-hr small').textContent = `${items.length} ${items.length === 1 ? 'jutsu' : 'jutsus'}`;
     const box = L.querySelector('.eq-cells'); box.innerHTML = '';
     for (let i = 0; i < per; i++) {
       const jid = items[this.page * per + i], b = document.createElement('button'); b.type = 'button'; b.className = 'eq-cell';
@@ -7660,7 +7641,7 @@ class JutsusUI extends EquipUI {
       b.ondblclick = () => this.toggle(jid);
       box.appendChild(b);
     }
-    L.querySelector('.eq-pager span').textContent = `${this.page + 1} / ${pages}`;
+    L.querySelector('.im-page').textContent = `${this.page + 1} / ${pages}`;
     L.querySelector('.prev').disabled = this.page <= 0; L.querySelector('.next').disabled = this.page >= pages - 1;
   }
   renderInfo() {

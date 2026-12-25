@@ -22,7 +22,7 @@ Abra `index.html` por um servidor local (ex.: `python3 -m http.server`) com a pa
    6. Seguem os 4 passos guiados no pergaminho do topo: caminhar até a bandeira, ajustar o ângulo (40°–55°), carregar e disparar num espantalho, e usar uma habilidade. Antes do último passo Ebasu **libera o Tiro Triplo**, o primeiro ataque da barra lateral. Se um espantalho for destruído (ou cair do mapa) antes do passo 4, um novo aparece sozinho depois de um instante, no mesmo lugar ou no chão firme mais próximo, para o treino nunca travar sem alvo.
    7. No fim, Ebasu se despede: *"Agora você deve colocar sua roupa, nos encontraremos aqui novamente para mais aulas."*
 
-   Ao concluir: `tutorialCompleted: true`, +50 XP, +100 ouro, a Shuriken fica equipada, a **Roupa Ninja** vai para a Mochila e a Missão 1 é liberada. A tela *Treino Concluído* mostra a recompensa ampliada, com a miniatura da Roupa Ninja na borda Comum. O botão **VOLTAR À VILA** leva o jogador para a vila escolhida.
+   Ao concluir: `tutorialCompleted: true`, +50 XP, +100 ouro, a Shuriken fica equipada, a **Roupa Ninja** vai para a Mochila e o 2º treino (Shunshin e Vento) é liberado. A tela *Treino Concluído* mostra a recompensa ampliada, com a miniatura da Roupa Ninja na borda Comum. O botão **VOLTAR À VILA** leva o jogador para a vila escolhida.
 5. **2º treino — Shunshin e Vento (Vale Verdejante)** — depois do 1º treino, **Ebasu** fica de pé no Vale Verdejante, com um **"!"** sobre a cabeça enquanto houver treino novo com ele. Clicar nele (ou Enter/E/Espaço no vale) abre o treino; ele também aparece no painel de **Missões** (`tutorial2`, *Treinar*).
    Todo o treino é contra um **BOT adversário**, sem espantalhos. Enquanto Ebasu fala (falas que seguram o jogo), o jogador e o BOT ficam totalmente parados: nada anda, mira ou dispara, e o turno do BOT só começa quando a explicação termina.
    1. Abertura: *"Que bom que voltou! E já está de Roupa Ninja, hein? …"* (sem a Roupa Ninja vestida: *"Que bom que voltou! Ainda não colocou sua roupa ninja não é?"*) e *"Vou te ensinar seu primeiro Jutsu."*, seguidas de *"Você já notou como os ninjas se movimentam?"*
@@ -53,7 +53,7 @@ Abra `index.html` por um servidor local (ex.: `python3 -m http.server`) com a pa
 
    Ao concluir: +150 XP, +250 ouro, a **FÚRIA** e qualquer ataque ainda bloqueado ficam liberados (`Config.FURY_UNLOCK`) e o **Ebasu sai do Vale Verdejante** (`VALE.npcs[…].until`): ficam só os ninjas de passagem.
 8. **Escolha sua Vila** — só aparece depois do tutorial para personagens antigos que ainda não têm vila (ver *Vilas*). Daí em diante, **Jogar** abre a vila escolhida, um mapa com locais clicáveis.
-9. **Missões** — o fluxo é todo por missões, abertas no painel de Missões da vila (não há mais menu *História*): Campo de Treinamento (repetível), Shunshin e Vento (2º treino), Itens e Chakra (3º treino), A Fúria (4º treino), **Missão 1 — Trilha das Folhas** (duelo contra o ninja Kage, controlado pela IA) e Missões 2–5 marcadas como *Em breve*. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP e aumenta o Status Base (ver *Status Base*).
+9. **Missões** — o fluxo é todo por missões, abertas no painel de Missões da vila (não há mais menu *História*): Campo de Treinamento (repetível), Shunshin e Vento (2º treino), Itens e Chakra (3º treino), A Fúria (4º treino). Por enquanto a lista termina no treino da Fúria: as missões depois dele saíram (`MissionManager.LIST`), e o painel mostra *Tudo em dia!* quando as 4 estão concluídas. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP e aumenta o Status Base (ver *Status Base*).
 
 Personagens criados em versões anteriores são convertidos ao abrir: ganham olhos `01` e não precisam refazer o tutorial.
 
@@ -98,7 +98,7 @@ O log de batalha fica à esquerda, acima do ângulo.
 | 2 Tiro Triplo | no tutorial |
 | 3 Ataque 1x | 2º treino ou nível 2 |
 | 1 Ataque 2x | 2º treino ou nível 5 |
-| 8 +10% | 3º treino ou Missão 1 |
+| 8 +10% | 3º treino |
 | 7 +20% | 3º treino ou nível 3 |
 | 6 +30% | 3º treino ou nível 4 |
 | 5 +40% | 3º treino ou nível 6 |
@@ -111,7 +111,9 @@ Basta um dos requisitos (`mission` aceita uma ou várias missões, `level` o ní
 
 O fim da partida avisa quando um ataque novo é liberado. Bots e inimigos usam a barra inteira.
 
-Cada turno começa com o **CHK** do ninja em Chakra (240 no nível 1 sem equipamentos; ver *Status Base*). Andar gasta 60/s. Ao escolher um slot, o botão faz a animação de chakra, os selos de mão aparecem ao lado do ninja e o custo é **descontado na hora**. A escolha é **definitiva no turno**: não dá para desfazer nem trocar. Os slots **4–8 podem ser escolhidos várias vezes** no mesmo turno enquanto houver chakra (o slot mostra `x2`, `x3`…).
+**Aviso de turno:** a faixa *SUA VEZ!* / *VEZ DE …* fica cerca de 2,8 s na tela (`Config.TURN_BANNER.show`, também durante a mira; some ao disparar), e a mira libera depois de 1,1 s (`lock`).
+
+Cada turno começa com o **CHK** do ninja em Chakra (240 no nível 1 sem equipamentos; ver *Status Base*). Andar gasta 60/s. Ao escolher um slot, o botão faz a animação de chakra, um selo de mão aparece ao lado do ninja (só nos ataques 4 a 9) e o custo é **descontado na hora**. A escolha é **definitiva no turno**: não dá para desfazer nem trocar. Os slots **4–8 podem ser escolhidos várias vezes** no mesmo turno enquanto houver chakra (o slot mostra `x2`, `x3`…).
 
 | Slot | Arte | Efeito | Chakra |
 |---|---|---|---|
@@ -124,7 +126,7 @@ Cada turno começa com o **CHK** do ninja em Chakra (240 no nível 1 sem equipam
 Regras: 1 e 3 não se combinam (o primeiro escolhido vale); 1, 2, 3 e 9 só uma vez por turno; com o Tiro Triplo escolhido a FÚRIA não liga. Com a FÚRIA, o primeiro disparo é o golpe crítico; os extras saem como shuriken. Valores em `Config.ATTACKS`. A IA usa as mesmas regras.
 
 ### Selos de mão
-`assets/fx/hand_seals_sheet.png` (4 colunas × 3 linhas, fundo transparente, lida linha a linha; cópia leve em `assets/fx/small/`). Ao carregar, um chroma key de reserva (#FF00FF) apaga resquícios magenta e tira o tom rosado das bordas.: Dragão, Tigre, Cão, Rato · Carneiro, Cavalo, Macaco, Pássaro · Boi, Serpente, Lebre, Javali (`Config.SEALS`). A cada ataque escolhido, 3 selos sorteados aparecem um por vez ao lado do ninja (0,16 s cada). É só visual: não bloqueia nada, e disparar ou passar a vez encerra a animação. Sem a sheet, cada selo vira um medalhão com o kanji do zodíaco e o nome.
+`assets/fx/hand_seals_sheet.png` (4 colunas × 3 linhas, fundo transparente, lida linha a linha; cópia leve em `assets/fx/small/`). Ao carregar, um chroma key de reserva (#FF00FF) apaga resquícios magenta e tira o tom rosado das bordas.: Dragão, Tigre, Cão, Rato · Carneiro, Cavalo, Macaco, Pássaro · Boi, Serpente, Lebre, Javali (`Config.SEALS`). Os **ataques 1, 2 e 3 não mostram selo**. Cada ataque de **4 a 9** escolhido mostra **1 selo sorteado** ao lado do ninja, por 1,4 s (`Config.SEALS.attacks`, `step`); escolher outro ataque logo depois troca por um selo diferente. É só visual: não bloqueia nada e continua na tela depois do disparo; passar a vez ou o turno seguinte encerra. Sem a sheet, cada selo vira um medalhão com o kanji do zodíaco e o nome.
 
 ### Arma na mão e animações por arma
 O ninja segura a arma equipada (`equipped`, padrão `Config.DEFAULT_WEAPON = 'shuriken'`) na mão durante a batalha. `Config.WEAPON_ART` guarda, para cada arma, a animação **padrão** e a da **FÚRIA**:
@@ -183,9 +185,9 @@ Na primeira carga o overlay usa o modo `.splash`: fundo `assets/ui/loading_splas
 - **Discreta:** no canto superior direito das telas da conta (Seus Ninjas, Novo Ninja, escolha de vila) e das telas de carregamento sorteadas.
 
 ## Equipamentos e Mochila
-O botão **MOCHILA** da vila (tecla `I`) abre uma janela flutuante com dois painéis no estilo da HUD de batalha (`EquipUI`):
-- **Equipamentos:** o ninja no centro, com a roupa que está vestindo, e os slots em volta: Chapéu, Roupa e Máscara à esquerda; Arma, Colar e Anel à direita (`Config.EQUIP_SLOTS`). Máscara, Colar e Anel já aparecem, marcados como *em breve*. Cada item equipado mostra a borda da sua raridade.
-- **Mochila:** **só equipamentos** (Armas, Roupas, Chapéus, Máscaras, Colares, Anéis e futuros): os consumíveis ficam exclusivamente no menu de Itens. Grade 4 × 4 por página, com filtros (Todos, Armas, Roupas, Chapéus, Acessórios = Máscaras/Colares/Anéis) e setas de página (`Config.BAG`). Equipamentos novos têm o selo *NOVO*, e o botão da vila mostra quantos são. A descrição mostra os status do equipamento (ex.: *ATK +12 · VEL +2*).
+O botão **MOCHILA** da vila (tecla `I`) abre a janela de Equipamentos (`EquipUI`), montada sobre a arte `assets/ui/backpack_menu_frame.png` (cópia leve recortada em `assets/ui/small/`), no mesmo padrão de Status e Itens: os elementos ficam por cima nas posições de `EquipUI.box` (base 1000 × 928, as mesmas do `ItemsUI.BOX`) e escalam com a janela.
+- **Equipamentos:** o ninja com a roupa que está vestindo e, na barra de baixo, os slots **Chapéu**, **Roupa** e **Arma** (`Config.EQUIP_SLOTS`; Máscara, Colar e Anel seguem previstos no código, sem quadro na moldura). Cada item equipado mostra a borda da sua raridade.
+- **Mochila:** **só equipamentos** (Armas, Roupas, Chapéus, Máscaras, Colares, Anéis e futuros): os consumíveis ficam exclusivamente no menu de Itens. Grade 4 × 4 por página, com as 4 abas da moldura (Todos, Armas, Roupas, Chapéus) e setas de página (`Config.BAG`). Equipamentos novos têm o selo *NOVO*, e o botão da vila mostra quantos são. A descrição mostra os status do equipamento (ex.: *ATK +12 · VEL +2*).
 - Clicar num item mostra nome, raridade e descrição embaixo. **Equipar/Desequipar** (ou duplo clique) troca na hora e o boneco comemora. A arma não fica vazia: sempre há uma equipada.
 
 Personagem salvo: `inventory: [{ uid, id, seen }]` (um `uid` por exemplar, ex.: `roupa_ninja#1`) e `equip: { slot: uid }`. Personagens antigos que já fizeram o tutorial recebem a Shuriken equipada e a Roupa Ninja na mochila ao abrir. As regras ficam no módulo `Gear`.
@@ -223,10 +225,10 @@ O medalhão **Itens** da vila (tecla `O`), entre **Jutsus** e **Ninjas**, abre o
 - Clique num slot e depois no item (ou o contrário), use os botões **Z X C** da caixa de informação, ou dê duplo clique para equipar/tirar. Só itens usáveis em batalha entram nos slots; cada item fica num slot só.
 
 Personagem salvo: `itemEquip: { z, x, c }` com o id do item. Personagens antigos sem `itemEquip` recebem os itens usáveis da Mochila em ordem (`ItemSlots`). Na Mochila, o botão **Menu de Itens** de um item usável abre este menu.
-O medalhão vem da tira `hud_icons_pack.png` (6º medalhão, montado com a moldura do pacote e a arte da Bomba de Fumaça).
+O ícone vem da tira `hud_icons_clean.png` (novelo, sem círculo de fundo).
 
 ## Jutsus
-Jutsus são aprendidos com os mestres e **não ficam na Mochila**: só se equipam no menu de Jutsus. O ícone **Jutsus** da vila (tecla `J`) abre o menu (`JutsusUI`), no mesmo layout de Equipamentos + Mochila: à esquerda o ninja com os slots **F** e **R** (`Config.JUTSU_SLOTS`), à direita os jutsus aprendidos. Não há filtros por tecla: qualquer jutsu entra em qualquer slot. Clique num slot e depois no jutsu (ou o contrário), use **Equipar no F/R**, **Mover** e **Desequipar**, ou dê duplo clique.
+Jutsus são aprendidos com os mestres e **não ficam na Mochila**: só se equipam no menu de Jutsus. O ícone **Jutsus** da vila (tecla `J`) abre o menu (`JutsusUI`), sobre a arte `assets/ui/jutsus_menu_frame.png` (mesmo padrão de Status e Itens, medidas em `JutsusUI.box`): à esquerda o ninja, com o nome na placa de baixo e os slots **Slot F** e **Slot R** dos lados (`Config.JUTSU_SLOTS`; os nomes já estão na arte), à direita os jutsus aprendidos na grade 4 × 4. Não há filtros por tecla: qualquer jutsu entra em qualquer slot. Clique num slot e depois no jutsu (ou o contrário), use **Equipar no F/R**, **Mover** e **Desequipar**, ou dê duplo clique.
 
 Personagem salvo: `jutsus: ['shunshin']` (aprendidos) e `jutsuEquip: { f, r }`. As regras ficam no módulo `Jutsu`.
 
@@ -316,14 +318,14 @@ Depois do tutorial (`tutorialCompleted`), um personagem sem vila abre a tela **E
 - **Locais** (`VillageCatalog.LIST[id].hub`): Sede do Líder, **Arena de Treino**, Forja, Mercado e Quadro de Missões, cada um com uma elipse clicável `[cx, cy, rx, ry]` medida sobre a ilustração (referência 1200 × 675). O local em foco (mouse ou teclado) ganha um **contorno dourado que acompanha a caixa da estrutura**, com cantos arredondados, cantoneiras e brilho suave pulsando, e a própria estrutura fica um pouco mais clara; o rótulo (placa pequena) também fica mais forte. Um clique abre o pergaminho do local; na Arena, **LUTAR** começa o duelo contra um bot. Pelo teclado: Tab/W/S passam pelos locais e Enter/E/Espaço abre.
 - **Tela:** a ilustração cobre a tela inteira. Em telas estreitas (celular em pé), dá para deslizar com A/D, setas ou tocando perto da borda, e uma barrinha na base mostra a posição.
 - **HUD da vila:**
-  - **Cartão do personagem** (canto superior direito, para não cobrir as trilhas do lado esquerdo das ilustrações): retrato no anel dourado, nome, **Lv** em amarelo, ouro, ranking ninja e vila natal, e a barra de **EXP**. Clicar no retrato abre a janela de **Status Base**.
+  - **Cartão do personagem** (canto superior direito, para não cobrir as trilhas do lado esquerdo das ilustrações): retrato no anel dourado, nome, selo de nível **Nv** (pílula de madeira compacta, com "Nv" e o número centralizados juntos), ouro, ranking ninja e vila natal, e a barra de **EXP**. Clicar no retrato abre a janela de **Status Base**.
   - **Placa** com o nome da vila no topo.
-  - **Medalhões** no canto inferior direito, da arte `assets/ui/hud_icons_pack.png` (tira leve em `assets/ui/small/hud_icons_pack.png`, ordem em `Config.UI_ART.hudIcons`), com uma legenda curta embaixo. Sem a imagem, cai nos ícones vetoriais (`UIIcons`):
+  - **Ícones** no canto inferior direito, **sem círculo de fundo**, da arte `assets/ui/hud_icons_clean.png` (8 ícones; tira leve em `assets/ui/small/hud_icons_clean.png`, ordem em `Config.UI_ART.hudIcons`), com uma sombra escura para ler sobre a ilustração e uma legenda curta embaixo. Sem a imagem, cai nos ícones vetoriais (`UIIcons`). No Vale Verdejante vem antes a **casa** de **Voltar à vila**; na vila, a **folha** é o emblema da placa verde da trilha *Vale Verdejante ➜*:
     - **Missões** (N): pergaminho com selo, com um "!" quando há treino novo com um NPC;
-    - **Mochila** (I): mochila de lona, com o contador de itens novos;
+    - **Mochila** (I): mochila de couro, com o contador de itens novos;
     - **Jutsus** (J): pergaminho aberto com a espiral de chakra;
-    - **Itens** (O): Bomba de Fumaça, abre o menu de Itens (Z X C);
-    - **Ninjas** (Esc): volta para os personagens;
+    - **Itens** (O): novelo, abre o menu de Itens (Z X C);
+    - **Ninjas** (Esc): rosto do ninja, volta para os personagens;
     - **Som**: alto-falante, com um risco vermelho quando está mudo.
   - Não há botão de menu para o Vale Verdejante: o caminho é a trilha desenhada na própria ilustração.
 - **Painel de Missões** (`MissionsUI`): janela flutuante com a moldura padrão, sem rolagem (cabe em 100dvh). No topo ficam as abas em pílula escura **Atual | Disponíveis**, com a aba ativa em amarelo.
@@ -370,7 +372,7 @@ Campo aberto entre as 5 vilas, só para treinos e de acesso compartilhado pelos 
 | Anbu | 50–69 | 3400 | 300 | 285 | 290 | 158 | Lendário | 0,55 | +110 XP · +170 ouro | 7% |
 | Kage | 70–80 | 4200 | 370 | 350 | 310 | 175 | Divino | 0,3 | +150 XP · +240 ouro | 3% |
 
-  Os demais adversários (Arena, Missão 1) usam o Status Base do próprio nível.
+  Os demais adversários (Arena) usam o Status Base do próprio nível.
 
 - O arquivo de colisões de caminhada (`villageCollisions.js`) não é mais usado.
 
@@ -379,6 +381,7 @@ Todos os títulos usam uma fonte pronta e livre, a **Oswald** 700 (Google Fonts,
 - **Um padrão para todos:** gradiente dourado `#fff3c4` → `#f2b13d` → `#9c5a16` (`--ninja-gold`), contorno `#24140a` (`--ninja-ink`, `--ns-stroke: .12em`) e sombra `0 .06em .07em` (`--ns-title-shadow`). Tudo em `em`, então a proporção é a mesma em qualquer tamanho.
 - **Títulos atuais e futuros, sem classe:** o CSS aplica o padrão direto nos seletores `.carved` (Seus Ninjas, Novo Ninja…), `#ui .head h2`, `.fwin-q` (títulos de janelas e modais, nomes das missões), `.vsel .vinfo h3`, `.node h3`, `.im-title`, `.im-h`, `.eq-h`, títulos de carregamento e `.credits-title`. **Título novo:** use um desses seletores, a classe `.font-ninja-title` / `.font-ninja-display` ou o atributo `data-ns-title`.
 - **Como é desenhado (DOM):** duas cópias do texto na mesma fonte, então caem no mesmo pixel. Embaixo fica o contorno (texto escuro + `-webkit-text-stroke`, com a sombra); em cima, um `::after` com o gradiente, repetido por linha (`1lh`). O `NinjaType` copia o texto para `data-text` e mantém isso em telas novas (MutationObserver). Filhos (`<b>`, `<span>`) herdam o estilo. Num título com contador `<small>` ("Jutsus 0 jutsus"), o texto do título vai para um `span.ns-tt` e o contador fica na fonte regular.
+- **Títulos centrados por grid/flex** (faixa e cabeçalhos dos menus de Itens, Status, Equipamentos e Jutsus): o `::after` herda `display`/`place-items` do título, então o dourado centra junto com o contorno, sem texto duplicado. Referências do resultado esperado: `assets/ui/items_header_clean.jpeg` e `assets/ui/status_header_clean.jpeg`.
 - **Canvas:** `NinjaType.draw` (contorno com `strokeText` + gradiente com `fillText`, mesmas proporções do CSS) em VITÓRIA!, DERROTA, TREINO CONCLUÍDO!, SUA VEZ! / VEZ DE …, placa da vila e do Vale, "Shunshin aprendido", "Chegando à vila…", número do nível e selos de ranking dos jutsus (miolo na cor da raridade). **Título novo no canvas:** `HUD.heading(c, texto, x, y, tamanho, { align, maxWidth })`.
 - **Reserva:** sem a Oswald, Anton, Impact, Arial Narrow…, no mesmo estilo. O boot espera a fonte (`document.fonts.load` + `document.fonts.ready`, teto de 2,5 s) antes do primeiro quadro, então nada pisca. A Oswald cobre todos os acentos do português, números e pontuação.
 - **Contadores:** ouro, EXP, quantidades e porcentagem usam `font-variant-numeric: tabular-nums` na fonte regular.
