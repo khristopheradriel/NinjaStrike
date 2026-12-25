@@ -23,8 +23,19 @@ Abra `index.html` por um servidor local (ex.: `python3 -m http.server`) com a pa
    7. No fim, Ebasu se despede: *"Agora você deve colocar sua roupa, nos encontraremos aqui novamente para mais aulas."*
 
    Ao concluir: `tutorialCompleted: true`, +50 XP, +100 ouro, a Shuriken fica equipada, a **Roupa Ninja** vai para a Mochila e a Missão 1 é liberada. A tela *Treino Concluído* mostra a recompensa ampliada, com a miniatura da Roupa Ninja na borda Comum. O botão **VOLTAR À VILA** leva o jogador para a vila escolhida.
-5. **Escolha sua Vila** — só aparece depois do tutorial para personagens antigos que ainda não têm vila (ver *Vilas*). Daí em diante, **Jogar** abre a vila escolhida, um mapa com locais clicáveis.
-6. **Missões** — o fluxo é todo por missões, abertas no painel de Missões da vila (não há mais menu *História*): Campo de Treinamento (repetível), **Missão 1 — Trilha das Folhas** (duelo contra o ninja Kage, controlado pela IA) e Missões 2–5 marcadas como *Em breve*. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP; cada nível dá +50 de HP máximo.
+5. **2º treino — Fumaça e Vento (Vale Verdejante)** — depois do 1º treino, **Ebasu** fica de pé no Vale Verdejante, com um **"!"** sobre a cabeça enquanto houver treino novo com ele. Clicar nele (ou Enter/E/Espaço no vale) abre o treino; ele também aparece no painel de **Missões** (`tutorial2`, *Treinar*).
+   1. Ebasu explica o **"voo"** dos ninjas de Naruto: ninguém voa de verdade, é o Shunshin. Uma bomba de fumaça esconde o ninja, ele some e reaparece em outro ponto, também na fumaça.
+   2. Ele entrega a **Bomba de Fumaça (Comum)** com a mesma animação da entrega da Shuriken (selo, halo de chakra, cartão *Bomba de Fumaça recebida*). Ela vai para o slot de **Poder Especial F**.
+   3. **Passo 1:** apertar **F** (100 de Chakra).
+   4. **Passo 2:** arremessar a pedra perto da bandeira. A bomba cai aos pés do ninja, a cortina de fumaça o esconde por completo até ele sumir, outra cortina se abre onde a pedra caiu e ele reaparece dali.
+   5. **Companheiro:** um colega da Academia com visual sorteado, Roupa Ninja e Shuriken, mas mais fraco (600 de HP, 60% de dano, mira pior). Ele é do seu time (sem fogo amigo) e joga um turno depois de cada disparo seu, mirando nos espantalhos.
+   6. **Passo 3 — Vento:** começa a ventar e Ebasu explica como o vento empurra o que voa; é preciso acertar um espantalho compensando.
+   7. **Passos 4 e 5 — Combinações:** ele libera os slots 1 e 3 e explica que os dois custam 110 de Chakra (de 240), são do mesmo tipo e não se somam, mas combinam com o Tiro Triplo (slot 2, sem custo). O aluno faz **3 + 2** e depois **1 + 2**.
+   8. Na despedida: *"Na próxima vez que vier ao Vale, vou te mostrar como aumentar o dano infundindo chakra nas suas armas."*
+
+   Ao concluir: +80 XP, +120 ouro, `missions` ganha `tutorial2`, a Bomba de Fumaça fica no inventário já equipada no slot F e o botão **VOLTAR AO VALE** volta para o vale. Depois disso o "!" some e Ebasu só comenta a próxima aula.
+6. **Escolha sua Vila** — só aparece depois do tutorial para personagens antigos que ainda não têm vila (ver *Vilas*). Daí em diante, **Jogar** abre a vila escolhida, um mapa com locais clicáveis.
+7. **Missões** — o fluxo é todo por missões, abertas no painel de Missões da vila (não há mais menu *História*): Campo de Treinamento (repetível), Fumaça e Vento (2º treino), **Missão 1 — Trilha das Folhas** (duelo contra o ninja Kage, controlado pela IA) e Missões 2–5 marcadas como *Em breve*. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP; cada nível dá +50 de HP máximo.
 
 Personagens criados em versões anteriores são convertidos ao abrir: ganham olhos `01` e não precisam refazer o tutorial.
 
@@ -35,7 +46,8 @@ Personagens criados em versões anteriores são convertidos ao abrir: ganham olh
 | `W`/`S` ou `↑`/`↓` | ajustar ângulo (toque = 1°, segurar = contínuo) |
 | `Espaço` (segurar/soltar) | carregar força e disparar (ou segure a barra de força com o mouse) |
 | `1` … `9` | slots de ataque da barra lateral (liga/desliga) |
-| `Z` `X` `C` · `F` `R` | itens e poderes: slots vazios por enquanto |
+| `F` | Poder Especial do slot F (Bomba de Fumaça: o próximo disparo é a pedra do teleporte) |
+| `Z` `X` `C` · `R` | itens e 2º poder: slots vazios por enquanto |
 | `B` | FÚRIA (com a Fúria em 100%) |
 | `P` | Passar (encerra o turno sem disparar) |
 | `Esc` | sair da batalha (pede confirmação) |
@@ -147,6 +159,14 @@ O botão **MOCHILA** da vila (tecla `I`) abre uma janela flutuante com dois pain
 
 Personagem salvo: `inventory: [{ uid, id, seen }]` (um `uid` por exemplar, ex.: `roupa_ninja#1`) e `equip: { slot: uid }`. Personagens antigos que já fizeram o tutorial recebem a Shuriken equipada e a Roupa Ninja na mochila ao abrir. As regras ficam no módulo `Gear`.
 
+## Poderes Especiais
+O ícone **Poderes** da vila (tecla `O`) abre o menu de Poderes (`PowersUI`), no mesmo layout de Equipamentos + Mochila: à esquerda o ninja com os slots **Poder F** e **Poder R** (`Config.POWER_SLOTS`; o R está marcado como *em breve*), à direita só os poderes do inventário, com filtros por tecla. Equipar/Desequipar funciona a qualquer momento na vila.
+
+### Bomba de Fumaça (Comum)
+`Config.GEAR_ITEMS.bomba_fumaca`, slot `power_f`, arte `assets/items/bomba_fumaca_comum.png` (cópia leve recortada e sem fundo em `assets/items/small/`), mostrada na borda Comum como roupas e armas.
+- Na batalha ela aparece no slot **F** da HUD. Apertar F (ou clicar) gasta **100 de Chakra** e troca o próximo disparo pela **pedra** (`Config.WEAPONS.rock`): mesmo arremesso da Shuriken, sem dano e sem cratera. Não combina com os ataques 1–9 nem com a FÚRIA.
+- Onde a pedra cai, o teleporte acontece: a bomba cai aos pés do ninja, uma cortina de fumaça densa o esconde por completo e ele some; outra cortina se abre no ponto da pedra (ou no chão firme mais próximo) e ele reaparece de dentro dela. O turno só termina quando a fumaça baixa.
+
 ### Roupa Ninja (Comum)
 `Config.GEAR_ITEMS.roupa_ninja`, slot `outfit`, com uma arte por gênero no mesmo quadro de `base_<gênero>.png`: `assets/items/roupa_ninja_male.png` e `assets/items/roupa_ninja_female.png` (cópias leves em `assets/items/small/`). Com ela equipada, o `CharacterComposer` troca o corpo base pela roupa (cabelo, olhos e boca continuam por cima) na batalha, na vila, na Mochila e em **Seus Ninjas**.
 
@@ -208,14 +228,15 @@ Depois do tutorial (`tutorialCompleted`), um personagem sem vila abre a tela **E
   - **Cartão do personagem** (canto superior direito, para não cobrir as trilhas do lado esquerdo das ilustrações): retrato no anel dourado, nome, **Lv** em amarelo, ouro, ranking ninja e vila natal, e a barra de **EXP**. Clicar no retrato abre a Mochila.
   - **Placa** com o nome da vila no topo.
   - **Ícones coloridos com contorno escuro** no canto inferior direito (`UIIcons`, desenhados em vetor), com uma legenda curta embaixo:
-    - **Missões** (N): pergaminho com selo;
+    - **Missões** (N): pergaminho com selo, com um "!" quando há treino novo com um NPC;
     - **Mochila** (I): mochila de lona, com o contador de itens novos;
+    - **Poderes** (O): bomba de fumaça com o pavio aceso;
     - **Ninjas** (Esc): volta para os personagens;
     - **Som**: alto-falante, com um X vermelho quando está mudo.
   - Não há botão de menu para o Vale Verdejante: o caminho é a trilha desenhada na própria ilustração.
 - **Painel de Missões** (`MissionsUI`): janela flutuante com a moldura padrão, sem rolagem (cabe em 100dvh). No topo ficam as abas em pílula escura **Atual | Disponíveis**, com a aba ativa em amarelo.
-  - **Atual:** a próxima missão liberada, com a recompensa e o ícone ▶ para jogar.
-  - **Disponíveis:** todas as missões com o status (Concluída, Disponível, Em breve). Os botões também são ícones coloridos: ▶ jogar/treinar, ↻ repetir e cadeado nas bloqueadas (cada um tem `aria-label` e dica com o nome da ação).
+  - **Atual:** a próxima missão liberada, com a recompensa e o botão **Jogar** (ou **Treinar**).
+  - **Disponíveis:** todas as missões com o status (Concluída, Disponível, Em breve). Só nesta janela os botões são os **botões padrão** (`.btn`) com texto: **Jogar**/**Treinar** em dourado, **Repetir** em madeira e **Em breve**/**Bloqueada** desativados. As outras telas seguem com os ícones. Missões ligadas a um NPC mostram o "!" ao lado do nome.
   - Abre também pelo **Quadro de Missões** de cada vila.
 - **Rankings** (`Config.RANKS`, nível mínimo):
 
@@ -243,7 +264,8 @@ As artes das 5 vilas têm uma trilha ou passagem natural na borda. O local **Val
 Campo aberto entre as 5 vilas, só para treinos e de acesso compartilhado pelos ninjas das 5 vilas. Não tem estruturas: nada de lojas, torres, murais ou menus de vila.
 
 - **Ilustração:** `assets/villages/vale_verdejante_open.jpeg`, com a cópia leve em `assets/villages/small/vale_verdejante_open.jpg`. Se ela faltar, o vale é desenhado na hora (céu, colinas e trilha).
-- **Única ação:** o ícone **Voltar à vila** (ou Esc) leva de volta para a vila natal do jogador (`villageId`). O cartão do personagem continua visível; Missões e Mochila não abrem no vale.
+- **Ações:** o ícone **Voltar à vila** (ou Esc) leva de volta para a vila natal do jogador (`villageId`). O cartão do personagem continua visível; Missões, Mochila e Poderes não abrem no vale.
+- **NPCs:** `VALE.npcs` lista os personagens do mapa (posição dos pés e altura como fração da ilustração, e `need`, o treino que libera o NPC). O primeiro é o **Ebasu**, que aparece depois do 1º treino. Um **"!"** dourado pulsa sobre a cabeça de qualquer NPC enquanto houver missão disponível ligada a ele (`npc` em `MissionManager.LIST`). O mesmo aviso aparece no ícone Missões da vila e ao lado do nome no painel.
 - O arquivo de colisões de caminhada (`villageCollisions.js`) não é mais usado.
 
 ## Fonte Ninja Story (glifos desenhados)
@@ -257,7 +279,7 @@ Os títulos e avisos grandes usam a **Ninja Story**, letras douradas de pincel c
 - **Fonte vetorial (.ttf/.woff2), opcional:** `tools/ninja-story-font/vectorize.sh` (potrace + FontForge + fontTools). Passo a passo, inclusive pelo Inkscape, em `tools/ninja-story-font/VETORIZACAO.md`.
 
 ## Arquitetura (módulos dentro do arquivo)
-`Config` · `Loader` · `LoadingScreen` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `Rarity` · `Gear` · `Progress` · `LoadingCatalog` · `Mentor` (Ebasu) · `TutorialController` · `Dummy` (espantalho) · `VillageCatalog` · `VillageScene` · `Game` · `AuthManager` · `CharacterRoster` · `EquipUI` (Equipamentos + Mochila) · `UIIcons` (ícones da HUD) · `MissionsUI` (painel de Missões) · `VillagePickUI` (Vila Natal no tutorial) · `AccountUI`.
+`Config` · `Loader` · `LoadingScreen` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `Rarity` · `Gear` · `Progress` · `LoadingCatalog` · `Mentor` (Ebasu) · `TutorialController` · `Tutorial2Controller` (2º treino: fumaça e vento) · `Dummy` (espantalho) · `VillageCatalog` · `VillageScene` · `Game` · `AuthManager` · `CharacterRoster` · `EquipUI` (Equipamentos + Mochila) · `PowersUI` (menu de Poderes) · `UIIcons` (ícones da HUD) · `MissionsUI` (painel de Missões) · `VillagePickUI` (Vila Natal no tutorial) · `AccountUI`.
 
 Personagem salvo: `{ id, name, body, hairId, eyeId, mouthId, tutorialCompleted, xp, gold, missions, unlocks, inventory, equip, villageId, villageSelectedAt }`.
 
