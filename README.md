@@ -25,7 +25,7 @@ Abra `index.html` por um servidor local (ex.: `python3 -m http.server`) com a pa
    Ao concluir: `tutorialCompleted: true`, +50 XP, +100 ouro, a Shuriken fica equipada, a **Roupa Ninja** vai para a Mochila e a Missão 1 é liberada. A tela *Treino Concluído* mostra a recompensa ampliada, com a miniatura da Roupa Ninja na borda Comum. O botão **VOLTAR À VILA** leva o jogador para a vila escolhida.
 5. **2º treino — Shunshin e Vento (Vale Verdejante)** — depois do 1º treino, **Ebasu** fica de pé no Vale Verdejante, com um **"!"** sobre a cabeça enquanto houver treino novo com ele. Clicar nele (ou Enter/E/Espaço no vale) abre o treino; ele também aparece no painel de **Missões** (`tutorial2`, *Treinar*).
    Todo o treino é contra um **BOT adversário**, sem espantalhos. Enquanto Ebasu fala (falas que seguram o jogo), o jogador e o BOT ficam totalmente parados: nada anda, mira ou dispara, e o turno do BOT só começa quando a explicação termina.
-   1. *"Você já notou como os ninjas se movimentam?"*
+   1. Abertura: *"Que bom que voltou! …"* e *"Vou te ensinar seu primeiro Jutsu."*, seguidas de *"Você já notou como os ninjas se movimentam?"*
    2. *"Muito bem, esse é o princípio básico do Shunshin. Ele é um Jutsu de Ranking D. No mundo ninja, os Jutsus são ranqueados em D, C, B, A, S e SS."*
    3. Ebasu **ensina o Jutsu Shunshin** (Ranking D) com a mesma animação da entrega da Shuriken e o cartão *Shunshin aprendido · Jutsu · Ranking D*. Ele vai para o slot **F**.
    4. **Passo 1:** apertar **F** (100 de Chakra).
@@ -35,9 +35,18 @@ Abra `index.html` por um servidor local (ex.: `python3 -m http.server`) com a pa
    8. **Passos 4 e 5 — Combinações:** ele libera os slots 1 e 3 e explica que os dois custam 110 de Chakra (de 240), são do mesmo tipo e não se somam, mas combinam com o Tiro Triplo (slot 2, sem custo). O aluno faz **3 + 2** e depois **1 + 2**.
    9. Despedida: *"Perfeito. Aprendeu sobre o Shunshin, vento e combinações. Você está pronto para novas missões."*, *"Shunshin ficará equipado no botão F. Você poderá ou trocar sempre que quiser no menu."* e *"Na próxima vez que vier ao Vale, vou te mostrar como aumentar o dano infundindo chakra nas suas armas. E também vou te ensinar sobre os itens."*
 
-   Ao concluir: +80 XP, +120 ouro, `missions` ganha `tutorial2`, o Shunshin fica aprendido e equipado no slot F, **3 Bombas de Fumaça** vão para a Mochila (empilhadas num só espaço) e o botão **VOLTAR AO VALE** volta para o vale. Depois disso o "!" some e Ebasu só comenta a próxima aula.
-6. **Escolha sua Vila** — só aparece depois do tutorial para personagens antigos que ainda não têm vila (ver *Vilas*). Daí em diante, **Jogar** abre a vila escolhida, um mapa com locais clicáveis.
-7. **Missões** — o fluxo é todo por missões, abertas no painel de Missões da vila (não há mais menu *História*): Campo de Treinamento (repetível), Shunshin e Vento (2º treino), **Missão 1 — Trilha das Folhas** (duelo contra o ninja Kage, controlado pela IA) e Missões 2–5 marcadas como *Em breve*. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP; cada nível dá +50 de HP máximo.
+   Ao concluir: +80 XP, +120 ouro, `missions` ganha `tutorial2`, o Shunshin fica aprendido e equipado no slot F, os ataques 1 e 3 ficam liberados e o botão **VOLTAR AO VALE** volta para o vale. O "!" passa para o 3º treino.
+   A miniatura do Shunshin usa a arte `assets/jutsus/shunshin_d.png` inteira (com a moldura própria) e, como todo jutsu e item, entra **reta**: só a Shuriken gira na animação de entrega.
+6. **3º treino — Itens e Chakra (Vale Verdejante)** — missão `tutorial3`, liberada pelo 2º treino, com o Ebasu (mesmo "!" e painel de Missões). Também contra um BOT, com as falas segurando o jogo (`Tutorial3Controller`).
+   1. Ebasu entrega a **Bomba de Fumaça** (item consumível Comum) com a animação de recebimento e o cartão *Bomba de Fumaça recebida*. Ela vai para a Mochila e já fica no slot **Z**.
+   2. Ele explica a bomba: cortina de fumaça translúcida de 1 a 3 turnos, chance de os ataques inimigos errarem, 1 uso por partida por jogador e as bombas empilhadas no mesmo slot, com o contador diminuindo.
+   3. **Passo 1:** apertar `Z`. **Passo 2:** passar a vez; o BOT ataca de verdade e, na demonstração, o disparo sempre erra na fumaça (*ERROU!*). Ebasu comenta o erro.
+   4. **Infusão de Chakra:** Ebasu explica como concentrar chakra na arma para aumentar o dano e libera de uma vez os ataques **4 a 9** do lado direito. **Passo 3:** acertar o BOT com um bônus de 4 a 8. **Passo 4:** acertar com o 9 (Dano Máximo).
+   5. Despedida: Ebasu deseja que os dois se reencontrem, diz que o Vale Verdejante é o lugar ideal para treinar e avisa que ninjas de várias vilas vão aparecer por lá, de tempos em tempos, para batalhar.
+
+   Ao concluir: +100 XP, +150 ouro, `missions` ganha `tutorial3` e vêm **+2 Bombas de Fumaça** (3 no total, empilhadas no slot Z). A bomba usada durante o treino não sai da Mochila.
+7. **Escolha sua Vila** — só aparece depois do tutorial para personagens antigos que ainda não têm vila (ver *Vilas*). Daí em diante, **Jogar** abre a vila escolhida, um mapa com locais clicáveis.
+8. **Missões** — o fluxo é todo por missões, abertas no painel de Missões da vila (não há mais menu *História*): Campo de Treinamento (repetível), Shunshin e Vento (2º treino), Itens e Chakra (3º treino), **Missão 1 — Trilha das Folhas** (duelo contra o ninja Kage, controlado pela IA) e Missões 2–5 marcadas como *Em breve*. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP; cada nível dá +50 de HP máximo.
 
 Personagens criados em versões anteriores são convertidos ao abrir: ganham olhos `01` e não precisam refazer o tutorial.
 
@@ -80,14 +89,16 @@ O log de batalha fica à esquerda, acima do ângulo.
 | Slot | Libera |
 |---|---|
 | 2 Tiro Triplo | no tutorial |
-| 8 +10% | ao vencer a Missão 1 |
-| 3 Ataque 1x | nível 2 |
-| 7 +20% | nível 3 |
-| 6 +30% | nível 4 |
-| 1 Ataque 2x | nível 5 |
-| 5 +40% | nível 6 |
-| 4 +50% | nível 7 |
-| 9 MAX | nível 8 (só combina os bônus já liberados) |
+| 3 Ataque 1x | 2º treino ou nível 2 |
+| 1 Ataque 2x | 2º treino ou nível 5 |
+| 8 +10% | 3º treino ou Missão 1 |
+| 7 +20% | 3º treino ou nível 3 |
+| 6 +30% | 3º treino ou nível 4 |
+| 5 +40% | 3º treino ou nível 6 |
+| 4 +50% | 3º treino ou nível 7 |
+| 9 MAX | 3º treino ou nível 8 (só combina os bônus já liberados) |
+
+Basta um dos requisitos (`mission` aceita uma ou várias missões, `level` o nível).
 
 O fim da partida avisa quando um ataque novo é liberado. Bots e inimigos usam a barra inteira.
 
@@ -161,6 +172,15 @@ O botão **MOCHILA** da vila (tecla `I`) abre uma janela flutuante com dois pain
 
 Personagem salvo: `inventory: [{ uid, id, seen }]` (um `uid` por exemplar, ex.: `roupa_ninja#1`) e `equip: { slot: uid }`. Personagens antigos que já fizeram o tutorial recebem a Shuriken equipada e a Roupa Ninja na mochila ao abrir. As regras ficam no módulo `Gear`.
 
+## Menu de Itens (Z X C)
+O medalhão **Itens** da vila (tecla `O`), entre **Jutsus** e **Ninjas**, abre o menu de Itens (`ItemsUI`), montado sobre a arte `assets/ui/items_menu_frame.png` (cópia leve recortada em `assets/ui/small/items_menu_frame.png`; os elementos ficam por cima nas posições medidas em `ItemsUI.BOX`, base 1000 × 928, e escalam com a janela):
+- **Itens Rápidos:** o ninja e os slots **Z**, **X** e **C**, com o contador da pilha equipada.
+- **Itens:** os itens da Mochila (grade 4 × 4, abas *Todos*, *Batalha*, *Nos slots* e *Outros*, setas de página). O item equipado mostra a letra do slot.
+- Clique num slot e depois no item (ou o contrário), use os botões **Z X C** da caixa de informação, ou dê duplo clique para equipar/tirar. Só itens usáveis em batalha entram nos slots; cada item fica num slot só.
+
+Personagem salvo: `itemEquip: { z, x, c }` com o id do item. Personagens antigos sem `itemEquip` recebem os itens usáveis da Mochila em ordem (`ItemSlots`). Na Mochila, o botão **Menu de Itens** de um item usável abre este menu.
+O medalhão vem da tira `hud_icons_pack.png` (6º medalhão, montado com a moldura do pacote e a arte da Bomba de Fumaça).
+
 ## Jutsus
 Jutsus são aprendidos com os mestres e **não ficam na Mochila**: só se equipam no menu de Jutsus. O ícone **Jutsus** da vila (tecla `J`) abre o menu (`JutsusUI`), no mesmo layout de Equipamentos + Mochila: à esquerda o ninja com os slots **F** e **R** (`Config.JUTSU_SLOTS`), à direita os jutsus aprendidos. Não há filtros por tecla: qualquer jutsu entra em qualquer slot. Clique num slot e depois no jutsu (ou o contrário), use **Equipar no F/R**, **Mover** e **Desequipar**, ou dê duplo clique.
 
@@ -184,11 +204,11 @@ Cada jutsu mostra o seu ranking num selo (miniaturas, slots da HUD, menu e recom
 - Onde a pedra cai, o teleporte acontece: uma bomba de fumaça cai aos pés do ninja, a cortina de fumaça densa o esconde por completo e ele some; outra cortina se abre no ponto da pedra (ou no chão firme mais próximo) e ele reaparece de dentro dela. O turno só termina quando a fumaça baixa.
 
 ### Bomba de Fumaça (Item consumível, Comum)
-`Config.GEAR_ITEMS.bomba_fumaca`, slot `item`, borda Comum (cinza claro/branco), arte `assets/items/bomba_fumaca_comum.png` (cópia leve sem fundo em `assets/items/small/`). Fica na Mochila (filtro **Itens**) e não se equipa.
+`Config.GEAR_ITEMS.bomba_fumaca`, slot `item`, borda Comum (cinza claro/branco), arte `assets/items/bomba_fumaca_comum.png` (cópia leve sem fundo em `assets/items/small/`). Fica na Mochila (filtro **Itens**) e se equipa nos slots rápidos pelo **menu de Itens**.
 - **Acumulável** (`stack`): todas as bombas ocupam um só espaço com o contador; o número diminui a cada uso, e o espaço some quando acaba.
-- **Na batalha** os itens usáveis entram nos slots **Z X C** em ordem, com o contador. Usar é uma ação livre (não encerra o turno): a bomba estoura aos pés do ninja e abre uma **cortina de fumaça translúcida** em volta dele, que dura de **1 a 3 turnos** (sorteado; o número de turnos restantes aparece ao lado). Enquanto ela dura, cada ataque inimigo tem **50% de chance de errar** (*ERROU!*, 0 de dano).
-- **1 uso por partida** por jogador (o slot fica marcado *USADO*). O gasto já sai da pilha salva no personagem.
-- Regras em `use: { kind: 'veil', turns: [1, 3], evade: 0.5, perMatch: 1 }`. Recebe-se no 2º treino (3 unidades); quem já tinha concluído o 2º treino ganha as 3 uma vez ao abrir o personagem (`smokeKit`).
+- **Na batalha** entram os itens equipados nos slots **Z X C** pelo menu de Itens, com o contador. Usar é uma ação livre (não encerra o turno): a bomba estoura aos pés do ninja e abre uma **cortina de fumaça translúcida** em volta dele, que dura de **1 a 3 turnos** (sorteado; o número de turnos restantes aparece ao lado). Enquanto ela dura, cada ataque inimigo tem **50% de chance de errar** (*ERROU!*, 0 de dano).
+- **1 uso por partida** por jogador (o slot fica marcado *USADO*). O gasto já sai da pilha salva no personagem (menos nos treinos do Ebasu).
+- Regras em `use: { kind: 'veil', turns: [1, 3], evade: 0.5, perMatch: 1 }`. Recebe-se no 3º treino (1 na entrega + 2 no fim). Quem ganhou bombas na versão anterior (2º treino) continua com elas.
 
 Personagens que concluíram o 2º treino na versão anterior (Bomba de Fumaça como poder no slot F) são convertidos ao abrir: aprendem o Shunshin já equipado no F e mantêm a Bomba de Fumaça na Mochila, agora como item.
 
@@ -258,6 +278,7 @@ Depois do tutorial (`tutorialCompleted`), um personagem sem vila abre a tela **E
     - **Missões** (N): pergaminho com selo, com um "!" quando há treino novo com um NPC;
     - **Mochila** (I): mochila de lona, com o contador de itens novos;
     - **Jutsus** (J): pergaminho aberto com a espiral de chakra;
+    - **Itens** (O): Bomba de Fumaça, abre o menu de Itens (Z X C);
     - **Ninjas** (Esc): volta para os personagens;
     - **Som**: alto-falante, com um risco vermelho quando está mudo.
   - Não há botão de menu para o Vale Verdejante: o caminho é a trilha desenhada na própria ilustração.
@@ -291,8 +312,20 @@ As artes das 5 vilas têm uma trilha ou passagem natural na borda. O local **Val
 Campo aberto entre as 5 vilas, só para treinos e de acesso compartilhado pelos ninjas das 5 vilas. Não tem estruturas: nada de lojas, torres, murais ou menus de vila.
 
 - **Ilustração:** `assets/villages/vale_verdejante_open.jpeg`, com a cópia leve em `assets/villages/small/vale_verdejante_open.jpg`. Se ela faltar, o vale é desenhado na hora (céu, colinas e trilha).
-- **Ações:** o ícone **Voltar à vila** (ou Esc) leva de volta para a vila natal do jogador (`villageId`). O cartão do personagem continua visível; Missões, Mochila e Jutsus não abrem no vale.
+- **Ações:** o ícone **Voltar à vila** (ou Esc) leva de volta para a vila natal do jogador (`villageId`). O cartão do personagem continua visível; Missões, Mochila, Jutsus e Itens não abrem no vale.
 - **NPCs:** `VALE.npcs` lista os personagens do mapa (posição dos pés e altura como fração da ilustração, e `need`, o treino que libera o NPC). O primeiro é o **Ebasu**, que aparece depois do 1º treino. Um **"!"** dourado pulsa sobre a cabeça de qualquer NPC enquanto houver missão disponível ligada a ele (`npc` em `MissionManager.LIST`). O mesmo aviso aparece no ícone Missões da vila e ao lado do nome no painel.
+- **Ninjas de passagem** (`ValeBots`, depois do 3º treino): 6 lugares no mapa (`VALE.bots`), salvos por personagem. A cada **5 minutos** (`Config.VALE_BOTS`) cada lugar é renovado: **30%** fica vazio, **60%** troca de ninja e **10%** mantém o mesmo. Cada ninja tem visual sorteado, Roupa Ninja, uma das 5 vilas, ranking e nível; acima dele, uma placa com o nome e o selo do ranking (na cor do ranking, como no cartão do jogador) e, embaixo, a vila. Um aviso no topo diz quantos ninjas há e quando chegam os próximos. Clicar abre o pergaminho de desafio (ranking, nível, vila, dificuldade e recompensa) e **LUTAR** começa o duelo. Quem é derrotado deixa o lugar vazio até a próxima renovação.
+- **Dificuldade por ranking** (`Config.RANK_DIFF`; `weight` = chance de aparecer). No duelo, o selo do ranking aparece ao lado do nome e no cartão do adversário:
+
+| Ranking | Níveis | HP | Dano | Erro de mira | Vitória | Chance |
+|---|---|---|---|---|---|---|
+| Gakusei | 1–9 | 600 | 55% | 2,4 | +20 XP · +30 ouro | 30% |
+| Genin | 10–19 | 800 | 75% | 1,8 | +35 XP · +50 ouro | 28% |
+| Chuunin | 20–34 | 1000 | 95% | 1,3 | +55 XP · +80 ouro | 20% |
+| Jounin | 35–49 | 1250 | 110% | 0,9 | +80 XP · +120 ouro | 12% |
+| Anbu | 50–69 | 1500 | 125% | 0,55 | +110 XP · +170 ouro | 7% |
+| Kage | 70–80 | 1900 | 145% | 0,3 | +150 XP · +240 ouro | 3% |
+
 - O arquivo de colisões de caminhada (`villageCollisions.js`) não é mais usado.
 
 ## Fonte Ninja Story (glifos desenhados)
@@ -306,7 +339,7 @@ Os títulos e avisos grandes usam a **Ninja Story**, letras douradas de pincel c
 - **Fonte vetorial (.ttf/.woff2), opcional:** `tools/ninja-story-font/vectorize.sh` (potrace + FontForge + fontTools). Passo a passo, inclusive pelo Inkscape, em `tools/ninja-story-font/VETORIZACAO.md`.
 
 ## Arquitetura (módulos dentro do arquivo)
-`Config` · `Loader` · `LoadingScreen` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `Rarity` · `Gear` · `Progress` · `LoadingCatalog` · `Mentor` (Ebasu) · `TutorialController` · `Tutorial2Controller` (2º treino: Shunshin, vento e combinações contra o BOT) · `Dummy` (espantalho) · `VillageCatalog` · `VillageScene` · `Game` · `AuthManager` · `CharacterRoster` · `EquipUI` (Equipamentos + Mochila) · `Jutsu` (jutsus e rankings) · `JutsusUI` (menu de Jutsus) · `UIIcons` (ícones da HUD) · `MissionsUI` (painel de Missões) · `VillagePickUI` (Vila Natal no tutorial) · `AccountUI`.
+`Config` · `Loader` · `LoadingScreen` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `Rarity` · `Gear` · `Progress` · `LoadingCatalog` · `Mentor` (Ebasu) · `TutorialController` · `Tutorial2Controller` (2º treino: Shunshin, vento e combinações contra o BOT) · `Tutorial3Controller` (3º treino: Bomba de Fumaça e Infusão de Chakra) · `ValeBots` (ninjas de passagem no Vale) · `ItemSlots` (slots Z X C) · `ItemsUI` (menu de Itens) · `Dummy` (espantalho) · `VillageCatalog` · `VillageScene` · `Game` · `AuthManager` · `CharacterRoster` · `EquipUI` (Equipamentos + Mochila) · `Jutsu` (jutsus e rankings) · `JutsusUI` (menu de Jutsus) · `UIIcons` (ícones da HUD) · `MissionsUI` (painel de Missões) · `VillagePickUI` (Vila Natal no tutorial) · `AccountUI`.
 
 Personagem salvo: `{ id, name, body, hairId, eyeId, mouthId, tutorialCompleted, xp, gold, missions, unlocks, inventory, equip, villageId, villageSelectedAt }`.
 

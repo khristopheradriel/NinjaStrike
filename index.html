@@ -338,6 +338,47 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .eq-cell{aspect-ratio:1;width:100%;max-height:clamp(44px,8dvh,72px);justify-self:center}
 .eq-cell:disabled{cursor:default;opacity:.45}
 .eq-cell .new{position:absolute;top:-6px;right:-6px;padding:1px 5px;border-radius:6px;background:#c8312a;color:#fff;font:900 9px/1.3 var(--font-ui);font-style:normal;border:1.5px solid #2a170a}
+/* menu de Itens: arte items_menu_frame.png (Config.UI_ART.itemsFrame) com os elementos posicionados
+   em % sobre ela (ItemsUI.BOX, medidas numa base 1000 × 928). Fontes em cqw: escalam com a janela */
+.im-win{position:relative;container-type:inline-size;width:min(96vw,calc(96dvh * 1100 / 1021),860px);aspect-ratio:1100/1021;
+  background:url("./assets/ui/small/items_menu_frame.png") center / 100% 100% no-repeat;filter:drop-shadow(0 10px 18px rgba(20,8,30,.45))}
+.im-win>*{position:absolute;box-sizing:border-box;margin:0}
+.im-title{display:grid;place-items:center;font:900 max(12px,2.3cqw)/1 var(--font-ui);letter-spacing:.06em;text-transform:uppercase;color:#fff6e6;text-shadow:0 1px 0 #46100a,0 0 3px #46100a}
+.im-x{border-radius:50%;border:0;padding:0;cursor:pointer;background:transparent;color:transparent;font-size:0}
+.im-x:hover,.im-x:focus-visible{box-shadow:0 0 0 3px rgba(255,214,110,.8)}
+.im-h{display:grid;place-items:center;font:400 max(11px,2.1cqw)/1 var(--font-title);color:#fff1cf;text-shadow:0 1px 0 #2a170a,0 0 2px #2a170a;white-space:nowrap;overflow:hidden}
+.im-h small{font:800 max(9px,1.3cqw) var(--font-ui);opacity:.85;margin-left:.5em}
+.im-fig{border-radius:1.2cqw;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,#6b5236 0%,#33243f 55%,#1d1426 100%)}
+.im-fig canvas{position:absolute;left:0;top:0;width:100%;height:88%;display:block}
+.im-fig p{position:absolute;left:0;right:0;bottom:3%;margin:0;text-align:center;font:400 max(11px,1.9cqw) var(--font-title);color:#fff1cf;text-shadow:0 1px 0 #2a170a}
+.im-slot,.im-cell{display:grid;place-items:center;padding:0;border:0;border-radius:1cqw;background:transparent;cursor:pointer;color:#fff}
+.im-slot img,.im-cell img{width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.im-slot>i{font:900 max(12px,2.4cqw) var(--font-ui);font-style:normal;color:rgba(255,236,200,.35)}
+.im-slot b{position:absolute;left:6%;top:4%;font:900 max(9px,1.45cqw)/1 var(--font-ui);color:#ffe08a;text-shadow:0 0 2px #1c1208,0 1px 0 #1c1208}
+.im-slot em,.im-cell em{position:absolute;right:8%;bottom:5%;font:900 max(10px,1.6cqw)/1 var(--font-ui);font-style:normal;color:#fff;text-shadow:0 0 2px #1c1208,0 1px 0 #1c1208,1px 0 0 #1c1208,-1px 0 0 #1c1208}
+.im-cell{box-shadow:inset 0 0 0 .25cqw var(--rc,transparent)}
+.im-cell:disabled{cursor:default}
+.im-cell .k{position:absolute;left:6%;top:5%;padding:0 .4cqw;border-radius:.6cqw;background:#2e7d32;font:900 max(8px,1.2cqw)/1.35 var(--font-ui);color:#fff;border:1px solid #10300f}
+.im-slot.sel,.im-cell.sel{box-shadow:0 0 0 .35cqw #ffd45a,0 0 1.6cqw rgba(255,212,90,.85)}
+.im-slot:hover,.im-cell:not(:disabled):hover{background:rgba(255,230,170,.10)}
+.im-tab{border:0;border-radius:99px;padding:0;background:transparent;cursor:pointer;font:800 max(9px,1.35cqw)/1 var(--font-ui);color:#f3dcb0}
+.im-tab[aria-selected=true]{background:linear-gradient(180deg,#f0573f,#a8251c);color:#fff;box-shadow:0 0 0 .2cqw #ffd45a}
+.im-arrow{border:0;padding:0;background:transparent;cursor:pointer;border-radius:.6cqw;color:transparent;font-size:0}
+.im-arrow:disabled{opacity:.35;cursor:default}.im-arrow:not(:disabled):hover{box-shadow:0 0 0 .25cqw rgba(255,214,110,.8)}
+.im-page{display:grid;place-items:center;font:900 max(10px,1.45cqw)/1 var(--font-ui);color:#f3dcb0}
+.im-info{display:flex;align-items:center;gap:1.4cqw;padding:0 1.6cqw;font:700 max(10px,1.4cqw)/1.25 var(--font-body);color:var(--ink2,#4a2a12)}
+.im-info.empty{justify-content:center;text-align:center}
+.im-info .ic{position:relative;flex:0 0 auto;width:7.5cqw;height:7.5cqw;border-radius:1cqw;background:#2a1d33;box-shadow:inset 0 0 0 .3cqw var(--rc,#e5e7eb);display:grid;place-items:center}
+.im-info .ic img{width:80%;height:80%;object-fit:contain}
+.im-info .tx{flex:1;min-width:0}
+.im-info .tx b{display:flex;align-items:center;gap:.8cqw;font:400 max(12px,2cqw)/1.1 var(--font-title);color:var(--wood2,#4a2a12);white-space:nowrap;min-width:0}
+.im-info .tx b>span:first-child{overflow:hidden;text-overflow:ellipsis}
+.im-info .tx .tag{font:900 max(8px,1.1cqw)/1.4 var(--font-ui);padding:0 .8cqw;border-radius:99px;color:#2a1a0a}
+.im-info .tx p{margin:.3cqw 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.im-acts{display:flex;gap:.8cqw;flex:0 0 auto}
+.im-acts .btn{min-width:0;min-height:0;height:max(26px,4.6cqw);padding:0 1.4cqw;font-size:max(11px,1.6cqw);white-space:nowrap}
+.im-acts .btn.on{box-shadow:0 0 0 .25cqw #2e7d32}
+@media(max-width:560px){.im-info{gap:1cqw;padding:0 1cqw}.im-info .tx p{-webkit-line-clamp:1}.im-acts .btn{padding:0 1cqw}}
 .eq-cell .qty{position:absolute;right:4px;bottom:2px;font:900 13px/1 var(--font-ui);font-style:normal;color:#fff;text-shadow:0 0 2px #1c1208,0 1px 0 #1c1208,1px 0 0 #1c1208,-1px 0 0 #1c1208}
 .eq-cell .on{position:absolute;left:3px;bottom:3px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#2e7d32;color:#fff;font:900 10px/1 var(--font-ui);border:1.5px solid #10300f}
 .eq-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px;color:#e8d6b0;font:800 12px var(--font-ui)}
@@ -669,7 +710,7 @@ const Config = {
        `evade` de chance de errar (0 de dano) · perMatch = usos por partida, por jogador              */
     bomba_fumaca: {
       name: 'Bomba de Fumaça', slot: 'item', rarity: 'common', stack: true,
-      desc: 'Estoura aos seus pés e abre uma cortina de fumaça que dura de 1 a 3 turnos: cada ataque inimigo tem 50% de chance de errar. 1 uso por partida.',
+      desc: 'Estoura aos seus pés e abre uma cortina de fumaça que dura de 1 a 3 turnos: cada ataque inimigo tem 50% de chance de errar. 1 uso por partida. Equipe no menu de Itens (Z, X, C).',
       use: { kind: 'veil', turns: [1, 3], evade: 0.5, perMatch: 1 },
       hint: 'Fumaça por 1–3 turnos · ataques inimigos: 50% de erro · 1 uso por partida',
       img: { src: './assets/items/bomba_fumaca_comum.png', small: './assets/items/small/bomba_fumaca_comum.png' }
@@ -786,9 +827,12 @@ const Config = {
   /* Bloqueio progressivo da barra lateral: todos começam bloqueados e são liberados pelo progresso
      do personagem. tutorial = liberado durante/depois do tutorial · mission = ao vencer a missão ·
      level = ao chegar no nível. Bots e inimigos não têm bloqueio.                               */
+  /* qualquer requisito atendido libera: mission (uma ou várias) OU level. Os ataques 1 e 3 vêm com o
+     2º treino (combinações) e os bônus de chakra 4–9 com o 3º treino (Itens e Infusão de Chakra).   */
   ATTACK_UNLOCK: {
-    a2: { tutorial: true }, a8: { mission: 'm1' }, a3: { level: 2 }, a7: { level: 3 }, a6: { level: 4 },
-    a1: { level: 5 }, a5: { level: 6 }, a4: { level: 7 }, a9: { level: 8 }
+    a2: { tutorial: true }, a3: { mission: 'tutorial2', level: 2 }, a1: { mission: 'tutorial2', level: 5 },
+    a8: { mission: ['m1', 'tutorial3'] }, a7: { mission: 'tutorial3', level: 3 }, a6: { mission: 'tutorial3', level: 4 },
+    a5: { mission: 'tutorial3', level: 6 }, a4: { mission: 'tutorial3', level: 7 }, a9: { mission: 'tutorial3', level: 8 }
   },
   /* Selos de mão: sheet 4 × 3 (lida linha a linha). A cada ataque escolhido, alguns selos sorteados
      aparecem um por vez sobre o ninja (curto e sem bloquear o disparo). Sem a sheet, cada selo vira
@@ -801,7 +845,7 @@ const Config = {
   },
   /* [7] Itens (Z X C): os itens usáveis da Mochila entram nos slots em ordem, com o contador da pilha.
      [9] Jutsus (F R): os equipados no menu de Jutsus */
-  ITEMS: [{ id: 'z', key: 'Z' }, { id: 'x', key: 'X' }, { id: 'c', key: 'C' }],
+  ITEMS: [{ id: 'z', key: 'Z', name: 'Slot Z' }, { id: 'x', key: 'X', name: 'Slot X' }, { id: 'c', key: 'C', name: 'Slot C' }],
   POWERS: [{ id: 'f', key: 'F' }, { id: 'r', key: 'R' }],
   KEYMAP: { KeyB: 'pow', KeyP: 'pass', KeyF: 'jutsu:f', KeyR: 'jutsu:r', KeyZ: 'item:z', KeyX: 'item:x', KeyC: 'item:c' },
   /* Arte da interface (./assets/ui; cópias leves em ./assets/ui/small):
@@ -812,7 +856,11 @@ const Config = {
                  que estica dos dois lados do miolo para caber qualquer título. Medidas na cópia de 940 × 319:
                  text = área vermelha útil [x0, x1] (o texto fica centralizado, na altura `mid`)          */
   UI_ART: {
-    hudIcons: { src: './assets/ui/hud_icons_pack.png', small: './assets/ui/small/hud_icons_pack.png', order: ['missions', 'bag', 'jutsus', 'ninjas', 'sound'] },
+    /* o 6º medalhão (Itens) foi montado com a moldura do pacote e a arte da Bomba de Fumaça */
+    hudIcons: { src: './assets/ui/hud_icons_pack.png', small: './assets/ui/small/hud_icons_pack.png', order: ['missions', 'bag', 'jutsus', 'ninjas', 'sound', 'items'] },
+    /* menu de Itens: items_menu_frame.png recortado (cópia leve 1100 × 1021). Medidas dos elementos
+       (painéis, slots Z X C, grade 4 × 4, abas, setas e caixa de informação) em ItemsUI.BOX */
+    itemsFrame: { src: './assets/ui/items_menu_frame.png', small: './assets/ui/small/items_menu_frame.png' },
     slotLocked: { src: './assets/ui/jutsu_slot_locked.png', small: './assets/ui/small/jutsu_slot_locked.png' },
     header: { src: './assets/ui/menu_header_banner.png', parts: { l: './assets/ui/small/menu_header_l.png', c: './assets/ui/small/menu_header_c.png', r: './assets/ui/small/menu_header_r.png', fill: './assets/ui/small/menu_header_fill.png' },
       W: 940, H: 319, text: [214, 726], mid: 0.5 }
@@ -828,6 +876,21 @@ const Config = {
     { id: 'anbu',    name: 'Anbu',    title: 'Força especial',         level: 50, color: '#3a3a4a' },
     { id: 'kage',    name: 'Kage',    title: 'Líder da vila',          level: 70, color: '#c8312a' }
   ],
+  /* Ninjas de passagem no Vale Verdejante (ValeBots): 6 lugares, renovados a cada `period` ms.
+     Em cada renovação, cada lugar: `empty` de chance de ficar vazio, `change` de trocar de ninja e
+     `keep` de manter o mesmo (um lugar vazio continua vazio). Quem é derrotado deixa o lugar vazio
+     até a próxima renovação. weight = chance de cada ranking aparecer.                         */
+  VALE_BOTS: { slots: 6, period: 5 * 60 * 1000, empty: 0.3, change: 0.6, keep: 0.1, need: 'tutorial3' },
+  /* Dificuldade por ranking (bots): hp, dmg = multiplicador de dano, aim = erro de mira da IA (menor =
+     mais preciso), lv = faixa de nível, reward = XP/ouro ao vencer, weight = chance no Vale          */
+  RANK_DIFF: {
+    gakusei: { hp: 600,  dmg: 0.55, aim: 2.4,  lv: [1, 9],   reward: { xp: 20,  gold: 30 },  weight: 30, label: 'Fácil' },
+    genin:   { hp: 800,  dmg: 0.75, aim: 1.8,  lv: [10, 19], reward: { xp: 35,  gold: 50 },  weight: 28, label: 'Normal' },
+    chuunin: { hp: 1000, dmg: 0.95, aim: 1.3,  lv: [20, 34], reward: { xp: 55,  gold: 80 },  weight: 20, label: 'Desafiador' },
+    jounin:  { hp: 1250, dmg: 1.1,  aim: 0.9,  lv: [35, 49], reward: { xp: 80,  gold: 120 }, weight: 12, label: 'Difícil' },
+    anbu:    { hp: 1500, dmg: 1.25, aim: 0.55, lv: [50, 69], reward: { xp: 110, gold: 170 }, weight: 7,  label: 'Muito difícil' },
+    kage:    { hp: 1900, dmg: 1.45, aim: 0.3,  lv: [70, 80], reward: { xp: 150, gold: 240 }, weight: 3,  label: 'Lendário' }
+  },
   /* Corpos base PNG (fundo transparente, olhando para a DIREITA). Coordenadas em pixels da imagem:
      anchor = ponto entre os pés · pivot = ombro do braço estendido · muzzle = punho (saída do disparo)
      headTop = topo do crânio · headX = centro da cabeça · feetY = sola dos pés
@@ -3015,11 +3078,12 @@ const Rarity = {
   },
   /* miniatura de um item (arma, roupa…) dentro da moldura da sua raridade. o.body = gênero da arte da roupa */
   thumb(c, key, x, y, s, o = {}) {
-    const it = Gear.item(key), R = this.frame(c, x, y, s, it && it.rarity, o), pad = s * 0.16;
+    const it = Gear.item(key), R = this.frame(c, x, y, s, it && it.rarity, o), pad = s * (it && it.rank ? 0.07 : 0.16);
     const img = Gear.icon(key, o.body);
     if (img) {
       const box = s - pad * 2, k = Math.min(box / img.width, box / img.height), w = img.width * k, h = img.height * k;
-      c.save(); if (o.spin) { c.translate(x + s / 2, y + s / 2); c.rotate(o.spin); c.drawImage(img, -w / 2, -h / 2, w, h); } else c.drawImage(img, x + s / 2 - w / 2, y + s / 2 - h / 2, w, h); c.restore();
+      // jutsus (arte com moldura própria) nunca inclinam
+      c.save(); if (o.spin && !(it && it.rank)) { c.translate(x + s / 2, y + s / 2); c.rotate(o.spin); c.drawImage(img, -w / 2, -h / 2, w, h); } else c.drawImage(img, x + s / 2 - w / 2, y + s / 2 - h / 2, w, h); c.restore();
     }
     if (it && it.rank && s >= 30 && !o.noRank) {   // jutsu: selo do ranking (D…SS) na cor da raridade
       const Rr = this.get(it.rarity), fs = Math.max(9, s * 0.2), bw = fs * (it.rank.length > 1 ? 1.9 : 1.35), bh = fs * 1.3, bx = x + s - bw - s * 0.04, by = y + s - bh - s * 0.04;
@@ -3071,6 +3135,42 @@ const Jutsu = {
    Itens do personagem: inventory = [{ uid, id, seen }] (uid único por exemplar, ex.: 'shuriken#1')
    e equip = { slot: uid } (Config.EQUIP_SLOTS). Armas vêm de WEAPON_ITEMS (slot 'weapon');
    roupas e chapéus de GEAR_ITEMS. O CharacterComposer veste a roupa equipada (look.outfit).   */
+/* ============================ Slots de itens (Z X C) ============================
+   Personagem salvo: itemEquip = { z, x, c } com o id do item (pilha) equipado em cada slot rápido.
+   Só itens usáveis em batalha (Config.GEAR_ITEMS[…].use) entram. Equipados no menu de Itens.      */
+const ItemSlots = {
+  usable(id) { const it = Gear.item(id); return !!(it && it.use); },
+  /* limpa itemEquip contra o inventário. Item usável que o personagem ainda não tinha visto (itemSeen)
+     vai para o 1º slot livre; depois disso, tirar do slot é escolha do jogador e ele não volta sozinho. */
+  norm(c, inv) {
+    const have = [...new Set(inv.filter(x => this.usable(x.id)).map(x => x.id))], out = {}, used = new Set();
+    const src = c.itemEquip && typeof c.itemEquip === 'object' ? c.itemEquip : {}, seen = new Set(Array.isArray(c.itemSeen) ? c.itemSeen : []);
+    for (const S of Config.ITEMS) { const id = src[S.id]; if (have.includes(id) && !used.has(id)) { out[S.id] = id; used.add(id); } }
+    for (const id of have) {
+      if (seen.has(id)) continue; seen.add(id);
+      const k = Config.ITEMS.find(S => !out[S.id]); if (k && !used.has(id)) { out[k.id] = id; used.add(id); }
+    }
+    return { itemEquip: out, itemSeen: [...seen] };
+  },
+  withNorm(c, G) { return { ...G, ...this.norm(c, G.inventory) }; },
+  equipped(c, slot) { return (c && c.itemEquip && c.itemEquip[slot]) || null; },
+  slotOf(c, id) { const E = (c && c.itemEquip) || {}; return Config.ITEMS.find(S => E[S.id] === id) || null; },
+  /* equipa (tirando o item de outro slot em que estivesse) → patch */
+  equip(c, id, slot) {
+    if (!this.usable(id) || !Config.ITEMS.some(S => S.id === slot) || !Gear.qty(c, id)) return null;
+    const E = { ...(c.itemEquip || {}) }; for (const k of Object.keys(E)) if (E[k] === id) delete E[k];
+    E[slot] = id; return { itemEquip: E };
+  },
+  unequip(c, slot) { const E = { ...(c.itemEquip || {}) }; delete E[slot]; return { itemEquip: E }; },
+  /* põe no 1º slot livre se ainda não estiver em nenhum → patch (ou {}) */
+  autoEquip(c, id) {
+    if (this.slotOf(c, id)) return {}; const free = Config.ITEMS.find(S => !this.equipped(c, S.id));
+    return free ? { itemEquip: { ...(c.itemEquip || {}), [free.id]: id } } : {};
+  },
+  /* pilhas da batalha, na ordem Z X C (null = slot vazio) */
+  battle(c) { return Config.ITEMS.map(S => { const id = this.equipped(c, S.id), q = id ? Gear.qty(c, id) : 0; return q ? { id, qty: q } : null; }); }
+};
+
 const Gear = {
   item(id) {
     const W = Config.WEAPON_ITEMS[id]; if (W) return { id, slot: 'weapon', ...W };
@@ -3100,13 +3200,6 @@ const Gear = {
     for (const S of Config.EQUIP_SLOTS) { const it = inv.find(x => x.uid === src[S.id]); if (it && this.slotOf(it.id) === S.id) equip[S.id] = it.uid; }
     if (!equip.weapon && c.tutorialCompleted) { const w = inv.find(x => this.slotOf(x.id) === 'weapon'); if (w) equip.weapon = w.uid; }
     return { inventory: inv, equip };
-  },
-  /* kit do 2º treino: 3 Bombas de Fumaça (consumíveis). Quem concluiu o treino antes delas existirem
-     como consumível recebe o kit uma vez (smokeKit marca a entrega). G = resultado de norm()          */
-  KIT2: ['bomba_fumaca', 'bomba_fumaca', 'bomba_fumaca'],
-  smokeKit(c, G) {
-    if (c.smokeKit || !(Array.isArray(c.missions) && c.missions.includes('tutorial2'))) return G;
-    return { ...G, inventory: this.give({ inventory: G.inventory, equip: G.equip }, this.KIT2).inventory, smokeKit: true };
   },
   /* pilhas de itens consumíveis */
   stacks(id) { const it = this.item(id); return !!(it && it.stack); },
@@ -3189,20 +3282,22 @@ const Progress = {
   attackOpen(ch, id) {
     const R = this.rule(id); if (!ch) return false;
     if (R.tutorial) return !!ch.tutorialCompleted;
-    if (R.mission) return (ch.missions || []).includes(R.mission);
-    if (R.level) return MissionManager.levelInfo(ch.xp || 0).level >= R.level;
-    return true;
+    if (!R.mission && !R.level) return true;
+    const ms = [].concat(R.mission || []);
+    return ms.some(m => (ch.missions || []).includes(m)) || (!!R.level && MissionManager.levelInfo(ch.xp || 0).level >= R.level);
   },
   unlockedAttacks(ch) { return new Set(Config.ATTACKS.map(a => a.id).filter(id => this.attackOpen(ch, id))); },
   /* texto curto do requisito (dica do slot bloqueado) */
   needText(id) {
     const R = this.rule(id);
     if (R.tutorial) return 'Libera no tutorial';
-    if (R.mission) { const M = MissionManager.get(R.mission); return `Libera ao vencer a Missão ${M ? M.num : ''}`.trim(); }
-    if (R.level) return `Libera no nível ${R.level}`;
+    const ms = [].concat(R.mission || []).map(id => MissionManager.get(id)).filter(Boolean);
+    const parts = ms.map(M => MissionManager.isTraining(M.id) ? `no treino ${M.name}` : `ao vencer a Missão ${M.num}`);
+    if (R.level) parts.push(`no nível ${R.level}`);
+    if (parts.length) return `Libera ${parts.join(' ou ')}`;
     return '';
   },
-  shortNeed(id) { const R = this.rule(id); return R.level ? `Nv ${R.level}` : R.mission ? `M${(MissionManager.get(R.mission) || {}).num || ''}` : R.tutorial ? 'Treino' : ''; }
+  shortNeed(id) { const R = this.rule(id); return R.level ? `Nv ${R.level}` : R.mission ? 'Treino' : R.tutorial ? 'Treino' : ''; }
 };
 
 /* ======================= Telas de carregamento sorteadas =======================
@@ -3476,8 +3571,17 @@ class HUD {
   drawCharLabel(c, ch) {
     if (!ch.alive && (ch.fellOut || ch.isDummy)) return;
     const g = this.g, x = ch.x, y = ch.y - ch.headTop - 4 + (ch.celebrate ? -6 : 0), w = 50, f = ch.shownHp / ch.maxHp;
+    const rk = ch.rank ? ValeBots.rankOf(ch.rank) : ch.isPlayer && g.selected ? MissionManager.rank(g.selected.xp || 0) : null;
     const nm = ch.isDummy ? ch.name : `${ch.name} · Nv.${ch.level}`;
-    this.txt(c, nm, x, y - 6, 12, ch.isPlayer ? '#ffe7a8' : ch.isDummy ? '#f3dcb0' : '#ffb4a4', { align: 'center', sw: 3.5 });
+    let nx = x;
+    if (rk && !ch.isDummy && (ch.rank || (g.match && g.match.kind === 'vale'))) {   // selo do ranking à esquerda do nome (duelos do Vale)
+      c.save(); c.font = `900 9px ${Config.FONT}`; const t = rk.name.toUpperCase(), tw = c.measureText(t).width + 10;
+      c.font = `900 12px ${Config.FONT}`; const nw = c.measureText(nm).width, tot = tw + 5 + nw, px = x - tot / 2;
+      rr(c, px, y - 13, tw, 13, 6.5); c.fillStyle = rk.color; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,240,200,.8)'; c.stroke();
+      c.fillStyle = '#fff'; c.font = `900 9px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, px + tw / 2, y - 6.2); c.restore();
+      nx = px + tw + 5 + nw / 2;
+    }
+    this.txt(c, nm, nx, y - 6, 12, ch.isPlayer ? '#ffe7a8' : ch.isDummy ? '#f3dcb0' : '#ffb4a4', { align: 'center', sw: 3.5 });
     const [c1, c2] = this.hpCol(f); this.bar(c, x - w / 2, y - 2, w, 7, f, c1, c2, ch.lagHp / ch.maxHp);
     if (ch.shield && ch.alive) {   // Pergaminho de Escudo ativo
       c.save(); c.globalAlpha = 0.45 + 0.2 * Math.sin(g.time * 5); c.strokeStyle = '#ffd98a'; c.lineWidth = 2.5;
@@ -3565,6 +3669,12 @@ class HUD {
     this.btn('cam:foe', x, fy, fw, 38);   // clicar no HP do adversário: câmera vai até ele
     this.portrait(c, foe, x + 20, fy + 19, 14);
     this.txt(c, foe.name, x + 40, fy + 15, 12, '#fff1d0', { sw: 3 });
+    if (foe.rank) {   // ninja do Vale: ranking e nível no cartão do adversário
+      const R = ValeBots.rankOf(foe.rank), t = `${R.name.toUpperCase()} · NV ${foe.level}`; c.save(); c.font = `900 12px ${Config.FONT}`; const nw = c.measureText(foe.name).width;
+      c.font = `900 9px ${Config.FONT}`; const tw = c.measureText(t).width + 10, px = Math.min(x + 46 + nw, x + fw - tw - 6);
+      rr(c, px, fy + 5, tw, 12, 6); c.fillStyle = R.color; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,240,200,.8)'; c.stroke();
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, px + tw / 2, fy + 11.3); c.restore();
+    }
     const f = foe.shownHp / foe.maxHp; this.bar(c, x + 40, fy + 20, fw - 50, 11, f, '#ff6a5a', '#a8201a', foe.lagHp / foe.maxHp);
     this.txt(c, `${Math.ceil(foe.hp)} / ${foe.maxHp}`, x + 40 + (fw - 50) / 2, fy + 29, 8.5, '#fff', { align: 'center', sw: 2.5 });
   }
@@ -3958,6 +4068,8 @@ const MissionManager = {
     { id: 'tutorial', num: '✦', name: 'Campo de Treinamento', area: 'Vale Verdejante', desc: 'O professor Ebasu entrega a sua Shuriken e ensina a andar, mirar, disparar e usar habilidades.', reward: { xp: 50, gold: 100 } },
     { id: 'tutorial2', num: '✦', name: 'Shunshin e Vento', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial', training: true,
       desc: 'Ebasu ensina o Jutsu Shunshin (Ranking D: teleporte com cortina de fumaça), o vento e as combinações dos ataques 1 e 3, contra um adversário.', reward: { xp: 80, gold: 120 } },
+    { id: 'tutorial3', num: '✦', name: 'Itens e Chakra', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial2', training: true,
+      desc: 'Ebasu entrega a Bomba de Fumaça, mostra o efeito dela contra um adversário e ensina a infundir chakra nas armas (ataques 4 a 9).', reward: { xp: 100, gold: 150 } },
     { id: 'm1', num: '1', name: 'Trilha das Folhas', area: 'Floresta Kirin', after: 'tutorial', desc: 'Um ninja renegado bloqueia a trilha da vila. Derrote Kage!', reward: { xp: 120, gold: 150 },
       enemy: { name: 'Kage', body: 'male', hairId: '06', eyeId: '05', maxHp: 900, aim: 1.4 }, wind: 4 },
     { id: 'm2', num: '2', name: 'Ponte do Desfiladeiro', area: 'Montes Rubros', desc: 'Atravesse a ponte suspensa sob ventos fortes.', soon: true },
@@ -4249,7 +4361,7 @@ class TutorialController {
     c.save(); c.globalAlpha = u * out;
     c.save(); c.globalCompositeOperation = 'lighter'; const gl = g.particles.glowSprite('#6fe0ff'); c.drawImage(gl, cx - s * 1.3, cy - s * 1.3, s * 2.6, s * 2.6); c.restore();
     const GI = Gear.item(G.key) || {}, tag = GI.rank ? `JUTSU · RANKING ${GI.rank}` : R.name.toUpperCase();   // jutsu ensinado: ranking na cor da raridade
-    Rarity.thumb(c, G.key, cx - s / 2, cy - s / 2, s, { t: g.time, spin: G.key === 'shuriken' ? g.time * 3 : Math.sin(g.time * 3) * 0.12 });
+    Rarity.thumb(c, G.key, cx - s / 2, cy - s / 2, s, { t: g.time, spin: G.key === 'shuriken' ? g.time * 3 : 0 });   // só a Shuriken gira; jutsus e itens ficam retos
     H.txt(c, `${G.name.toUpperCase()} ${GI.rank ? 'APRENDIDO' : 'RECEBIDA'}`, cx, cy - s / 2 - 16, 26, '#fff3d0', { align: 'center', title: true, weight: 400, sw: 5 });
     c.font = `900 13px ${Config.FONT}`; const tw = c.measureText(tag).width + 26;
     rr(c, cx - tw / 2, cy + s / 2 + 12, tw, 24, 12); c.fillStyle = 'rgba(20,14,28,.85)'; c.fill(); c.lineWidth = 2; c.strokeStyle = R.color; c.stroke();
@@ -4307,7 +4419,7 @@ class TutorialController {
     const g = this.g; if (!this.gift || this.gift.t >= 1.5) return;
     const P = this.giftPos(), sz = 64 * P.s;
     c.save(); c.globalCompositeOperation = 'lighter'; const gl = g.particles.glowSprite('#6fe0ff'); c.drawImage(gl, P.x - sz * 1.1, P.y - sz * 1.1, sz * 2.2, sz * 2.2); c.restore();
-    Rarity.thumb(c, this.gift.key, P.x - sz / 2, P.y - sz / 2, sz, { t: g.time, spin: this.gift.key === 'shuriken' ? P.spin : P.spin * 0.3, bg0: '#4a3d5e', bg1: '#241a30' });
+    Rarity.thumb(c, this.gift.key, P.x - sz / 2, P.y - sz / 2, sz, { t: g.time, spin: this.gift.key === 'shuriken' ? P.spin : 0, bg0: '#4a3d5e', bg1: '#241a30' });
     if (this.gift.t < 0.9) g.hud.txt(c, this.gift.name, P.x, P.y - sz / 2 - 10, 15, '#e8fbff', { align: 'center', sw: 4, weight: 900 });
   }
   /* bandeira da área marcada (mundo) */
@@ -4360,7 +4472,8 @@ class Tutorial2Controller extends TutorialController {
     this.mentor = new Mentor(g, Math.max(60, p.x - 92)); this.mentor.facing = 1; this.mentor.update(0, false);
     const tell = (t, o = {}) => this.say(t, { block: true, ...o });
     tell('Que bom que voltou! E já está de Roupa Ninja, hein? Hoje a aula é especial.', { pose: 'talk' });
-    tell('Você já notou como os ninjas se movimentam?');
+    tell('Vou te ensinar seu primeiro Jutsu.', { pose: 'idle' });
+    tell('Você já notou como os ninjas se movimentam?', { pose: 'talk' });
     tell('Muito bem, esse é o princípio básico do Shunshin. Ele é um Jutsu de Ranking D. No mundo ninja, os Jutsus são ranqueados em D, C, B, A, S e SS.', { pose: 'idle' });
     tell('', { act: () => this.startGift('shunshin') });
     tell('Agora o Shunshin é seu! Ele fica no seu slot de Jutsu, na tecla F.', { pose: 'talk' });
@@ -4470,12 +4583,138 @@ class Tutorial2Controller extends TutorialController {
   drawToast(c) {
     if (!this.toast.power) return super.drawToast(c);
     const T = this.toast, g = this.g, H = g.hud, a = Math.min(1, T.t / 0.2) * (T.t > 2.2 ? Math.max(0, 1 - (T.t - 2.2) / 0.4) : 1);
-    const L = H.layout(), sl = L.powers, w = 230, h = 54;
+    c.save(); c.font = `900 15px ${Config.FONT}`; const tw = c.measureText(T.text).width; c.restore();
+    const L = H.layout(), sl = T.slots === 'items' ? L.items : L.powers, w = Math.max(230, Math.ceil(tw) + 72), h = 54;
     const x = sl ? clamp(sl.x + sl.s / 2 - w / 2, 10, g.viewW - w - 10) : g.viewW / 2 - w / 2, y = sl ? sl.y - h - 12 : g.viewH * 0.5;
     c.save(); c.globalAlpha = a; H.parchment(c, x, y, w, h, 8, 0.98);
     Rarity.thumb(c, T.key, x + 8, y + 7, 40, { t: g.time, noRank: true });
     H.txt(c, T.title, x + 56, y + 22, 12, '#1f5f8a', { weight: 900 }); H.txt(c, T.text, x + 56, y + 41, 15, '#4a2a12', { weight: 900 });
     c.restore();
+  }
+}
+
+/* ======================= 3º treino: Itens e Infusão de Chakra =======================
+   Vale Verdejante, missão 'tutorial3' (depois do 2º treino). Ebasu entrega a Bomba de Fumaça
+   (animação de entrega), explica o item, o BOT ataca com a cortina ativa (a demonstração sempre
+   erra) e depois ele ensina a infundir chakra nas armas, liberando os ataques 4 a 9.
+   No treino a bomba usada não sai da Mochila; no fim vêm +2 Bombas de Fumaça.          */
+class Tutorial3Controller extends Tutorial2Controller {
+  constructor(game) {
+    super(game);
+    this.STEPS = [
+      { title: 'Bomba de Fumaça', text: 'Aperte Z (ou clique no slot Z) para usar a Bomba de Fumaça aos seus pés.', keys: [['Z']],
+        say: 'Aperte Z para usar a Bomba de Fumaça. Usar um item não gasta o seu turno.' },
+      { title: 'Defesa na fumaça', text: 'Passe a vez (P ou PASSAR) e veja o ataque do adversário.', keys: [['P']],
+        say: 'Agora passe a vez e observe o ataque dele contra a fumaça.' },
+      { title: 'Infusão de Chakra', text: 'Ative um bônus de dano (4 a 8) e acerte o adversário.', keys: [['4', '8'], '+', ['ESPAÇO']],
+        say: 'Escolha um dos slots 4 a 8 para infundir chakra na Shuriken e acerte o adversário.' },
+      { title: 'Dano Máximo', text: 'Use o slot 9 (Dano Máximo) e acerte o adversário.', keys: [['9'], '+', ['ESPAÇO']],
+        say: 'Agora o slot 9: ele escolhe sozinho a maior infusão que o seu Chakra permite. Acerte o adversário!' }
+    ];
+  }
+  flagStep() { return false; }
+  begin() {
+    const g = this.g, p = g.player;
+    p.angle = p.angleAcc = 30; p.guard = true; p.items = [null, null, null];   // a bomba entra no slot Z na entrega
+    this.mentor = new Mentor(g, Math.max(60, p.x - 92)); this.mentor.facing = 1; this.mentor.update(0, false);
+    const look = g.rollBot();
+    const tell = (t, o = {}) => this.say(t, { block: true, ...o });
+    tell('Bem-vindo de volta! Hoje vamos falar de duas coisas: itens e chakra.', { pose: 'talk' });
+    tell('Ninjas carregam ferramentas para sair de situações difíceis. A primeira que todo aluno recebe é esta.', { pose: 'idle' });
+    tell('', { act: () => this.startGift('bomba_fumaca') });
+    tell('A Bomba de Fumaça é um item consumível Comum. Ela fica no seu slot Z: aperte Z na batalha para usar.', { pose: 'talk' });
+    tell('Ela estoura aos seus pés e abre uma cortina de fumaça translúcida que dura de 1 a 3 turnos. Enquanto ela durar, os ataques inimigos podem errar e não causar dano.');
+    tell('Só dá para usar uma por partida. E as bombas se acumulam no mesmo slot: o contador diminui a cada uso.', { pose: 'idle' });
+    tell('Para você ver funcionando, chamei um adversário. Desta vez ele vai atacar de verdade!', { act: () => this.addBot(look) });
+    tell(`${look.name} vai mirar em você. Use a bomba e deixe a fumaça trabalhar.`, { pose: 'talk', act: () => { this.queueStart = true; } });
+  }
+  addBot(look) {
+    super.addBot(look);
+    const b = this.bot; b.jutsu = {}; b.aimErr = 0.35; b.dmgK = 0.5;   // na demonstração ele só ataca, e mira bem
+  }
+  onGiftCaught() {
+    const g = this.g, p = g.player;
+    p.items = [{ id: 'bomba_fumaca', qty: Math.max(1, g.selected ? Gear.qty(g.selected, 'bomba_fumaca') : 0) }, null, null];   // treino repetido: mostra a pilha que já tem
+    if (g.selected && !(g.selected.missions || []).includes('tutorial3')) {   // a bomba entregue já fica salva na Mochila e no slot Z
+      const inv = Gear.give(g.selected, ['bomba_fumaca']).inventory;
+      g.saveCharacter({ inventory: inv, ...ItemSlots.equip({ ...g.selected, inventory: inv }, 'bomba_fumaca', 'z'), itemSeen: [...new Set([...(g.selected.itemSeen || []), 'bomba_fumaca'])] });
+      p.items[0].qty = Gear.qty(g.selected, 'bomba_fumaca');
+    }
+    this.toast = { title: 'ITEM · SLOT Z', text: 'Bomba de Fumaça · Comum', t: 0, power: true, slots: 'items', key: 'bomba_fumaca' };
+  }
+  onItemUsed(c) {
+    if (c !== this.g.player || !c.veil) return;
+    c.veil.turns = Math.max(2, c.veil.turns); c.veil.evade = 1;   // demonstração: o ataque do BOT sempre erra
+    if (this.i === 0) this.advance();
+  }
+  enter(i) {
+    this.i = i; this.t = 0; this.hint = ''; const g = this.g, S = this.STEPS[i];
+    if (!S) return;
+    g.sound.select();
+    const tell = (t, o = {}) => this.say(t, { block: true, ...o });
+    if (i === 2) {
+      tell('Agora a segunda parte da aula: infundir chakra nas armas.', { pose: 'talk' });
+      tell('Antes de arremessar, você concentra o seu chakra na arma. Quanto mais chakra, mais forte o golpe.', { pose: 'idle' });
+      tell('Os slots 4 a 8 aumentam o dano de +10% até +50% e custam de 50 a 85 de Chakra. Eles somam entre si e com os ataques 1, 2 e 3, enquanto o Chakra der.');
+      tell('O slot 9, Dano Máximo, escolhe sozinho a maior infusão possível com o Chakra que você tem.', { pose: 'talk' });
+      tell('', { act: () => this.unlockMany(['a4', 'a5', 'a6', 'a7', 'a8', 'a9']) });
+    }
+    if (i === 3) tell('Sentiu a diferença? A Shuriken bateu bem mais forte.', { pose: 'talk' });
+    this.say(S.say);
+  }
+  /* libera vários ataques de uma vez (um aviso só) */
+  unlockMany(ids) {
+    const g = this.g, p = g.player; if (!p.unlockedAtk) p.unlockedAtk = new Set();
+    for (const id of ids) p.unlockedAtk.add(id);
+    this.toast = { title: 'ATAQUES LIBERADOS', text: 'Infusão de Chakra · 4 a 9', t: 0, id: ids[0] }; g.sound.pow();
+    g.particles.text(p.x, p.y - 118, 'Ataques liberados!', { color: '#9ee8ff', size: 22 });
+    g.log('Ataques liberados: Dano +10% a +50% e Dano Máximo', '#1f5f8a');
+    this.line = null; this.next(true);
+  }
+  nextTurn(cur) {
+    if (!this.bot || this.ending || this.finished || this.i < 1) return 0;
+    return cur === 0 ? 1 : 0;
+  }
+  update(dt) {
+    if (this.finished) return; const g = this.g, p = g.player;
+    TutorialController.prototype.update.call(this, dt);
+    if (this.locked()) return;
+    for (const c of g.chars) {   // ninguém sai derrotado no treino
+      if (c.fellOut) { const T = g.terrain, x = clamp(c.homeX ?? c.x, 60, T.W - 60); c.fellOut = false; c.defeat = false; c.x = x; c.y = T.surfaceTop(x); c.vy = 0; c.grounded = true; c.hp = Math.max(c.hp, c.maxHp * 0.5); g.smokeCloud(c.x, c.y - 30, 48); }
+      if (c.hp < c.maxHp * 0.3 && g.phase === 'aim') { c.hp = c.maxHp; c.defeat = false; g.particles.text(c.x, c.y - 120, 'Ebasu curou!', { color: '#9ff06a', size: 20 }); g.sound.heal(); g.log(`Ebasu curou ${c.isPlayer ? 'você' : c.name}.`, '#2e7d32'); }
+    }
+  }
+  onResolved(shot) {
+    const g = this.g, p = g.player, b = this.bot;
+    if (this.finished) return;
+    if (this.i === 1 && shot && b && shot.who === b) {   // o ataque do BOT contra a fumaça
+      const tell = (t, o = {}) => this.say(t, { block: true, ...o });
+      tell(shot.evaded ? 'Viu? A Shuriken passou pela fumaça e errou: nenhum dano!' : 'Ele nem chegou perto. Mas, se acertasse, a fumaça ainda podia fazer o ataque errar.', { pose: 'talk' });
+      tell('Lembre: a cortina dura de 1 a 3 turnos e cada ataque inimigo tem chance de errar. Use na hora certa!', { pose: 'idle' });
+      this.advance(); return;
+    }
+    if (!shot || shot.who !== p || shot.step !== this.i) return;
+    if (this.i === 0) { this.hint = 'Use a Bomba de Fumaça: tecla Z.'; this.say('Antes de atacar, aperte Z para usar a Bomba de Fumaça.'); return; }
+    const near = shot.boom && b && Math.hypot(b.x - shot.boom.x, b.y - 34 - shot.boom.y) < 90;
+    if (this.i === 2) {
+      if (!(shot.boost > 0) || (shot.mods || []).includes('a9')) { this.hint = 'Use um dos slots 4 a 8.'; this.say('Escolha um dos slots 4 a 8 antes de arremessar.'); return; }
+      if (near) { this.advance(); return; }
+      this.hint = 'Quase! Acerte o adversário.'; this.say(`A infusão estava pronta, mas a Shuriken não acertou. O vento está ${g.windText()}.`); return;
+    }
+    if (this.i === 3) {
+      if (!(shot.mods || []).includes('a9')) { this.hint = 'Use o slot 9.'; this.say('Desta vez use o slot 9, Dano Máximo.'); return; }
+      if (near) { this.advance(); return; }
+      this.hint = 'Quase! Acerte o adversário.'; this.say('Faltou acertar. Tente de novo com o slot 9.');
+    }
+  }
+  complete() {
+    if (this.finished || this.ending) return; this.ending = true; this.i = this.STEPS.length; this.line = null; this.lines = []; this.hint = '';
+    const tell = (t, o = {}) => this.say(t, { block: true, ...o });
+    tell('Excelente! Agora você sabe usar itens e infundir chakra nas suas armas.', { pose: 'talk' });
+    tell('Leve mais duas Bombas de Fumaça. Você pode trocar os itens dos slots Z, X e C no menu de Itens.', { pose: 'idle' });
+    tell('Foi uma honra te ensinar. Espero que a gente se reencontre muitas vezes pelo caminho!', { pose: 'talk' });
+    tell('O Vale Verdejante é o lugar ideal para treinar. De tempos em tempos, ninjas de várias vilas vão aparecer por aqui, prontos para uma batalha.', { pose: 'idle' });
+    tell('', { act: () => { this.finished = true; this.line = null; this.lines = []; this.g.finish(this.g.player, { tutorial: true }); } });
   }
 }
 
@@ -4682,6 +4921,9 @@ const VillageCatalog = {
     /* NPCs do mapa (fração da ilustração: pés em fx/fy, altura h). need = treino que libera o NPC;
        o "!" sobre a cabeça aparece quando há missão disponível ligada a ele (MissionManager.npc) */
     npcs: [{ id: 'ebasu', name: 'Ebasu', role: 'Professor', fx: 0.42, fy: 0.8, h: 0.3, need: 'tutorial', facing: 1 }],
+    /* 6 lugares de ninjas de passagem (pés em fx/fy, altura h): aparecem depois do 3º treino (ValeBots) */
+    bots: [{ fx: 0.14, fy: 0.66, h: 0.21 }, { fx: 0.27, fy: 0.76, h: 0.25 }, { fx: 0.57, fy: 0.66, h: 0.21 },
+      { fx: 0.64, fy: 0.85, h: 0.28 }, { fx: 0.8, fy: 0.73, h: 0.25 }, { fx: 0.92, fy: 0.65, h: 0.21 }],
     src: ['./assets/villages/small/vale_verdejante_open.jpg', './assets/villages/vale_verdejante_open.jpg', './assets/villages/vale_verdejante_open.jpeg'] },
   /* cena de hub: uma das 5 vilas ou o Vale Verdejante */
   scene(id) { return id === 'vale' ? this.VALE : this.get(id); },
@@ -4741,6 +4983,12 @@ const UIIcons = {
   },
   fs(c, fill) { c.fillStyle = fill; c.fill(); c.stroke(); },
   grad(c, y0, y1, a, b) { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; },
+  /* bomba de fumaça (reserva do medalhão de Itens) */
+  items(c) {
+    c.beginPath(); c.arc(-1, 3, 13, 0, TAU); this.fs(c, this.grad(c, -10, 16, '#e8dcc0', '#a8946a'));
+    c.beginPath(); c.moveTo(7, -7); c.quadraticCurveTo(14, -16, 18, -12); c.stroke();
+    c.fillStyle = '#ff9a3a'; c.beginPath(); c.arc(18, -12, 3, 0, TAU); c.fill();
+  },
   /* pergaminho com selo vermelho */
   missions(c) {
     c.beginPath(); rr(c, -15, -13, 30, 26, 3); this.fs(c, this.grad(c, -13, 13, '#fff3c8', '#e8c47a'));
@@ -4792,6 +5040,39 @@ const UIIcons = {
   }
 };
 
+/* ======================= Ninjas de passagem no Vale Verdejante =======================
+   6 lugares (Config.VALE.bots), salvos por conta no localStorage. A cada janela de 5 min
+   (Config.VALE_BOTS.period) cada lugar fica vazio (30%), troca de ninja (60%) ou mantém (10%).
+   Cada ninja tem vila, ranking (Gakusei…Kage) e nível; a dificuldade vem de Config.RANK_DIFF. */
+const ValeBots = {
+  key(game) { const c = game && game.selected; return 'ns.valeBots.' + ((c && c.id) || 'anon'); },   // por personagem
+  unlocked(ch) { return !!ch && (ch.missions || []).includes(Config.VALE_BOTS.need); },
+  pickRank() {
+    const E = Object.entries(Config.RANK_DIFF), tot = E.reduce((a, [, D]) => a + D.weight, 0); let r = Math.random() * tot;
+    for (const [id, D] of E) { if ((r -= D.weight) < 0) return id; } return E[0][0];
+  },
+  roll(game) {
+    const look = game.rollBot(), rank = this.pickRank(), D = Config.RANK_DIFF[rank], vs = VillageCatalog.ids();
+    return { id: Math.random().toString(36).slice(2, 10), name: look.name, body: look.body, hairId: look.hairId, eyeId: look.eyeId, mouthId: look.mouthId,
+      outfit: 'roupa_ninja', village: vs[(Math.random() * vs.length) | 0], rank, level: D.lv[0] + Math.floor(Math.random() * (D.lv[1] - D.lv[0] + 1)), facing: Math.random() < 0.5 ? 1 : -1 };
+  },
+  /* uma renovação: vazio / troca / mantém */
+  step(game, b) { const V = Config.VALE_BOTS, r = Math.random(); return r < V.empty ? null : r < V.empty + V.change ? this.roll(game) : b; },
+  state(game, now = Date.now()) {
+    const V = Config.VALE_BOTS, k = this.key(game), w = Math.floor(now / V.period);
+    let S = Store.get(k, null);
+    if (!S || !Array.isArray(S.slots) || S.slots.length !== V.slots) {
+      S = { w, slots: Array.from({ length: V.slots }, () => (Math.random() < V.empty ? null : this.roll(game))) }; Store.set(k, S); return S;
+    }
+    if (S.w < w) { for (let i = 0, n = Math.min(w - S.w, 3); i < n; i++) S.slots = S.slots.map(b => this.step(game, b)); S.w = w; Store.set(k, S); }
+    return S;
+  },
+  nextIn(now = Date.now()) { const P = Config.VALE_BOTS.period; return P - (now % P); },
+  /* derrotado: o lugar fica vazio até a próxima renovação */
+  defeat(game, id) { const k = this.key(game), S = Store.get(k, null); if (!S || !Array.isArray(S.slots)) return; S.slots = S.slots.map(b => (b && b.id === id ? null : b)); Store.set(k, S); },
+  rankOf(id) { return Config.RANKS.find(r => r.id === id) || Config.RANKS[0]; }
+};
+
 class VillageScene {
   constructor(game, id) {
     this.g = game; this.id = id; this.def = VillageCatalog.scene(id); this.spots = VillageCatalog.spots(id);
@@ -4813,10 +5094,11 @@ class VillageScene {
   talk(n) {
     const g = this.g, ch = g.selected; if (!n) return;
     const m = MissionManager.LIST.find(x => x.npc === n.id && MissionManager.status(ch, x.id) === 'open');
-    if (m) { g.sound.click(); if (m.id === 'tutorial2') return g.startTutorial2(); return g.startMission(m.id); }
+    if (m) { g.sound.click(); if (m.id === 'tutorial2') return g.startTutorial2(); if (m.id === 'tutorial3') return g.startTutorial3(); return g.startMission(m.id); }
     g.sound.click();
-    const done = (ch && ch.missions || []).includes('tutorial2');
-    this.bubble = { n, t: 0, text: done ? 'Na próxima aula vou te mostrar como infundir chakra nas armas e te ensinar sobre os itens. Volte em breve!' : 'Bom te ver! Continue treinando.' };
+    const done = (ch && ch.missions || []).includes('tutorial2'), all = (ch && ch.missions || []).includes('tutorial3');
+    this.bubble = { n, t: 0, text: all ? 'Bom te ver! Ninjas de várias vilas passam pelo Vale: desafie quem aparecer e continue treinando.'
+      : done ? 'Na próxima aula vou te mostrar como infundir chakra nas armas e te ensinar sobre os itens. Volte em breve!' : 'Bom te ver! Continue treinando.' };
   }
   layout(vw, vh) {
     if (vw === this.vw && vh === this.vh) return;
@@ -4844,7 +5126,7 @@ class VillageScene {
     this.modal = s; this.modalT = 0; this.near = s; this.g.sound.click();
   }
   /* ação principal do pergaminho do local (Enter / E) */
-  primary(s) { return s.arena ? 'v-arena' : null; }
+  primary(s) { return s.duel ? 'v-duel' : s.arena ? 'v-arena' : null; }
   close() { this.modal = null; this.g.sound.click(); }
   onKey(k) {
     if (this.modal) {
@@ -4871,6 +5153,8 @@ class VillageScene {
     if (id === 'v-arena') { this.modal = null; return this.g.startArena(); }
     if (id === 'v-home') { this.modal = null; this.g.sound.click(); return this.g.enterVillage(); }
     if (id.startsWith('npc:')) return this.talk(this.npcs().find(n => n.id === id.slice(4)));
+    if (id.startsWith('vbot:')) { const b = this.valeBots()[+id.slice(5)]; if (b) { this.modal = { duel: b, name: b.name }; this.modalT = 0; this.g.sound.click(); } return; }
+    if (id === 'v-duel') { const b = this.modal && this.modal.duel; this.modal = null; if (b) return this.g.startValeDuel(b); return; }
     if (id.startsWith('spot:')) { const s = this.spots.find(x => x.fn === id.slice(5)); if (s) this.open(s); }
   }
   /* ------------------------------ desenho ------------------------------ */
@@ -4894,6 +5178,7 @@ class VillageScene {
       if (!this.modal) g.buttons.push({ id: 'spot:' + s.fn, x: P.x - P.rx, y: P.y - P.ry, w: P.rx * 2, h: P.ry * 2, ell: true });
     }
     for (const s of this.spots) { const P = this.spotScreen(s); this.drawLabel(c, s, P, !this.modal && (g.hoverId === 'spot:' + s.fn || this.near === s)); }
+    if (this.def.bots && ValeBots.unlocked(g.selected)) this.drawValeBots(c);
     for (const n of this.npcs()) this.drawNpc(c, n);
     g.bg.drawVignette(c, vw, vh);
     this.drawHud(c, vw, vh);
@@ -4915,6 +5200,44 @@ class VillageScene {
     hill(0.42, 0.08, '#8fb4c8', 3); hill(0.5, 0.05, '#6fae58', 4); hill(0.62, 0.04, '#5a9e44', 2.5); hill(0.78, 0.03, '#4a8c38', 3.5);
     c.fillStyle = '#d8c08a'; c.beginPath(); c.moveTo(W * 0.46 + ox, H + oy); c.quadraticCurveTo(W * 0.52 + ox, H * 0.7 + oy, W * 0.5 + ox, H * 0.47 + oy); c.lineTo(W * 0.505 + ox, H * 0.47 + oy); c.quadraticCurveTo(W * 0.56 + ox, H * 0.7 + oy, W * 0.56 + ox, H + oy); c.fill();
     for (let i = 0; i < 26; i++) { const x = ((i * 0.137) % 1) * W + ox, y = H * (0.55 + ((i * 0.29) % 0.4)) + oy, r = 10 + (i % 4) * 5; c.fillStyle = i % 2 ? '#3f7f2e' : '#4d9238'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.arc(x + r * 0.8, y + 3, r * 0.8, 0, TAU); c.fill(); }
+  }
+  /* ninjas de passagem (ValeBots): personagem desenhado, placa com nome, selo do ranking e vila */
+  valeBots() {
+    if (!this.vb || this.t - (this.vbT || 0) > 1) { this.vb = ValeBots.state(this.g); this.vbT = this.t; }
+    return this.vb.slots;
+  }
+  drawValeBots(c) {
+    const g = this.g, list = this.valeBots(), now = performance.now(), dt = Math.min(0.05, (now - (this.lastDraw || now)) / 1000); this.lastDraw = now;
+    this.botFigs ||= new Map();
+    const order = this.def.bots.map((P, i) => ({ P, i, b: list[i] })).filter(o => o.b).sort((a, b) => a.P.fy - b.P.fy);
+    for (const { P, i, b } of order) {
+      let F = this.botFigs.get(b.id);
+      if (!F) { F = new Character(g, 1, Config.BODIES[b.body].theme, 0, false, { rs: Config.RS * 2, look: { ...b } }); F.facing = b.facing; F.angle = 30; F.grounded = true; F.equipped = 'shuriken'; this.botFigs.set(b.id, F); }
+      const x = P.fx * this.W - this.cam.x, y = P.fy * this.H - this.cam.y, H = Math.max(70, P.h * this.H), id = 'vbot:' + i, hov = g.hoverId === id && !this.modal;
+      if (x < -80 || x > this.vw + 80) continue;
+      c.save(); c.fillStyle = 'rgba(10,30,5,.38)'; c.beginPath(); c.ellipse(x, y + 2, H * 0.2, H * 0.045, 0, 0, TAU); c.fill(); c.restore();
+      F.animate(dt); F.render();
+      const k = H / 92;
+      c.save(); if (hov) { c.shadowColor = 'rgba(255,214,110,.95)'; c.shadowBlur = 18; }
+      c.drawImage(F.buf, x - BUF.ox * k, y - BUF.oy * k, BUF.w * k, BUF.h * k); c.restore();
+      const top = y - H * 0.98, R = ValeBots.rankOf(b.rank), V = VillageCatalog.get(b.village);
+      // placa: nome + selo do ranking (como no cartão do jogador)
+      c.save(); c.font = `900 ${hov ? 13.5 : 12.5}px ${Config.FONT}`;
+      const rk = `${R.name.toUpperCase()} · NV ${b.level}`, nw = c.measureText(b.name).width, c2 = c.measureText(rk); c.font = `900 10.5px ${Config.FONT}`; const rw = c.measureText(rk).width + 14;
+      const w = Math.max(nw + 20, rw + 10), ph = 38, px = x - w / 2, py = top - ph - 4;
+      rr(c, px, py, w, ph, 9); c.fillStyle = hov ? 'rgba(60,30,12,.95)' : 'rgba(42,23,10,.82)'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = hov ? '#ffe08a' : 'rgba(242,199,92,.7)'; c.stroke();
+      c.fillStyle = '#fff3d0'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${hov ? 13.5 : 12.5}px ${Config.FONT}`; c.fillText(b.name, x, py + 11);
+      rr(c, x - rw / 2, py + 19, rw, 15, 7.5); c.fillStyle = R.color; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,240,200,.7)'; c.stroke();
+      c.fillStyle = '#fff'; c.font = `900 10.5px ${Config.FONT}`; c.fillText(rk, x, py + 27);
+      c.restore();
+      if (V) g.hud.txt(c, V.name, x, y + 16, 11, '#fff6e0', { align: 'center', weight: 900, sw: 3, stroke: '#1c1208' });
+      if (hov) g.hud.txt(c, 'Desafiar', x, y + 32, 12, '#ffe08a', { align: 'center', weight: 900, sw: 3.5, stroke: '#1c1208' });
+      if (!this.modal) g.buttons.push({ id, x: x - H * 0.24, y: py, w: H * 0.48, h: y - py + 10 });
+    }
+    // aviso da próxima renovação (topo, abaixo da placa do Vale)
+    const ms = ValeBots.nextIn(), m = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60, n = list.filter(Boolean).length;
+    const narrow = this.vw < 700;
+    g.hud.txt(c, `${n ? `${n} ${n === 1 ? 'ninja' : 'ninjas'} no Vale` : 'Nenhum ninja no Vale agora'} · novos em ${m}:${String(sec).padStart(2, '0')}`, narrow ? this.vw / 2 : Math.min(this.vw / 2, this.vw - 360), narrow ? 104 : 82, 12, '#fff6e0', { align: 'center', weight: 900, sw: 3.5, stroke: '#1c1208' });
   }
   /* NPC no mapa: arte do Ebasu (pose parada, respirando), placa com o nome e "!" quando há missão */
   drawNpc(c, n) {
@@ -5008,7 +5331,7 @@ class VillageScene {
     // botões em ícones coloridos (canto inferior direito); no Vale só a volta para a vila natal
     const snd = { id: 'mute', icon: 'sound', label: 'Som', muted: g.sound.muted };
     const B = this.def.open ? [{ id: 'v-home', icon: 'home', label: 'Voltar à vila' }, snd]
-      : [{ id: 'v-missions', icon: 'missions', label: 'Missões' }, { id: 'v-bag', icon: 'bag', label: 'Mochila' }, { id: 'v-jutsus', icon: 'jutsus', label: 'Jutsus' }, { id: 'v-roster', icon: 'ninjas', label: 'Ninjas' }, snd];
+      : [{ id: 'v-missions', icon: 'missions', label: 'Missões' }, { id: 'v-bag', icon: 'bag', label: 'Mochila' }, { id: 'v-jutsus', icon: 'jutsus', label: 'Jutsus' }, { id: 'v-items', icon: 'items', label: 'Itens' }, { id: 'v-roster', icon: 'ninjas', label: 'Ninjas' }, snd];
     const R = vw < 520 ? 24 : 28, gap = vw < 520 ? 12 : 18, cyB = vh - R - 26;
     B.forEach((b, i) => {
       const cx = vw - 22 - R - (B.length - 1 - i) * (R * 2 + gap);
@@ -5106,6 +5429,16 @@ class VillageScene {
     const g = this.g, s = this.modal, a = clamp(this.modalT / 0.18, 0, 1);
     c.save(); c.globalAlpha = a; c.fillStyle = 'rgba(20,10,30,0.55)'; c.fillRect(0, 0, vw, vh); c.restore();
     const act = this.primary(s);
+    if (s.duel) {   // desafio a um ninja de passagem
+      const b = s.duel, R = ValeBots.rankOf(b.rank), D = Config.RANK_DIFF[b.rank], V = VillageCatalog.get(b.village);
+      return g.hud.menuPanel(c, {
+        ribbon: this.def.name, title: b.name, theme: this.def.win, close: 'v-close', alpha: a, rise: (1 - a) * 16,
+        tag: { text: `${R.name.toUpperCase()} · NÍVEL ${b.level}`, color: R.color },
+        text: `${V ? V.name : 'Ninja viajante'} · Dificuldade: ${D.label}. ${R.title}.`,
+        note: `Vitória: +${D.reward.xp} XP · +${D.reward.gold} ouro`,
+        buttons: [{ id: 'v-close', label: 'FECHAR' }, { id: 'v-duel', label: 'LUTAR', red: true }]
+      });
+    }
     const tag = s.arena ? { text: '1 JOGADOR · TREINO', color: '#2e7d32' } : { text: 'EM BREVE', color: '#c8312a' };
     const note = s.arena ? 'Oponente novo a cada luta' : 'Função prevista para uma próxima atualização';
     const label = { 'v-arena': 'LUTAR' }[act];
@@ -5134,7 +5467,7 @@ class Game {
     this.bindInput();
   }
   /* janela DOM aberta por cima do jogo (bloqueia teclado e cliques do canvas) */
-  overlay() { return [this.bag, this.jutsus, this.missions, this.vpick].find(o => o && o.open && o.L) || null; }
+  overlay() { return [this.bag, this.jutsus, this.items, this.missions, this.vpick].find(o => o && o.open && o.L) || null; }
   openMissions() { if (this.missions) this.missions.show(); }
   selectCharacter(ch) {
     const look = ch && HairCatalog.normLook(ch);
@@ -5161,7 +5494,7 @@ class Game {
     ch.unlockedAtk = this.selected ? Progress.unlockedAttacks(s) : null;   // ataques da barra lateral liberados pelo progresso
     ch.equipped = Gear.weaponOf(s);   // arma equipada na Mochila
     ch.jutsu = this.selected ? { f: Jutsu.equipped(s, 'f'), r: Jutsu.equipped(s, 'r') } : {};   // Jutsus nas teclas F e R (menu de Jutsus)
-    ch.items = this.selected ? Gear.usable(s).slice(0, Config.ITEMS.length) : [];   // itens usáveis nos slots Z X C (pilhas)
+    ch.items = this.selected ? ItemSlots.battle(s) : [];   // itens equipados nos slots Z X C (menu de Itens), com a pilha
     ch.itemUses = {};   // usos nesta partida, por item
     ch.team = 'p';
     return ch;
@@ -5252,18 +5585,30 @@ class Game {
       { label: 'Chamando os espantalhos', weight: 1, run: () => this.setupTutorial(S, imgs, 2) }
     ]);
   }
+  /* 3º treino: Itens e Infusão de Chakra (missão 'tutorial3') */
+  startTutorial3() {
+    if (!this.selected || this.busy) return;
+    this.sound.init(); this.sound.click();
+    const S = Config.STAGES.training; let imgs = {};
+    return this.transition('Treino · Itens e Chakra', [
+      { label: 'Carregando o cenário', weight: 3, run: r => Promise.all([this.assets.loadStage('training', r), this.assets.loadEbasu()]).then(([v]) => { imgs = v || {}; }) },
+      { label: 'Ebasu separa as Bombas de Fumaça', weight: 1, run: () => Loader.wait(120) },
+      { label: 'Montando o terreno', weight: 2, run: () => { this.leaveVillage(); this.terrain = new Terrain(4244, { world: S.world, image: imgs.terrain, style: 'training' }); } },
+      { label: 'Chamando o adversário', weight: 1, run: () => this.setupTutorial(S, imgs, 3) }
+    ]);
+  }
   setupTutorial(S, imgs, n = 1) {
-    this.match = { kind: 'tutorial', id: n === 2 ? 'tutorial2' : 'tutorial', hub: n === 2 ? 'vale' : null }; this.stageLabel = n === 2 ? 'Vale Verdejante · Treino' : S.name;
+    this.match = { kind: 'tutorial', id: ['tutorial', 'tutorial', 'tutorial2', 'tutorial3'][n], hub: n >= 2 ? 'vale' : null }; this.stageLabel = n >= 2 ? 'Vale Verdejante · Treino' : S.name;
     this.stageBg = imgs.bg || null;
     const T = this.terrain;
     this.beginMatch();
     this.chars = [this.playerChar(T, Math.round(T.W * S.spawn))];
-    this.dummies = n === 2 ? [] : S.dummies.map((f, i) => new Dummy(this, Math.round(T.W * f), i));   // 2º treino: só contra o BOT
+    this.dummies = n >= 2 ? [] : S.dummies.map((f, i) => new Dummy(this, Math.round(T.W * f), i));   // 2º treino: só contra o BOT
     for (const c of this.targets()) { c.y = T.surfaceTop(c.x); c.grounded = true; }
-    this.player.facing = 1; this.markX = Math.round(T.W * (n === 2 ? S.mark2 : S.mark));
+    this.player.facing = 1; this.markX = Math.round(T.W * (n >= 2 ? S.mark2 : S.mark));
     this.timed = false; this.wind = 0; this.windShown = 0; this.windPrev = null;
-    this.tutorial = n === 2 ? new Tutorial2Controller(this) : new TutorialController(this);
-    this.player.unlockedAtk = n === 2 ? new Set(['a2']) : new Set();   // 1º treino começa sem ataques (Tiro Triplo no passo 4); no 2º o Tiro Triplo já vem
+    this.tutorial = n === 3 ? new Tutorial3Controller(this) : n === 2 ? new Tutorial2Controller(this) : new TutorialController(this);
+    this.player.unlockedAtk = n === 3 ? new Set(['a1', 'a2', 'a3']) : n === 2 ? new Set(['a2']) : new Set();   // 1º treino começa sem ataques (Tiro Triplo no passo 4); no 2º o Tiro Triplo já vem
     this.startTurn(true); this.tutorial.begin(); this.updateCamera(10);
   }
   /* ---------- missão contra a IA ---------- */
@@ -5320,7 +5665,32 @@ class Game {
     this.log(`Arena de Treino: ${E.name} aceitou o desafio!`, '#4a2a12');
     this.startTurn(true); this.updateCamera(10);
   }
-  restartMatch() { if (!this.match) return; if (this.match.kind === 'tutorial') return this.match.id === 'tutorial2' ? this.startTutorial2() : this.startTutorial(); else if (this.match.kind === 'arena') this.startArena(); else this.startMission(this.match.id); }
+  /* ---------- duelo contra um ninja de passagem do Vale (ValeBots): dificuldade pelo ranking ---------- */
+  startValeDuel(b) {
+    const s = this.selected; if (!s || this.busy || !b) return;
+    this.sound.init(); this.sound.click();
+    const R = ValeBots.rankOf(b.rank);
+    return this.transition(`Vale Verdejante · ${b.name} (${R.name})`, [
+      { label: 'Preparando o campo', weight: 3, run: () => { this.leaveVillage(); this.terrain = new Terrain((Math.random() * 2 ** 31) | 0); } },
+      { label: `${b.name} aceitou o desafio`, weight: 1, run: () => this.setupValeDuel(b) }
+    ]);
+  }
+  setupValeDuel(b) {
+    const D = Config.RANK_DIFF[b.rank] || Config.RANK_DIFF.gakusei, R = ValeBots.rankOf(b.rank), V = VillageCatalog.get(b.village);
+    this.match = { kind: 'vale', hub: 'vale', bot: b }; this.stageLabel = `Vale Verdejante · ${R.name}`; this.stageBg = null; this.tutorial = null;
+    const T = this.terrain;
+    this.beginMatch();
+    const foe = new Character(this, 1, Config.BODIES[b.body].theme, T.spawns[1], true, { name: b.name, look: { ...b }, level: b.level, maxHp: D.hp });
+    foe.rank = b.rank; foe.dmgK = D.dmg; foe.equipped = 'shuriken';
+    this.chars = [this.playerChar(T, T.spawns[0]), foe]; this.dummies = [];
+    for (const c of this.chars) { c.y = T.surfaceTop(c.x); c.grounded = true; }
+    this.chars[0].facing = 1; this.chars[1].facing = -1;
+    this.ai.aimError = D.aim;
+    this.timed = true; this.wind = Math.round(rand(-5, 5) * 10) / 10; this.windShown = this.wind; this.windPrev = null;
+    this.log(`${b.name} (${R.name}, ${V ? V.name : 'viajante'}) aceitou o desafio!`, '#4a2a12');
+    this.startTurn(true); this.updateCamera(10);
+  }
+  restartMatch() { if (!this.match) return; if (this.match.kind === 'tutorial') return this.match.id === 'tutorial3' ? this.startTutorial3() : this.match.id === 'tutorial2' ? this.startTutorial2() : this.startTutorial(); else if (this.match.kind === 'vale') return this.leaveTo('map'); else if (this.match.kind === 'arena') this.startArena(); else this.startMission(this.match.id); }
   startTurn(first = false) {
     this.turnNo++;
     const c = this._cur = this.chars[this.turnIndex]; this.other = this.chars[1 - this.turnIndex] || null;
@@ -5332,7 +5702,7 @@ class Game {
     if (!first) {
       this.windPrev = this.wind;   // histórico: vento da rodada anterior
       c.fury = Math.min(100, c.fury + 8);
-      if (this.match && (this.match.kind === 'mission' || this.match.kind === 'arena')) this.wind = clamp(Math.round((this.wind * 0.35 + rand(-8, 8) * 0.8) * 10) / 10, -10, 10);
+      if (this.match && (this.match.kind === 'mission' || this.match.kind === 'arena' || this.match.kind === 'vale')) this.wind = clamp(Math.round((this.wind * 0.35 + rand(-8, 8) * 0.8) * 10) / 10, -10, 10);
     }
     this.timer = Config.TURN_TIME; this.lastTick = 6; this.charging = false; this.mouseCharging = false; this.angleHold = 0;
     this.phase = 'banner'; this.bannerT = first ? 0 : 0.5; this.ai.state = 'idle'; this.lastBoom = null; this.lastShot = null;
@@ -5377,8 +5747,9 @@ class Game {
       if (M.id === 'tutorial2' && !Jutsu.learned(this.selected).includes('shunshin')) {   // Shunshin aprendido, já no slot F
         Object.assign(patch, Jutsu.learn(this.selected, 'shunshin', { equip: true })); items.push('shunshin');
       }
-      if (M.id === 'tutorial2' && !this.selected.smokeKit) {   // kit de Bombas de Fumaça (item consumível, acumulável)
-        patch.inventory = Gear.give({ ...this.selected, ...patch }, Gear.KIT2).inventory; patch.smokeKit = true; items.push({ id: 'bomba_fumaca', qty: Gear.KIT2.length });
+      if (M.id === 'tutorial3' && firstClear) {   // +2 Bombas de Fumaça extras (a 1ª veio na entrega do Ebasu), já nos slots de itens
+        const cur = { ...this.selected, ...patch }, inv = Gear.give(cur, ['bomba_fumaca', 'bomba_fumaca']).inventory;
+        Object.assign(patch, { inventory: inv }, ItemSlots.autoEquip({ ...cur, inventory: inv }, 'bomba_fumaca')); items.push({ id: 'bomba_fumaca', qty: 2 });
       }
       const saved = this.onReward ? this.onReward(this.selected.id, patch) : null;
       this.selected = { ...this.selected, ...(saved || patch) };
@@ -5389,6 +5760,17 @@ class Game {
       for (const x of items) this.log(`${Jutsu.get(x.id) ? 'Aprendido' : 'Item recebido'}: ${Gear.item(x.id).name}${x.qty > 1 ? ' x' + x.qty : ''}`, '#6b4a2a');
       if (unlocks.length) this.log(`Novo ataque liberado: ${unlocks.join(', ')}`, '#1f5f8a');
       this.log(`Recompensa: +${xp} XP · +${gold} ouro`, '#2e7d32');
+    }
+    if (this.match && this.match.kind === 'vale' && this.selected) {   // duelo no Vale: recompensa pelo ranking; o ninja derrotado sai do lugar
+      const b = this.match.bot, D = Config.RANK_DIFF[b.rank] || Config.RANK_DIFF.gakusei;
+      if (won) {
+        const before = MissionManager.levelInfo(this.selected.xp || 0).level, openBefore = Progress.unlockedAttacks(this.selected);
+        this.saveCharacter({ xp: (this.selected.xp || 0) + D.reward.xp, gold: (this.selected.gold || 0) + D.reward.gold });
+        const after = MissionManager.levelInfo(this.selected.xp).level, unlocks = [...Progress.unlockedAttacks(this.selected)].filter(id => !openBefore.has(id)).map(id => this.attack(id).name);
+        this.reward = { xp: D.reward.xp, gold: D.reward.gold, levelUp: after > before ? after : 0, unlocks, items: [] };
+        this.log(`Recompensa: +${D.reward.xp} XP · +${D.reward.gold} ouro`, '#2e7d32');
+      }
+      ValeBots.defeat(this, b.id);
     }
     if (won) this.sound.victory(); else this.sound.defeat();
   }
@@ -5582,10 +5964,11 @@ class Game {
     if (!q.ok) { if (q.why && c.isPlayer) this.deny(c, `${q.it.name}: ${q.why}`); return; }
     const { st, it } = q, U = it.use;
     st.qty--; (c.itemUses ||= {})[st.id] = ((c.itemUses || {})[st.id] || 0) + 1;
-    if (c.isPlayer && this.selected) this.saveCharacter(Gear.consume(this.selected, st.id));   // gasta 1 da pilha salva
+    if (c.isPlayer && this.selected && !this.tutorial) this.saveCharacter(Gear.consume(this.selected, st.id));   // gasta 1 da pilha salva (no treino do Ebasu, não)
     if (U.kind === 'veil') {
       const n = U.turns[0] + Math.floor(Math.random() * (U.turns[1] - U.turns[0] + 1));
       c.veil = { turns: n, max: n, evade: U.evade, t: 0 };
+      if (this.tutorial && this.tutorial.onItemUsed) this.tutorial.onItemUsed(c, st.id);
       this.smokeCloud(c.x, c.y - 30, 58);
       this.particles.text(c.x, c.y - 116, 'Bomba de Fumaça!', { color: '#e6ecf0', size: 18 });
       this.log(`${c.name} usou ${it.name}: cortina de fumaça por ${n} ${n === 1 ? 'turno' : 'turnos'}.`, '#1f5f8a');
@@ -5617,7 +6000,7 @@ class Game {
     if (plan.wKey === 'pow') { c.fury = 0; this.screenFlash = 0.45; this.flashColor = '#ffd45a'; this.sound.pow(); }
     this.shot = { plan, ang, power, owner: c };
     this.volleysLeft = plan.volleys; this.volleyWait = 0;
-    this.lastShot = { weapon: plan.wKey, triple: plan.triple, extra: plan.volleys - 1, smoke: !!plan.smoke, who: c, boom: null, step: this.tutorial ? this.tutorial.i : -1 };
+    this.lastShot = { weapon: plan.wKey, triple: plan.triple, extra: plan.volleys - 1, smoke: !!plan.smoke, who: c, boom: null, step: this.tutorial ? this.tutorial.i : -1, mods: [...c.mods], boost: plan.boost || 0 };
     const W = Config.WEAPONS[plan.wKey], extras = [plan.triple ? 'triplo' : '', plan.volleys > 1 ? `${plan.volleys} disparos` : '', plan.boost ? `+${Math.round(plan.boost * 100)}%` : ''].filter(Boolean).join(' · ');
     if (c.isPlayer) this.log(plan.smoke ? `Você arremessou a pedra do Shunshin · ${ang}° · força ${c.lastPower}` : `Você disparou ${W.name}${extras ? ' (' + extras + ')' : ''} · ${ang}° · força ${c.lastPower}`, '#4a2a12');
     c.mods.clear(); c.special = null; c.powOn = false; c.weapon = 'simple';
@@ -5711,7 +6094,8 @@ class Game {
       if (ch === owner) dmg *= 0.5;
       if (ch.veil && ch !== owner && Math.random() < ch.veil.evade) {   // cortina da Bomba de Fumaça: o ataque erra
         this.particles.text(ch.x + rand(-8, 8), ch.y - ch.headTop - 16, 'ERROU!', { color: '#e6ecf0', size: 28 });
-        this.log(`A fumaça escondeu ${ch.name}: ${owner.name} errou (0 de dano).`, '#1f5f8a'); continue;
+        this.log(`A fumaça escondeu ${ch.name}: ${owner.name} errou (0 de dano).`, '#1f5f8a');
+        if (this.lastShot) this.lastShot.evaded = true; continue;
       }
       if (ch.shield) dmg *= 0.5;   // Pergaminho de Escudo
       dmg = Math.round(dmg * rand(0.95, 1.05)); if (dmg <= 0) continue;
@@ -5890,6 +6274,7 @@ class Game {
         return;
       }
       if (!V.modal && k === 'KeyJ') return this.onButton('v-jutsus');
+      if (!V.modal && k === 'KeyO') return this.onButton('v-items');
       if (!V.modal && k === 'KeyI') return this.onButton('v-bag');
       if (!V.modal && k === 'KeyN') return this.onButton('v-missions');
       if (!V.modal && k === 'Escape') return this.onButton('v-roster');
@@ -5917,9 +6302,10 @@ class Game {
     if (id === 'mute') { this.sound.toggle(); return; }
     if (this.mode === 'village') {
       if (id.startsWith('npc:')) id = id.replace(/:mark$/, '');
-      if (this.village && this.village.def.open && id !== 'v-home' && !id.startsWith('npc:')) return;   // no Vale não há menus de vila (só NPCs)
+      if (this.village && this.village.def.open && !['v-home', 'v-close', 'v-duel'].includes(id) && !/^(npc|vbot):/.test(id)) return;   // no Vale não há menus de vila (só NPCs e ninjas de passagem)
       if (id === 'v-bag') { if (this.bag) this.bag.show(); return; }
       if (id === 'v-jutsus') { if (this.jutsus) this.jutsus.show(); return; }
+      if (id === 'v-items') { if (this.items) this.items.show(); return; }
       if (id === 'v-missions') return this.openMissions();
       if (id === 'v-roster') { this.sound.click(); return this.leaveTo('roster'); }
       return this.village && this.village.onButton(id);
@@ -6131,8 +6517,8 @@ class Game {
     const w = this.winner, won = !!w && w.isPlayer, R = this.reward, tut = this.match && this.match.kind === 'tutorial', arena = this.match && this.match.kind === 'arena';
     const title = tut && won ? 'TREINO CONCLUÍDO!' : !w ? 'EMPATE' : won ? 'VITÓRIA!' : 'DERROTA';
     const needVillage = tut && won && this.selected && !VillageCatalog.valid(this.selected.villageId), home = this.selected && VillageCatalog.get(this.selected.villageId);
-    const t2 = tut && this.match.id === 'tutorial2';
-    const sub = t2 && won ? 'O Shunshin está no seu slot F. Troque no menu de Jutsus da vila.' : needVillage ? 'Agora escolha a vila onde seu ninja vai viver!' : tut && won && home ? `Hora de voltar para a ${home.name}. Vista a Roupa Ninja na Mochila!` : tut && won ? 'A Missão 1 te espera no painel de Missões da vila!' : won ? `${w.name} venceu o duelo!` : w ? `${w.name} venceu. Treine e tente de novo!` : 'Os dois caíram ao mesmo tempo!';
+    const t2 = tut && this.match.id === 'tutorial2', t3 = tut && this.match.id === 'tutorial3', vale = this.match && this.match.kind === 'vale';
+    const sub = t2 && won ? 'O Shunshin está no seu slot F. Troque no menu de Jutsus da vila.' : t3 && won ? 'Equipe itens nos slots Z, X e C pelo menu de Itens. Ninjas vão aparecer no Vale!' : vale && won ? `Você venceu ${this.match.bot.name} (${ValeBots.rankOf(this.match.bot.rank).name})!` : vale ? `${this.match.bot.name} venceu. Treine e volte ao Vale!` : needVillage ? 'Agora escolha a vila onde seu ninja vai viver!' : tut && won && home ? `Hora de voltar para a ${home.name}. Vista a Roupa Ninja na Mochila!` : tut && won ? 'A Missão 1 te espera no painel de Missões da vila!' : won ? `${w.name} venceu o duelo!` : w ? `${w.name} venceu. Treine e tente de novo!` : 'Os dois caíram ao mesmo tempo!';
     // bloco de resumo simétrico: recompensa (XP | ouro) ou desempenho (dano | acertos)
     const p = this.player;
     const summary = R ? { head: 'RECOMPENSA', cols: [{ label: 'EXPERIÊNCIA', value: `+${R.xp} XP`, color: '#2e7d32' }, { label: 'OURO', value: `+${R.gold}`, color: '#a8741c' }], foot: R.levelUp ? `Subiu para o nível ${R.levelUp}!` : null,
@@ -6142,11 +6528,12 @@ class Game {
     if (needVillage) { this.overPrimary = 'to-villages'; buttons = [{ id: 'to-villages', label: 'ESCOLHER VILA', red: true }]; }
     else if (tut && won && home) { this.overPrimary = 'to-village'; buttons = [{ id: 'to-village', label: this.match.hub === 'vale' ? 'VOLTAR AO VALE' : 'VOLTAR À VILA', red: true }]; }
     else if (tut && won) { this.overPrimary = 'to-map'; buttons = [{ id: 'to-map', label: 'CONTINUAR', red: true }]; }
+    else if (vale) { this.overPrimary = 'to-village'; buttons = [{ id: 'to-village', label: 'VOLTAR AO VALE', red: true }]; }
     else if (arena) { this.overPrimary = 'again'; buttons = [{ id: 'to-map', label: 'VOLTAR À VILA' }, { id: 'again', label: 'NOVO OPONENTE', red: true }]; }
     else if (won) { const nx = this.nextMission(); this.overPrimary = nx ? 'next' : 'to-map'; buttons = [{ id: 'to-map', label: 'VILA' }, { id: nx ? 'next' : 'to-map', label: nx ? 'PRÓXIMA MISSÃO' : 'CONTINUAR', red: true }]; }
     else { this.overPrimary = 'again'; buttons = [{ id: 'to-map', label: 'VILA' }, { id: 'again', label: 'TENTAR DE NOVO', red: true }]; }
     this.hud.menuPanel(c, {
-      ribbon: tut ? 'Treinamento' : arena ? 'Arena de Treino' : 'Resultado', alpha: a, w: R && R.items && R.items.length ? (R.items.length > 1 ? 700 : 620) : 580,
+      ribbon: tut ? 'Treinamento' : arena ? 'Arena de Treino' : vale ? 'Vale Verdejante' : 'Resultado', alpha: a, w: R && R.items && R.items.length ? (R.items.length > 1 ? 700 : 620) : 580,
       title, titleSize: tut ? 40 : 54, pulse: true, titleTint: won ? null : { color: '#8a7ab8', amount: 0.55 }, lose: !won,
       subtitle: sub, summary, buttons, note: R && R.unlocks && R.unlocks.length ? `Novo ataque liberado: ${R.unlocks.join(', ')}` : null, noteColor: '#1f5f8a'
     });
@@ -6271,7 +6658,7 @@ class CharacterRoster {
     const L = HairCatalog.normLook(c); if (!L) return null;
     const legacy = !('tutorialCompleted' in c), done = legacy ? true : !!c.tutorialCompleted;
     return {
-      ...c, ...L, ...Gear.smokeKit(c, Gear.norm({ ...c, tutorialCompleted: done })), ...Jutsu.norm(c),   // mochila + equipamentos + jutsus
+      ...c, ...L, ...ItemSlots.withNorm(c, Gear.norm({ ...c, tutorialCompleted: done })), ...Jutsu.norm(c),   // mochila + equipamentos + slots de itens + jutsus
       eyeId: L.eyeId === 'none' && legacy ? '01' : L.eyeId,
       tutorialCompleted: legacy ? true : !!c.tutorialCompleted,
       xp: Math.max(0, c.xp | 0), gold: Math.max(0, c.gold | 0),
@@ -6356,7 +6743,7 @@ class MissionsUI {
   close() { if (!this.open) return; this.open = false; this.g.sound.click(); if (this.L) this.L.remove(); this.L = null; if (this.g.cv) this.g.cv.focus(); }
   play(m) {
     this.close();
-    if (m.id === 'tutorial') this.g.startTutorial(); else if (m.id === 'tutorial2') this.g.startTutorial2(); else this.g.startMission(m.id);
+    if (m.id === 'tutorial') this.g.startTutorial(); else if (m.id === 'tutorial2') this.g.startTutorial2(); else if (m.id === 'tutorial3') this.g.startTutorial3(); else this.g.startMission(m.id);
   }
   /* missão "atual": a primeira liberada e ainda não concluída (o 1º treino fica só na lista) */
   current() { const ch = this.ch; return MissionManager.LIST.find(m => MissionManager.status(ch, m.id) === 'open' && m.id !== 'tutorial') || null; }
@@ -6607,7 +6994,8 @@ class EquipUI {
     box.querySelector('p').textContent = `${S ? S.name : it.use ? `Item consumível · ${x.qty || 1} na pilha` : it.slot === 'item' ? 'Item' : ''} · ${it.desc || ''}`;
     if (it.stack) box.querySelector('.eq-cell').insertAdjacentHTML('beforeend', `<em class="qty">${x.qty || 1}</em>`);
     const btn = box.querySelector('button');
-    if (!S) { btn.textContent = it.use ? 'Teclas Z X C' : 'Item'; btn.disabled = true; btn.title = it.use ? 'Use durante a batalha nos slots de item (Z X C)' : 'Itens não se equipam'; }   // itens só ficam na Mochila
+    if (!S && it.use) { btn.textContent = 'Menu de Itens'; btn.disabled = false; btn.className = 'btn sm gold'; btn.title = 'Equipe nos slots Z, X e C pelo menu de Itens'; btn.onclick = () => { this.close(); if (this.g.items) this.g.items.show(); }; }
+    else if (!S) { btn.textContent = it.use ? 'Teclas Z X C' : 'Item'; btn.disabled = true; btn.title = it.use ? 'Use durante a batalha nos slots de item (Z X C)' : 'Itens não se equipam'; }   // itens só ficam na Mochila
     else if (on && !Gear.canUnequip(it.slot)) { btn.textContent = 'Equipado'; btn.disabled = true; btn.title = 'Sempre há uma arma equipada: troque por outra arma'; }
     else { btn.textContent = on ? 'Desequipar' : 'Equipar'; btn.onclick = () => this.toggle(x.uid); }
   }
@@ -6620,6 +7008,146 @@ class EquipUI {
     this.g.sound[on ? 'click' : 'select']();
     const now = this.ch; if (this.fig) { this.fig.look.outfit = Gear.outfitOf(now); this.fig.celebrate = !on; setTimeout(() => { if (this.fig) this.fig.celebrate = false; }, 650); }
     this.render();
+  }
+}
+
+/* ============================== Menu de Itens ==============================
+   Arte items_menu_frame.png como base: à esquerda o ninja e os 3 slots rápidos Z X C; à direita
+   os itens da Mochila (grade 4 × 4, abas e páginas); embaixo a caixa de informação.
+   Só itens usáveis em batalha (Bomba de Fumaça…) entram nos slots; cada slot leva uma pilha.
+   Clique num slot e depois no item (ou o contrário); duplo clique equipa/desequipa.            */
+class ItemsUI extends EquipUI {
+  /* medidas na arte recortada, base 1000 × 928: [x, y, w, h] */
+  static BOX = {
+    title: [340, 28, 320, 66], close: [942, 54, 52, 52], hl: [130, 157, 270, 40], hr: [575, 157, 265, 40],
+    fig: [160, 222, 210, 343], slots: [[106, 610, 84, 84], [222, 610, 84, 84], [338, 610, 84, 84]],
+    tabs: [[535, 221, 76, 32], [624, 221, 76, 32], [713, 221, 76, 32], [802, 221, 76, 32]],
+    cols: [511, 613, 716, 818], rows: [272, 375, 478, 580], cell: 87,
+    prev: [632, 685, 34, 34], next: [749, 685, 34, 34], page: [672, 688, 72, 28], info: [68, 762, 860, 96]
+  };
+  static pos([x, y, w, h]) { return `left:${x / 10}%;top:${y / 9.28}%;width:${w / 10}%;height:${h / 9.28}%`; }
+  get text() { return { ribbon: 'Itens', aria: 'Menu de Itens', left: 'Itens Rápidos', right: 'Itens' }; }
+  filters() { return [{ id: 'all', name: 'Todos' }, { id: 'battle', name: 'Batalha' }, { id: 'on', name: 'Nos slots' }, { id: 'other', name: 'Outros' }]; }
+  shows(id) { const it = Gear.item(id); return !!it && it.slot === 'item'; }
+  list() {
+    const ch = this.ch, F = this.filter;
+    return ch.inventory.filter(x => this.shows(x.id) && (F === 'all' || (F === 'battle' ? ItemSlots.usable(x.id) : F === 'on' ? !!ItemSlots.slotOf(ch, x.id) : !ItemSlots.usable(x.id))))
+      .sort((a, b) => Rarity.rank(Gear.item(b.id).rarity) - Rarity.rank(Gear.item(a.id).rarity) || a.uid.localeCompare(b.uid));
+  }
+  show() {
+    const ch = this.ch; if (!ch || this.open) return;
+    this.open = true; this.filter = 'all'; this.page = 0; this.sel = null; this.fresh = new Set();
+    const B = ItemsUI.BOX, P = ItemsUI.pos, T = this.text, L = document.createElement('div');
+    L.className = 'fwin-layer im-layer'; L.setAttribute('role', 'dialog'); L.setAttribute('aria-modal', 'true'); L.setAttribute('aria-label', T.aria);
+    L.innerHTML = `<div class="im-win">
+      <p class="im-title" style="${P(B.title)}">${T.ribbon}</p>
+      <button type="button" class="im-x" style="${P(B.close)}" aria-label="Fechar">×</button>
+      <h3 class="im-h" style="${P(B.hl)}">${T.left}</h3>
+      <div class="im-fig" style="${P(B.fig)}"><canvas aria-hidden="true"></canvas><p></p></div>
+      ${B.slots.map((b, i) => `<button type="button" class="im-slot" data-slot="${Config.ITEMS[i].id}" style="${P(b)}"></button>`).join('')}
+      <h3 class="im-h" style="${P(B.hr)}">${T.right}<small></small></h3>
+      ${this.filters().map((F, i) => `<button type="button" class="im-tab" role="tab" data-f="${F.id}" style="${P(B.tabs[i])}">${F.name}</button>`).join('')}
+      ${B.rows.map(y => B.cols.map(x => `<button type="button" class="im-cell" style="${P([x, y, B.cell, B.cell])}"></button>`).join('')).join('')}
+      <button type="button" class="im-arrow prev" style="${P(B.prev)}" aria-label="Página anterior">◀</button>
+      <span class="im-page" style="${P(B.page)}"></span>
+      <button type="button" class="im-arrow next" style="${P(B.next)}" aria-label="Próxima página">▶</button>
+      <div class="im-info" style="${P(B.info)}" aria-live="polite"></div></div>`;
+    L.querySelector('.im-x').onclick = () => this.close();
+    L.addEventListener('mousedown', e => { if (e.target === L) this.close(); });
+    L.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); this.close(); } });
+    L.querySelector('.prev').onclick = () => { this.g.sound.click(); this.page--; this.render(); };
+    L.querySelector('.next').onclick = () => { this.g.sound.click(); this.page++; this.render(); };
+    L.querySelectorAll('.im-tab').forEach(b => { b.onclick = () => { this.g.sound.click(); this.filter = b.dataset.f; this.page = 0; this.render(); }; });
+    document.body.appendChild(L); this.L = L;
+    this.g.keys.clear(); this.g.sound.click();
+    const cv = L.querySelector('.im-fig canvas');
+    this.fig = new Character(this.g, 0, Config.BODIES[ch.body].theme, 0, false, { rs: Config.RS * 2, look: ch });
+    this.fig.facing = 1; this.fig.angle = 32; this.fig.grounded = true; this.fig.equipped = null; this.fig.look.outfit = Gear.outfitOf(ch);
+    let last = performance.now();
+    const loop = now => { if (!this.open) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; this.drawFig(cv, dt); this.raf = requestAnimationFrame(loop); };
+    this.raf = requestAnimationFrame(loop);
+    this.render();
+    setTimeout(() => { const f = L.querySelector('.im-cell:not(:disabled)') || L.querySelector('.im-x'); if (f) f.focus(); }, 0);
+  }
+  icon(id, ch) { const url = Gear.iconURL(id, ch.body); return url ? `<img src="${url}" alt="">` : `<i>?</i>`; }
+  render() {
+    const ch = this.ch, L = this.L; if (!ch || !L) return;
+    L.querySelector('.im-fig p').textContent = ch.name;
+    // slots rápidos Z X C
+    L.querySelectorAll('.im-slot').forEach(b => {
+      const S = Config.ITEMS.find(x => x.id === b.dataset.slot), id = ItemSlots.equipped(ch, S.id), it = id && Gear.item(id), q = id ? Gear.qty(ch, id) : 0;
+      b.className = 'im-slot' + (this.sel && this.sel.slot === S.id ? ' sel' : '');
+      b.innerHTML = (it ? this.icon(id, ch) + `<em>${q}</em>` : `<i aria-hidden="true">${S.key}</i>`) + `<b>${S.key}</b>`;
+      b.setAttribute('aria-label', it ? `${S.name}: ${it.name} x${q}` : `${S.name}: vazio`); b.title = it ? `${it.name} · ${q} · tecla ${S.key}` : `${S.name} · vazio`;
+      b.onclick = () => {
+        if (this.dbl('s' + S.id)) { if (id) { this.save(ItemSlots.unequip(ch, S.id)); this.sel = { slot: S.id }; this.g.sound.click(); this.render(); } return; }
+        this.g.sound.click();
+        const pick = this.sel && this.sel.id;
+        if (pick && ItemSlots.usable(pick)) { this.equipTo(pick, S.id); return; }   // item escolhido → equipa aqui
+        this.sel = { slot: S.id, id: id || null }; this.render();
+      };
+    });
+    // grade
+    const per = 16, items = this.list(), pages = Math.max(1, Math.ceil(items.length / per));
+    this.page = clamp(this.page, 0, pages - 1);
+    const n = ch.inventory.filter(x => this.shows(x.id)).length;
+    L.querySelector('.im-h small').textContent = `${n} ${n === 1 ? 'item' : 'itens'}`;
+    L.querySelectorAll('.im-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.f === this.filter)));
+    L.querySelectorAll('.im-cell').forEach((b, i) => {
+      const x = items[this.page * per + i];
+      b.className = 'im-cell'; b.innerHTML = ''; b.style.removeProperty('--rc');
+      if (!x) { b.disabled = true; b.setAttribute('aria-hidden', 'true'); b.tabIndex = -1; b.onclick = null; b.removeAttribute('title'); return; }
+      b.disabled = false; b.removeAttribute('aria-hidden'); b.tabIndex = 0;
+      const it = Gear.item(x.id), on = ItemSlots.slotOf(ch, x.id), R = Rarity.get(it.rarity);
+      b.style.setProperty('--rc', R.color);
+      b.innerHTML = this.icon(x.id, ch) + (it.stack ? `<em>${x.qty || 1}</em>` : '') + (on ? `<span class="k">${on.key}</span>` : '');
+      if (this.sel && this.sel.id === x.id && !this.sel.slot) b.classList.add('sel');
+      b.title = `${it.name}${it.stack ? ' x' + (x.qty || 1) : ''} · ${R.name}${on ? ' · slot ' + on.key : ''}`; b.setAttribute('aria-label', b.title);
+      b.onclick = () => {
+        if (this.dbl('i' + x.id)) return this.toggle(x.id);
+        this.g.sound.click();
+        if (this.sel && this.sel.slot && !this.sel.id && ItemSlots.usable(x.id)) { this.equipTo(x.id, this.sel.slot); return; }   // slot escolhido → equipa este
+        this.sel = { id: x.id }; this.render();
+      };
+    });
+    L.querySelector('.im-page').textContent = `${this.page + 1} / ${pages}`;
+    L.querySelector('.prev').disabled = this.page <= 0; L.querySelector('.next').disabled = this.page >= pages - 1;
+    this.renderInfo();
+  }
+  /* duplo clique feito à mão (o conteúdo do botão é refeito a cada clique, o que impede o dblclick) */
+  dbl(key) { const now = performance.now(), L = this.lastTap; this.lastTap = { key, t: now }; if (L && L.key === key && now - L.t < 420) { this.lastTap = null; return true; } return false; }
+  equipTo(id, slot) { const p = ItemSlots.equip(this.ch, id, slot); if (!p) return; this.save(p); this.sel = { id }; this.g.sound.select(); this.render(); }
+  /* duplo clique: tira do slot, ou põe no 1º livre (sem livre: no Z) */
+  toggle(id) {
+    const ch = this.ch; if (!ch || !ItemSlots.usable(id)) return;
+    const on = ItemSlots.slotOf(ch, id);
+    if (on) { this.save(ItemSlots.unequip(ch, on.id)); this.sel = { id }; this.g.sound.click(); this.render(); return; }
+    const free = Config.ITEMS.find(S => !ItemSlots.equipped(ch, S.id)) || Config.ITEMS[0];
+    this.equipTo(id, free.id);
+  }
+  renderInfo() {
+    const ch = this.ch, box = this.L && this.L.querySelector('.im-info'); if (!ch || !box) return;
+    const id = this.sel && this.sel.id, it = id && Gear.item(id);
+    if (!it) {
+      const S = this.sel && Config.ITEMS.find(x => x.id === this.sel.slot);
+      box.className = 'im-info empty';
+      box.textContent = S ? `${S.name} vazio: escolha um item usável na grade para equipar aqui.` : ch.inventory.some(x => this.shows(x.id)) ? 'Escolha um item. Clique num slot (Z, X ou C) e depois no item para equipar; duplo clique equipa ou tira.' : 'Nenhum item ainda. O Ebasu entrega a primeira Bomba de Fumaça no treino de Itens e Chakra, no Vale Verdejante.';
+      return;
+    }
+    const R = Rarity.get(it.rarity), q = Gear.qty(ch, id), on = ItemSlots.slotOf(ch, id), use = ItemSlots.usable(id);
+    box.className = 'im-info';
+    box.innerHTML = `<div class="ic" style="--rc:${R.color}">${this.icon(id, ch)}</div><div class="tx"><b></b><p></p></div><div class="im-acts"></div>`;
+    box.querySelector('b').innerHTML = '<span></span>'; box.querySelector('b span').textContent = `${it.name}${it.stack ? ' x' + q : ''}`;
+    box.querySelector('b').insertAdjacentHTML('beforeend', `<span class="tag" style="background:${R.color};border:1px solid ${R.dark}">${R.name.toUpperCase()}</span>`);
+    box.querySelector('p').textContent = `${use ? (on ? `No slot ${on.key} · ` : 'Usável em batalha · ') : ''}${it.desc || ''}`;
+    const acts = box.querySelector('.im-acts');
+    if (!use) { acts.innerHTML = '<button type="button" class="btn sm wood" disabled>Item</button>'; return; }
+    for (const S of Config.ITEMS) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ' + (on && on.id === S.id ? 'wood on' : 'gold'); b.textContent = S.key;
+      b.title = on && on.id === S.id ? `Tirar do slot ${S.key}` : `Equipar no slot ${S.key}`; b.setAttribute('aria-label', b.title);
+      b.onclick = () => { if (on && on.id === S.id) { this.save(ItemSlots.unequip(ch, S.id)); this.g.sound.click(); this.render(); } else this.equipTo(id, S.id); };
+      acts.appendChild(b);
+    }
   }
 }
 
@@ -7369,7 +7897,7 @@ const boot = async () => {
     { label: 'Campo de Treinamento', weight: 2, run: r => Loader.cap(Promise.all([game.assets.loadStage('training', r), game.assets.loadEbasu()]), 8000) },
     { label: 'Arte da batalha', weight: 1, run: r => Loader.cap(game.assets.loadBattleArt(r), 8000) },
     { label: 'Afinando os sons', weight: 1, run: () => game.sound.prepare() },
-    { label: 'Abrindo a vila oculta', weight: 1, run: () => { game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.jutsus = new JutsusUI(game, auth, roster); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
+    { label: 'Abrindo a vila oculta', weight: 1, run: () => { game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.jutsus = new JutsusUI(game, auth, roster); game.items = new ItemsUI(game, auth, roster); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
   ], { minTime: 1100 });
   LoadingCatalog.preload();   // as 20 telas de carregamento chegam em segundo plano
   const A = game.assets, bodiesOk = Object.keys(Config.BODIES).every(b => A.bodyImg[b]);
