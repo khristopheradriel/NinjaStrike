@@ -30,15 +30,10 @@
 @font-face{font-family:'NS Wood';src:url('./assets/fonts/ninja-wood.woff2') format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:'NS UI';src:url('./assets/fonts/ninja-ui.woff2') format('woff2');font-weight:300 700;font-display:swap}
 @font-face{font-family:'NS Body';src:url('./assets/fonts/ninja-body.woff2') format('woff2');font-weight:200 1000;font-display:swap}
-/* Ninja Story: fonte temática vetorizada das folhas ./assets/fonts/ninja_story_*.jpeg
-   (tools/ninja-story-font/vectorize.sh). Três arquivos com as mesmas métricas:
-     ninja-story-color   contorno escuro + miolo dourado numa fonte colorida (COLR) — base de tudo
-     ninja-story-outline só a silhueta (contorno)   ninja-story-fill só o miolo (recebe o gradiente)
-   Só maiúsculas desenhadas: as minúsculas usam os mesmos glifos (Á…Ç e á…ç incluídos).
-   *-override: caixa de linha igual à das fontes comuns → trocar a fonte (swap) não mexe no layout. */
-@font-face{font-family:'NS Story';src:url('./assets/fonts/ninja-story-color.woff2') format('woff2'),url('./assets/fonts/ninja-story-color.ttf') format('truetype');font-display:swap;ascent-override:92%;descent-override:24%;line-gap-override:0%}
-@font-face{font-family:'NS Story Outline';src:url('./assets/fonts/ninja-story-outline.woff2') format('woff2');font-display:swap;ascent-override:92%;descent-override:24%;line-gap-override:0%}
-@font-face{font-family:'NS Story Fill';src:url('./assets/fonts/ninja-story-fill.woff2') format('woff2');font-display:swap;ascent-override:92%;descent-override:24%;line-gap-override:0%}
+/* Títulos: Oswald (Google Fonts, licença OFL, ./assets/fonts/OFL-Oswald.txt), sans-serif condensada
+   e pesada como a letra do banner de créditos. Usa a Oswald instalada no aparelho, se houver.
+   Reserva: Anton, Impact, Arial Narrow… (--font-ninja). font-display: swap não mexe no layout. */
+@font-face{font-family:'Oswald';src:local('Oswald Bold'),local('Oswald-Bold'),url('./assets/fonts/oswald.woff2') format('woff2');font-weight:200 700;font-display:swap}
 
 /* ===== Tema: pergaminho envelhecido + molduras de madeira + dourado + selo vermelho ===== */
 :root{
@@ -54,35 +49,39 @@
   --font-ui:'NS UI','Fredoka','Nunito','Trebuchet MS','Segoe UI',system-ui,sans-serif;
   --font-body:'NS Body','Nunito','Poppins','Trebuchet MS','Segoe UI',system-ui,sans-serif;
   /* tipografia temática (títulos, cabeçalhos, modais e banners); sem o arquivo → fontes de sistema */
-  --font-ninja:'NS Story','NS UI','Fredoka','Trebuchet MS','Segoe UI',system-ui,sans-serif;
-  --ninja-gold:linear-gradient(180deg,#E5A93C 10%,#D49333 52%,#B56B1E 94%);   /* âmbar-dourado das folhas */
-  --ninja-ink:#1F1712;                                                         /* contorno escuro das folhas */
-  --ninja-amber:#E5A93C
+  --font-ninja:'Oswald','Anton',Impact,'Arial Narrow Bold','Arial Narrow','Arial Black',sans-serif;
+  --ninja-gold:linear-gradient(180deg,#fff3c4 4%,#ffd77a 30%,#f2b13d 58%,#c77a22 84%,#9c5a16 100%);   /* dourado do banner de créditos */
+  --ninja-gold-line:linear-gradient(180deg,#fff3c4 18%,#ffd77a 36%,#f2b13d 56%,#c77a22 76%,#9c5a16 92%);   /* o mesmo, por linha de texto (1lh) */
+  --ninja-ink:#24140a;                                                                                 /* contorno escuro */
+  --ninja-amber:#f2b13d
 }
-/* ---------- tipografia temática Ninja Story: UM padrão para todos os títulos ----------
-   Vale para os títulos de hoje e os futuros, sem precisar de classe: títulos talhados (.carved),
-   cabeçalhos de tela (.head h2), títulos de janelas/modais (.fwin-q), nomes de vila e de missão
-   (.vsel .vinfo h3, .node h3), cabeçalhos de painel (.im-title, .im-h, .eq-h), título das telas de
-   carregamento e qualquer elemento com .font-ninja-title / .font-ninja-display ou [data-ns-title].
+/* ---------- títulos: UM padrão para todos (atuais e futuros) ----------
+   Letra Oswald 700 (fonte pronta, OFL) em dourado com contorno escuro e sombra, como no banner de
+   créditos. Vale sem precisar de classe para: títulos talhados (.carved), cabeçalhos de tela
+   (.head h2), títulos de janelas/modais (.fwin-q), nomes de vila e de missão (.vsel .vinfo h3,
+   .node h3), cabeçalhos de painel (.im-title, .im-h, .eq-h), títulos de carregamento e créditos, e
+   qualquer elemento com .font-ninja-title / .font-ninja-display ou [data-ns-title].
    Título novo? Use um desses seletores (ou a classe) e ele já sai no padrão.
-   • Uma fonte só ('NS Story', colorida): contorno #1F1712 + miolo em gradiente âmbar-dourado
-     #E5A93C → #B56B1E desenhados pela própria fonte (COLRv1; Safari: âmbar sólido, COLRv0).
-     Sem camadas sobrepostas, nada desalinha.
-   • Mesma proporção em qualquer tamanho: espaçamento e sombra em em (--ns-title-shadow);
-     o contorno faz parte da letra, então engrossa junto com o tamanho.
-   • Filhos (<b>, <span>…) herdam tudo: o título não muda de peso nem de cor no meio.
-   • Sem a fonte: fonte de sistema em âmbar com contorno por text-shadow, sem quebrar o layout.
+   Duas cópias do texto NA MESMA FONTE, então caem no mesmo pixel: embaixo o contorno (texto escuro
+   + -webkit-text-stroke) com a sombra; em cima o ::after com o gradiente (data-text, preenchido pelo
+   NinjaType). Contorno, sombra e espaçamento em em: a mesma proporção em qualquer tamanho.
+   Filhos (<b>, <span>…) herdam tudo; <small> (contadores) fica na fonte regular.
    A logo gráfica da abertura não usa isto. Textos longos, menus, botões e contadores seguem na
    fonte regular (--font-ui).                                                                    */
-:root{--ns-title-shadow:0 .055em .07em rgba(31,23,18,.5);
-  --ns-title-fallback:0 0 .03em var(--ninja-ink),0 .04em 0 var(--ninja-ink),0 0 .08em var(--ninja-ink),0 .09em .1em rgba(31,23,18,.45)}
-:is(.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title){
-  font-family:var(--font-ninja)!important;font-weight:400!important;font-style:normal!important;font-synthesis:none;letter-spacing:.04em;
-  color:var(--ninja-amber)!important;text-shadow:var(--ns-title-fallback)!important;font-variant-numeric:tabular-nums;-webkit-text-stroke:0}
-html.ns-story-ok :is(.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title){
-  text-shadow:var(--ns-title-shadow)!important}
-:is(.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title) :not(svg,svg *,small,small *){
-  font:inherit!important;letter-spacing:inherit!important;color:inherit!important;text-shadow:inherit!important}
+:root{--ns-stroke:.12em;--ns-title-shadow:0 .06em .07em rgba(0,0,0,.5)}
+:is(.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title,.ns-tt){
+  font-family:var(--font-ninja)!important;font-weight:700!important;font-style:normal!important;font-synthesis:none;letter-spacing:.01em;
+  color:var(--ninja-ink)!important;-webkit-text-stroke:var(--ns-stroke) var(--ninja-ink);paint-order:stroke fill;text-shadow:var(--ns-title-shadow)!important;font-variant-numeric:tabular-nums}
+:is(.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title,.ns-tt)[data-text]::after{content:attr(data-text);position:absolute;inset:0;padding:inherit;box-sizing:border-box;font:inherit;letter-spacing:inherit;text-align:inherit;
+  white-space:inherit;text-transform:inherit;line-height:inherit;text-indent:inherit;word-spacing:inherit;color:transparent;-webkit-text-stroke:0;text-shadow:none;
+  background:var(--ninja-gold-line) 0 0/100% 100%;background:var(--ninja-gold-line) 0 0/100% 1lh repeat-y;-webkit-background-clip:text;background-clip:text;pointer-events:none}
+:where(.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title,.ns-tt){position:relative}   /* sem especificidade: quem já é absolute (talhados, .eq-h) continua */
+:is(.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title,.ns-tt) :not(svg,svg *,small,small *,.ns-tt){font:inherit!important;letter-spacing:inherit!important;color:inherit!important;text-shadow:inherit!important;-webkit-text-stroke:inherit}
+/* título com contador <small> dentro: o NinjaType embrulha o texto do título num span.ns-tt, que recebe as camadas */
+:is(.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title)[data-ns-wrap]{-webkit-text-stroke:0;text-shadow:none!important}
+:is(.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title)[data-ns-wrap]::after{content:none}
+:is(.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title,.ns-tt) small{-webkit-text-stroke:0;text-shadow:none}
+.ns-tt{display:inline-block;font:inherit}
 /* contadores (ouro, XP, quantidades, status): algarismos de largura fixa, o número não "pula" ao mudar */
 #ui :is(.gold,.xp,.qty,.count,.num,.ms-num),#load .ld-pct{font-variant-numeric:tabular-nums}
 html,body{margin:0;height:100%;background:#1e1230;overflow:hidden}
@@ -3242,7 +3241,7 @@ const Rarity = {
     if (it && it.rank && s >= 30 && !o.noRank) {   // jutsu: selo do ranking (D…SS) na cor da raridade
       const Rr = this.get(it.rarity), fs = Math.max(9, s * 0.2), bw = fs * (it.rank.length > 1 ? 1.9 : 1.35), bh = fs * 1.3, bx = x + s - bw - s * 0.04, by = y + s - bh - s * 0.04;
       c.save(); rr(c, bx, by, bw, bh, bh * 0.35); c.fillStyle = 'rgba(16,10,24,.88)'; c.fill(); c.lineWidth = Math.max(1.2, s * 0.025); c.strokeStyle = Rr.color; c.stroke();
-      if (NinjaType.ok && fs >= 11) { c.restore(); NinjaType.draw(c, it.rank, bx + bw / 2, by + bh * 0.5 + fs * 0.42, { size: fs * 1.08, align: 'center', fill: Rr.light && Rr.dark ? [[0, Rr.light], [0.55, Rr.color], [1, Rr.dark]] : NinjaType.ramp(Rr.color) }); }   // ranking nas letras da folha, na cor da raridade
+      if (NinjaType.on && fs >= 11) { c.restore(); NinjaType.draw(c, it.rank, bx + bw / 2, by + bh * 0.5 + fs * 0.42, { size: fs * 1.08, align: 'center', fill: Rr.light && Rr.dark ? [[0, Rr.light], [0.55, Rr.color], [1, Rr.dark]] : NinjaType.ramp(Rr.color) }); }   // ranking nas letras da folha, na cor da raridade
       else { c.fillStyle = Rr.color; c.font = `900 ${fs}px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(it.rank, bx + bw / 2, by + bh / 2 + 1); c.restore(); }
     }
     return R;
@@ -3544,8 +3543,7 @@ class HUD {
   constructor(g) { this.g = g; }
   /* títulos do canvas (atuais e futuros): sempre no padrão Ninja Story; sem a fonte, título comum */
   heading(c, s, x, y, size, o = {}) {
-    if (NinjaType.ok) return NinjaType.draw(c, s, x, y, { size, align: o.align, baseline: o.base, maxWidth: o.maxWidth });
-    this.txt(c, s, x, y, size, '#E5A93C', { align: o.align, base: o.base, maxWidth: o.maxWidth, title: true, weight: 400, sw: Math.max(2, size * 0.12), stroke: '#1F1712' });
+    return NinjaType.draw(c, s, x, y, { size, align: o.align, baseline: o.base, maxWidth: o.maxWidth });   // sem a Oswald, a reserva (Anton/Impact…) no mesmo estilo
   }
   txt(c, s, x, y, size, color, o = {}) {
     /* textos da UI na fonte regular uniforme; as letras Ninja Story só voltam com NSFont.ui = true */
@@ -3669,7 +3667,7 @@ class HUD {
     let y = py + padT;
     // título (Ninja Story), opcionalmente pulsando
     c.save(); const sc = o.pulse ? 1 + 0.03 * Math.sin(g.time * 4) : 1; c.translate(cx, y + ts * 0.78); c.scale(sc, sc);
-    if (NinjaType.ok) NinjaType.draw(c, o.title || '', 0, 0, { size: ts * 0.92, align: 'center', maxWidth: innerW });   // mesmo padrão de cor em todo título
+    if (NinjaType.on) NinjaType.draw(c, o.title || '', 0, 0, { size: ts * 0.92, align: 'center', maxWidth: innerW });   // mesmo padrão de cor em todo título
     else if (NSFont.uiOn) NSFont.draw(c, o.title || '', 0, 0, { size: ts, align: 'center', maxWidth: innerW, outline: { color: '#2a170a', width: ts > 44 ? 2.5 : 2 }, tint: o.titleTint || null, shadow: { color: 'rgba(20,8,0,.45)', blur: 3, y: 2 } });
     else {
       c.font = `700 ${ts * 0.86}px ${Config.TITLE_FONT}`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 7; c.strokeStyle = '#2a170a'; c.strokeText(o.title || '', 0, 0, innerW);
@@ -4585,7 +4583,7 @@ class TutorialController {
     const GI = Gear.item(G.key) || {}, tag = GI.rank ? `JUTSU · RANKING ${GI.rank}` : R.name.toUpperCase();   // jutsu ensinado: ranking na cor da raridade
     Rarity.thumb(c, G.key, cx - s / 2, cy - s / 2, s, { t: g.time, spin: G.key === 'shuriken' ? g.time * 3 : 0 });   // só a Shuriken gira; jutsus e itens ficam retos
     const gT = `${G.name.toUpperCase()} ${GI.rank ? 'APRENDIDO' : 'RECEBIDA'}`;
-    if (NinjaType.ok) NinjaType.draw(c, gT, cx, cy - s / 2 - 16, { size: 28, align: 'center' });
+    if (NinjaType.on) NinjaType.draw(c, gT, cx, cy - s / 2 - 16, { size: 28, align: 'center' });
     else H.txt(c, gT, cx, cy - s / 2 - 16, 26, '#fff3d0', { align: 'center', title: true, weight: 400, sw: 5 });
     c.font = `900 13px ${Config.FONT}`; const tw = c.measureText(tag).width + 26;
     rr(c, cx - tw / 2, cy + s / 2 + 12, tw, 24, 12); c.fillStyle = 'rgba(20,14,28,.85)'; c.fill(); c.lineWidth = 2; c.strokeStyle = R.color; c.stroke();
@@ -5473,7 +5471,7 @@ class VillageScene {
     const g = this.g;
     if (!this.loaded) {
       c.fillStyle = '#1e1230'; c.fillRect(0, 0, vw, vh);
-      if (NinjaType.ok) NinjaType.draw(c, 'Chegando à vila…', vw / 2, vh / 2, { size: 34, align: 'center', baseline: 'middle' });
+      if (NinjaType.on) NinjaType.draw(c, 'Chegando à vila…', vw / 2, vh / 2, { size: 34, align: 'center', baseline: 'middle' });
       else NSFont.uiDraw(c, 'Chegando à vila…', vw / 2, vh / 2, { size: 34, align: 'center', baseline: 'middle', outline: { color: '#2a170a', width: 1.5 } });
       return;
     }
@@ -5638,7 +5636,7 @@ class VillageScene {
     c.save(); rr(c, px, py, pw, 46, 10); const wg = c.createLinearGradient(0, py, 0, py + 46); wg.addColorStop(0, '#9a6232'); wg.addColorStop(1, '#4a2a12');
     c.fillStyle = wg; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#2a170a'; c.stroke();
     rr(c, px + 4, py + 4, pw - 8, 38, 7); c.lineWidth = 1.4; c.strokeStyle = 'rgba(242,199,92,.85)'; c.stroke(); c.restore();
-    if (NinjaType.ok) NinjaType.draw(c, name, pcx, py + 31, { size: 24, align: 'center', maxWidth: pw - 24 });
+    if (NinjaType.on) NinjaType.draw(c, name, pcx, py + 31, { size: 24, align: 'center', maxWidth: pw - 24 });
     else NSFont.uiDraw(c, name, pcx, py + 32, { size: 23, align: 'center', maxWidth: pw - 24, outline: { color: '#1c1208', width: 1.2 } });
     if (this.def.neutral) hud.txt(c, 'Campo aberto de treino · acesso das 5 vilas', pcx, py + 62, 11.5, '#fff3d0', { align: 'center', weight: 900, sw: 3 });
     // botões em ícones coloridos (canto inferior direito); no Vale só a volta para a vila natal
@@ -5708,7 +5706,7 @@ class VillageScene {
     c.strokeStyle = 'rgba(138,85,40,.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(px + 34, y0 + 40); c.lineTo(px + pw - 12, y0 + 40); c.stroke(); c.restore();
     hud.txt(c, ch.name, px + 36, y0 + 32, 19, '#4a2a12', { title: true, weight: 400, maxWidth: pw - 120 });
     hud.txt(c, 'Lv', px + pw - 52, y0 + 32, 13, '#4a2a12', { align: 'right', weight: 900 });
-    if (NinjaType.ok) NinjaType.draw(c, String(L.level), px + pw - 10, y0 + 35, { size: 28, align: 'right' });   // destaque: nível nas letras da folha
+    if (NinjaType.on) NinjaType.draw(c, String(L.level), px + pw - 10, y0 + 35, { size: 28, align: 'right' });   // destaque: nível nas letras da folha
     else hud.txt(c, String(L.level), px + pw - 10, y0 + 35, 26, '#ffd23a', { align: 'right', title: true, weight: 400, sw: 3, tint: { color: '#ffd23a', amount: 0.75 } });
     // ouro
     const coinX = px + 46, rowY = y0 + 60;
@@ -6841,7 +6839,7 @@ class Game {
     this.hud.parchment(c, x, y - h / 2, w, h, 4, 0.97);
     this.hud.portrait(c, ch, x + 44, y, 24);
     const bTxt = ch.isPlayer ? 'SUA VEZ!' : `VEZ DE ${ch.name.toUpperCase()}`;
-    if (NinjaType.ok) NinjaType.draw(c, bTxt, vw / 2 + 20, y + 6, { size: 30, align: 'center', maxWidth: w - 110 });
+    if (NinjaType.on) NinjaType.draw(c, bTxt, vw / 2 + 20, y + 6, { size: 30, align: 'center', maxWidth: w - 110 });
     else this.hud.txt(c, bTxt, vw / 2 + 20, y + 6, 30, ch.isPlayer ? '#1f5f8a' : '#8a1a14', { align: 'center', title: true, weight: 400, maxWidth: w - 110, tint: ch.isPlayer ? null : { color: '#c8312a', amount: 0.3 } });
     this.hud.txt(c, `Vento ${this.windText()} · Turno ${this.turnNo}`, vw / 2 + 20, y + 26, 13, '#6b4a2a', { align: 'center' });
     c.restore();
@@ -8337,74 +8335,85 @@ class NinjaStoryFontRenderer {
 }
 const NSFont = new NinjaStoryFontRenderer();
 
-/* --------------------- NinjaType: tipografia temática (fonte web) ---------------------
-   Fonte vetorial Ninja Story (./assets/fonts/ninja-story-*.woff2, ver @font-face). UM padrão
-   para todo título, no DOM e no canvas: a fonte colorida 'NS Story' traz o contorno #1F1712 e
-   o miolo em gradiente âmbar-dourado (#E5A93C → #B56B1E); a sombra é proporcional ao tamanho
-   (SHADOW, igual a --ns-title-shadow do CSS).
-   • load(): espera as famílias (document.fonts.load + document.fonts.ready) com teto de tempo;
-     o boot chama antes do primeiro quadro, então nada pisca com a fonte errada.
-     Deu certo → html.ns-story-ok.
-   • DOM: o CSS já pega os títulos pelos seletores (ver "tipografia temática" no <style>);
-     TARGETS só marca as classes .font-ninja-* (útil para inspeção e estilos extras).
-   • Canvas: draw(ctx, texto, x, y, { size, align, baseline, maxWidth }) — ou HUD.heading(...)
+/* --------------------- NinjaType: padrão dos títulos (DOM + canvas) ---------------------
+   Letra Oswald 700 (fonte pronta, OFL; ./assets/fonts/oswald.woff2) em dourado (GOLD) com contorno
+   escuro (INK) e sombra, tudo proporcional ao tamanho — igual no CSS e no canvas.
+   • load(): espera a fonte (document.fonts.load + document.fonts.ready) com teto de tempo; o boot
+     chama antes do primeiro quadro, então nada pisca com a fonte errada.
+   • DOM: o CSS já pega os títulos pelos seletores (SEL, os mesmos do <style>); aqui só copiamos o
+     texto para data-text (camada dourada do ::after, mesma fonte → mesmo pixel) e embrulhamos o
+     texto de títulos que têm um contador <small> dentro. Um MutationObserver cuida das telas novas.
+   • Canvas: draw(ctx, texto, x, y, { size, align, baseline, maxWidth, fill }) — ou HUD.heading(...)
      para títulos novos. fill: [...] troca o gradiente (selos de ranking na cor da raridade).
    Contadores, menus e textos corridos continuam na fonte regular uniforme (--font-ui).        */
 const NinjaType = {
-  ok: false,
-  FAM: { color: 'NS Story', outline: 'NS Story Outline', fill: 'NS Story Fill' },
-  /* cores das folhas refeitas: âmbar-dourado #E5A93C → #B56B1E, contorno #1F1712 (iguais ao CSS) */
-  GOLD: [[0, '#E5A93C'], [0.5, '#D49333'], [1, '#B56B1E']],
-  INK: '#1F1712',
-  /* sombra em fração do tamanho da letra (CSS: 0 .055em .07em rgba(31,23,18,.5)) */
-  SHADOW: { color: 'rgba(31,23,18,.5)', y: 0.055, blur: 0.07 },
+  ok: false,   // a Oswald carregou (com ou sem ela, o padrão vale: a reserva tem o mesmo estilo)
+  on: true,     // títulos do canvas sempre no padrão
+  FONT: 'Oswald',
+  STACK: `"Oswald", "Anton", Impact, "Arial Narrow Bold", "Arial Narrow", "Arial Black", sans-serif`,
+  SEL: '.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title',
+  /* iguais a --ninja-gold / --ninja-ink do CSS */
+  GOLD: [[0.04, '#fff3c4'], [0.3, '#ffd77a'], [0.58, '#f2b13d'], [0.84, '#c77a22'], [1, '#9c5a16']],
+  INK: '#24140a',
+  /* proporções do tamanho da letra (CSS: --ns-stroke .12em, sombra 0 .06em .07em, espaçamento .01em) */
+  STROKE: 0.12, SHADOW: { color: 'rgba(0,0,0,.5)', y: 0.06, blur: 0.07 }, TRACK: 0.01,
   /* gradiente de uma cor (selos de ranking na cor da raridade): claro em cima, escuro embaixo */
   ramp(hex) { const n = parseInt(hex.slice(1), 16), ch = (v, k) => Math.round(Math.min(255, Math.max(0, v * k))), r = n >> 16, gg = (n >> 8) & 255, b = n & 255;
     const mix = k => `rgb(${ch(r, k)},${ch(gg, k)},${ch(b, k)})`; return [[0, mix(1.18)], [0.55, mix(1)], [1, mix(0.72)]]; },
-  /* classes de marcação (o visual vem do CSS, que já cobre estes seletores) */
-  TARGETS: [['.carved:not(.img)', 'display'], ['.credits-title', 'display'], ['.fwin-q', 'title'], ['#ui .head h2', 'title'], ['.vsel .vinfo h3', 'title'], ['.node h3', 'title'],
-    ['.im-title', 'title'], ['.im-h', 'title'], ['.eq-h', 'title'], ['#load .ld-title', 'title']],
   load(timeout = 2500) {
     if (!document.fonts || !document.fonts.load) return Promise.resolve(false);
-    const fams = Object.values(this.FAM).map(f => document.fonts.load(`400 40px "${f}"`, 'NINJA Áç'));
-    const all = Promise.all(fams).then(r => r.every(x => x && x.length)).then(ok => document.fonts.ready.then(() => ok)).catch(() => false);
-    return Promise.race([all, new Promise(r => setTimeout(() => r(false), timeout))]).then(ok => {
-      this.ok = !!ok && Object.values(this.FAM).every(f => document.fonts.check(`400 40px "${f}"`, 'A'));
-      document.documentElement.classList.toggle('ns-story-ok', this.ok);
-      if (this.ok) this.refresh(document);
+    const f = document.fonts.load(`700 40px "${this.FONT}"`, 'Ninja Ação 123').then(r => !!(r && r.length)).then(ok => document.fonts.ready.then(() => ok)).catch(() => false);
+    return Promise.race([f, new Promise(r => setTimeout(() => r(false), timeout))]).then(ok => {
+      this.ok = !!ok && document.fonts.check(`700 40px "${this.FONT}"`, 'A');   // sem a Oswald: o canvas usa a reserva (Anton/Impact…) no mesmo estilo
+      this.refresh(document);
       return this.ok;
     });
   },
+  /* data-text (camada dourada) e embrulho do texto quando há <small> dentro */
   refresh(root) {
     if (!root || !root.querySelectorAll) return;
-    for (const [sel, kind] of this.TARGETS) for (const el of root.querySelectorAll(sel)) el.classList.add('font-ninja-' + kind);
+    for (const el of root.querySelectorAll(this.SEL)) {
+      if (el.querySelector(':scope > small')) {
+        el.dataset.nsWrap = '';
+        let sp = el.querySelector(':scope > .ns-tt');
+        if (!sp) {
+          sp = document.createElement('span'); sp.className = 'ns-tt';
+          for (const n of [...el.childNodes]) { if (n.nodeType === 1 && n.tagName === 'SMALL') break; sp.appendChild(n); }
+          el.insertBefore(sp, el.firstChild);
+          if (sp.nextSibling && sp.nextSibling.nodeType === 1) sp.after(' ');
+        }
+        this.sync(sp);
+      } else { if ('nsWrap' in el.dataset) delete el.dataset.nsWrap; this.sync(el); }
+    }
   },
+  sync(el) { const t = (el.textContent || '').replace(/\s+/g, ' ').trim(); if (el.dataset.text !== t) el.dataset.text = t; },
   observe() {
     if (this.mo || typeof MutationObserver === 'undefined' || !document.body) return;
     let queued = false;
     this.mo = new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; this.refresh(document); }); });
-    this.mo.observe(document.body, { childList: true, subtree: true });
+    this.mo.observe(document.body, { childList: true, subtree: true, characterData: true });
     this.refresh(document);
   },
-  /* canvas: uma passada na fonte colorida (contorno + gradiente da própria fonte), sombra proporcional.
-     Com fill (cores próprias): contorno pela fonte de silhueta + miolo pela fonte de miolo no gradiente pedido. */
+  /* canvas: contorno (strokeText, com a sombra) + miolo em gradiente (fillText), mesma fonte e proporções do CSS */
   draw(c, text, x, y, o = {}) {
     text = String(text);
     const size = o.size || 32;
     c.save();
     c.textAlign = o.align || 'left';
     c.textBaseline = o.baseline || 'alphabetic';
-    c.font = `400 ${size}px "${o.fill ? this.FAM.outline : this.FAM.color}"`;
-    if ('letterSpacing' in c) c.letterSpacing = `${(size * 0.04).toFixed(2)}px`;   // mesmo espaçamento do CSS (.04em)
-    let w = c.measureText(text).width;
-    if (o.maxWidth && w > o.maxWidth) { const k = o.maxWidth / w; c.translate(x, y); c.scale(k, k); x = y = 0; w = o.maxWidth; }
-    if (o.shadow !== false) { const S = this.SHADOW; c.shadowColor = S.color; c.shadowBlur = size * S.blur; c.shadowOffsetY = size * S.y; }   // mesma escala do blur do CSS
-    if (!o.fill) { c.fillStyle = this.INK; c.fillText(text, x, y); c.restore(); return true; }
+    c.font = `700 ${size}px ${this.STACK}`;
+    if ('letterSpacing' in c) c.letterSpacing = `${(size * this.TRACK).toFixed(2)}px`;
+    const w = c.measureText(text).width;
+    if (o.maxWidth && w > o.maxWidth) { const k = o.maxWidth / w; c.translate(x, y); c.scale(k, k); x = y = 0; }
+    const S = this.SHADOW;
+    if (o.shadow !== false) { c.shadowColor = S.color; c.shadowBlur = size * S.blur; c.shadowOffsetY = size * S.y; }
+    c.lineJoin = 'round'; c.miterLimit = 2; c.lineWidth = size * this.STROKE; c.strokeStyle = this.INK; c.strokeText(text, x, y);
     c.fillStyle = this.INK; c.fillText(text, x, y);
     c.shadowColor = 'transparent';
-    c.font = `400 ${size}px "${this.FAM.fill}"`;
-    const top = y - size * 0.7, bot = y, g = c.createLinearGradient(0, top, 0, bot);
-    for (const [k, col] of o.fill) g.addColorStop(k, col);
+    /* gradiente da altura de maiúscula (≈ .72 em, na Oswald) até a linha de base, como no CSS */
+    const m = c.measureText('H'), up = m.actualBoundingBoxAscent || size * 0.72, base = c.textBaseline === 'middle' ? y + up / 2 : c.textBaseline === 'top' ? y + up : y;
+    const g = c.createLinearGradient(0, base - up * 1.08, 0, base + size * 0.08);
+    for (const [k, col] of o.fill || this.GOLD) g.addColorStop(k, col);
     c.fillStyle = g; c.fillText(text, x, y);
     c.restore();
     return true;
@@ -8421,11 +8430,11 @@ const boot = async () => {
   const game = new Game(canvas);
   window.ninjaStrike = game;
   HairCatalog.load(); EyeCatalog.load(); MouthCatalog.load();
-  const nsFontP = NSFont.load(), auth = new AuthManager(), roster = new CharacterRoster();
+  const auth = new AuthManager(), roster = new CharacterRoster();
   /* Abertura: tudo com a barra de progresso. Cada etapa tem um teto de espera; o que chegar
      depois entra sozinho (o Character busca a camada a cada quadro, a vila usa o cache). */
   await loading.run('Abrindo o pergaminho…', [
-    { label: 'Letras Ninja Story', weight: 1, run: () => Loader.cap(nsFontP, 2500).then(() => loading.showLogo()) },
+    { label: 'Letras dos títulos', weight: 1, run: () => fontReady.then(() => loading.showLogo()) },
     { label: 'Preparando os ninjas', weight: 4, run: r => Loader.cap(game.assets.loadCharacterArt((n, t) => r(n / t)), 10000) },
     { label: 'As 5 vilas', weight: 6, run: r => Loader.cap(VillageCatalog.preloadAll(r), 25000) },
     { label: 'Campo de Treinamento', weight: 2, run: r => Loader.cap(Promise.all([game.assets.loadStage('training', r), game.assets.loadEbasu()]), 8000) },
@@ -8441,7 +8450,6 @@ const boot = async () => {
   if (!eyesOk) devWarn('sprite sheets de olhos (eyes_*) não encontradas em ./assets — personagens sem olhos.');
   if (!mouthsOk) devWarn('sprite sheets de boca (mouths_*) não encontradas em ./assets — personagens sem boca.');
   if (A.missing.length) devWarn('imagens ausentes: ' + A.missing.join(', '));
-  nsFontP.then(ok => { if (ok) { game.ui.applyTitles(); game.ui.fit(); } });
 };
 /* fontes antes do primeiro quadro: as de texto (teto 1,5 s) e a temática Ninja Story (NinjaType, teto 2,5 s) */
 const fontReady = document.fonts && document.fonts.load
