@@ -14,17 +14,17 @@ Abra `index.html` por um servidor local (ex.: `python3 -m http.server`) com a pa
 
    Depois digite o **nickname** (3–14 caracteres) e clique em **Concluir Personagem**: ele é salvo e você volta para **Seus Ninjas**, onde o botão **Treinar** abre o tutorial.
 4. **Tutorial — Campo de Treinamento (Vale Verdejante, entre as 5 vilas)** — guiado pelo professor **Ebasu**, da Vila da Folha, com as falas numa **caixa de diálogo na base da tela** (clique, ESPAÇO ou Enter avançam).
-   1. Ele abre com *"Vejo que está tentando treinar, posso lhe ajudar com isso."*, se apresenta e explica que ninjas das 5 vilas têm acesso ao Vale Verdejante.
+   1. Ele abre com *"Vejo que está tentando treinar, posso lhe ajudar com isso"*, se apresenta e explica que o Vale Verdejante é um espaço de acesso compartilhado pelos ninjas das 5 vilas.
    2. Apresenta o jogador como **Ninja Gakusei** (Estudante da Academia) e explica os **Rankings**: Gakusei, Genin, Chuunin, Jounin, Anbu e Kage.
    3. Pergunta de qual vila ele é (*"Não precisa se preocupar em mentir, eu só quero ajudar"*) e abre a janela **Vila Natal** (`VillagePickUI`) com as 5 vilas. A escolha salva `{ villageId, villageSelectedAt }`. Quem refaz o treino e já tem vila pula a pergunta.
    4. Avisa que o aluno está de mãos vazias.
    5. Ele entrega a **Shuriken (Comum)**: faz o selo, a miniatura surge num halo de chakra (como os selos de mão), voa até o ninja e aparece o cartão *Shuriken recebida*. Até a entrega o ninja fica de **mãos vazias**.
-   6. Seguem os 4 passos guiados no pergaminho do topo: caminhar até a bandeira, ajustar o ângulo (40°–55°), carregar e disparar num espantalho, e usar uma habilidade. Antes do último passo Ebasu **libera o Tiro Triplo**, o primeiro ataque da barra lateral.
+   6. Seguem os 4 passos guiados no pergaminho do topo: caminhar até a bandeira, ajustar o ângulo (40°–55°), carregar e disparar num espantalho, e usar uma habilidade. Antes do último passo Ebasu **libera o Tiro Triplo**, o primeiro ataque da barra lateral. Se um espantalho for destruído (ou cair do mapa) antes do passo 4, um novo aparece sozinho depois de um instante, no mesmo lugar ou no chão firme mais próximo, para o treino nunca travar sem alvo.
    7. No fim, Ebasu se despede: *"Agora você deve colocar sua roupa, nos encontraremos aqui novamente para mais aulas."*
 
-   Ao concluir: `tutorialCompleted: true`, +50 XP, +100 ouro, a Shuriken fica equipada, a **Roupa Ninja** vai para a Mochila e o Mapa da História é liberado. A tela *Treino Concluído* mostra a recompensa ampliada, com a miniatura da Roupa Ninja na borda Comum. O botão **VOLTAR À VILA** leva o jogador para a vila escolhida.
+   Ao concluir: `tutorialCompleted: true`, +50 XP, +100 ouro, a Shuriken fica equipada, a **Roupa Ninja** vai para a Mochila e a Missão 1 é liberada. A tela *Treino Concluído* mostra a recompensa ampliada, com a miniatura da Roupa Ninja na borda Comum. O botão **VOLTAR À VILA** leva o jogador para a vila escolhida.
 5. **Escolha sua Vila** — só aparece depois do tutorial para personagens antigos que ainda não têm vila (ver *Vilas*). Daí em diante, **Jogar** abre a vila escolhida, um mapa com locais clicáveis.
-6. **Mapa da História** — Campo de Treinamento (repetível), **Missão 1 — Trilha das Folhas** (duelo contra o ninja Kage, controlado pela IA) e Missões 2–5 marcadas como *Em breve*. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP; cada nível dá +50 de HP máximo.
+6. **Missões** — o fluxo é todo por missões, abertas no painel de Missões da vila (não há mais menu *História*): Campo de Treinamento (repetível), **Missão 1 — Trilha das Folhas** (duelo contra o ninja Kage, controlado pela IA) e Missões 2–5 marcadas como *Em breve*. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP; cada nível dá +50 de HP máximo.
 
 Personagens criados em versões anteriores são convertidos ao abrir: ganham olhos `01` e não precisam refazer o tutorial.
 
@@ -205,17 +205,17 @@ Depois do tutorial (`tutorialCompleted`), um personagem sem vila abre a tela **E
 - **Locais** (`VillageCatalog.LIST[id].hub`): Sede do Líder, **Arena de Treino**, Forja, Mercado e Quadro de Missões, cada um com uma elipse clicável `[cx, cy, rx, ry]` medida sobre a ilustração (referência 1200 × 675). O mouse por cima acende um brilho quente discreto com contorno pontilhado, e o rótulo (placa pequena) fica mais forte. Um clique abre o pergaminho do local; na Arena, **LUTAR** começa o duelo contra um bot. Pelo teclado: Tab/W/S passam pelos locais e Enter/E/Espaço abre.
 - **Tela:** a ilustração cobre a tela inteira. Em telas estreitas (celular em pé), dá para deslizar com A/D, setas ou tocando perto da borda, e uma barrinha na base mostra a posição.
 - **HUD da vila:**
-  - **Cartão do personagem** (canto superior esquerdo): retrato no anel dourado, nome, **Lv** em amarelo, ouro, ranking ninja e vila natal, e a barra de **EXP**. Clicar no retrato abre a Mochila.
-  - **Placa** com o nome da vila no topo e o botão de som no canto direito.
-  - **Barra de botões** na base:
-    - **MISSÕES** (N);
-    - **MOCHILA** (I);
-    - **VALE VERDEJANTE**, ou **VOLTAR À VILA** quando já está no vale;
-    - **HISTÓRIA** (M), que abre o Mapa da História (com **Voltar à vila**);
-    - **NINJAS** (Esc), que volta para os personagens.
+  - **Cartão do personagem** (canto superior direito, para não cobrir as trilhas do lado esquerdo das ilustrações): retrato no anel dourado, nome, **Lv** em amarelo, ouro, ranking ninja e vila natal, e a barra de **EXP**. Clicar no retrato abre a Mochila.
+  - **Placa** com o nome da vila no topo.
+  - **Ícones coloridos com contorno escuro** no canto inferior direito (`UIIcons`, desenhados em vetor), com uma legenda curta embaixo:
+    - **Missões** (N): pergaminho com selo;
+    - **Mochila** (I): mochila de lona, com o contador de itens novos;
+    - **Ninjas** (Esc): volta para os personagens;
+    - **Som**: alto-falante, com um X vermelho quando está mudo.
+  - Não há botão de menu para o Vale Verdejante: o caminho é a trilha desenhada na própria ilustração.
 - **Painel de Missões** (`MissionsUI`): janela flutuante com a moldura padrão, sem rolagem (cabe em 100dvh). No topo ficam as abas em pílula escura **Atual | Disponíveis**, com a aba ativa em amarelo.
-  - **Atual:** a próxima missão liberada, com a recompensa e o botão **Jogar**.
-  - **Disponíveis:** todas as missões com o status (Concluída, Disponível, Em breve) e os botões **Jogar**, **Treinar** ou **Repetir**.
+  - **Atual:** a próxima missão liberada, com a recompensa e o ícone ▶ para jogar.
+  - **Disponíveis:** todas as missões com o status (Concluída, Disponível, Em breve). Os botões também são ícones coloridos: ▶ jogar/treinar, ↻ repetir e cadeado nas bloqueadas (cada um tem `aria-label` e dica com o nome da ação).
   - Abre também pelo **Quadro de Missões** de cada vila.
 - **Rankings** (`Config.RANKS`, nível mínimo):
 
@@ -228,17 +228,22 @@ Depois do tutorial (`tutorialCompleted`), um personagem sem vila abre a tela **E
   | Anbu | 50 |
   | Kage | 70 |
 
-### Vale Verdejante (hub neutro)
-Território neutro entre as 5 vilas: ninjas da Folha, Névoa, Nuvem, Pedra e Areia têm acesso livre. Toda vila tem o botão **VALE VERDEJANTE**, e no vale o botão **VOLTAR À VILA** (ou o local *Caminho de Casa*) leva de volta para a vila natal. Uma luta na Arena do vale volta para o vale.
+### Trilhas para o Vale Verdejante
+As artes das 5 vilas têm uma trilha ou passagem natural na borda. O local **Vale Verdejante ➜** (placa verde, `FUNCS.vale`) fica sobre a ponta dessa trilha e leva direto ao mapa aberto do vale.
 
-- **Ilustração:** `assets/villages/vale_verdejante_hub.jpg` (o jogo tenta antes a cópia leve em `assets/villages/small/`). Enquanto o arquivo não existir, o vale é desenhado na hora: céu, colinas, trilha e marcos simples.
-- **Locais** (`VillageCatalog.VALE.hub`, referência 1200 × 675):
-  - **Marco das Cinco Vilas**: explica o acesso compartilhado;
-  - **Campo de Treinamento**: **TREINAR** refaz o tutorial com o Ebasu;
-  - **Arena de Treino**;
-  - **Caminho de Casa**.
+| Vila | Onde fica a passagem | Elipse `[cx, cy, rx, ry]` |
+|---|---|---|
+| Folha | topo da escadaria de torii | `[290, 205, 42, 48]` |
+| Névoa | arco de pedra no alto, à esquerda | `[78, 72, 48, 46]` |
+| Nuvem | saliência verde depois da ponte suspensa, à esquerda | `[48, 290, 46, 44]` |
+| Pedra | portão escavado no cânion, à esquerda | `[66, 232, 36, 46]` |
+| Areia | arco de arenito no alto, à esquerda | `[56, 88, 44, 44]` |
 
-  Ajuste as elipses quando a ilustração for enviada.
+### Vale Verdejante (mapa aberto)
+Campo aberto entre as 5 vilas, só para treinos e de acesso compartilhado pelos ninjas das 5 vilas. Não tem estruturas: nada de lojas, torres, murais ou menus de vila.
+
+- **Ilustração:** `assets/villages/vale_verdejante_open.jpeg`, com a cópia leve em `assets/villages/small/vale_verdejante_open.jpg`. Se ela faltar, o vale é desenhado na hora (céu, colinas e trilha).
+- **Única ação:** o ícone **Voltar à vila** (ou Esc) leva de volta para a vila natal do jogador (`villageId`). O cartão do personagem continua visível; Missões e Mochila não abrem no vale.
 - O arquivo de colisões de caminhada (`villageCollisions.js`) não é mais usado.
 
 ## Fonte Ninja Story (glifos desenhados)
@@ -252,7 +257,7 @@ Os títulos e avisos grandes usam a **Ninja Story**, letras douradas de pincel c
 - **Fonte vetorial (.ttf/.woff2), opcional:** `tools/ninja-story-font/vectorize.sh` (potrace + FontForge + fontTools). Passo a passo, inclusive pelo Inkscape, em `tools/ninja-story-font/VETORIZACAO.md`.
 
 ## Arquitetura (módulos dentro do arquivo)
-`Config` · `Loader` · `LoadingScreen` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `Rarity` · `Gear` · `Progress` · `LoadingCatalog` · `Mentor` (Ebasu) · `TutorialController` · `Dummy` (espantalho) · `VillageCatalog` · `VillageScene` · `Game` · `AuthManager` · `CharacterRoster` · `EquipUI` (Equipamentos + Mochila) · `MissionsUI` (painel de Missões) · `VillagePickUI` (Vila Natal no tutorial) · `AccountUI`.
+`Config` · `Loader` · `LoadingScreen` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `Rarity` · `Gear` · `Progress` · `LoadingCatalog` · `Mentor` (Ebasu) · `TutorialController` · `Dummy` (espantalho) · `VillageCatalog` · `VillageScene` · `Game` · `AuthManager` · `CharacterRoster` · `EquipUI` (Equipamentos + Mochila) · `UIIcons` (ícones da HUD) · `MissionsUI` (painel de Missões) · `VillagePickUI` (Vila Natal no tutorial) · `AccountUI`.
 
 Personagem salvo: `{ id, name, body, hairId, eyeId, mouthId, tutorialCompleted, xp, gold, missions, unlocks, inventory, equip, villageId, villageSelectedAt }`.
 
