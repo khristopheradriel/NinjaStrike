@@ -10,8 +10,8 @@ import copy, sys
 from fontTools.ttLib import TTFont
 from fontTools.colorLib.builder import buildCOLR, buildCPAL
 
-DARK = (0x1c / 255, 0x12 / 255, 0x08 / 255, 1.0)   # contorno
-GOLD = (0xf2 / 255, 0xc7 / 255, 0x5c / 255, 1.0)   # miolo (COLRv0 = cor sólida)
+DARK = (0x1f / 255, 0x17 / 255, 0x12 / 255, 1.0)   # contorno (#1F1712)
+GOLD = (0xd4 / 255, 0x93 / 255, 0x33 / 255, 1.0)   # miolo âmbar-dourado (#D49333, meio de #E5A93C→#B56B1E; COLRv0 = cor sólida)
 
 out_font, fill_font, dst = TTFont(sys.argv[1]), TTFont(sys.argv[2]), sys.argv[3]
 glyf, fglyf, hmtx = out_font['glyf'], fill_font['glyf'], out_font['hmtx']

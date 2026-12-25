@@ -18,12 +18,11 @@ Fontes de texto: o jogo usa estes quatro arquivos. Para trocar uma fonte, substi
 
 | Arquivo | O que é |
 |---|---|
-| `ninja_story_a_m.jpeg`, `ninja_story_n_z_0_4.jpeg`, `ninja_story_5_9_punct.jpeg`, `ninja_story_accents_pt.jpeg` | folhas de caracteres enviadas (A–M, N–Z + 0–4, 5–9 + pontuação, acentos do português) |
-| `ninja_story_*.png` | as mesmas folhas em PNG (fundo branco), entrada do script de recorte |
+| `ninja_story_a_m.jpeg`, `ninja_story_n_z_0_4.jpeg`, `ninja_story_5_9_punct.jpeg`, `ninja_story_accents_pt.jpeg` | folhas de caracteres refeitas (A–M, N–Z + 0–4, 5–9 + pontuação, acentos do português): letras retas de madeira, âmbar-dourado (`#E5A93C` → `#B56B1E`), contorno `#1F1712` e sombra. Entrada do script de recorte |
 | `ninja-story-color.woff2` (+ `.ttf` de reserva) | **fonte web colorida** (COLR): contorno escuro + miolo dourado — `font-family: 'NS Story'` |
 | `ninja-story-outline.woff2` | só a silhueta (contorno) — `'NS Story Outline'` |
 | `ninja-story-fill.woff2` | só o miolo, para receber o gradiente dourado — `'NS Story Fill'` |
-| `ninja_story_atlas.png` + `ninja_story_atlas.json` | atlas de imagens com métricas (renderizador antigo `NSFont`, usado pela ferramenta interna de calibração) |
+| `ninja_story_atlas.png` + `ninja_story_atlas.json` | atlas de imagens (fundo transparente) com o mapa de cada glifo: `x, y, width, height, advance, baseline, offsetY, xOffset`, kerning e a folha de origem. Linha de base e altura de maiúscula iguais entre as 4 folhas (renderizador `NSFont`, ferramenta interna de calibração) |
 
 As três fontes web têm as mesmas métricas e kerning, então se sobrepõem perfeitamente.
 Caracteres: A–Z, 0–9, `! ? : - + / & # @ * .` e `Á É Í Ó Ú Â Ê Ô Ã Õ Ç`. Só há maiúsculas
@@ -33,8 +32,9 @@ sai na próxima fonte da lista (`--font-ninja`).
 No jogo: classes `.font-ninja-title` e `.font-ninja-display` (CSS) e `NinjaType.draw` (canvas), ver o
 README principal. Sem os arquivos, tudo volta para as fontes de sistema sem quebrar o layout.
 
-Trocou ou corrigiu uma folha? Mantenha o nome e a ordem dos caracteres, atualize o PNG
-correspondente e rode `tools/ninja-story-font/vectorize.sh` (potrace + FontForge + fontTools).
+Trocou ou corrigiu uma folha? Mantenha o nome e a ordem dos caracteres (fundo branco) e rode
+`python3 tools/ninja-story-font/slice_glyphs.py` (atlas) e `tools/ninja-story-font/vectorize.sh` (fontes web;
+potrace + FontForge + fontTools). As folhas atuais são retas: o ângulo itálico padrão é 0 (`--slant`).
 Depois copie de `tools/ninja-story-font/build/fonts/`:
 `NinjaStory-Color.woff2/.ttf` → `ninja-story-color.*`, `NinjaStory-Outline.woff2` → `ninja-story-outline.woff2`,
 `NinjaStory-Fill.woff2` → `ninja-story-fill.woff2`. Detalhes: `tools/ninja-story-font/VETORIZACAO.md`.
