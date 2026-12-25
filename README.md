@@ -15,10 +15,11 @@ Abra `index.html` por um servidor local (ex.: `python3 -m http.server`) com a pa
    Depois digite o **nickname** (3–14 caracteres) e clique em **Concluir Personagem**: ele é salvo e você volta para **Seus Ninjas**, onde o botão **Treinar** abre o tutorial.
 4. **Tutorial — Campo de Treinamento (Vale Neutro, entre as 5 vilas)** — guiado pelo professor **Ebasu**, da Vila da Folha, com as falas numa **caixa de diálogo na base da tela** (clique, ESPAÇO ou Enter avançam).
    1. Ele se apresenta e avisa que o aluno está de mãos vazias.
-   2. Ele entrega a **Shuriken (Comum)**: faz o selo, a miniatura surge num halo de chakra (como os selos de mão), voa até o ninja e aparece o cartão *Shuriken recebida*.
+   2. Ele entrega a **Shuriken (Comum)**: faz o selo, a miniatura surge num halo de chakra (como os selos de mão), voa até o ninja e aparece o cartão *Shuriken recebida*. Até a entrega o ninja fica de **mãos vazias**.
    3. Seguem os 4 passos guiados no pergaminho do topo: caminhar até a bandeira, ajustar o ângulo (40°–55°), carregar e disparar num espantalho, e usar uma habilidade. Antes do último passo Ebasu **libera o Tiro Triplo**, o primeiro ataque da barra lateral.
+   4. No fim, Ebasu se despede: *"Agora você deve colocar sua roupa, nos encontraremos aqui novamente para mais aulas."*
 
-   Ao concluir: `tutorialCompleted: true`, +50 XP, +100 ouro e o Mapa da História é liberado.
+   Ao concluir: `tutorialCompleted: true`, +50 XP, +100 ouro, a Shuriken fica equipada, a **Roupa Ninja** vai para a Mochila e o Mapa da História é liberado. A tela *Treino Concluído* mostra a recompensa ampliada, com a miniatura da Roupa Ninja na borda Comum.
 5. **Escolha sua Vila** — logo após o tutorial: Folha, Nuvem, Névoa, Pedra ou Areia (ver *Vilas*). Daí em diante, **Jogar** abre a vila escolhida, um mapa com locais clicáveis.
 6. **Mapa da História** — Campo de Treinamento (repetível), **Missão 1 — Trilha das Folhas** (duelo contra o ninja Kage, controlado pela IA) e Missões 2–5 marcadas como *Em breve*. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP; cada nível dá +50 de HP máximo.
 
@@ -135,6 +136,19 @@ Cada carregamento (login, transições, batalhas, retornos à vila ou ao mapa) s
 ### Abertura do jogo
 Na primeira carga o overlay usa o modo `.splash`: fundo `assets/ui/loading_splash_bg.jpg` (o jogo tenta a cópia leve de `assets/ui/small/`, depois `.jpg` e `.jpeg`) com um zoom lento, logo **NINJA STRIKE** grande na fonte Ninja Story (ou na fonte de título enquanto ela não carrega) e uma barra larga só com a porcentagem, sem o texto das etapas. Ao chegar a 100%, a tela faz uma transição curta (o logo e a barra crescem e somem, o fundo se aproxima, tudo em fade) e revela o login. As transições seguintes voltam ao overlay normal, com título e etapa.
 
+## Equipamentos e Mochila
+O botão **MOCHILA** da vila (tecla `I`) abre uma janela flutuante com dois painéis no estilo da HUD de batalha (`EquipUI`):
+- **Equipamentos:** o ninja no centro, com a roupa que está vestindo, e os slots em volta: Chapéu, Roupa e Máscara à esquerda; Arma, Colar e Anel à direita (`Config.EQUIP_SLOTS`). Máscara, Colar e Anel já aparecem, marcados como *em breve*. Cada item equipado mostra a borda da sua raridade.
+- **Mochila:** grade 4 × 4 por página, com filtros (Todos, Armas, Roupas, Chapéus, Outros) e setas de página (`Config.BAG`). Itens novos têm o selo *NOVO*, e o botão da vila mostra quantos são.
+- Clicar num item mostra nome, raridade e descrição embaixo. **Equipar/Desequipar** (ou duplo clique) troca na hora e o boneco comemora. A arma não fica vazia: sempre há uma equipada.
+
+Personagem salvo: `inventory: [{ uid, id, seen }]` (um `uid` por exemplar, ex.: `roupa_ninja#1`) e `equip: { slot: uid }`. Personagens antigos que já fizeram o tutorial recebem a Shuriken equipada e a Roupa Ninja na mochila ao abrir. As regras ficam no módulo `Gear`.
+
+### Roupa Ninja (Comum)
+`Config.GEAR_ITEMS.roupa_ninja`, slot `outfit`, com uma arte por gênero no mesmo quadro de `base_<gênero>.png`: `assets/items/roupa_ninja_male.png` e `assets/items/roupa_ninja_female.png` (cópias leves em `assets/items/small/`). Com ela equipada, o `CharacterComposer` troca o corpo base pela roupa (cabelo, olhos e boca continuam por cima) na batalha, na vila, na Mochila e em **Seus Ninjas**.
+
+Para a caminhada, `assets/items/walk/roupa_ninja_walk_<gênero>.png` são as folhas de `walk_<gênero>.png` repintadas com a roupa (blusa e calça escuras, faixas nas canelas, sandálias). Uma roupa nova sem folha de caminhada anda com a pose parada balançando. Roupas e chapéus novos entram em `GEAR_ITEMS` com `slot`, `rarity`, `art` e o recorte `icon` da miniatura.
+
 ## Janelas flutuantes
 Moldura padrão para menus e janelas flutuantes: `assets/ui/floating_window.png` (madeira + pergaminho), desenhada em 9 fatias para esticar sem deformar os cantos. O jogo usa a cópia simétrica `assets/ui/small/floating_window_sym.png` (metade direita espelhada, sem a fita do canto) e desenha a **faixa vermelha do título centralizada e fixa no topo**. Medidas em `Config.WINDOW`.
 
@@ -201,9 +215,9 @@ Os títulos e avisos grandes usam a **Ninja Story**, letras douradas de pincel c
 - **Fonte vetorial (.ttf/.woff2), opcional:** `tools/ninja-story-font/vectorize.sh` (potrace + FontForge + fontTools). Passo a passo, inclusive pelo Inkscape, em `tools/ninja-story-font/VETORIZACAO.md`.
 
 ## Arquitetura (módulos dentro do arquivo)
-`Config` · `Loader` · `LoadingScreen` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `Rarity` · `Progress` · `LoadingCatalog` · `Mentor` (Ebasu) · `TutorialController` · `Dummy` (espantalho) · `VillageCatalog` · `VillageScene` · `Game` · `AuthManager` · `CharacterRoster` · `AccountUI`.
+`Config` · `Loader` · `LoadingScreen` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `Rarity` · `Gear` · `Progress` · `LoadingCatalog` · `Mentor` (Ebasu) · `TutorialController` · `Dummy` (espantalho) · `VillageCatalog` · `VillageScene` · `Game` · `AuthManager` · `CharacterRoster` · `EquipUI` (Equipamentos + Mochila) · `AccountUI`.
 
-Personagem salvo: `{ id, name, body, hairId, eyeId, mouthId, tutorialCompleted, xp, gold, missions, unlocks, villageId, villageSelectedAt }`.
+Personagem salvo: `{ id, name, body, hairId, eyeId, mouthId, tutorialCompleted, xp, gold, missions, unlocks, inventory, equip, villageId, villageSelectedAt }`.
 
 **Telas sem rolagem:** toda tela do menu é montada com `AccountUI.mount()`, que encaixa o pergaminho em 96vw × 94dvh (tamanhos com `clamp()` e, se ainda faltar espaço, `fit()` reduz o painel inteiro). Títulos esculpidos na madeira usam `AccountUI.carved()`; um PNG em `Config.TITLE_IMG` (ex.: `assets/title_seus_ninjas.png`) substitui o texto quando existir.
 
