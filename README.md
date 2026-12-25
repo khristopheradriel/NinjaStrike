@@ -374,6 +374,19 @@ Campo aberto entre as 5 vilas, só para treinos e de acesso compartilhado pelos 
 
 - O arquivo de colisões de caminhada (`villageCollisions.js`) não é mais usado.
 
+## Tipografia temática Ninja Story (fonte web)
+Fonte vetorial gerada das folhas de caracteres (`assets/fonts/ninja_story_*.jpeg`) com `tools/ninja-story-font/vectorize.sh`: `assets/fonts/ninja-story-color.woff2` (colorida: contorno escuro + dourado, com `.ttf` de reserva), `ninja-story-outline.woff2` e `ninja-story-fill.woff2` (mesmas métricas). Ver `assets/fonts/README.md`.
+- **CSS:** `@font-face` com `font-display: swap` e `ascent/descent-override`, para a troca de fonte não mexer no layout; variável `--font-ninja` com fontes de sistema como reserva.
+- **Classes:** `.font-ninja-title` (cabeçalhos, títulos de modais e telas) e `.font-ninja-display` (banners e títulos grandes). Elas dão preenchimento dourado em gradiente, contorno escuro e sombra. A camada dourada é um `::after` com o texto em `data-text`, preenchido pelo `NinjaType`.
+- **Aplicação automática:** títulos talhados (Seus Ninjas, Novo Ninja…), títulos das janelas (`.fwin-q`, como os nomes das missões), "Escolha seu personagem", nome da vila na escolha de vila e título das telas de carregamento.
+- **Canvas:** `NinjaType.draw` desenha o contorno com a fonte de silhueta e o miolo em gradiente. Aparece no título do fim de partida (VITÓRIA!, DERROTA, TREINO CONCLUÍDO!), na faixa SUA VEZ! / VEZ DE …, no nome da vila e do Vale, no "Shunshin aprendido" e no "Chegando à vila…".
+- **Sem flash de fonte errada:** o boot espera `document.fonts.load` + `document.fonts.ready` (teto de 2,5 s) antes do primeiro quadro.
+- **Acentos:** Á É Í Ó Ú Â Ê Ô Ã Õ Ç, números e `! ? : - + / & # @ * .`. Minúsculas usam os mesmos glifos.
+- **Fonte regular:** contadores, menus, botões e textos corridos continuam na fonte regular uniforme. A logo gráfica da abertura não muda.
+
+## Créditos
+O botão **Créditos**, no canto do login, abre uma janela flutuante com o banner restaurado em alta resolução `assets/ui/ninja_story_banner_hd.jpg` (cópia leve de reserva em `assets/ui/small/`, `Config.UI_ART.creditsBanner`). O banner aparece inteiro (`object-fit: contain`, proporção 16:9), sem cortes em qualquer tela.
+
 ## Fonte Ninja Story (glifos desenhados)
 **Desligada na interface:** títulos, contadores e menus usam a fonte regular uniforme (`NSFont.ui = false`; `NSFont.uiDraw` desenha esses textos na fonte da UI com o mesmo contorno). Os títulos talhados com PNG próprio (`Config.TITLE_IMG`) continuam como imagem. Para voltar às letras desenhadas, basta `NSFont.ui = true`. O renderizador segue disponível para a ferramenta interna de calibração.
 
