@@ -9,7 +9,8 @@ A arte tem duas partes que precisam continuar separadas: o **contorno escuro gro
 "sombra" mais pesada embaixo/à direita) e o **miolo dourado**. Fonte vetorial comum tem só uma
 cor, então geramos **duas camadas com métricas idênticas** e, se quiser, juntamos as duas numa
 **fonte colorida** (COLR/CPAL). A **inclinação itálica não é sintetizada**: os contornos são
-traçados da própria arte já inclinada. Só registramos o ângulo (`italicAngle = -12°`) e o
+traçados da própria arte. As folhas atuais são retas (`--slant 0`, padrão); para uma arte inclinada,
+passe o ângulo (ex.: `--slant 12`) e ele vai para o `italicAngle` e o
 espaçamento usa as bordas inclinadas, como no atlas.
 
 ---
@@ -92,7 +93,7 @@ fontforge -script tools/ninja-story-font/build_font.py camadas/ saida/
 O script, para as duas camadas (`outline` e `fill`):
 
 1. cria uma fonte com **1000 unidades/em**, maiúscula = **700** (`os2_capheight`),
-   ascent 860 / descent 140 e `italicangle = -12`;
+   ascent 860 / descent 140 e `italicangle` do `kerning.json` (0 nas folhas retas atuais);
 2. importa cada SVG (`glyph.importOutlines`), faz `removeOverlap`, `simplify(0.6)` e `round`;
 3. **encaixa** o desenho no retângulo da tinta medido no PNG (px da folha × unidades/px), com a
    linha de base no 0. Assim as duas camadas ficam exatamente sobrepostas, seja qual for a

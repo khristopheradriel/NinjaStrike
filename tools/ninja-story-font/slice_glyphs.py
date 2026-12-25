@@ -3,13 +3,13 @@
 Ninja Story — recorte das folhas de glifos e geração do atlas (PNG + JSON).
 
 Entrada (./assets/fonts/):
-  ninja_story_a_m.png          A–M
-  ninja_story_n_z_0_4.png      N–Z e 0–4
-  ninja_story_5_9_punct.png    5–9 e pontuação  ! ? : - + / & # @ * .
-  ninja_story_accents_pt.png   Á É Í Ó Ú Â Ê Ô Ã Õ Ç
+  ninja_story_a_m.jpeg         A–M
+  ninja_story_n_z_0_4.jpeg     N–Z e 0–4
+  ninja_story_5_9_punct.jpeg   5–9 e pontuação  ! ? : - + / & # @ * .
+  ninja_story_accents_pt.jpeg  Á É Í Ó Ú Â Ê Ô Ã Õ Ç
 
 Saída (./assets/fonts/):
-  ninja_story_atlas.png        todos os glifos recortados, fundo transparente, empacotados
+  ninja_story_atlas.png       todos os glifos recortados, fundo transparente, empacotados
   ninja_story_atlas.json       mapa: x, y, width, height, advance, baseline, offsetY, xOffset
                                por caractere + fallback de minúsculas + kerning básico
 
@@ -42,10 +42,10 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 FONT_DIR = os.path.join(ROOT, 'assets', 'fonts')
 
 SHEETS = [
-    ('ninja_story_a_m.png',        'ABCDEFGHIJKLM'),
-    ('ninja_story_n_z_0_4.png',    'NOPQRSTUVWXYZ01234'),
-    ('ninja_story_5_9_punct.png',  '56789!?:-+/&#@*.'),
-    ('ninja_story_accents_pt.png', 'ÁÉÍÓÚÂÊÔÃÕÇ'),
+    ('ninja_story_a_m.jpeg',        'ABCDEFGHIJKLM'),
+    ('ninja_story_n_z_0_4.jpeg',    'NOPQRSTUVWXYZ01234'),
+    ('ninja_story_5_9_punct.jpeg',  '56789!?:-+/&#@*.'),
+    ('ninja_story_accents_pt.jpeg', 'ÁÉÍÓÚÂÊÔÃÕÇ'),
 ]
 # glifos que NÃO apoiam na linha de base (não entram no cálculo dela)
 OFF_BASELINE = set('-+*Ç')
@@ -210,7 +210,7 @@ def pack(items, width=2048, pad=3):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cap', type=int, default=150, help='altura de maiúscula no atlas (px)')
-    ap.add_argument('--slant', type=float, default=12.0, help='ângulo do itálico (graus) para o espaçamento')
+    ap.add_argument('--slant', type=float, default=0.0, help='ângulo do itálico (graus) para o espaçamento (0 = arte reta, como as folhas atuais)')
     ap.add_argument('--vector-src', help='pasta para exportar camadas 1-bit por glifo (potrace)')
     ap.add_argument('--no-harmonize', dest='harmonize', action='store_false',
                     help='não igualar o tom do dourado entre as folhas')

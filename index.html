@@ -55,24 +55,29 @@
   --font-body:'NS Body','Nunito','Poppins','Trebuchet MS','Segoe UI',system-ui,sans-serif;
   /* tipografia temática (títulos, cabeçalhos, modais e banners); sem o arquivo → fontes de sistema */
   --font-ninja:'NS Story','NS UI','Fredoka','Trebuchet MS','Segoe UI',system-ui,sans-serif;
-  --ninja-gold:linear-gradient(180deg,#fff7cc 6%,#ffe07a 38%,#f2b53a 68%,#c07a1c 96%)
+  --ninja-gold:linear-gradient(180deg,#E5A93C 10%,#D49333 52%,#B56B1E 94%);   /* âmbar-dourado das folhas */
+  --ninja-ink:#1F1712;                                                         /* contorno escuro das folhas */
+  --ninja-amber:#E5A93C
 }
 /* ---------- tipografia temática Ninja Story ----------
    .font-ninja-title   cabeçalhos, títulos de modais e de telas
    .font-ninja-display banners e títulos grandes (contorno e sombra mais fortes)
-   Preenchimento dourado em gradiente + contorno escuro + sombra, como nas folhas.
+   Preenchimento âmbar-dourado em gradiente (#E5A93C → #B56B1E) + contorno escuro (#1F1712) + sombra
+   discreta, como nas folhas refeitas.
    Camadas: o texto do elemento sai na fonte colorida (contorno + dourado sólido); com as fontes
    prontas (html.ns-story-ok, NinjaType) o ::after repete o texto (data-text, preenchido pelo
    NinjaType) na fonte só-miolo com o gradiente por cima. Sem as fontes: fonte de sistema em
    dourado com contorno por text-shadow, sem quebrar o layout. A logo gráfica não usa isto.      */
-.font-ninja-title,.font-ninja-display{position:relative;font-family:var(--font-ninja)!important;font-weight:400!important;font-style:normal;font-synthesis:none;letter-spacing:.03em;color:#ffd660;
-  text-shadow:0 0 1px #1c1208,0 1.5px 0 #1c1208,0 0 3px #1c1208,0 3px 5px rgba(20,8,0,.45)}
-.font-ninja-display{letter-spacing:.04em;text-shadow:0 0 2px #1c1208,0 2px 0 #1c1208,0 0 4px #1c1208,0 5px 9px rgba(20,8,0,.55),0 0 18px rgba(255,186,90,.35)}
-html.ns-story-ok :is(.font-ninja-title,.font-ninja-display){text-shadow:0 2px 0 rgba(28,18,8,.85),0 4px 6px rgba(20,8,0,.4)}
-html.ns-story-ok .font-ninja-display{text-shadow:0 3px 0 rgba(28,18,8,.9),0 6px 10px rgba(20,8,0,.5),0 0 18px rgba(255,186,90,.3)}
+.font-ninja-title,.font-ninja-display{position:relative;font-family:var(--font-ninja)!important;font-weight:400!important;font-style:normal;font-synthesis:none;letter-spacing:.03em;color:var(--ninja-amber);
+  font-variant-numeric:tabular-nums;text-shadow:0 0 1px var(--ninja-ink),0 1.5px 0 var(--ninja-ink),0 0 3px var(--ninja-ink),0 3px 4px rgba(31,23,18,.35)}
+.font-ninja-display{letter-spacing:.04em;text-shadow:0 0 2px var(--ninja-ink),0 2px 0 var(--ninja-ink),0 0 4px var(--ninja-ink),0 4px 7px rgba(31,23,18,.45)}
+html.ns-story-ok :is(.font-ninja-title,.font-ninja-display){color:var(--ninja-ink);text-shadow:0 2px 3px rgba(31,23,18,.35)}
+html.ns-story-ok .font-ninja-display{text-shadow:0 3px 5px rgba(31,23,18,.45)}
 html.ns-story-ok :is(.font-ninja-title,.font-ninja-display)[data-text]::after{content:attr(data-text);position:absolute;inset:0;padding:inherit;box-sizing:border-box;font:inherit;font-family:'NS Story Fill',var(--font-ninja);
   letter-spacing:inherit;text-align:inherit;white-space:inherit;text-transform:inherit;line-height:inherit;color:transparent;background:var(--ninja-gold);-webkit-background-clip:text;background-clip:text;text-shadow:none;pointer-events:none}
-.carved.font-ninja-display{color:#ffd660;letter-spacing:.06em}
+.carved.font-ninja-display{letter-spacing:.06em}
+/* contadores (ouro, XP, quantidades, status): algarismos de largura fixa, o número não "pula" ao mudar */
+#ui :is(.gold,.xp,.qty,.count,.num,.ms-num),#load .ld-pct{font-variant-numeric:tabular-nums}
 html,body{margin:0;height:100%;background:#1e1230;overflow:hidden}
 *{box-sizing:border-box}
 /* sem cursor de digitação (caret) nem seleção de texto na interface: pergaminho, botões,
@@ -3230,7 +3235,8 @@ const Rarity = {
     if (it && it.rank && s >= 30 && !o.noRank) {   // jutsu: selo do ranking (D…SS) na cor da raridade
       const Rr = this.get(it.rarity), fs = Math.max(9, s * 0.2), bw = fs * (it.rank.length > 1 ? 1.9 : 1.35), bh = fs * 1.3, bx = x + s - bw - s * 0.04, by = y + s - bh - s * 0.04;
       c.save(); rr(c, bx, by, bw, bh, bh * 0.35); c.fillStyle = 'rgba(16,10,24,.88)'; c.fill(); c.lineWidth = Math.max(1.2, s * 0.025); c.strokeStyle = Rr.color; c.stroke();
-      c.fillStyle = Rr.color; c.font = `900 ${fs}px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(it.rank, bx + bw / 2, by + bh / 2 + 1); c.restore();
+      if (NinjaType.ok && fs >= 11) { c.restore(); NinjaType.draw(c, it.rank, bx + bw / 2, by + bh * 0.5 + fs * 0.42, { size: fs * 1.08, align: 'center', fill: Rr.light && Rr.dark ? [[0, Rr.light], [0.55, Rr.color], [1, Rr.dark]] : NinjaType.ramp(Rr.color), shadow: false }); }   // ranking nas letras da folha, na cor da raridade
+      else { c.fillStyle = Rr.color; c.font = `900 ${fs}px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(it.rank, bx + bw / 2, by + bh / 2 + 1); c.restore(); }
     }
     return R;
   }
@@ -5690,7 +5696,8 @@ class VillageScene {
     c.strokeStyle = 'rgba(138,85,40,.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(px + 34, y0 + 40); c.lineTo(px + pw - 12, y0 + 40); c.stroke(); c.restore();
     hud.txt(c, ch.name, px + 36, y0 + 32, 19, '#4a2a12', { title: true, weight: 400, maxWidth: pw - 120 });
     hud.txt(c, 'Lv', px + pw - 52, y0 + 32, 13, '#4a2a12', { align: 'right', weight: 900 });
-    hud.txt(c, String(L.level), px + pw - 10, y0 + 35, 26, '#ffd23a', { align: 'right', title: true, weight: 400, sw: 3, tint: { color: '#ffd23a', amount: 0.75 } });
+    if (NinjaType.ok) NinjaType.draw(c, String(L.level), px + pw - 10, y0 + 35, { size: 28, align: 'right' });   // destaque: nível nas letras da folha
+    else hud.txt(c, String(L.level), px + pw - 10, y0 + 35, 26, '#ffd23a', { align: 'right', title: true, weight: 400, sw: 3, tint: { color: '#ffd23a', amount: 0.75 } });
     // ouro
     const coinX = px + 46, rowY = y0 + 60;
     c.save(); c.beginPath(); c.arc(coinX, rowY - 4, 8, 0, TAU); const cg = c.createRadialGradient(coinX - 3, rowY - 7, 1, coinX, rowY - 4, 8); cg.addColorStop(0, '#fff3b0'); cg.addColorStop(1, '#c8902a');
@@ -8331,6 +8338,12 @@ const NSFont = new NinjaStoryFontRenderer();
 const NinjaType = {
   ok: false,
   FAM: { color: 'NS Story', outline: 'NS Story Outline', fill: 'NS Story Fill' },
+  /* cores das folhas refeitas: âmbar-dourado #E5A93C → #B56B1E, contorno #1F1712 (iguais ao CSS) */
+  GOLD: [[0, '#E5A93C'], [0.5, '#D49333'], [1, '#B56B1E']],
+  INK: '#1F1712',
+  /* gradiente de uma cor (selos de ranking na cor da raridade): claro em cima, escuro embaixo */
+  ramp(hex) { const n = parseInt(hex.slice(1), 16), ch = (v, k) => Math.round(Math.min(255, Math.max(0, v * k))), r = n >> 16, gg = (n >> 8) & 255, b = n & 255;
+    const mix = k => `rgb(${ch(r, k)},${ch(gg, k)},${ch(b, k)})`; return [[0, mix(1.18)], [0.55, mix(1)], [1, mix(0.72)]]; },
   /* onde a fonte temática entra sozinha (além de quem já usa as classes) */
   TARGETS: [['.carved:not(.img)', 'display'], ['.fwin-q', 'title'], ['.head h2', 'title'], ['.vsel .vinfo h3', 'title'], ['#load .ld-title', 'title'], ['.credits-title', 'display']],
   load(timeout = 2500) {
@@ -8368,13 +8381,13 @@ const NinjaType = {
     c.font = `400 ${size}px "${this.FAM.outline}"`;
     let w = c.measureText(text).width;
     if (o.maxWidth && w > o.maxWidth) { const k = o.maxWidth / w; c.translate(x, y); c.scale(k, k); x = y = 0; w = o.maxWidth; }
-    const sh = o.shadow === false ? null : (o.shadow || { color: 'rgba(20,8,0,.5)', blur: size * 0.12, y: size * 0.07 });
+    const sh = o.shadow === false ? null : (o.shadow || { color: 'rgba(31,23,18,.42)', blur: size * 0.1, y: size * 0.06 });   // sombra discreta
     if (sh) { c.shadowColor = sh.color; c.shadowBlur = sh.blur || 0; c.shadowOffsetY = sh.y || 0; }
-    c.fillStyle = o.outline || '#1c1208'; c.fillText(text, x, y);
+    c.fillStyle = o.outline || this.INK; c.fillText(text, x, y);
     c.shadowColor = 'transparent';
     c.font = `400 ${size}px "${this.FAM.fill}"`;
     const top = y - size * 0.78, bot = y + size * 0.05, g = c.createLinearGradient(0, top, 0, bot);
-    for (const [k, col] of o.fill || [[0, '#fff7cc'], [0.38, '#ffe07a'], [0.68, '#f2b53a'], [1, '#c07a1c']]) g.addColorStop(k, col);
+    for (const [k, col] of o.fill || this.GOLD) g.addColorStop(k, col);
     c.fillStyle = g; c.fillText(text, x, y);
     if (o.tint) { c.globalCompositeOperation = 'source-atop'; c.globalAlpha = o.tint.amount ?? 0.4; c.fillStyle = o.tint.color; c.fillText(text, x, y); }
     c.restore();
