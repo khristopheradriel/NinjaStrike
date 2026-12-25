@@ -430,7 +430,10 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 @media(max-width:560px){.im-info{gap:1cqw;padding:0 1cqw}.im-info .tx p{-webkit-line-clamp:1}.im-acts .btn{padding:0 1cqw}}
 /* Equipamentos + Mochila (backpack_menu_frame.png) e Jutsus (jutsus_menu_frame.png): mesmo padrão do
    menu de Itens (.im-win, medidas em EquipUI.box / JutsusUI.box). A grade 4 × 4 ocupa a área das células */
-.im-win.eqf-bag{background-image:url("./assets/ui/small/backpack_menu_frame.png")}
+.im-win.eqf-bag{background-image:url("./assets/ui/small/backpack_menu_frame_v2.png")}
+.im-win.eqf-look{background-image:url("./assets/ui/small/appearance_menu_frame.png")}
+.eqf-slot.full{background:#2a1d33}   /* slot com item cobre o ícone desenhado na moldura */
+.eqf-slot.soon{cursor:default}
 .im-win.eqf-ju{background-image:url("./assets/ui/small/jutsus_menu_frame.png")}
 .eqf-win .eq-cells{display:grid;grid-template-columns:repeat(4,22.08%);grid-template-rows:repeat(4,22.03%);justify-content:space-between;align-content:space-between;gap:0}
 .eqf-win .eq-cells .eq-cell{width:100%;height:100%;max-height:none;aspect-ratio:auto;border:0;border-radius:1cqw;background:transparent;box-shadow:inset 0 0 0 .25cqw var(--rc);color:#fff}
@@ -854,17 +857,30 @@ const Config = {
   ABILITY_KINDS: { passive: ['always', 'lowHp', 'veil', 'turnStart'], active: ['buff', 'heal', 'shot'] },
   /* Slots do painel de Equipamentos, na ordem do boneco (esquerda: cabeça → corpo; direita: mãos → acessórios).
      soon = slot já desenhado, sem itens por enquanto.                                                         */
+  /* slots da Mochila (moldura backpack_menu_frame_v2): esquerda Chapéu, Roupa, Arma, Acessório; direita Anel, Anel,
+     Bracelete, Bracelete. type = tipo de item aceito (padrão: o próprio id); dois slots do mesmo tipo dividem os itens */
   EQUIP_SLOTS: [
     { id: 'hat',    name: 'Chapéu',    side: 'L', glyph: '帽' },
     { id: 'outfit', name: 'Roupa',     side: 'L', glyph: '衣' },
-    { id: 'face',   name: 'Máscara',   side: 'L', glyph: '面', soon: true },
-    { id: 'weapon', name: 'Arma',      side: 'R', glyph: '刃', keep: true },
-    { id: 'neck',   name: 'Colar',     side: 'R', glyph: '玉', soon: true },
-    { id: 'ring',   name: 'Anel',      side: 'R', glyph: '環', soon: true }
+    { id: 'weapon', name: 'Arma',      side: 'L', glyph: '刃', keep: true },
+    { id: 'acc',    name: 'Acessório', side: 'L', glyph: '玉' },
+    { id: 'ring1',  name: 'Anel',      side: 'R', glyph: '環', type: 'ring' },
+    { id: 'ring2',  name: 'Anel',      side: 'R', glyph: '環', type: 'ring' },
+    { id: 'brace1', name: 'Bracelete', side: 'R', glyph: '腕', type: 'bracelet' },
+    { id: 'brace2', name: 'Bracelete', side: 'R', glyph: '腕', type: 'bracelet' }
   ],
-  /* Mochila: 4 × 4 por página e filtros por tipo */
-  /* Mochila: só equipamentos (consumíveis ficam no menu de Itens); 'acc' = Máscaras, Colares e Anéis */
-  BAG: { cols: 4, rows: 4, filters: [{ id: 'all', name: 'Todos' }, { id: 'weapon', name: 'Armas' }, { id: 'outfit', name: 'Roupas' }, { id: 'hat', name: 'Chapéus' }] },   // 4 abas, como na moldura
+  /* Mochila: só equipamentos (consumíveis ficam no menu de Itens), 4 × 4 por página e as 4 abas da moldura */
+  BAG: { cols: 4, rows: 4, filters: [{ id: 'all', name: 'Todos' }, { id: 'weapon', name: 'Armas' }, { id: 'outfit', name: 'Roupas', slots: ['outfit', 'hat'] }, { id: 'acc', name: 'Acessórios', slots: ['acc', 'ring', 'bracelet'] }] },
+  /* Aparência (moldura appearance_menu_frame): esquerda Cabelo, Olhos, Bocas; direita Asas, Auras, Pets.
+     part = peça do PartCatalog (troca hairId / eyeId / mouthId); soon = categoria prevista, ainda sem peças */
+  LOOK_SLOTS: [
+    { id: 'hair',  name: 'Cabelo', side: 'L', part: 'hair',  key: 'hairId',  glyph: '髪' },
+    { id: 'eyes',  name: 'Olhos',  side: 'L', part: 'eyes',  key: 'eyeId',   glyph: '目' },
+    { id: 'mouth', name: 'Bocas',  side: 'L', part: 'mouth', key: 'mouthId', glyph: '口' },
+    { id: 'wings', name: 'Asas',   side: 'R', soon: true, glyph: '翼' },
+    { id: 'aura',  name: 'Auras',  side: 'R', soon: true, glyph: '気' },
+    { id: 'pet',   name: 'Pets',   side: 'R', soon: true, glyph: '獣' }
+  ],
   /* Animação de arremesso (preparação → lançamento → recuperação), em segundos e radianos.
      O projétil sai no fim da preparação, exatamente da mão (muzzle). Cada arma escolhe um
      estilo (WEAPON_ITEMS.throw); disparos extras (1x/2x) usam o curto `quick`.
@@ -970,7 +986,7 @@ const Config = {
   POWERS: [{ id: 'f', key: 'F' }, { id: 'r', key: 'R' }],
   KEYMAP: { KeyB: 'pow', KeyP: 'pass', KeyF: 'jutsu:f', KeyR: 'jutsu:r', KeyZ: 'item:z', KeyX: 'item:x', KeyC: 'item:c' },
   /* Arte da interface (./assets/ui; cópias leves em ./assets/ui/small):
-     hudIcons  = hud_icons_clean.png, 8 ícones sem círculo na ordem `order` (tira leve de 8 × 160 px; a folha é o emblema da trilha do Vale)
+     hudIcons  = hud_icons_clean.png, 9 ícones sem círculo na ordem `order` (tira leve de 9 × 160 px; o último é a Aparência; a folha é o emblema da trilha do Vale)
      slotLocked = jutsu_slot_locked.png, só o cadeado, para qualquer slot bloqueado
      header    = menu_header_banner.png, faixa de título de TODAS as janelas (canvas e DOM), recortada em
                  ponta esquerda (l), miolo com o ornamento (c), ponta direita (r) e uma tira lisa (fill)
@@ -978,7 +994,7 @@ const Config = {
                  text = área vermelha útil [x0, x1] (o texto fica centralizado, na altura `mid`)          */
   UI_ART: {
     /* o 6º medalhão (Itens) foi montado com a moldura do pacote e a arte da Bomba de Fumaça */
-    hudIcons: { src: './assets/ui/hud_icons_clean.png', small: './assets/ui/small/hud_icons_clean.png', order: ['home', 'missions', 'bag', 'jutsus', 'items', 'ninjas', 'sound', 'vale'] },
+    hudIcons: { src: './assets/ui/hud_icons_clean.png', small: './assets/ui/small/hud_icons_clean.png', order: ['home', 'missions', 'bag', 'jutsus', 'items', 'ninjas', 'sound', 'vale', 'appearance'] },
     /* menu de Itens: items_menu_frame.png recortado (cópia leve 1100 × 1021). Medidas dos elementos
        (painéis, slots Z X C, grade 4 × 4, abas, setas e caixa de informação) em ItemsUI.BOX */
     itemsFrame: { src: './assets/ui/items_menu_frame.png', small: './assets/ui/small/items_menu_frame.png' },
@@ -986,7 +1002,8 @@ const Config = {
     creditsBanner: { src: './assets/ui/ninja_story_banner_hd.jpg', fallback: './assets/ui/small/ninja_story_banner.jpg' },   // banner de créditos (alta resolução; cópia leve de reserva)
     logo: { src: './assets/ui/ninja_story_logo.png', small: './assets/ui/small/ninja_story_logo.png' },   // logo Ninja Strike (abertura, login e telas da conta)
     statusFrame: { src: './assets/ui/status_menu_frame.png', small: './assets/ui/small/status_menu_frame.png' },
-    bagFrame: { src: './assets/ui/backpack_menu_frame.png', small: './assets/ui/small/backpack_menu_frame.png' },   // Equipamentos + Mochila (EquipUI)
+    bagFrame: { src: './assets/ui/backpack_menu_frame_v2.png', small: './assets/ui/small/backpack_menu_frame_v2.png' },   // Equipamentos + Mochila (EquipUI), slots laterais
+    lookFrame: { src: './assets/ui/appearance_menu_frame.png', small: './assets/ui/small/appearance_menu_frame.png' },  // Aparência (AppearanceUI)
     jutsuFrame: { src: './assets/ui/jutsus_menu_frame.png', small: './assets/ui/small/jutsus_menu_frame.png' },     // Jutsus (JutsusUI)
     slotLocked: { src: './assets/ui/jutsu_slot_locked.png', small: './assets/ui/small/jutsu_slot_locked.png' },
     header: { src: './assets/ui/menu_header_banner.png', parts: { l: './assets/ui/small/menu_header_l.png', c: './assets/ui/small/menu_header_c.png', r: './assets/ui/small/menu_header_r.png', fill: './assets/ui/small/menu_header_fill.png' },
@@ -3360,6 +3377,9 @@ const Gear = {
   },
   slotOf(id) { const it = this.item(id); return it ? it.slot : null; },
   slot(id) { return Config.EQUIP_SLOTS.find(S => S.id === id) || null; },
+  /* slots que aceitam um tipo de item (ring → Anel 1 e 2) e o slot onde um exemplar está equipado */
+  slotsFor(type) { return Config.EQUIP_SLOTS.filter(S => (S.type || S.id) === type); },
+  slotWith(c, uid) { return Config.EQUIP_SLOTS.find(S => c && c.equip && c.equip[S.id] === uid) || null; },
   /* pode ficar na Mochila? (jutsus nunca: são aprendidos e vivem no menu de Jutsus) */
   bagItem(id) { const it = this.item(id); return !!it && it.slot !== 'jutsu'; },
   /* inventário + equipamento válidos de um personagem salvo (personagens antigos que já fizeram o
@@ -3378,7 +3398,7 @@ const Gear = {
     }
     if (!Array.isArray(c.inventory) && c.tutorialCompleted) inv.push({ uid: 'shuriken#1', id: 'shuriken', seen: true }, { uid: 'roupa_ninja#1', id: 'roupa_ninja', seen: false });
     const src = c.equip && typeof c.equip === 'object' ? c.equip : {}, equip = {};
-    for (const S of Config.EQUIP_SLOTS) { const it = inv.find(x => x.uid === src[S.id]); if (it && this.slotOf(it.id) === S.id) equip[S.id] = it.uid; }
+    for (const S of Config.EQUIP_SLOTS) { const it = inv.find(x => x.uid === src[S.id]); if (it && this.slotOf(it.id) === (S.type || S.id) && !Object.values(equip).includes(it.uid)) equip[S.id] = it.uid; }
     if (!equip.weapon && c.tutorialCompleted) { const w = inv.find(x => this.slotOf(x.id) === 'weapon'); if (w) equip.weapon = w.uid; }
     return { inventory: inv, equip };
   },
@@ -3414,15 +3434,18 @@ const Gear = {
         inv.push({ uid: this.newUid(id, inv), id, seen: !!o.seen, qty: 1 }); continue;
       }
       const uid = this.newUid(id, inv); inv.push({ uid, id, seen: !!o.seen });
-      const sl = this.slotOf(id); if (o.equip && !equip[sl]) equip[sl] = uid;
+      const S = this.slotsFor(this.slotOf(id)).find(x => !equip[x.id]); if (o.equip && S) equip[S.id] = uid;
     }
     return { inventory: inv, equip };
   },
-  /* equipa um exemplar no seu slot (troca o que estava lá) → patch */
-  equip(c, uid) {
+  /* equipa um exemplar num slot do seu tipo (o pedido em `slot`, senão o 1º livre, senão o 1º; troca o que estava lá) → patch */
+  equip(c, uid, slot) {
     const it = (c.inventory || []).find(x => x.uid === uid); if (!it) return null;
-    const sl = this.slotOf(it.id), S = this.slot(sl); if (!S || S.soon) return null;
-    return { equip: { ...(c.equip || {}), [sl]: uid }, inventory: this.markSeen(c, uid) };
+    const list = this.slotsFor(this.slotOf(it.id)).filter(S => !S.soon); if (!list.length) return null;
+    const S = list.find(x => x.id === slot) || list.find(x => !(c.equip || {})[x.id]) || list[0], equip = { ...(c.equip || {}) };
+    for (const k of Object.keys(equip)) if (equip[k] === uid) delete equip[k];   // um exemplar fica num slot só
+    equip[S.id] = uid;
+    return { equip, inventory: this.markSeen(c, uid) };
   },
   /* tira o item do slot (a arma não fica vazia: sempre há uma equipada) */
   canUnequip(slot) { const S = this.slot(slot); return !!S && !S.keep; },
@@ -4259,7 +4282,9 @@ class HUD {
    Mapa da História: tutorial + missões em sequência. Progresso salvo no
    personagem ({ tutorialCompleted, missions: ['m1', ...] }). Missões com
    soon: true aparecem como "Em breve" — prontas para expansão (basta definir
-   inimigo, recompensa e remover soon).                                       */
+   inimigo, recompensa e remover soon). As próximas missões da história ficam na
+   Academia Ninja (espaço compartilhado pelas 5 vilas): marque-as com
+   place: 'academia' e o Salão da Academia mostra o botão MISSÕES quando liberadas. */
 const MissionManager = {
   LIST: [
     { id: 'tutorial', num: '✦', name: 'Campo de Treinamento', area: 'Vale Verdejante', desc: 'O professor Ebasu entrega a sua Shuriken e ensina a andar, mirar, disparar e usar habilidades.', reward: { xp: 50, gold: 100 } },
@@ -4348,7 +4373,7 @@ class TutorialController {
       { title: 'Mirar', text: 'Ajuste o ângulo da mira para 40°–55°.', keys: [['W', 'S'], 'ou', ['↑', '↓']],
         say: 'Muito bem! Agora ajuste a mira com W/S ou ↑/↓ até ficar entre 40° e 55°.' },
       { title: 'Disparar', text: 'Segure ESPAÇO para carregar a força e solte para acertar o espantalho.', keys: [['ESPAÇO']],
-        say: 'Perfeito. Segure ESPAÇO para carregar a força e solte para lançar a Shuriken no espantalho da frente.' },
+        say: 'Perfeito! Segure ESPAÇO para carregar a força e solte para lançar a Shuriken no espantalho da frente.' },
       { title: 'Habilidade', text: 'Ative o Tiro Triplo [2] na barra lateral e dispare no último espantalho.', keys: [['2']],
         intro: 'Que pontaria! Como recompensa, vou liberar o seu primeiro ataque da barra lateral.',
         say: 'Ative o Tiro Triplo (slot 2 ou tecla 2) e dispare no último espantalho. Os outros ataques chegam conforme você evolui.' }
@@ -4395,11 +4420,11 @@ class TutorialController {
     p.angle = p.angleAcc = 20; p.equipped = null;   // de mãos vazias até ganhar a Shuriken
     this.mentor = new Mentor(g, Math.max(60, p.x - 92)); this.mentor.facing = 1; this.mentor.update(0, false);
     const tell = (t, o = {}) => this.say(t, { block: true, ...o });
-    tell('Vejo que está tentando treinar, posso lhe ajudar com isso', { pose: 'talk' });
+    tell('Vejo que está tentando treinar. Posso lhe ajudar com isso.', { pose: 'talk' });
     tell('Eu sou Ebasu, professor da Vila da Folha.');
     tell('Estamos no Vale Verdejante, um espaço aberto entre as cinco vilas: Folha, Névoa, Nuvem, Pedra e Areia. É de acesso compartilhado: ninjas de todas as cinco vilas podem vir treinar aqui.');
-    tell('Pelo que vejo, você deve ser um Ninja Gakusei: um Estudante da Academia. Todo ninja começa assim.', { pose: 'idle' });
-    tell('Os Rankings ninja são: Gakusei, Genin, Chuunin, Jounin, Anbu e, no topo de todos, Kage. Cada treino e cada missão te deixam mais perto do próximo.', { pose: 'talk' });
+    tell('Pelo que vejo, você deve ser um Ninja Gakusei: um estudante da Academia. Todo ninja começa assim.', { pose: 'idle' });
+    tell('Os rankings ninja são: Gakusei, Genin, Chuunin, Jounin, Anbu e, no topo de todos, Kage. Cada treino e cada missão te deixam mais perto do próximo.', { pose: 'talk' });
     const home = VillageCatalog.get(g.selected && g.selected.villageId);
     if (home) tell(`E você é da ${home.name}, eu me lembro. Que bom te ver de novo por aqui!`);
     else {
@@ -4438,7 +4463,7 @@ class TutorialController {
     if (this.finished || this.ending) return; this.ending = true; this.i = this.STEPS.length; this.line = null; this.lines = []; this.hint = '';
     const tell = (t, o = {}) => this.say(t, { block: true, ...o });
     tell('Excelente! Você concluiu o treino básico.', { pose: 'talk' });
-    tell('Agora você deve colocar sua roupa, nos encontraremos aqui novamente para mais aulas.', { pose: 'idle' });
+    tell('Agora você deve colocar sua roupa. Nos encontraremos aqui novamente para mais aulas.', { pose: 'idle' });
     tell('', { act: () => { this.finished = true; this.line = null; this.lines = []; this.g.finish(this.g.player, { tutorial: true }); } });
   }
   /* --------------------- entrega da Shuriken (animação) ---------------------
@@ -4667,14 +4692,14 @@ class Tutorial2Controller extends TutorialController {
     this.mentor = new Mentor(g, Math.max(60, p.x - 92)); this.mentor.facing = 1; this.mentor.update(0, false);
     const tell = (t, o = {}) => this.say(t, { block: true, ...o });
     const dressed = !g.selected || !!Gear.outfitOf(g.selected);
-    tell(dressed ? 'Que bom que voltou! E já está de Roupa Ninja, hein? Hoje a aula é especial.' : 'Que bom que voltou! Ainda não colocou sua roupa ninja não é?', { pose: 'talk' });
+    tell(dressed ? 'Que bom que voltou! E já está de Roupa Ninja, hein? Hoje a aula é especial.' : 'Que bom que voltou! Ainda não colocou sua Roupa Ninja, não é?', { pose: 'talk' });
     tell('Vou te ensinar seu primeiro Jutsu.', { pose: 'idle' });
     tell('Você já notou como os ninjas se movimentam?', { pose: 'talk' });
     tell('Muito bem, esse é o princípio básico do Shunshin. Ele é um Jutsu de Ranking D. No mundo ninja, os Jutsus são ranqueados em D, C, B, A, S e SS.', { pose: 'idle' });
     tell('', { act: () => this.startGift('shunshin') });
     tell('Agora o Shunshin é seu! Ele fica no seu slot de Jutsu, na tecla F.', { pose: 'talk' });
-    tell('Com o Shunshin pronto, você arremessa uma pedra para lhe guiar no seu transporte, como se joga sua arma, assim você some em fumaça e aparece em fumaça onde a pedra caiu');
-    tell('A pedra não causará nenhum dano, apenas marcará seu lugar de transporte', { pose: 'idle' });
+    tell('Com o Shunshin pronto, você arremessa uma pedra para lhe guiar no seu transporte, como se joga a sua arma. Assim, você some em fumaça e aparece em fumaça onde a pedra cair.');
+    tell('A pedra não causará nenhum dano, apenas marcará o seu lugar de transporte.', { pose: 'idle' });
     tell('Vamos tentar!', { act: () => { this.queueStart = true; } });
   }
   onGiftCaught() {
@@ -4688,7 +4713,7 @@ class Tutorial2Controller extends TutorialController {
     const tell = (t, o = {}) => this.say(t, { block: true, ...o });
     if (i === 2) {
       const look = g.rollBot();   // sorteado já aqui para o Ebasu dizer o nome
-      tell('Isso, sumiu e reapareceu na fumaça. É assim que os ninjas percorrem grandes distancias', { pose: 'talk' });
+      tell('Isso! Sumiu e reapareceu na fumaça. É assim que os ninjas percorrem grandes distâncias.', { pose: 'talk' });
       tell('Chega de alvos parados: chamei um colega da Academia para ser seu adversário.', { act: () => this.addBot(look) });
       tell(`${look.name} também usa Shuriken e aprendeu o Shunshin.`, { pose: 'idle' });
       tell('E sinta isso: hoje está ventando. O vento empurra tudo o que voa, inclusive a Shuriken e a pedra.', { act: () => { g.wind = (Math.random() < 0.5 ? -1 : 1) * 2.6; g.windShown = g.wind; g.log(`Vento ${g.windText()}`, '#1f5f8a'); } });
@@ -4698,7 +4723,7 @@ class Tutorial2Controller extends TutorialController {
       tell('', { act: () => { this.unlock('a3'); } });
       tell('', { act: () => { this.unlock('a1'); } });
       tell('O slot 3 (Ataque 1x) dá um arremesso extra e o slot 1 (Ataque 2x) dá dois. Cada um custa 110 de Chakra.');
-      tell('Você tem 240 de Chakra por turno. Os dois juntos não dá: os slots 1 e 3 são do mesmo tipo, então escolha só um por disparo.', { pose: 'idle' });
+      tell('Você tem 240 de Chakra por turno. Os dois juntos, não dá: os slots 1 e 3 são do mesmo tipo, então escolha só um por disparo.', { pose: 'idle' });
       tell('Mas os dois combinam com o Tiro Triplo (slot 2), que não custa nada. E lembre: o Chakra que sobrar é o que você tem para andar.');
     }
     if (i === 4) tell('Ótimo! Viu como o Chakra caiu para 130? Agora a combinação mais forte.', { pose: 'talk' });
@@ -4771,8 +4796,8 @@ class Tutorial2Controller extends TutorialController {
   complete() {
     if (this.finished || this.ending) return; this.ending = true; this.i = this.STEPS.length; this.line = null; this.lines = []; this.hint = '';
     const tell = (t, o = {}) => this.say(t, { block: true, ...o });
-    tell('Perfeito. Aprendeu sobre o Shunshin, vento e combinações. Você está pronto para novas missões.', { pose: 'talk' });
-    tell('Shunshin ficará equipado no botão F. Você poderá ou trocar sempre que quiser no menu.', { pose: 'idle' });
+    tell('Perfeito! Você aprendeu sobre o Shunshin, o vento e as combinações. Está pronto para novas missões.', { pose: 'talk' });
+    tell('O Shunshin ficará equipado no botão F. Você poderá trocá-lo sempre que quiser no menu.', { pose: 'idle' });
     tell('Na próxima vez que vier ao Vale, vou te mostrar como aumentar o dano infundindo chakra nas suas armas. E também vou te ensinar sobre os itens.', { pose: 'talk' });
     tell('', { act: () => { this.finished = true; this.line = null; this.lines = []; this.g.finish(this.g.player, { tutorial: true }); } });
   }
@@ -4864,7 +4889,7 @@ class Tutorial3Controller extends Tutorial2Controller {
     for (const id of ids) p.unlockedAtk.add(id);
     this.toast = { title: 'ATAQUES LIBERADOS', text: 'Infusão de Chakra · 4 a 9', t: 0, id: ids[0] }; g.sound.pow();
     g.particles.text(p.x, p.y - 118, 'Ataques liberados!', { color: '#9ee8ff', size: 22 });
-    g.log('Ataques liberados: Dano +10% a +50% e Dano Máximo', '#1f5f8a');
+    g.log('Ataques liberados: Dano +10% a +50% e Dano Máximo.', '#1f5f8a');
     this.line = null; this.next(true);
   }
   nextTurn(cur) {
@@ -5178,21 +5203,25 @@ const VillageCatalog = {
     market:   { name: 'Mercado', short: 'Mercado', soon: 'Compre poções, pergaminhos e suprimentos com o ouro ganho nas batalhas.' },
     missions: { name: 'Quadro de Missões', short: 'Missões', board: true, soon: 'Pedidos dos moradores e missões diárias, com recompensas extras de XP e ouro.' },
     // ponta da trilha desenhada na ilustração: leva ao mapa aberto do Vale Verdejante
-    vale:     { name: 'Vale Verdejante', short: 'Vale', trail: true, soon: 'Trilha até o Vale Verdejante, o campo aberto entre as cinco vilas.' }
+    vale:     { name: 'Vale Verdejante', short: 'Vale', trail: true, soon: 'Trilha até o Vale Verdejante, o campo aberto entre as cinco vilas.' },
+    // portão da Academia Ninja: o mesmo espaço compartilhado (cena 'academia'), qualquer que seja a vila natal
+    academy:  { name: 'Academia Ninja', short: 'Academia', gate: 'academia', soon: 'A Academia Ninja, compartilhada pelas cinco vilas.' },
+    // dentro da Academia: o salão onde começam as próximas missões da história
+    hall:     { name: 'Salão da Academia', short: 'Salão', story: true, soon: 'Aqui começam as próximas missões da história. Ninjas das cinco vilas se reúnem neste salão para receber as missões dos instrutores.' }
   },
-  ORDER: ['leader', 'dojo', 'forge', 'market', 'missions', 'vale'],
+  ORDER: ['leader', 'academy', 'dojo', 'forge', 'market', 'missions', 'vale'],
   /* posições medidas sobre as ilustrações (1200 × 675 → fração) */
   LIST: {
     folha: { name: 'Vila da Folha', tagline: 'Florestas, rios e o grande monte esculpido dos líderes.', sky: '#8fc6ef', win: 'classic',
-      hub: { leader: [595, 255, 75, 80], dojo: [1010, 480, 150, 90], forge: [960, 310, 72, 55], market: [810, 385, 80, 55], missions: [190, 355, 100, 72], vale: [290, 205, 42, 48] } },
+      hub: { academy: [440, 300, 70, 70], leader: [595, 255, 75, 80], dojo: [1010, 480, 150, 90], forge: [960, 310, 72, 55], market: [810, 385, 80, 55], missions: [190, 355, 100, 72], vale: [290, 205, 42, 48] } },
     nuvem: { name: 'Vila da Nuvem', tagline: 'Picos acima das nuvens, pontes suspensas e a torre do trovão.', sky: '#7eb4e6', win: 'gelo',
-      hub: { leader: [600, 120, 140, 90], dojo: [330, 395, 120, 62], forge: [860, 370, 110, 60], market: [600, 530, 160, 90], missions: [1060, 500, 100, 80], vale: [48, 290, 46, 44] } },
+      hub: { academy: [250, 150, 130, 85], leader: [600, 120, 140, 90], dojo: [330, 395, 120, 62], forge: [860, 370, 110, 60], market: [600, 530, 160, 90], missions: [1060, 500, 100, 80], vale: [48, 290, 46, 44] } },
     nevoa: { name: 'Vila da Névoa', tagline: 'Canais, docas e torres de pedra envoltas em neblina.', sky: '#8aa6ad', win: 'gelo',
-      hub: { leader: [575, 285, 110, 120], dojo: [300, 575, 110, 60], forge: [770, 80, 80, 60], market: [700, 560, 120, 80], missions: [1050, 270, 90, 80], vale: [78, 72, 48, 46] } },
+      hub: { academy: [105, 285, 100, 90], leader: [575, 285, 110, 120], dojo: [300, 575, 110, 60], forge: [770, 80, 80, 60], market: [700, 560, 120, 80], missions: [1050, 270, 90, 80], vale: [78, 72, 48, 46] } },
     pedra: { name: 'Vila da Pedra', tagline: 'Fortaleza escavada no cânion, forjas e trilhas de pedra.', sky: '#e6c08a', win: 'classic',
-      hub: { leader: [600, 290, 180, 120], dojo: [1010, 555, 150, 80], forge: [930, 180, 110, 70], market: [560, 540, 160, 90], missions: [230, 170, 90, 60], vale: [66, 232, 36, 46] } },
+      hub: { academy: [1080, 290, 90, 80], leader: [600, 290, 180, 120], dojo: [1010, 555, 150, 80], forge: [930, 180, 110, 70], market: [560, 540, 160, 90], missions: [230, 170, 90, 60], vale: [66, 232, 36, 46] } },
     areia: { name: 'Vila da Areia', tagline: 'Cúpulas de barro e mercados no deserto ao entardecer.', sky: '#d59a8a', win: 'deserto',
-      hub: { leader: [600, 210, 170, 140], dojo: [1060, 370, 130, 70], forge: [910, 190, 90, 70], market: [650, 560, 150, 80], missions: [340, 400, 100, 80], vale: [56, 88, 44, 44] } }
+      hub: { academy: [125, 300, 100, 80], leader: [600, 210, 170, 140], dojo: [1060, 370, 130, 70], forge: [910, 190, 90, 70], market: [650, 560, 150, 80], missions: [340, 400, 100, 80], vale: [56, 88, 44, 44] } }
   },
   HUB_REF: [1200, 675],
   /* Vale Verdejante: mapa aberto, só para treinos, sem estruturas (nada de lojas, torres, murais ou menus de vila).
@@ -5207,11 +5236,19 @@ const VillageCatalog = {
     bots: [{ fx: 0.14, fy: 0.66, h: 0.21 }, { fx: 0.27, fy: 0.76, h: 0.25 }, { fx: 0.57, fy: 0.66, h: 0.21 },
       { fx: 0.64, fy: 0.85, h: 0.28 }, { fx: 0.8, fy: 0.73, h: 0.25 }, { fx: 0.92, fy: 0.65, h: 0.21 }],
     src: ['./assets/villages/small/vale_verdejante_open.jpg', './assets/villages/vale_verdejante_open.jpg', './assets/villages/vale_verdejante_open.jpeg'] },
-  /* cena de hub: uma das 5 vilas ou o Vale Verdejante */
-  scene(id) { return id === 'vale' ? this.VALE : this.get(id); },
-  isHub(id) { return id === 'vale' || this.valid(id); },
+  /* Academia Ninja: um só espaço, compartilhado pelas 5 vilas (o portão de cada vila leva para cá, seja qual for a
+     vila natal). Abriga as próximas missões da história (Salão da Academia) e o pátio de treino (Arena).
+     Arte: recorte da Academia em villages_academy_sheet.jpeg → academia_ninja_hub.jpg                          */
+  ACADEMY: { id: 'academia', name: 'Academia Ninja', shared: true, open: true, sky: '#bcdcf2', win: 'classic',
+    tagline: 'Espaço compartilhado pelas cinco vilas · missões da história',
+    order: ['hall', 'dojo'], hub: { hall: [300, 270, 190, 120], dojo: [560, 520, 230, 100] }, npcs: [],
+    src: ['./assets/villages/small/academia_ninja_hub.jpg', './assets/villages/academia_ninja_hub.jpg'] },
+  SHARED: ['vale', 'academia'],
+  /* cena de hub: uma das 5 vilas, o Vale Verdejante ou a Academia Ninja */
+  scene(id) { return id === 'vale' ? this.VALE : id === 'academia' ? this.ACADEMY : this.get(id); },
+  isHub(id) { return this.SHARED.includes(id) || this.valid(id); },
   /* arquivos: cópia leve (1920 px) → hub enviado (.jpeg / .jpg pedido) → mapa panorâmico antigo */
-  mapSrc(id) { if (id === 'vale') return this.VALE.src; return [`./assets/villages/small/vila_${id}_hub.jpg`, `./assets/villages/vila_${id}_hub.jpeg`, `./assets/villages/vila_${id}_hub.jpg`, `./assets/villages/vila_${id}_map.jpeg`]; },
+  mapSrc(id) { if (id === 'vale') return this.VALE.src; if (id === 'academia') return this.ACADEMY.src; return [`./assets/villages/small/vila_${id}_hub.jpg`, `./assets/villages/vila_${id}_hub.jpeg`, `./assets/villages/vila_${id}_hub.jpg`, `./assets/villages/vila_${id}_map.jpeg`]; },
   thumbSrc(id) { return `./assets/villages/thumbs/vila_${id}_thumb.jpg`; },
   ids() { return Object.keys(this.LIST); },
   valid(id) { return typeof id === 'string' && Object.prototype.hasOwnProperty.call(this.LIST, id); },
@@ -5405,10 +5442,11 @@ class VillageScene {
   open(s) {
     if (s.board) { this.near = s; return this.g.openMissions(); }   // Quadro de Missões → painel flutuante de missões
     if (s.trail) { this.near = s; this.g.sound.click(); return this.g.enterVillage('vale'); }   // ponta da trilha → Vale Verdejante
+    if (s.gate) { this.near = s; this.g.sound.click(); return this.g.enterVillage(s.gate); }    // portão → Academia Ninja (a mesma para as 5 vilas)
     this.modal = s; this.modalT = 0; this.near = s; this.g.sound.click();
   }
   /* ação principal do pergaminho do local (Enter / E) */
-  primary(s) { return s.duel ? 'v-duel' : s.arena ? 'v-arena' : null; }
+  primary(s) { return s.duel ? 'v-duel' : s.arena ? 'v-arena' : s.story && MissionManager.LIST.some(m => m.place === 'academia' && MissionManager.status(this.g.selected, m.id) === 'open') ? 'v-story' : null; }
   close() { this.modal = null; this.g.sound.click(); }
   onKey(k) {
     if (this.modal) {
@@ -5434,6 +5472,7 @@ class VillageScene {
     if (id === 'v-close') return this.close();
     if (id === 'v-arena') { this.modal = null; return this.g.startArena(); }
     if (id === 'v-home') { this.modal = null; this.g.sound.click(); return this.g.enterVillage(); }
+    if (id === 'v-story') { this.modal = null; return this.g.openMissions(); }   // Salão da Academia → painel de missões
     if (id.startsWith('npc:')) return this.talk(this.npcs().find(n => n.id === id.slice(4)));
     if (id.startsWith('vbot:')) { const b = this.valeBots()[+id.slice(5)]; if (b) { this.modal = { duel: b, name: b.name }; this.modalT = 0; this.g.sound.click(); } return; }
     if (id === 'v-duel') { const b = this.modal && this.modal.duel; this.modal = null; if (b) return this.g.startValeDuel(b); return; }
@@ -5587,7 +5626,7 @@ class VillageScene {
   /* rótulo limpo: placa de madeira pequena acima do local (mais forte no hover) */
   drawLabel(c, s, P, on) {
     // trilhas ficam nas bordas da ilustração: a placa vai logo abaixo da passagem, sem sair da tela
-    const label = s.trail ? s.name + ' ➜' : s.name, bob = Math.sin(this.t * 2.4 + s.cx * 9) * (on ? 2.5 : 1.2);
+    const label = s.trail || s.gate ? s.name + ' ➜' : s.name, bob = Math.sin(this.t * 2.4 + s.cx * 9) * (on ? 2.5 : 1.2);
     c.save(); c.font = `800 ${on ? 14 : 12.5}px ${Config.FONT}`;
     const leaf = s.trail && this.g.assets.hudIcons && this.g.assets.hudIcons.vale, lw = leaf ? (on ? 42 : 38) : 0;   // emblema da folha (hud_icons_clean) na placa da trilha
     const w = c.measureText(label).width + (on ? 26 : 20) + (leaf ? lw * 0.3 : 0), h = on ? 28 : 24;
@@ -5613,10 +5652,10 @@ class VillageScene {
     rr(c, px + 4, py + 4, pw - 8, 38, 7); c.lineWidth = 1.4; c.strokeStyle = 'rgba(242,199,92,.85)'; c.stroke(); c.restore();
     if (NinjaType.on) NinjaType.draw(c, name, pcx, py + 31, { size: 24, align: 'center', maxWidth: pw - 24 });
     else NSFont.uiDraw(c, name, pcx, py + 32, { size: 23, align: 'center', maxWidth: pw - 24, outline: { color: '#1c1208', width: 1.2 } });
-    if (this.def.neutral) hud.txt(c, 'Campo aberto de treino · acesso das 5 vilas', pcx, py + 62, 11.5, '#fff3d0', { align: 'center', weight: 900, sw: 3 });
+    if (this.def.neutral || this.def.shared) hud.txt(c, this.def.neutral ? 'Campo aberto de treino · acesso das 5 vilas' : this.def.tagline, pcx, py + 62, 11.5, '#fff3d0', { align: 'center', weight: 900, sw: 3 });
     // botões em ícones coloridos (canto inferior direito); no Vale só a volta para a vila natal
     const snd = { id: 'mute', icon: 'sound', label: 'Som', muted: g.sound.muted };
-    const menus = [{ id: 'v-missions', icon: 'missions', label: 'Missões' }, { id: 'v-bag', icon: 'bag', label: 'Mochila' }, { id: 'v-jutsus', icon: 'jutsus', label: 'Jutsus' }, { id: 'v-items', icon: 'items', label: 'Itens' }, { id: 'v-roster', icon: 'ninjas', label: 'Ninjas' }];
+    const menus = [{ id: 'v-missions', icon: 'missions', label: 'Missões' }, { id: 'v-bag', icon: 'bag', label: 'Mochila' }, { id: 'v-appearance', icon: 'appearance', label: 'Aparência' }, { id: 'v-jutsus', icon: 'jutsus', label: 'Jutsus' }, { id: 'v-items', icon: 'items', label: 'Itens' }, { id: 'v-roster', icon: 'ninjas', label: 'Ninjas' }];
     const B = this.def.open ? [{ id: 'v-home', icon: 'home', label: 'Voltar à vila' }, ...menus, snd] : [...menus, snd];   // no Vale: os mesmos ícones das vilas + a volta para casa
     const gap = vw < 520 ? 10 : 18, R = Math.min(vw < 520 ? 24 : 28, Math.floor((vw - 30 - (B.length - 1) * gap) / (2 * B.length))), cyB = vh - R - 26;
     B.forEach((b, i) => {
@@ -5732,9 +5771,10 @@ class VillageScene {
         buttons: [{ id: 'v-close', label: 'FECHAR' }, { id: 'v-duel', label: 'LUTAR', red: true }]
       });
     }
-    const tag = s.arena ? { text: '1 JOGADOR · TREINO', color: '#2e7d32' } : { text: 'EM BREVE', color: '#c8312a' };
-    const note = s.arena ? 'Oponente novo a cada luta' : 'Função prevista para uma próxima atualização';
-    const label = { 'v-arena': 'LUTAR' }[act];
+    const tag = s.arena ? { text: '1 JOGADOR · TREINO', color: '#2e7d32' } : s.story ? { text: 'HISTÓRIA · EM BREVE', color: '#7a4a24' } : { text: 'EM BREVE', color: '#c8312a' };
+    const story = s.story && MissionManager.LIST.some(m => m.place === 'academia' && MissionManager.status(g.selected, m.id) === 'open');   // missão da história liberada
+    const note = s.arena ? 'Oponente novo a cada luta' : s.story ? (story ? 'Há missão da história esperando por você' : 'Novas missões da história chegam em breve') : 'Função prevista para uma próxima atualização';
+    const label = { 'v-arena': 'LUTAR', 'v-story': 'MISSÕES' }[act];
     g.hud.menuPanel(c, {
       ribbon: this.def.name, title: s.name, theme: this.def.win, close: 'v-close', alpha: a, rise: (1 - a) * 16,
       tag, text: s.soon, note,
@@ -5760,7 +5800,7 @@ class Game {
     this.bindInput();
   }
   /* janela DOM aberta por cima do jogo (bloqueia teclado e cliques do canvas) */
-  overlay() { return [this.bag, this.jutsus, this.items, this.status, this.missions, this.vpick].find(o => o && o.open && o.L) || null; }
+  overlay() { return [this.bag, this.appearance, this.jutsus, this.items, this.status, this.missions, this.vpick].find(o => o && o.open && o.L) || null; }
   openMissions() { if (this.missions) this.missions.show(); }
   selectCharacter(ch) {
     const look = ch && HairCatalog.normLook(ch);
@@ -5807,14 +5847,14 @@ class Game {
     return steps.reduce((p, st) => p.then(() => st.run(() => {})), Promise.resolve()).then(() => true);
   }
   get busy() { return !!(window.nsLoading && window.nsLoading.running); }
-  /* entra num hub: a vila natal (padrão) ou o Vale Verdejante ('vale') */
+  /* entra num hub: a vila natal (padrão), o Vale Verdejante ('vale') ou a Academia Ninja ('academia', compartilhada) */
   async enterVillage(hub) {
     const s = this.selected; if (!s || !VillageCatalog.valid(s.villageId) || this.busy) return false;
     this.sound.init(); this.sound.stopCharge(); this.sound.stopWhistle();
     const id = VillageCatalog.isHub(hub) ? hub : s.villageId, V = VillageCatalog.scene(id);
     return this.transition(V.name, [
-      { label: id === 'vale' ? 'Seguindo a trilha até o vale' : 'Carregando a vila', weight: 4, run: r => VillageCatalog.load(id, r) },
-      { label: id === 'vale' ? 'Chegando ao Vale Verdejante' : 'Chegando à vila', weight: 1, run: () => {
+      { label: id === 'vale' ? 'Seguindo a trilha até o vale' : id === 'academia' ? 'Atravessando o portão da Academia' : 'Carregando a vila', weight: 4, run: r => VillageCatalog.load(id, r) },
+      { label: id === 'vale' ? 'Chegando ao Vale Verdejante' : id === 'academia' ? 'Chegando à Academia Ninja' : 'Chegando à vila', weight: 1, run: () => {
         this.hubId = id;
         this.leaveVillage();
         this.mode = 'village'; this.phase = 'village'; this.match = null; this.tutorial = null; this.stageBg = null; this.confirmExit = false;
@@ -5944,7 +5984,7 @@ class Game {
   startArena() {
     const s = this.selected; if (!s || this.busy) return;
     this.sound.init(); this.sound.click();
-    const V = VillageCatalog.scene(this.hubId === 'vale' ? 'vale' : s.villageId), bot = this.rollBot();
+    const shared = VillageCatalog.SHARED.includes(this.hubId), V = VillageCatalog.scene(shared ? this.hubId : s.villageId), bot = this.rollBot();
     return this.transition(`Arena de Treino${V ? ' · ' + V.name : ''}`, [
       { label: 'Preparando a arena', weight: 3, run: () => { this.leaveVillage(); this.terrain = new Terrain((Math.random() * 2 ** 31) | 0); } },
       { label: `Convocando ${bot.name}`, weight: 1, run: () => this.setupArena(bot, V) }
@@ -5958,7 +5998,7 @@ class Game {
     return { name: pick(names), body, hairId: pick(ids), eyeId: pick(ids), mouthId: pick(ids), maxHp: 800 + lvl * 50, aim: rand(1.2, 1.9) };
   }
   setupArena(E, V) {
-    this.match = { kind: 'arena', village: this.selected ? this.selected.villageId : null, hub: this.hubId === 'vale' ? 'vale' : null }; this.stageLabel = `Arena de Treino${V ? ' · ' + V.name : ''}`; this.stageBg = null; this.tutorial = null;
+    this.match = { kind: 'arena', village: this.selected ? this.selected.villageId : null, hub: VillageCatalog.SHARED.includes(this.hubId) ? this.hubId : null };   // Vale ou Academia: volta para o mesmo espaço this.stageLabel = `Arena de Treino${V ? ' · ' + V.name : ''}`; this.stageBg = null; this.tutorial = null;
     const T = this.terrain;
     this.beginMatch();
     const foe = new Character(this, 1, Config.BODIES[E.body].theme, T.spawns[1], true, { name: E.name, look: E, level: 1, maxHp: E.maxHp, stats: Stats.base(1) });
@@ -6597,12 +6637,14 @@ class Game {
       if (!V.modal && k === 'KeyJ') return this.onButton('v-jutsus');
       if (!V.modal && k === 'KeyO') return this.onButton('v-items');
       if (!V.modal && k === 'KeyI') return this.onButton('v-bag');
+      if (!V.modal && k === 'KeyP') return this.onButton('v-appearance');
       if (!V.modal && k === 'KeyU') return this.onButton('v-status');
       if (!V.modal && k === 'KeyN') return this.onButton('v-missions');
       if (V.def.open) {   // Vale: volta para casa e conversa com os NPCs
         if (k === 'Escape' || k === 'KeyH') return this.onButton('v-home');
         const n = V.npcs()[0]; if (n && (k === 'Enter' || k === 'KeyE' || k === 'Space')) return this.onButton('npc:' + n.id);
-        return;
+        if (!V.spots.length) return;   // Academia: os locais (Salão, pátio) seguem o teclado normal
+        return V.onKey(k);
       }
       if (!V.modal && k === 'Escape') return this.onButton('v-roster');
       return V.onKey(k);
@@ -6631,6 +6673,7 @@ class Game {
       if (id.startsWith('npc:')) id = id.replace(/:mark$/, '');
       if (id === 'v-status') { if (this.status) this.status.show(); return; }
       if (id === 'v-bag') { if (this.bag) this.bag.show(); return; }
+      if (id === 'v-appearance') { if (this.appearance) this.appearance.show(); return; }
       if (id === 'v-jutsus') { if (this.jutsus) this.jutsus.show(); return; }
       if (id === 'v-items') { if (this.items) this.items.show(); return; }
       if (id === 'v-missions') return this.openMissions();
@@ -6858,7 +6901,7 @@ class Game {
     else if (tut && won && home) { this.overPrimary = 'to-village'; buttons = [{ id: 'to-village', label: this.match.hub === 'vale' ? 'VOLTAR AO VALE' : 'VOLTAR À VILA', red: true }]; }
     else if (tut && won) { this.overPrimary = 'to-map'; buttons = [{ id: 'to-map', label: 'CONTINUAR', red: true }]; }
     else if (vale) { this.overPrimary = 'to-village'; buttons = [{ id: 'to-village', label: 'VOLTAR AO VALE', red: true }]; }
-    else if (arena) { this.overPrimary = 'again'; buttons = [{ id: 'to-map', label: 'VOLTAR À VILA' }, { id: 'again', label: 'NOVO OPONENTE', red: true }]; }
+    else if (arena) { this.overPrimary = 'again'; buttons = [{ id: 'to-map', label: this.match.hub === 'academia' ? 'VOLTAR À ACADEMIA' : 'VOLTAR À VILA' }, { id: 'again', label: 'NOVO OPONENTE', red: true }]; }
     else if (won) { const nx = this.nextMission(); this.overPrimary = nx ? 'next' : 'to-map'; buttons = [{ id: 'to-map', label: 'VILA' }, { id: nx ? 'next' : 'to-map', label: nx ? 'PRÓXIMA MISSÃO' : 'CONTINUAR', red: true }]; }
     else { this.overPrimary = 'again'; buttons = [{ id: 'to-map', label: 'VILA' }, { id: 'again', label: 'TENTAR DE NOVO', red: true }]; }
     this.hud.menuPanel(c, {
@@ -7178,7 +7221,7 @@ class EquipUI {
   }
   show() {
     const ch = this.ch; if (!ch || this.open) return;
-    this.open = true; this.filter = 'all'; this.page = 0; this.sel = null;
+    this.open = true; this.filter = (this.filters()[0] || { id: 'all' }).id; this.page = 0; this.sel = null;
     this.fresh = new Set(ch.inventory.filter(x => !x.seen && this.shows(x.id)).map(x => x.uid));   // "NOVO" até fechar a janela
     const L = document.createElement('div'), T = this.text, B = this.box, P = ItemsUI.pos;
     L.className = 'fwin-layer eq-layer ' + (T.cls || ''); L.setAttribute('role', 'dialog'); L.setAttribute('aria-modal', 'true'); L.setAttribute('aria-label', T.aria);
@@ -7242,15 +7285,17 @@ class EquipUI {
   }
   iconHTML(id, body) {
     const url = Gear.iconURL(id, body), it = Gear.item(id);
-    return url ? `<img src="${url}" alt="">` : `<i>${(Gear.slot(it.slot) || {}).glyph || '?'}</i>`;
+    return url ? `<img src="${url}" alt="">` : `<i>${(Gear.slotsFor(it.slot)[0] || {}).glyph || '?'}</i>`;
   }
   /* textos e conjuntos da janela (o menu de Poderes troca só isto) */
   get text() { return { ribbon: 'Equipamentos', aria: 'Equipamentos e Mochila', left: 'Equipamentos', right: 'Mochila', frame: 'eqf-bag' }; }
-  /* medidas na moldura recortada (base 1000 × 928, as mesmas do menu de Itens): os 3 quadros da barra
-     de baixo são Chapéu, Roupa e Arma; grade 4 × 4 = área das células do ItemsUI.BOX               */
+  /* medidas na moldura recortada (base 1000 × 928; direita = a mesma do menu de Itens). Moldura v2: o ninja no
+     centro com a placa do nome e 4 slots de cada lado; ícones e nomes dos slots já estão na arte (baked)       */
   get box() {
-    const I = ItemsUI.BOX, S = I.slots;
-    return { ...I, grid: [I.cols[0], I.rows[0], I.cols[3] + I.cell - I.cols[0], I.rows[3] + I.cell - I.rows[0]], slots: { hat: S[0], outfit: S[1], weapon: S[2] } };
+    const I = ItemsUI.BOX, L = 87, R = 377, Y = [273, 380, 486, 594], Z = 66, sq = (x, y) => [x, y, Z, Z];
+    return { ...I, grid: [I.cols[0], I.rows[0], I.cols[3] + I.cell - I.cols[0], I.rows[3] + I.cell - I.rows[0]], baked: true,
+      fig: [171, 254, 189, 400], name: [186, 659, 160, 34],
+      slots: { hat: sq(L, Y[0]), outfit: sq(L, Y[1]), weapon: sq(L, Y[2]), acc: sq(L, Y[3]), ring1: sq(R, Y[0]), ring2: sq(R, Y[1]), brace1: sq(R, Y[2]), brace2: sq(R, Y[3]) } };
   }
   slotList() { return Config.EQUIP_SLOTS; }
   filters() { return Config.BAG.filters; }
@@ -7266,10 +7311,16 @@ class EquipUI {
       const S = Gear.slot(b.dataset.slot), uid = ch.equip[S.id], it = uid && ch.inventory.find(x => x.uid === uid);
       b.className = 'im-slot eqf-slot' + (this.sel && this.sel.slot === S.id && !this.sel.uid ? ' sel' : '') + (it && this.sel && this.sel.uid === it.uid ? ' sel' : '');
       b.removeAttribute('style'); b.setAttribute('style', ItemsUI.pos(this.box.slots[S.id]) + (it ? ';' + this.rarStyle(it.id) : ''));
-      b.innerHTML = (it ? this.iconHTML(it.id, ch.body) : `<i aria-hidden="true">${S.glyph}</i>`) + '<span></span>'; b.querySelector('span').textContent = S.name;
+      if (this.box.baked) { b.classList.toggle('full', !!it); b.innerHTML = it ? this.iconHTML(it.id, ch.body) : ''; }   // nome e ícone do slot vêm da moldura
+      else { b.innerHTML = (it ? this.iconHTML(it.id, ch.body) : `<i aria-hidden="true">${S.glyph}</i>`) + '<span></span>'; b.querySelector('span').textContent = S.name; }
       b.setAttribute('aria-label', it ? `${S.name}: ${Gear.item(it.id).name}` : `${S.name}: vazio`);
       b.title = it ? Gear.item(it.id).name : `${S.name} · vazio`;
-      b.onclick = () => { this.g.sound.click(); this.sel = it ? { uid: it.uid } : { slot: S.id }; this.render(); };
+      b.onclick = () => {
+        this.g.sound.click();
+        const pick = this.sel && this.sel.uid && !it && ch.inventory.find(x => x.uid === this.sel.uid);   // item escolhido + slot vazio do tipo = equipa nele
+        if (pick && Gear.slotOf(pick.id) === (S.type || S.id) && !Gear.isEquipped(ch, pick.uid)) return this.toggle(pick.uid, S.id);
+        this.sel = it ? { uid: it.uid } : { slot: S.id }; this.render();
+      };
       b.ondblclick = it ? () => this.toggle(it.uid) : null;
     });
   }
@@ -7315,7 +7366,7 @@ class EquipUI {
         : this.emptyText(ch);
       return;
     }
-    const it = Gear.item(x.id), R = Rarity.get(it.rarity), on = Gear.isEquipped(ch, x.uid), S = Gear.slot(it.slot);
+    const it = Gear.item(x.id), R = Rarity.get(it.rarity), on = Gear.isEquipped(ch, x.uid), S = Gear.slotWith(ch, x.uid) || Gear.slotsFor(it.slot)[0];
     box.className = 'eq-info';
     box.innerHTML = `<div class="eq-cell" style="${this.rarStyle(x.id)}">${this.iconHTML(x.id, ch.body)}</div>
       <div><b></b><p></p></div><button type="button" class="btn sm ${on ? 'wood' : 'gold'}"></button>`;
@@ -7327,14 +7378,14 @@ class EquipUI {
     const btn = box.querySelector('button');
     if (!S && it.use) { btn.textContent = 'Menu de Itens'; btn.disabled = false; btn.className = 'btn sm gold'; btn.title = 'Equipe nos slots Z, X e C pelo menu de Itens'; btn.onclick = () => { this.close(); if (this.g.items) this.g.items.show(); }; }
     else if (!S) { btn.textContent = it.use ? 'Teclas Z X C' : 'Item'; btn.disabled = true; btn.title = it.use ? 'Use durante a batalha nos slots de item (Z X C)' : 'Itens não se equipam'; }   // itens só ficam na Mochila
-    else if (on && !Gear.canUnequip(it.slot)) { btn.textContent = 'Equipado'; btn.disabled = true; btn.title = 'Sempre há uma arma equipada: troque por outra arma'; }
+    else if (on && !Gear.canUnequip(S.id)) { btn.textContent = 'Equipado'; btn.disabled = true; btn.title = 'Sempre há uma arma equipada: troque por outra arma'; }
     else { btn.textContent = on ? 'Desequipar' : 'Equipar'; btn.onclick = () => this.toggle(x.uid); }
   }
-  toggle(uid) {
+  toggle(uid, slot) {
     const ch = this.ch; if (!ch) return;
     const x = ch.inventory.find(y => y.uid === uid); if (!x) return;
-    const sl = Gear.slotOf(x.id), on = Gear.isEquipped(ch, uid);
-    const patch = on ? Gear.unequip(ch, sl) : Gear.equip(ch, uid); if (!patch) return;
+    const on = Gear.isEquipped(ch, uid), S = Gear.slotWith(ch, uid);
+    const patch = on ? Gear.unequip(ch, S.id) : Gear.equip(ch, uid, slot); if (!patch) return;
     this.save(patch); this.sel = { uid };
     this.g.sound[on ? 'click' : 'select']();
     const now = this.ch; if (this.fig) { this.fig.look.outfit = Gear.outfitOf(now); this.fig.celebrate = !on; setTimeout(() => { if (this.fig) this.fig.celebrate = false; }, 650); }
@@ -7666,6 +7717,99 @@ class JutsusUI extends EquipUI {
     if (S) add('Desequipar', 'wood', () => this.toggle(jid));
     for (const T of Config.JUTSU_SLOTS) if (!S || S.id !== T.id) add(S ? `Mover p/ ${T.key}` : `Equipar no ${T.key}`, 'gold', () => this.equipTo(jid, T.id));
   }
+}
+
+/* ============================== Aparência ==============================
+   Aba entre Mochila e Jutsus (tecla P): moldura appearance_menu_frame com o ninja no centro.
+   Esquerda: Cabelo, Olhos, Bocas (peças do PartCatalog: iniciais + as ganhas em ch.unlocks);
+   direita: Asas, Auras, Pets (categorias previstas, "em breve"). Os nomes dos slots estão na arte. */
+class AppearanceUI extends EquipUI {
+  get text() { return { ribbon: 'Aparência', aria: 'Aparência', left: 'Aparência', right: 'Visual', cls: 'look-layer', frame: 'eqf-look' }; }
+  get box() {
+    const L = 86, R = 374, Y = [311, 429, 546], Z = 71, sq = (x, y) => [x, y, Z, Z];
+    return { ...super.box, baked: true, fig: [171, 236, 182, 480], name: null,
+      slots: { hair: sq(L, Y[0]), eyes: sq(L, Y[1]), mouth: sq(L, Y[2]), wings: sq(R, Y[0]), aura: sq(R, Y[1]), pet: sq(R, Y[2]) } };
+  }
+  slotList() { return Config.LOOK_SLOTS; }
+  slot(id) { return Config.LOOK_SLOTS.find(S => S.id === id) || null; }
+  filters() { return Config.LOOK_SLOTS.filter(S => S.part).map(S => ({ id: S.id, name: S.name })).concat([{ id: 'extra', name: 'Extras' }]); }
+  shows() { return false; }
+  /* miniatura de uma peça: o retrato do próprio ninja com a peça trocada */
+  thumb(S, id) {
+    const ch = this.ch, A = this.g.assets, cp = A && A.composer; if (!ch || !cp) return '';
+    const look = { body: ch.body, hairId: ch.hairId, eyeId: ch.eyeId, mouthId: ch.mouthId, [S.key]: id };
+    this.thumbs ||= new Map(); const k = [look.body, look.hairId, look.eyeId, look.mouthId].join(':');
+    if (!this.thumbs.has(k)) { const cv = cp.portrait(look, 128); if (!cv) return ''; try { this.thumbs.set(k, cv.toDataURL()); } catch (e) { return ''; } }
+    return `<img src="${this.thumbs.get(k)}" alt="">`;
+  }
+  cat() { return this.slot(this.filter) || null; }
+  list() {
+    const ch = this.ch, S = this.cat(); if (!ch || !S || !S.part) return [];
+    return PartCatalog.unlockedFor(ch, S.part).map(p => p.id);
+  }
+  pick(S, id) {
+    const ch = this.ch; if (!ch || !S || !S.part || ch[S.key] === id) return;
+    this.save({ [S.key]: id }); this.sel = { slot: S.id, id };
+    const now = this.ch; if (this.fig) { this.fig.look = { ...HairCatalog.normLook(now), outfit: Gear.outfitOf(now) }; this.fig.celebrate = true; setTimeout(() => { if (this.fig) this.fig.celebrate = false; }, 650); }
+    this.g.sound.select(); this.render();
+  }
+  renderDoll() {
+    const ch = this.ch, L = this.L; if (!ch || !L) return;
+    L.querySelectorAll('.eqf-slot').forEach(b => {
+      this.setName(ch);
+      const S = this.slot(b.dataset.slot), on = this.filter === S.id || (this.sel && this.sel.slot === S.id);
+      b.className = 'im-slot eqf-slot' + (S.part ? ' full' : ' soon') + (on ? ' sel' : '');
+      b.innerHTML = S.part ? this.thumb(S, ch[S.key]) : '';   // Asas/Auras/Pets: o quadro da moldura fica vazio
+      b.setAttribute('aria-label', S.part ? `${S.name}: estilo ${ch[S.key]}` : `${S.name}: em breve`);
+      b.title = S.part ? `${S.name} · estilo ${ch[S.key]}` : `${S.name} · em breve`;
+      b.onclick = () => { this.g.sound.click(); this.filter = S.part ? S.id : 'extra'; this.page = 0; this.sel = { slot: S.id }; this.render(); };
+      b.ondblclick = null;
+    });
+  }
+  renderBag() {
+    const ch = this.ch, L = this.L; if (!ch || !L) return;
+    const B = Config.BAG, per = B.cols * B.rows, S = this.cat(), items = this.list(), pages = Math.max(1, Math.ceil(items.length / per));
+    this.page = clamp(this.page, 0, pages - 1);
+    L.querySelector('.eqf-hr small').textContent = S ? `${items.length} ${items.length === 1 ? 'estilo' : 'estilos'}` : 'em breve';
+    L.querySelectorAll('.im-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.f === this.filter)));
+    const box = L.querySelector('.eq-cells'); box.innerHTML = '';
+    for (let i = 0; i < per; i++) {
+      const id = items[this.page * per + i], b = document.createElement('button'); b.type = 'button'; b.className = 'eq-cell';
+      if (!id) { b.disabled = true; b.setAttribute('aria-hidden', 'true'); b.tabIndex = -1; box.appendChild(b); continue; }
+      const on = ch[S.key] === id;
+      b.innerHTML = this.thumb(S, id); b.dataset.part = id;
+      if (on) b.insertAdjacentHTML('beforeend', '<b class="on" title="Em uso">✓</b>');
+      if (this.sel && this.sel.id === id) b.classList.add('sel');
+      b.title = `${S.name} · estilo ${id}${on ? ' · em uso' : ''}`; b.setAttribute('aria-label', b.title);
+      b.onclick = () => { this.g.sound.click(); this.sel = { slot: S.id, id }; this.render(); };
+      b.ondblclick = () => this.pick(S, id);
+      box.appendChild(b);
+    }
+    L.querySelector('.im-page').textContent = `${this.page + 1} / ${pages}`;
+    L.querySelector('.prev').disabled = this.page <= 0; L.querySelector('.next').disabled = this.page >= pages - 1;
+  }
+  renderInfo() {
+    const ch = this.ch, box = this.L && this.L.querySelector('.eq-info'); if (!ch || !box) return;
+    const S = this.sel && this.slot(this.sel.slot) || this.cat(), id = this.sel && this.sel.id;
+    if (!S || !S.part) {
+      box.className = 'eq-info empty';
+      box.textContent = S ? `${S.name}: categoria prevista para uma próxima atualização.` : 'Asas, Auras e Pets chegam em breve.';
+      return;
+    }
+    if (!id) {
+      box.className = 'eq-info empty';
+      box.textContent = `${S.name}: escolha um estilo na grade. Duplo clique aplica. Novos estilos chegam como recompensas.`;
+      return;
+    }
+    const on = ch[S.key] === id;
+    box.className = 'eq-info';
+    box.innerHTML = `<div class="eq-cell">${this.thumb(S, id)}</div><div><b></b><p></p></div><button type="button" class="btn sm ${on ? 'wood' : 'gold'}"></button>`;
+    box.querySelector('b').textContent = `${S.name} · estilo ${id}`;
+    box.querySelector('p').textContent = on ? 'Este é o visual atual do seu ninja.' : PartCatalog.isStarter(S.part, ch.body, id) ? 'Estilo inicial, disponível para todos os ninjas.' : 'Estilo conquistado em recompensas.';
+    const btn = box.querySelector('button');
+    if (on) { btn.textContent = 'Em uso'; btn.disabled = true; } else { btn.textContent = 'Aplicar'; btn.onclick = () => this.pick(S, id); }
+  }
+  toggle() {}
 }
 
 class AccountUI {
@@ -8421,7 +8565,7 @@ const boot = async () => {
     { label: 'Campo de Treinamento', weight: 2, run: r => Loader.cap(Promise.all([game.assets.loadStage('training', r), game.assets.loadEbasu()]), 8000) },
     { label: 'Arte da batalha', weight: 1, run: r => Loader.cap(game.assets.loadBattleArt(r), 8000) },
     { label: 'Afinando os sons', weight: 1, run: () => game.sound.prepare() },
-    { label: 'Abrindo a vila oculta', weight: 1, run: () => { game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.jutsus = new JutsusUI(game, auth, roster); game.items = new ItemsUI(game, auth, roster); game.status = new StatusUI(game, auth, roster); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
+    { label: 'Abrindo a vila oculta', weight: 1, run: () => { game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.appearance = new AppearanceUI(game, auth, roster); game.jutsus = new JutsusUI(game, auth, roster); game.items = new ItemsUI(game, auth, roster); game.status = new StatusUI(game, auth, roster); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
   ], { minTime: 1100 });
   LoadingCatalog.preload();   // as 20 telas de carregamento chegam em segundo plano
   const A = game.assets, bodiesOk = Object.keys(Config.BODIES).every(b => A.bodyImg[b]);
