@@ -242,6 +242,45 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .inp input{padding-right:84px}
 .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:34px;padding:0 10px;border-radius:6px;border:1.5px solid #a87a44;background:#f3e2bb;color:var(--wood2);font:600 12px var(--font-ui);cursor:pointer}
 .hint{margin-top:4px;font:700 13px var(--font-body);color:var(--muted)}
+/* ---------- painel flutuante de Missões (MissionsUI) ----------
+   Abas em pílula escura no topo ("Atual" | "Disponíveis", a ativa em amarelo), como o menu de referência. */
+.ms-layer,.vp-layer{z-index:30}
+.ms-layer .fwin{width:min(calc(var(--u) * 2200),94vw);max-width:760px}
+.ms-tabs{display:inline-flex;align-self:center;gap:0;margin:0 auto 12px;padding:3px;border-radius:999px;background:linear-gradient(180deg,#3a2a1a,#1c1208);border:2px solid #2a170a;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.ms-tabs button{min-width:120px;padding:5px 18px;border:0;border-radius:999px;background:transparent;color:#fff3d0;font:900 14px/1.2 var(--font-ui);cursor:pointer;text-shadow:0 1px 0 #000}
+.ms-tabs button[aria-selected=true]{background:linear-gradient(180deg,#ffe48a,#f2b51c 60%,#c8861a);color:#3a1a06;text-shadow:0 1px 0 rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px #8a5a12}
+.ms-tabs button:focus-visible{outline:3px solid #ffcf4a;outline-offset:2px}
+.ms-cur{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:center;text-align:left}
+.ms-cur .fwin-acts{grid-column:1 / -1}
+.ms-cur .fwin-summary{margin:10px 0 0}
+.ms-cur .fwin-summary b.gold{color:#a8741c}
+.ms-num{display:grid;place-items:center;width:clamp(48px,8dvh,72px);height:clamp(48px,8dvh,72px);border-radius:50%;font:400 clamp(22px,4dvh,34px)/1 var(--font-title);color:#fff3d0;
+  background:radial-gradient(circle at 35% 30%,#f0573f,#8a1a14);border:3px solid #2a170a;box-shadow:inset 0 0 0 2px rgba(242,199,92,.85)}
+.ms-area{margin:0;font:800 12px var(--font-ui);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.ms-desc{margin:4px 0 0;font:700 14px/1.35 var(--font-body);color:var(--ink2)}
+.ms-empty{padding:12px 0}
+.ms-list{display:grid;grid-template-columns:1fr;gap:6px;width:min(620px,100%);margin:0 auto;text-align:left}
+.ms-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 10px;border-radius:10px;background:rgba(255,250,236,.6);border:1.5px solid rgba(138,85,40,.55)}
+.ms-row .ms-num{width:38px;height:38px;font-size:18px;border-width:2px}
+.ms-row .ms-txt{min-width:0}
+.ms-row b{display:block;font:400 15px/1.15 var(--font-title);color:var(--wood2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-row small{display:block;font:700 11px/1.3 var(--font-body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-tag{display:inline-block;margin-right:6px;padding:0 7px;border-radius:9px;font:900 9.5px/1.6 var(--font-ui);color:#fff;background:#8a6a44;white-space:nowrap;vertical-align:1px}
+.ms-row .ms-play{min-height:30px;min-width:78px;padding:0 10px;font-size:13px}
+.ms-cur .fwin-summary{text-align:center}
+.ms-row.done .ms-tag{background:#2e7d32}.ms-row.open .ms-tag{background:#c8312a}.ms-row.locked,.ms-row.soon{opacity:.62}
+.ms-row.locked .ms-num,.ms-row.soon .ms-num{filter:grayscale(1)}
+/* escolha da Vila Natal (tutorial) */
+.vp-layer .fwin{width:min(calc(var(--u) * 2400),94vw);max-width:880px}
+.vp-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.vp-card{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;border-radius:12px;cursor:pointer;text-align:center;background:rgba(255,250,236,.7);border:2.5px solid rgba(138,85,40,.6);color:var(--ink)}
+.vp-card img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;border:1.5px solid #2a170a;background:#cfe3c8}
+.vp-card b{font:400 16px/1.1 var(--font-title);color:var(--wood2)}
+.vp-card small{font:700 10.5px/1.25 var(--font-body);color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vp-card[aria-checked=true]{border-color:#c8312a;box-shadow:0 0 0 3px #ffcf4a;background:#fff6dc}
+.vp-card:focus-visible{outline:3px solid #ffcf4a;outline-offset:2px}
+@media (max-width:640px){ .vp-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .vp-card small{display:none} .ms-tabs button{min-width:96px} }
+@media (max-height:520px){ .ms-list{gap:5px;grid-template-columns:repeat(2,minmax(0,1fr));width:100%} .ms-row .ms-play{min-width:0;min-height:26px;padding:0 9px;font-size:12px} .ms-row{gap:2px 7px} .ms-row b{font-size:13.5px} .ms-layer .fwin{max-width:820px} .ms-row{padding:4px 8px} .ms-row .ms-num{width:30px;height:30px;font-size:15px} .ms-tabs{margin-bottom:6px} .vp-card small{display:none} .vp-grid{gap:6px;margin-top:6px} .vp-card img{aspect-ratio:16/8} .ms-desc{font-size:12.5px} }
 /* ---------- Equipamentos + Mochila (EquipUI) ----------
    Mesma janela flutuante (.fwin) com dois painéis escuros no estilo da HUD de batalha: o boneco com os
    slots de equipamento (borda da raridade) e a Mochila (filtros + páginas 4 × 4). Clique seleciona,
@@ -709,6 +748,15 @@ const Config = {
   KEYMAP: { KeyB: 'pow', KeyP: 'pass' },
   /* Progressão: XP necessário por nível = LEVEL_XP × nível atual */
   LEVEL_XP: 100,
+  /* Rankings ninja (o nível mínimo de cada um). Todo personagem começa como Ninja Gakusei. */
+  RANKS: [
+    { id: 'gakusei', name: 'Gakusei', title: 'Estudante da Academia', level: 1,  color: '#8a6a44' },
+    { id: 'genin',   name: 'Genin',   title: 'Ninja iniciante',        level: 10, color: '#2e7d32' },
+    { id: 'chuunin', name: 'Chuunin', title: 'Ninja de nível médio',   level: 20, color: '#1f5f8a' },
+    { id: 'jounin',  name: 'Jounin',  title: 'Ninja de elite',         level: 35, color: '#6b3fa0' },
+    { id: 'anbu',    name: 'Anbu',    title: 'Força especial',         level: 50, color: '#3a3a4a' },
+    { id: 'kage',    name: 'Kage',    title: 'Líder da vila',          level: 70, color: '#c8312a' }
+  ],
   /* Corpos base PNG (fundo transparente, olhando para a DIREITA). Coordenadas em pixels da imagem:
      anchor = ponto entre os pés · pivot = ombro do braço estendido · muzzle = punho (saída do disparo)
      headTop = topo do crânio · headX = centro da cabeça · feetY = sola dos pés
@@ -3697,7 +3745,7 @@ class HUD {
    inimigo, recompensa e remover soon).                                       */
 const MissionManager = {
   LIST: [
-    { id: 'tutorial', num: '✦', name: 'Campo de Treinamento', area: 'Vale Neutro', desc: 'O professor Ebasu entrega a sua Shuriken e ensina a andar, mirar, disparar e usar habilidades.', reward: { xp: 50, gold: 100 } },
+    { id: 'tutorial', num: '✦', name: 'Campo de Treinamento', area: 'Vale Verdejante', desc: 'O professor Ebasu entrega a sua Shuriken e ensina a andar, mirar, disparar e usar habilidades.', reward: { xp: 50, gold: 100 } },
     { id: 'm1', num: '1', name: 'Trilha das Folhas', area: 'Floresta Kirin', desc: 'Um ninja renegado bloqueia a trilha da vila. Derrote Kage!', reward: { xp: 120, gold: 150 },
       enemy: { name: 'Kage', body: 'male', hairId: '06', eyeId: '05', maxHp: 900, aim: 1.4 }, wind: 4 },
     { id: 'm2', num: '2', name: 'Ponte do Desfiladeiro', area: 'Montes Rubros', desc: 'Atravesse a ponte suspensa sob ventos fortes.', soon: true },
@@ -3717,6 +3765,7 @@ const MissionManager = {
     const prevOk = prev.id === 'tutorial' ? !!(ch && ch.tutorialCompleted) : done.includes(prev.id);
     return prevOk ? 'open' : 'locked';
   },
+  rank(xp) { const lv = this.levelInfo(xp).level; return [...Config.RANKS].reverse().find(r => lv >= r.level) || Config.RANKS[0]; },
   levelInfo(xp) {
     let level = 1, rest = Math.max(0, xp | 0);
     while (rest >= Config.LEVEL_XP * level) { rest -= Config.LEVEL_XP * level; level++; }
@@ -3725,7 +3774,7 @@ const MissionManager = {
 };
 
 /* ============================ TutorialController ============================
-   Campo de Treinamento no Vale Neutro (área entre as 5 vilas), guiado pelo professor Ebasu:
+   Campo de Treinamento no Vale Verdejante (área entre as 5 vilas), guiado pelo professor Ebasu:
      0. apresentação (falas na caixa de diálogo da base da tela)
      1. Ebasu entrega a Shuriken (animação no estilo dos selos: miniatura Comum voando até o ninja)
      2. passos guiados (pergaminho no topo): caminhar → mirar → disparar → habilidade (Tiro Triplo,
@@ -3795,13 +3844,25 @@ class TutorialController {
   show(L) { this.line = L; this.typed = 0; if (L.pose) this.mentor.setPose(L.pose, 0.6); if (L.act) L.act(); if (L.text) this.g.log(`${this.mentor.name}: ${L.text}`, '#8a1a14'); }
   /* avança (clique, ESPAÇO ou Enter): completa a frase sendo escrita ou passa para a próxima */
   next(force = false) {
-    if (this.gift) return;
+    if (this.gift || this.choosing) return;
     if (!force && this.line && this.typed < this.line.text.length) { this.typed = this.line.text.length; return; }
     const L = this.lines.shift(); if (L) { this.show(L); if (!force) this.g.sound.click(); }
     else if (this.line && this.line.block) this.line = null;
   }
-  /* o jogo fica parado esperando o jogador (fala que segura, entrega da Shuriken ou apresentação) */
-  locked() { return !this.finished && (!!this.gift || this.i < 0 || !!(this.line && this.line.block)); }
+  /* o jogo fica parado esperando o jogador (fala que segura, escolha da vila, entrega da Shuriken ou apresentação) */
+  locked() { return !this.finished && (!!this.gift || this.choosing || this.i < 0 || !!(this.line && this.line.block)); }
+  /* "De qual vila você é?": abre a escolha da Vila Natal; a resposta fica salva e o treino continua */
+  askVillage() {
+    const g = this.g; this.choosing = true;
+    const done = id => {
+      const V = VillageCatalog.get(id); this.choosing = false;
+      g.saveCharacter({ villageId: id, villageSelectedAt: new Date().toISOString() });
+      g.log(`Vila natal: ${V.name}`, '#2e7d32');
+      this.line = null; this.lines.unshift({ text: `${V.name}! Ótima escolha. Quando terminarmos aqui, eu te levo de volta para lá.`, block: true, act: null, pose: 'talk' });
+      this.next(true);
+    };
+    if (g.vpick) g.vpick.show(done); else done(VillageCatalog.ids()[0]);
+  }
   onKey(k) {
     if (!this.locked()) return false;
     if (k === 'Space' || k === 'Enter' || k === 'KeyE') this.next();
@@ -3813,8 +3874,17 @@ class TutorialController {
     p.angle = p.angleAcc = 20; p.equipped = null;   // de mãos vazias até ganhar a Shuriken
     this.mentor = new Mentor(g, Math.max(60, p.x - 92)); this.mentor.facing = 1; this.mentor.update(0, false);
     const tell = (t, o = {}) => this.say(t, { block: true, ...o });
-    tell('Olá! Eu sou Ebasu, professor da Vila da Folha.', { pose: 'talk' });
-    tell('Estamos no Vale Neutro, a área entre as cinco vilas: Folha, Névoa, Nuvem, Pedra e Areia. Aqui todo aprendiz treina em paz.');
+    tell('Vejo que está tentando treinar, posso lhe ajudar com isso.', { pose: 'talk' });
+    tell('Eu sou Ebasu, professor da Vila da Folha.');
+    tell('Estamos no Vale Verdejante, a área entre as cinco vilas: Folha, Névoa, Nuvem, Pedra e Areia. Ninjas de todas as cinco vilas têm acesso a este vale, então aqui todo mundo treina junto.');
+    tell('Pelo que vejo, você é um Ninja Gakusei: um Estudante da Academia. Todo ninja começa assim.', { pose: 'idle' });
+    tell('Os Rankings ninja são: Gakusei, Genin, Chuunin, Jounin, Anbu e, no topo de todos, Kage. Cada treino e cada missão te deixam mais perto do próximo.', { pose: 'talk' });
+    const home = VillageCatalog.get(g.selected && g.selected.villageId);
+    if (home) tell(`E você é da ${home.name}, eu me lembro. Que bom te ver de novo por aqui!`);
+    else {
+      tell('Agora me diga: de qual vila você é? Não precisa se preocupar em mentir, eu só quero ajudar.');
+      tell('', { act: () => this.askVillage() });
+    }
     tell('Mas espere... você está de mãos vazias! Nenhum ninja vai a campo sem uma Shuriken.', { pose: 'idle' });
     tell('', { act: () => this.startGift() });
     tell('Ela é sua! Uma arma Comum, mas confiável.');
@@ -4195,7 +4265,11 @@ const VillageCatalog = {
     dojo:     { name: 'Arena de Treino', short: 'Arena', arena: true, soon: 'Duelos de treino contra ninjas bots com aparência sorteada. Sem recompensa: treine a mira, o vento e os ataques à vontade.' },
     forge:    { name: 'Forja', short: 'Forja', soon: 'Forje e aprimore kunais, shurikens e bombas com os materiais trazidos das missões.' },
     market:   { name: 'Mercado', short: 'Mercado', soon: 'Compre poções, pergaminhos e suprimentos com o ouro ganho nas batalhas.' },
-    missions: { name: 'Quadro de Missões', short: 'Missões', soon: 'Pedidos dos moradores e missões diárias, com recompensas extras de XP e ouro.' }
+    missions: { name: 'Quadro de Missões', short: 'Missões', board: true, soon: 'Pedidos dos moradores e missões diárias, com recompensas extras de XP e ouro.' },
+    // Vale Verdejante (hub neutro)
+    training: { name: 'Campo de Treinamento', short: 'Treino', training: true, soon: 'O professor Ebasu dá aulas aqui. Refaça o treino básico sempre que quiser.' },
+    marker:   { name: 'Marco das Cinco Vilas', short: 'Marco', info: true, soon: 'Território neutro: ninjas das cinco vilas (Folha, Névoa, Nuvem, Pedra e Areia) têm acesso livre ao Vale Verdejante.' },
+    gate:     { name: 'Caminho de Casa', short: 'Voltar', home: true, soon: 'A trilha de volta para a sua vila natal.' }
   },
   ORDER: ['leader', 'dojo', 'forge', 'market', 'missions'],
   /* posições medidas sobre as ilustrações (1200 × 675 → fração) */
@@ -4212,22 +4286,32 @@ const VillageCatalog = {
       hub: { leader: [600, 210, 170, 140], dojo: [1060, 370, 130, 70], forge: [910, 190, 90, 70], market: [650, 560, 150, 80], missions: [340, 400, 100, 80] } }
   },
   HUB_REF: [1200, 675],
+  /* Vale Verdejante: hub neutro entre as 5 vilas (não é vila natal). Arte: ./assets/villages/vale_verdejante_hub.jpg
+     (sem ela, o vale é desenhado na hora: céu, colinas, trilha e os locais).                                    */
+  VALE: { id: 'vale', name: 'Vale Verdejante', neutral: true, sky: '#9fd3ef', win: 'jade',
+    tagline: 'Campos verdes entre as cinco vilas. Ninjas de todas as vilas treinam aqui lado a lado.',
+    order: ['marker', 'training', 'dojo', 'gate'],
+    hub: { marker: [600, 300, 95, 80], training: [250, 455, 160, 95], dojo: [950, 455, 160, 95], gate: [600, 590, 150, 70] },
+    src: ['./assets/villages/small/vale_verdejante_hub.jpg', './assets/villages/vale_verdejante_hub.jpg', './assets/villages/vale_verdejante_hub.jpeg'] },
+  /* cena de hub: uma das 5 vilas ou o Vale Verdejante */
+  scene(id) { return id === 'vale' ? this.VALE : this.get(id); },
+  isHub(id) { return id === 'vale' || this.valid(id); },
   /* arquivos: cópia leve (1920 px) → hub enviado (.jpeg / .jpg pedido) → mapa panorâmico antigo */
-  mapSrc(id) { return [`./assets/villages/small/vila_${id}_hub.jpg`, `./assets/villages/vila_${id}_hub.jpeg`, `./assets/villages/vila_${id}_hub.jpg`, `./assets/villages/vila_${id}_map.jpeg`]; },
+  mapSrc(id) { if (id === 'vale') return this.VALE.src; return [`./assets/villages/small/vila_${id}_hub.jpg`, `./assets/villages/vila_${id}_hub.jpeg`, `./assets/villages/vila_${id}_hub.jpg`, `./assets/villages/vila_${id}_map.jpeg`]; },
   thumbSrc(id) { return `./assets/villages/thumbs/vila_${id}_thumb.jpg`; },
   ids() { return Object.keys(this.LIST); },
   valid(id) { return typeof id === 'string' && Object.prototype.hasOwnProperty.call(this.LIST, id); },
   get(id) { return this.valid(id) ? this.LIST[id] : null; },
   /* locais normalizados: { fn, name, soon, arena, cx, cy, rx, ry } (fração da imagem) */
   spots(id) {
-    const V = this.get(id); if (!V) return [];
+    const V = this.scene(id); if (!V) return [];
     const [RW, RH] = this.HUB_REF;
-    return this.ORDER.filter(fn => V.hub[fn]).map(fn => { const [x, y, rx, ry] = V.hub[fn]; return { fn, ...this.FUNCS[fn], arena: !!this.FUNCS[fn].arena, cx: x / RW, cy: y / RH, rx: rx / RW, ry: ry / RH }; });
+    return (V.order || this.ORDER).filter(fn => V.hub[fn]).map(fn => { const [x, y, rx, ry] = V.hub[fn]; return { fn, ...this.FUNCS[fn], arena: !!this.FUNCS[fn].arena, cx: x / RW, cy: y / RH, rx: rx / RW, ry: ry / RH }; });
   },
   _img: {}, _prog: {},
   /* ilustração com progresso real (bytes); o resultado fica em cache (null = não encontrada) */
   load(id, onProgress) {
-    if (!this.valid(id)) { if (onProgress) onProgress(1); return Promise.resolve(null); }
+    if (!this.isHub(id)) { if (onProgress) onProgress(1); return Promise.resolve(null); }
     const P = this._prog[id] ||= { f: 0, cbs: new Set() };
     if (onProgress) { P.cbs.add(onProgress); onProgress(P.f); }
     if (!this._img[id]) this._img[id] = new Promise(res => {
@@ -4257,7 +4341,7 @@ const VillageCatalog = {
    abre o pergaminho do local ou, na Arena de Treino, o duelo contra um bot.            */
 class VillageScene {
   constructor(game, id) {
-    this.g = game; this.id = id; this.def = VillageCatalog.get(id); this.spots = VillageCatalog.spots(id);
+    this.g = game; this.id = id; this.def = VillageCatalog.scene(id); this.spots = VillageCatalog.spots(id);
     this.img = null; this.loaded = false; this.W = 0; this.H = 0; this.k = 1;
     this.cam = { x: 0, y: 0 }; this.camGoal = null; this.modal = null; this.modalT = 0; this.t = 0; this.vw = 0; this.vh = 0;
     this.near = null;   // local destacado pelo teclado (Tab / W / S)
@@ -4283,11 +4367,16 @@ class VillageScene {
   }
   save() {}   // nada a salvar: a vila escolhida já está no personagem
   spotScreen(s) { return { x: s.cx * this.W - this.cam.x, y: s.cy * this.H - this.cam.y, rx: s.rx * this.W, ry: s.ry * this.H }; }
-  open(s) { this.modal = s; this.modalT = 0; this.near = s; this.g.sound.click(); }
+  open(s) {
+    if (s.board) { this.near = s; return this.g.openMissions(); }   // Quadro de Missões → painel flutuante de missões
+    this.modal = s; this.modalT = 0; this.near = s; this.g.sound.click();
+  }
+  /* ação principal do pergaminho do local (Enter / E) */
+  primary(s) { return s.arena ? 'v-arena' : s.training ? 'v-train' : s.home ? 'v-home' : null; }
   close() { this.modal = null; this.g.sound.click(); }
   onKey(k) {
     if (this.modal) {
-      if (this.modal.arena && (k === 'Enter' || k === 'KeyE')) return this.onButton('v-arena');
+      const act = this.primary(this.modal); if (act && (k === 'Enter' || k === 'KeyE')) return this.onButton(act);
       if (k === 'Escape' || k === 'Enter' || k === 'KeyE' || k === 'Space') this.close(); return;
     }
     // teclado: Tab/W/S passa pelos locais, Enter/E/Espaço abre
@@ -4307,6 +4396,8 @@ class VillageScene {
   onButton(id) {
     if (id === 'v-close') return this.close();
     if (id === 'v-arena') { this.modal = null; return this.g.startArena(); }
+    if (id === 'v-train') { this.modal = null; return this.g.startTutorial(); }
+    if (id === 'v-home') { this.modal = null; this.g.sound.click(); return this.g.enterVillage(); }
     if (id.startsWith('spot:')) { const s = this.spots.find(x => x.fn === id.slice(5)); if (s) this.open(s); }
   }
   /* ------------------------------ desenho ------------------------------ */
@@ -4335,9 +4426,32 @@ class VillageScene {
     if (this.modal) this.drawModal(c, vw, vh);
   }
   drawFallback(c, vw, vh) {   // sem a ilustração: céu + chão e os locais desenhados, a vila continua jogável
+    if (this.def.neutral) return this.drawValley(c, vw, vh);
     const gr = c.createLinearGradient(0, 0, 0, vh); gr.addColorStop(0, this.def.sky); gr.addColorStop(0.55, '#f3e2bb'); gr.addColorStop(1, '#8a6a44');
     c.fillStyle = gr; c.fillRect(0, 0, vw, vh);
     for (const s of this.spots) { const P = this.spotScreen(s); c.fillStyle = 'rgba(74,42,18,.45)'; c.beginPath(); c.ellipse(P.x, P.y, P.rx * 0.8, P.ry * 0.8, 0, 0, TAU); c.fill(); }
+  }
+  /* Vale Verdejante desenhado na hora (sem a ilustração): céu, montes ao longe, colinas verdes,
+     trilha central e marcos simples nos locais (marco de pedra, campo com espantalhos, arena, portão) */
+  drawValley(c, vw, vh) {
+    const W = this.W || vw, H = this.H || vh, ox = -this.cam.x, oy = -this.cam.y, t = this.t;
+    const sky = c.createLinearGradient(0, 0, 0, vh); sky.addColorStop(0, '#7fc4f0'); sky.addColorStop(0.45, '#d8efff'); sky.addColorStop(0.46, '#cfe9d0'); sky.addColorStop(1, '#4f9a3c');
+    c.fillStyle = sky; c.fillRect(0, 0, vw, vh);
+    for (let i = 0; i < 4; i++) { const x = ((i * 0.31 + t * 0.004) % 1.2 - 0.1) * W + ox, y = H * (0.08 + i * 0.05) + oy; c.fillStyle = 'rgba(255,255,255,.8)'; for (const [dx, r] of [[0, 26], [28, 34], [62, 24]]) { c.beginPath(); c.arc(x + dx, y, r, 0, TAU); c.fill(); } }
+    const hill = (y0, amp, col, f) => { c.fillStyle = col; c.beginPath(); c.moveTo(ox, H + oy); for (let x = 0; x <= W; x += 20) c.lineTo(x + ox, y0 * H + oy - Math.sin(x / W * Math.PI * f + y0 * 7) * amp * H); c.lineTo(W + ox, H + oy); c.fill(); };
+    hill(0.42, 0.08, '#8fb4c8', 3); hill(0.5, 0.05, '#6fae58', 4); hill(0.62, 0.04, '#5a9e44', 2.5); hill(0.78, 0.03, '#4a8c38', 3.5);
+    c.fillStyle = '#d8c08a'; c.beginPath(); c.moveTo(W * 0.46 + ox, H + oy); c.quadraticCurveTo(W * 0.52 + ox, H * 0.7 + oy, W * 0.5 + ox, H * 0.47 + oy); c.lineTo(W * 0.505 + ox, H * 0.47 + oy); c.quadraticCurveTo(W * 0.56 + ox, H * 0.7 + oy, W * 0.56 + ox, H + oy); c.fill();
+    for (let i = 0; i < 26; i++) { const x = ((i * 0.137) % 1) * W + ox, y = H * (0.55 + ((i * 0.29) % 0.4)) + oy, r = 10 + (i % 4) * 5; c.fillStyle = i % 2 ? '#3f7f2e' : '#4d9238'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.arc(x + r * 0.8, y + 3, r * 0.8, 0, TAU); c.fill(); }
+    for (const s of this.spots) {
+      const P = this.spotScreen(s);
+      c.save(); c.translate(P.x, P.y); c.fillStyle = 'rgba(40,24,10,.25)'; c.beginPath(); c.ellipse(0, P.ry * 0.45, P.rx * 0.7, P.ry * 0.25, 0, 0, TAU); c.fill();
+      c.lineWidth = 2.5; c.strokeStyle = '#2a170a';
+      if (s.fn === 'marker') { c.fillStyle = '#9aa0a6'; rr(c, -14, -P.ry * 0.9, 28, P.ry * 1.3, 6); c.fill(); c.stroke(); c.fillStyle = '#2a170a'; c.font = `900 14px serif`; c.textAlign = 'center'; c.fillText('五', 0, -P.ry * 0.3); }
+      else if (s.fn === 'training') { for (const dx of [-0.45, 0, 0.45]) { c.fillStyle = '#c89a5a'; c.fillRect(dx * P.rx - 3, -P.ry * 0.5, 6, P.ry * 0.9); c.beginPath(); c.arc(dx * P.rx, -P.ry * 0.55, 9, 0, TAU); c.fill(); c.stroke(); } }
+      else if (s.fn === 'dojo') { c.fillStyle = '#b98247'; rr(c, -P.rx * 0.6, -P.ry * 0.1, P.rx * 1.2, P.ry * 0.45, 6); c.fill(); c.stroke(); c.fillStyle = '#c8312a'; c.fillRect(-P.rx * 0.5, -P.ry * 0.7, 6, P.ry * 0.6); c.fillRect(P.rx * 0.5 - 6, -P.ry * 0.7, 6, P.ry * 0.6); }
+      else if (s.fn === 'gate') { c.fillStyle = '#c8312a'; c.fillRect(-P.rx * 0.45, -P.ry * 0.9, 8, P.ry * 1.2); c.fillRect(P.rx * 0.45 - 8, -P.ry * 0.9, 8, P.ry * 1.2); c.fillStyle = '#2a170a'; c.fillRect(-P.rx * 0.6, -P.ry * 0.95, P.rx * 1.2, 9); c.fillStyle = '#c8312a'; c.fillRect(-P.rx * 0.5, -P.ry * 0.7, P.rx, 7); }
+      c.restore();
+    }
   }
   /* hover discreto: brilho quente suave dentro da área + contorno pontilhado dourado */
   drawGlow(c, P) {
@@ -4360,45 +4474,101 @@ class VillageScene {
     c.fillStyle = '#fff3d0'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(label, P.x, y - h / 2 + 1);
     c.restore();
   }
+  /* HUD da vila: cartão do personagem (retrato no anel dourado, nome, nível, ouro, ranking e EXP),
+     placa do local no topo e a barra de botões na base (Missões, Mochila, Vale/Vila, História, Ninjas). */
   drawHud(c, vw, vh) {
     const g = this.g, hud = g.hud;
-    // placa com o nome da vila
-    const name = this.def.name, pw = Math.min(300, vw * 0.4), px = 14, py = 12;
-    c.save(); rr(c, px, py, pw, 54, 10); const wg = c.createLinearGradient(0, py, 0, py + 54); wg.addColorStop(0, '#9a6232'); wg.addColorStop(1, '#4a2a12');
+    this.drawCharCard(c, g.selected);
+    // placa com o nome da vila / do vale (centro do topo)
+    const name = this.def.name, pw = Math.min(300, vw * 0.3), px = vw / 2 - pw / 2, py = 10;
+    c.save(); rr(c, px, py, pw, 46, 10); const wg = c.createLinearGradient(0, py, 0, py + 46); wg.addColorStop(0, '#9a6232'); wg.addColorStop(1, '#4a2a12');
     c.fillStyle = wg; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#2a170a'; c.stroke();
-    rr(c, px + 4, py + 4, pw - 8, 46, 7); c.lineWidth = 1.4; c.strokeStyle = 'rgba(242,199,92,.85)'; c.stroke(); c.restore();
-    NSFont.draw(c, name, px + pw / 2, py + 37, { size: 27, align: 'center', maxWidth: pw - 24, outline: { color: '#1c1208', width: 1.2 } });
-    const bw = clamp((vw - pw - px - 110) / 3, 96, 150), bh = 40, by = 14;
-    g.woodButton(c, 'v-map', vw - bw * 2 - 70, by, bw, bh, 'HISTÓRIA', 'M', true);
-    g.woodButton(c, 'v-roster', vw - bw - 60, by, bw, bh, 'NINJAS', 'Esc');
-    // Mochila (Equipamentos + inventário): selo vermelho com a quantidade de itens novos
-    const bx = vw - bw * 3 - 80; g.woodButton(c, 'v-bag', bx, by, bw, bh, 'MOCHILA', 'I');
-    const nNew = Gear.unseen(g.selected);
-    if (nNew) {
-      const r = 11 + Math.sin(this.t * 5) * 1.2, ex = bx + bw - 4, ey = by + 3;
-      c.save(); c.beginPath(); c.arc(ex, ey, r, 0, TAU); c.fillStyle = '#c8312a'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#2a170a'; c.stroke();
-      c.fillStyle = '#fff'; c.font = `900 12px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(nNew), ex, ey + 1); c.restore();
-    }
-    const mr = 18, mx = vw - 34, my = by + bh / 2, mh = g.hoverId === 'mute';
+    rr(c, px + 4, py + 4, pw - 8, 38, 7); c.lineWidth = 1.4; c.strokeStyle = 'rgba(242,199,92,.85)'; c.stroke(); c.restore();
+    NSFont.draw(c, name, vw / 2, py + 32, { size: 23, align: 'center', maxWidth: pw - 24, outline: { color: '#1c1208', width: 1.2 } });
+    if (this.def.neutral) hud.txt(c, 'Acesso livre para ninjas das 5 vilas', vw / 2, py + 62, 11, '#fff3d0', { align: 'center', weight: 900, sw: 3 });
+    // som
+    const mr = 18, mx = vw - 34, my = 32, mh = g.hoverId === 'mute';
     c.save(); c.beginPath(); c.arc(mx, my, mr, 0, TAU); c.fillStyle = mh ? '#d39a5a' : '#9a6232'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#2a170a'; c.stroke();
     c.fillStyle = '#fff3d0'; c.font = `900 15px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(g.sound.muted ? '×' : '♪', mx, my + 1); c.restore();
     hud.btn('mute', mx - mr, my - mr, mr * 2, mr * 2);
+    // barra de botões
+    const B = [{ id: 'v-missions', label: 'MISSÕES', red: true }, { id: 'v-bag', label: 'MOCHILA' },
+      this.def.neutral ? { id: 'v-home', label: 'VOLTAR À VILA' } : { id: 'v-vale', label: 'VALE VERDEJANTE' },
+      { id: 'v-map', label: 'HISTÓRIA' }, { id: 'v-roster', label: 'NINJAS' }];
+    const gap = 10, bh = 40, bw = clamp((vw - 28 - gap * (B.length - 1)) / B.length, 88, 168), tot = B.length * bw + (B.length - 1) * gap, by = vh - bh - 12;
+    c.save(); rr(c, vw / 2 - tot / 2 - 10, by - 8, tot + 20, bh + 16, 14); c.fillStyle = 'rgba(28,14,6,.55)'; c.fill(); c.strokeStyle = 'rgba(242,199,92,.55)'; c.lineWidth = 1.2; c.stroke(); c.restore();
+    B.forEach((b, i) => {
+      const bx = vw / 2 - tot / 2 + i * (bw + gap); g.woodButton(c, b.id, bx, by, bw, bh, b.label, null, !!b.red);
+      if (b.id === 'v-bag') {
+        const nNew = Gear.unseen(g.selected); if (!nNew) return;
+        const r = 11 + Math.sin(this.t * 5) * 1.2, ex = bx + bw - 4, ey = by + 3;
+        c.save(); c.beginPath(); c.arc(ex, ey, r, 0, TAU); c.fillStyle = '#c8312a'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#2a170a'; c.stroke();
+        c.fillStyle = '#fff'; c.font = `900 12px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(nNew), ex, ey + 1); c.restore();
+      }
+    });
     // telas estreitas: barrinha mostrando que dá para deslizar a ilustração
     if (this.maxCam() > 4) {
-      const sw = Math.min(260, vw * 0.5), sx = vw / 2 - sw / 2, sy = vh - 18;
+      const sw = Math.min(260, vw * 0.5), sx = vw / 2 - sw / 2, sy = by - 18;
       c.save(); rr(c, sx, sy - 4, sw, 8, 4); c.fillStyle = 'rgba(42,23,10,.5)'; c.fill();
       rr(c, sx + (this.cam.x / this.W) * sw, sy - 4, (vw / this.W) * sw, 8, 4); c.fillStyle = 'rgba(255,230,170,.85)'; c.fill(); c.restore();
     }
+  }
+  /* cartão do personagem (canto superior esquerdo): anel dourado com o retrato, faixa creme com
+     nome e "Lv", ouro, ranking ninja e a barra de EXP com "+" (abre a Mochila)                   */
+  drawCharCard(c, ch) {
+    if (!ch) return;
+    const g = this.g, hud = g.hud, L = MissionManager.levelInfo(ch.xp || 0), R = MissionManager.rank(ch.xp || 0);
+    const x0 = 12, y0 = 10, cx = x0 + 50, cy = y0 + 52, r = 46, px = cx + 22, pw = 264;
+    // faixa creme
+    c.save(); rr(c, px, y0 + 8, pw, 74, 12); const gr = c.createLinearGradient(0, y0 + 8, 0, y0 + 82); gr.addColorStop(0, '#fff8e2'); gr.addColorStop(1, '#ecd3a0');
+    c.shadowColor = 'rgba(20,8,0,.35)'; c.shadowBlur = 8; c.shadowOffsetY = 3; c.fillStyle = gr; c.fill(); c.shadowColor = 'transparent';
+    c.lineWidth = 2.5; c.strokeStyle = '#2a170a'; c.stroke(); rr(c, px + 3, y0 + 11, pw - 6, 68, 10); c.lineWidth = 1.2; c.strokeStyle = 'rgba(190,140,60,.7)'; c.stroke();
+    c.strokeStyle = 'rgba(138,85,40,.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(px + 34, y0 + 40); c.lineTo(px + pw - 12, y0 + 40); c.stroke(); c.restore();
+    hud.txt(c, ch.name, px + 36, y0 + 32, 19, '#4a2a12', { title: true, weight: 400, maxWidth: pw - 120 });
+    hud.txt(c, 'Lv', px + pw - 52, y0 + 32, 13, '#4a2a12', { align: 'right', weight: 900 });
+    hud.txt(c, String(L.level), px + pw - 10, y0 + 35, 26, '#ffd23a', { align: 'right', title: true, weight: 400, sw: 3, tint: { color: '#ffd23a', amount: 0.75 } });
+    // ouro
+    const coinX = px + 46, rowY = y0 + 60;
+    c.save(); c.beginPath(); c.arc(coinX, rowY - 4, 8, 0, TAU); const cg = c.createRadialGradient(coinX - 3, rowY - 7, 1, coinX, rowY - 4, 8); cg.addColorStop(0, '#fff3b0'); cg.addColorStop(1, '#c8902a');
+    c.fillStyle = cg; c.fill(); c.strokeStyle = '#6a4210'; c.lineWidth = 1.4; c.stroke(); c.restore();
+    hud.txt(c, String(ch.gold || 0), coinX + 14, rowY + 1, 14, '#4a2a12', { weight: 900, maxWidth: 80 });
+    // ranking
+    c.font = `900 11px ${Config.FONT}`; const rt = `${R.name.toUpperCase()}`, rw = c.measureText(rt).width + 18, rx = px + 138;
+    rr(c, rx, rowY - 13, rw, 18, 9); c.fillStyle = R.color; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 1.3; c.stroke();
+    hud.txt(c, rt, rx + rw / 2, rowY, 11, '#fff6e0', { align: 'center', weight: 900 });
+    const V = VillageCatalog.get(ch.villageId);
+    if (V) hud.txt(c, V.name.replace('Vila da ', ''), rx + rw + 8, rowY, 11, '#6b4a2a', { weight: 800, maxWidth: px + pw - rx - rw - 14 });
+    // EXP
+    const ex = px + 30, ey = y0 + 90, ew = pw - 50;
+    rr(c, ex - 4, ey - 1, 38, 14, 7); c.fillStyle = '#2e7d32'; c.fill(); c.strokeStyle = '#10300f'; c.lineWidth = 1.2; c.stroke();
+    hud.txt(c, 'EXP', ex + 15, ey + 10, 10, '#eaffd8', { align: 'center', weight: 900 });
+    rr(c, ex + 38, ey, ew - 38, 12, 6); c.fillStyle = 'rgba(20,12,30,.8)'; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 1.4; c.stroke();
+    const f = clamp(L.into / L.need, 0, 1);
+    if (f > 0) { rr(c, ex + 40, ey + 2, (ew - 42) * f, 8, 4); const bg = c.createLinearGradient(0, ey, 0, ey + 12); bg.addColorStop(0, '#9ff0ff'); bg.addColorStop(1, '#22a6d8'); c.fillStyle = bg; c.fill(); }
+    hud.txt(c, `${L.into}/${L.need}`, ex + 38 + (ew - 38) / 2, ey + 10, 9.5, '#ffffff', { align: 'center', weight: 900, sw: 2.5 });
+    // anel dourado com o retrato (por cima da faixa)
+    c.save(); c.beginPath(); c.arc(cx, cy, r, 0, TAU); const rg = c.createLinearGradient(cx - r, cy - r, cx + r, cy + r); rg.addColorStop(0, '#fff0a8'); rg.addColorStop(0.5, '#e8b432'); rg.addColorStop(1, '#a8701c');
+    c.shadowColor = 'rgba(20,8,0,.4)'; c.shadowBlur = 8; c.fillStyle = rg; c.fill(); c.shadowColor = 'transparent'; c.lineWidth = 2.5; c.strokeStyle = '#2a170a'; c.stroke();
+    c.beginPath(); c.arc(cx, cy, r - 7, 0, TAU); const ig = c.createLinearGradient(0, cy - r, 0, cy + r); ig.addColorStop(0, '#d8f0ff'); ig.addColorStop(1, '#8fc6ef'); c.fillStyle = ig; c.fill(); c.clip();
+    const pi = g.assets.composer.portrait(ch, 240); if (pi) c.drawImage(pi, cx - r * 1.05, cy - r * 1.0, r * 2.1, r * 2.1);
+    c.restore();
+    c.save(); c.beginPath(); c.arc(cx, cy, r - 7, 0, TAU); c.lineWidth = 2; c.strokeStyle = '#7a4a14'; c.stroke(); c.restore();
+    hud.btn('v-bag', cx - r, cy - r, r * 2, r * 2);
   }
   /* pergaminho do local no layout padrão das janelas (HUD.menuPanel) */
   drawModal(c, vw, vh) {
     const g = this.g, s = this.modal, a = clamp(this.modalT / 0.18, 0, 1);
     c.save(); c.globalAlpha = a; c.fillStyle = 'rgba(20,10,30,0.55)'; c.fillRect(0, 0, vw, vh); c.restore();
+    const home = VillageCatalog.get(g.selected && g.selected.villageId), act = this.primary(s);
+    const tag = s.arena ? { text: '1 JOGADOR · TREINO', color: '#2e7d32' } : s.training ? { text: 'AULAS DO EBASU', color: '#2e7d32' }
+      : s.home ? { text: 'SAÍDA DO VALE', color: '#1f5f8a' } : s.info ? { text: 'ACESSO LIVRE · 5 VILAS', color: '#2e7d32' } : { text: 'EM BREVE', color: '#c8312a' };
+    const note = s.arena ? 'Oponente novo a cada luta' : s.training ? 'Repetir o treino rende 30% da recompensa' : s.home ? (home ? `Destino: ${home.name}` : '')
+      : s.info ? 'Folha · Névoa · Nuvem · Pedra · Areia' : 'Função prevista para uma próxima atualização';
+    const label = { 'v-arena': 'LUTAR', 'v-train': 'TREINAR', 'v-home': 'VOLTAR' }[act];
     g.hud.menuPanel(c, {
       ribbon: this.def.name, title: s.name, theme: this.def.win, close: 'v-close', alpha: a, rise: (1 - a) * 16,
-      tag: s.arena ? { text: '1 JOGADOR · TREINO', color: '#2e7d32' } : { text: 'EM BREVE', color: '#c8312a' },
-      text: s.soon, note: s.arena ? 'Oponente novo a cada luta' : 'Função prevista para uma próxima atualização',
-      buttons: s.arena ? [{ id: 'v-close', label: 'FECHAR' }, { id: 'v-arena', label: 'LUTAR', red: true }] : [{ id: 'v-close', label: 'FECHAR', red: true }]
+      tag, text: s.soon, note,
+      buttons: act ? [{ id: 'v-close', label: 'FECHAR' }, { id: act, label, red: true }] : [{ id: 'v-close', label: 'FECHAR', red: true }]
     });
   }
 }
@@ -4419,6 +4589,9 @@ class Game {
     this.resize(); addEventListener('resize', () => this.resize());
     this.bindInput();
   }
+  /* janela DOM aberta por cima do jogo (bloqueia teclado e cliques do canvas) */
+  overlay() { return [this.bag, this.missions, this.vpick].find(o => o && o.open && o.L) || null; }
+  openMissions() { if (this.missions) this.missions.show(); }
   selectCharacter(ch) {
     const look = ch && HairCatalog.normLook(ch);
     this.selected = look ? { ...ch, ...look } : null;
@@ -4460,13 +4633,15 @@ class Game {
     return steps.reduce((p, st) => p.then(() => st.run(() => {})), Promise.resolve()).then(() => true);
   }
   get busy() { return !!(window.nsLoading && window.nsLoading.running); }
-  async enterVillage() {
+  /* entra num hub: a vila natal (padrão) ou o Vale Verdejante ('vale') */
+  async enterVillage(hub) {
     const s = this.selected; if (!s || !VillageCatalog.valid(s.villageId) || this.busy) return false;
     this.sound.init(); this.sound.stopCharge(); this.sound.stopWhistle();
-    const id = s.villageId, V = VillageCatalog.get(id);
+    const id = VillageCatalog.isHub(hub) ? hub : s.villageId, V = VillageCatalog.scene(id);
     return this.transition(V.name, [
-      { label: 'Carregando a vila', weight: 4, run: r => VillageCatalog.load(id, r) },
-      { label: 'Chegando à vila', weight: 1, run: () => {
+      { label: id === 'vale' ? 'Seguindo a trilha até o vale' : 'Carregando a vila', weight: 4, run: r => VillageCatalog.load(id, r) },
+      { label: id === 'vale' ? 'Chegando ao Vale Verdejante' : 'Chegando à vila', weight: 1, run: () => {
+        this.hubId = id;
         this.leaveVillage();
         this.mode = 'village'; this.phase = 'village'; this.match = null; this.tutorial = null; this.stageBg = null; this.confirmExit = false;
         this.chars = []; this.dummies = []; this.projectiles = []; this.particles.clear(); this.keys.clear(); this.wind = 0;
@@ -4558,7 +4733,7 @@ class Game {
   startArena() {
     const s = this.selected; if (!s || this.busy) return;
     this.sound.init(); this.sound.click();
-    const V = VillageCatalog.get(s.villageId), bot = this.rollBot();
+    const V = VillageCatalog.scene(this.hubId === 'vale' ? 'vale' : s.villageId), bot = this.rollBot();
     return this.transition(`Arena de Treino${V ? ' · ' + V.name : ''}`, [
       { label: 'Preparando a arena', weight: 3, run: () => { this.leaveVillage(); this.terrain = new Terrain((Math.random() * 2 ** 31) | 0); } },
       { label: `Convocando ${bot.name}`, weight: 1, run: () => this.setupArena(bot, V) }
@@ -4572,7 +4747,7 @@ class Game {
     return { name: pick(names), body, hairId: pick(ids), eyeId: pick(ids), mouthId: pick(ids), maxHp: 800 + lvl * 50, aim: rand(1.2, 1.9) };
   }
   setupArena(E, V) {
-    this.match = { kind: 'arena', village: this.selected ? this.selected.villageId : null }; this.stageLabel = `Arena de Treino${V ? ' · ' + V.name : ''}`; this.stageBg = null; this.tutorial = null;
+    this.match = { kind: 'arena', village: this.selected ? this.selected.villageId : null, hub: this.hubId === 'vale' ? 'vale' : null }; this.stageLabel = `Arena de Treino${V ? ' · ' + V.name : ''}`; this.stageBg = null; this.tutorial = null;
     const T = this.terrain;
     this.beginMatch();
     const foe = new Character(this, 1, Config.BODIES[E.body].theme, T.spawns[1], true, { name: E.name, look: E, level: 1, maxHp: E.maxHp });
@@ -4945,7 +5120,8 @@ class Game {
     const typing = e => { const t = e.target; return !!t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter'))); };
     addEventListener('keydown', e => {
       if (window.nsLoading && window.nsLoading.active) { if (!typing(e)) e.preventDefault(); this.keys.clear(); return; }   // carregando: nada passa
-      if (this.bag && this.bag.open) { if (e.code === 'Escape' && !this.bag.L.contains(e.target)) this.bag.close(); return; }   // Mochila aberta: o teclado é dela
+      const ov = this.overlay();   // Mochila, Missões ou escolha da vila abertas: o teclado é delas
+      if (ov) { if (e.code === 'Escape' && ov.close && !ov.L.contains(e.target)) ov.close(); return; }
       this.sound.init();
       if (this.mode === 'menu') return;   // telas de conta/mapa usam o teclado normalmente
       if (typing(e)) return;
@@ -4991,6 +5167,7 @@ class Game {
       const V = this.village; if (!V) return;
       if (!V.modal && k === 'KeyM') return this.onButton('v-map');
       if (!V.modal && k === 'KeyI') return this.onButton('v-bag');
+      if (!V.modal && k === 'KeyN') return this.onButton('v-missions');
       if (!V.modal && k === 'Escape') return this.onButton('v-roster');
       return V.onKey(k);
     }
@@ -5017,6 +5194,8 @@ class Game {
     if (this.mode === 'village') {
       if (id === 'v-map') { this.sound.click(); return this.leaveTo('map'); }
       if (id === 'v-bag') { if (this.bag) this.bag.show(); return; }
+      if (id === 'v-missions') return this.openMissions();
+      if (id === 'v-vale') { this.sound.click(); return this.enterVillage('vale'); }
       if (id === 'v-roster') { this.sound.click(); return this.leaveTo('roster'); }
       return this.village && this.village.onButton(id);
     }
@@ -5024,7 +5203,8 @@ class Game {
     if (id === 'cam:me' || id === 'cam:foe') return this.focusCam(id === 'cam:me' ? this.player : this.focusFoe());
     if (id === 'exit') { if (this.phase === 'over') return this.onButton('to-map'); this.sound.click(); this.confirmExit = true; if (this.charging) { this.charging = false; this.mouseCharging = false; this.sound.stopCharge(); } return; }
     if (id === 'exit-no') { this.sound.click(); this.confirmExit = false; return; }
-    if ((id === 'exit-yes' || id === 'to-map') && this.match && this.match.kind === 'arena') { this.sound.click(); return this.enterVillage(); }
+    if ((id === 'exit-yes' || id === 'to-map') && this.match && this.match.kind === 'arena') { this.sound.click(); return this.enterVillage(this.match.hub); }
+    if (id === 'to-village') { this.sound.click(); return this.enterVillage(); }
     if (id === 'exit-yes' || id === 'to-map') { this.sound.click(); return this.leaveTo(this.selected && this.selected.tutorialCompleted ? 'map' : 'roster'); }
     if (id === 'again') return this.restartMatch();
     if (id === 'next') { const n = this.nextMission(); return n ? this.startMission(n) : this.leaveTo('map'); }
@@ -5223,8 +5403,8 @@ class Game {
     c.save(); c.globalAlpha = a; c.fillStyle = 'rgba(20,10,30,0.5)'; c.fillRect(0, 0, vw, vh); c.restore();
     const w = this.winner, won = !!w && w.isPlayer, R = this.reward, tut = this.match && this.match.kind === 'tutorial', arena = this.match && this.match.kind === 'arena';
     const title = tut && won ? 'TREINO CONCLUÍDO!' : !w ? 'EMPATE' : won ? 'VITÓRIA!' : 'DERROTA';
-    const needVillage = tut && won && this.selected && !VillageCatalog.valid(this.selected.villageId);
-    const sub = needVillage ? 'Agora escolha a vila onde seu ninja vai viver!' : tut && won ? 'O Mapa da História foi liberado. A Missão 1 te espera!' : won ? `${w.name} venceu o duelo!` : w ? `${w.name} venceu. Treine e tente de novo!` : 'Os dois caíram ao mesmo tempo!';
+    const needVillage = tut && won && this.selected && !VillageCatalog.valid(this.selected.villageId), home = this.selected && VillageCatalog.get(this.selected.villageId);
+    const sub = needVillage ? 'Agora escolha a vila onde seu ninja vai viver!' : tut && won && home ? `Hora de voltar para a ${home.name}. Vista a Roupa Ninja na Mochila!` : tut && won ? 'O Mapa da História foi liberado. A Missão 1 te espera!' : won ? `${w.name} venceu o duelo!` : w ? `${w.name} venceu. Treine e tente de novo!` : 'Os dois caíram ao mesmo tempo!';
     // bloco de resumo simétrico: recompensa (XP | ouro) ou desempenho (dano | acertos)
     const p = this.player;
     const summary = R ? { head: 'RECOMPENSA', cols: [{ label: 'EXPERIÊNCIA', value: `+${R.xp} XP`, color: '#2e7d32' }, { label: 'OURO', value: `+${R.gold}`, color: '#a8741c' }], foot: R.levelUp ? `Subiu para o nível ${R.levelUp}!` : null,
@@ -5232,6 +5412,7 @@ class Game {
       : !tut && p ? { head: 'DESEMPENHO', cols: [{ label: 'DANO CAUSADO', value: String(p.stats.dmg), color: '#8a1a14' }, { label: 'ACERTOS', value: `${p.stats.hits}/${p.stats.shots}`, color: '#4a2a12' }] } : null;
     let buttons;
     if (needVillage) { this.overPrimary = 'to-villages'; buttons = [{ id: 'to-villages', label: 'ESCOLHER VILA', red: true }]; }
+    else if (tut && won && home) { this.overPrimary = 'to-village'; buttons = [{ id: 'to-village', label: 'VOLTAR À VILA', red: true }]; }
     else if (tut && won) { this.overPrimary = 'to-map'; buttons = [{ id: 'to-map', label: 'MAPA DA HISTÓRIA', red: true }]; }
     else if (arena) { this.overPrimary = 'again'; buttons = [{ id: 'to-map', label: 'VOLTAR À VILA' }, { id: 'again', label: 'NOVO OPONENTE', red: true }]; }
     else if (won) { const nx = this.nextMission(); this.overPrimary = nx ? 'next' : 'to-map'; buttons = [{ id: 'to-map', label: 'MAPA' }, { id: nx ? 'next' : 'to-map', label: nx ? 'PRÓXIMA MISSÃO' : 'CONTINUAR', red: true }]; }
@@ -5419,6 +5600,121 @@ class CharacterRoster {
 /* ------------------------------- AccountUI -------------------------------
    Telas em DOM no estilo pergaminho: auth | roster | create | villages | map | play
    (a vila explorável é desenhada no canvas: Game.enterVillage)              */
+/* ===================== Painel flutuante de Missões (DOM) =====================
+   Moldura padrão das janelas flutuantes, abas "Atual | Disponíveis" no topo e
+   100dvh sem rolagem. Abre pela barra da vila (MISSÕES, tecla N) e pelo Quadro de Missões. */
+class MissionsUI {
+  constructor(game) { this.g = game; this.open = false; this.L = null; this.tab = 'cur'; }
+  get ch() { return this.g.selected; }
+  show() {
+    if (this.open || !this.ch) return;
+    this.open = true; this.tab = 'cur'; this.g.keys.clear(); this.g.sound.click();
+    const L = document.createElement('div');
+    L.className = 'fwin-layer ms-layer'; L.setAttribute('role', 'dialog'); L.setAttribute('aria-modal', 'true'); L.setAttribute('aria-label', 'Missões');
+    L.innerHTML = `<div class="fwin"><div class="fwin-sheet" aria-hidden="true"></div><p class="fwin-ribbon">Missões</p>
+      <button type="button" class="fwin-x" aria-label="Fechar">×</button>
+      <div class="ms-tabs" role="tablist" aria-label="Missões"><button type="button" role="tab" data-t="cur">Atual</button><button type="button" role="tab" data-t="all">Disponíveis</button></div>
+      <div class="ms-body"></div></div>`;
+    L.querySelector('.fwin-x').onclick = () => this.close();
+    L.addEventListener('mousedown', e => { if (e.target === L) this.close(); });
+    L.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); this.close(); }
+      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.getAttribute('role') === 'tab') { this.tab = this.tab === 'cur' ? 'all' : 'cur'; this.render(); L.querySelector(`[data-t="${this.tab}"]`).focus(); }
+    });
+    L.querySelectorAll('.ms-tabs button').forEach(b => { b.onclick = () => { this.g.sound.click(); this.tab = b.dataset.t; this.render(); }; });
+    document.body.appendChild(L); this.L = L; this.render();
+    setTimeout(() => { const f = L.querySelector('.ms-play:not(:disabled)') || L.querySelector('.ms-tabs button'); if (f) f.focus(); }, 0);
+  }
+  close() { if (!this.open) return; this.open = false; this.g.sound.click(); if (this.L) this.L.remove(); this.L = null; if (this.g.cv) this.g.cv.focus(); }
+  play(m) {
+    this.close();
+    if (m.id === 'tutorial') this.g.startTutorial(); else this.g.startMission(m.id);
+  }
+  /* missão "atual": a primeira liberada e ainda não concluída */
+  current() { const ch = this.ch; return MissionManager.LIST.find(m => MissionManager.status(ch, m.id) === 'open' && m.id !== 'tutorial') || null; }
+  label(st, m) { return { done: 'Concluída', open: 'Disponível', locked: 'Bloqueada', soon: 'Em breve' }[st]; }
+  render() {
+    const L = this.L, ch = this.ch; if (!L || !ch) return;
+    L.querySelectorAll('.ms-tabs button').forEach(b => { const on = b.dataset.t === this.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    const box = L.querySelector('.ms-body'); box.innerHTML = '';
+    if (this.tab === 'cur') {
+      const m = this.current(), done = (ch.missions || []).length;
+      if (!m) {
+        box.innerHTML = `<div class="ms-empty"><p class="fwin-q">Tudo em dia!</p><p class="fwin-sub"></p></div>`;
+        box.querySelector('.fwin-sub').textContent = `${done} missão(ões) concluída(s). Novas missões chegam em breve. Enquanto isso, treine na Arena ou com o Ebasu no Vale Verdejante.`;
+        return;
+      }
+      const c = document.createElement('div'); c.className = 'ms-cur';
+      c.innerHTML = `<span class="ms-num"></span><div class="ms-txt"><p class="ms-area"></p><p class="fwin-q"></p><p class="ms-desc"></p>
+        <div class="fwin-summary"><div><small>EXPERIÊNCIA</small><b></b></div><div><small>OURO</small><b class="gold"></b></div></div></div>
+        <div class="fwin-acts"><button type="button" class="btn ms-play">Jogar</button></div>`;
+      c.querySelector('.ms-num').textContent = m.num; c.querySelector('.ms-area').textContent = m.area;
+      c.querySelector('.fwin-q').textContent = m.name; c.querySelector('.ms-desc').textContent = m.desc;
+      const b = c.querySelectorAll('.fwin-summary b'); b[0].textContent = `+${m.reward.xp} XP`; b[1].textContent = `+${m.reward.gold}`;
+      c.querySelector('.ms-play').onclick = () => this.play(m);
+      box.appendChild(c);
+      return;
+    }
+    const list = document.createElement('div'); list.className = 'ms-list';
+    for (const m of MissionManager.LIST) {
+      const st = MissionManager.status(ch, m.id), can = st === 'open' || st === 'done';
+      const r = document.createElement('div'); r.className = 'ms-row ' + st;
+      r.innerHTML = `<span class="ms-num"></span><div class="ms-txt"><b></b><small><span class="ms-tag"></span><span class="ms-sub"></span></small></div><button type="button" class="btn sm ms-play"></button>`;
+      r.querySelector('.ms-num').textContent = m.num; r.querySelector('b').textContent = m.name;
+      r.querySelector('.ms-sub').textContent = m.reward && can ? `${m.reward.xp} XP · ${m.reward.gold} ouro` : m.area;
+      r.querySelector('b').title = `${m.name} · ${m.area}`;
+      r.querySelector('.ms-tag').textContent = this.label(st, m);
+      const btn = r.querySelector('.ms-play'); btn.textContent = st === 'done' ? 'Repetir' : st === 'open' ? (m.id === 'tutorial' ? 'Treinar' : 'Jogar') : '—';
+      btn.disabled = !can; btn.setAttribute('aria-label', `${m.name}: ${btn.textContent}`); btn.onclick = () => this.play(m);
+      list.appendChild(r);
+    }
+    box.appendChild(list);
+  }
+}
+
+/* ============ Escolha da Vila Natal (durante o tutorial, quando o Ebasu pergunta) ============
+   Janela flutuante com as 5 vilas (miniatura + frase). Não fecha sem escolher.                 */
+class VillagePickUI {
+  constructor(game) { this.g = game; this.open = false; this.L = null; this.pick = null; this.cb = null; }
+  show(cb) {
+    if (this.open) return;
+    this.open = true; this.cb = cb; this.pick = null; this.g.keys.clear();
+    const ids = VillageCatalog.ids(), L = document.createElement('div');
+    L.className = 'fwin-layer vp-layer'; L.setAttribute('role', 'dialog'); L.setAttribute('aria-modal', 'true'); L.setAttribute('aria-label', 'Escolha sua Vila Natal');
+    L.innerHTML = `<div class="fwin"><div class="fwin-sheet" aria-hidden="true"></div><p class="fwin-ribbon">Vila Natal</p>
+      <p class="fwin-q">De qual vila você é?</p><p class="fwin-sub">Ebasu só quer ajudar: escolha a vila onde seu ninja vai viver. A escolha fica salva no personagem.</p>
+      <div class="vp-grid" role="radiogroup" aria-label="Vilas"></div>
+      <div class="fwin-acts"><button type="button" class="btn vp-ok" disabled>Escolha uma vila</button></div></div>`;
+    const grid = L.querySelector('.vp-grid'), ok = L.querySelector('.vp-ok');
+    const select = id => {
+      this.pick = id; const V = VillageCatalog.get(id);
+      grid.querySelectorAll('.vp-card').forEach(b => { const on = b.dataset.v === id; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+      ok.disabled = false; ok.textContent = `Sou da ${V.name}`;
+    };
+    ids.forEach((id, i) => {
+      const V = VillageCatalog.get(id), b = document.createElement('button');
+      b.type = 'button'; b.className = 'vp-card'; b.dataset.v = id; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false'); b.tabIndex = i ? -1 : 0;
+      b.innerHTML = '<img alt=""><b></b><small></small>';
+      const img = b.querySelector('img'); img.onerror = () => { img.onerror = null; img.src = VillageCatalog.mapSrc(id)[0]; }; img.src = VillageCatalog.thumbSrc(id);
+      b.querySelector('b').textContent = V.name.replace('Vila da ', ''); b.querySelector('small').textContent = V.tagline; b.setAttribute('aria-label', V.name);
+      b.onclick = () => { this.g.sound.click(); select(id); };
+      b.ondblclick = () => { select(id); ok.click(); };
+      b.onkeydown = e => {
+        const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+        e.preventDefault(); const n = ids[(ids.indexOf(this.pick || id) + d + ids.length) % ids.length]; select(n); grid.querySelector(`[data-v="${n}"]`).focus();
+      };
+      grid.appendChild(b);
+    });
+    ok.onclick = () => {
+      if (!this.pick) return; const id = this.pick, cb = this.cb;
+      this.g.sound.select(); this.open = false; L.remove(); this.L = null; this.cb = null; if (this.g.cv) this.g.cv.focus();
+      if (cb) cb(id);
+    };
+    document.body.appendChild(L); this.L = L;
+    setTimeout(() => grid.querySelector('.vp-card').focus(), 0);
+  }
+}
+
 /* ========================= Equipamentos + Mochila (DOM) =========================
    Janela flutuante própria (fica por cima da vila, do mapa e dos menus). Lê e salva o
    personagem selecionado pelo CharacterRoster (inventory / equip, ver Gear).          */
@@ -6236,7 +6532,7 @@ const boot = async () => {
     { label: 'Campo de Treinamento', weight: 2, run: r => Loader.cap(Promise.all([game.assets.loadStage('training', r), game.assets.loadEbasu()]), 8000) },
     { label: 'Arte da batalha', weight: 1, run: r => Loader.cap(game.assets.loadBattleArt(r), 8000) },
     { label: 'Afinando os sons', weight: 1, run: () => game.sound.prepare() },
-    { label: 'Abrindo a vila oculta', weight: 1, run: () => { game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.start(); game.ui.init(); } }
+    { label: 'Abrindo a vila oculta', weight: 1, run: () => { game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
   ], { minTime: 1100 });
   LoadingCatalog.preload();   // as 20 telas de carregamento chegam em segundo plano
   const A = game.assets, bodiesOk = Object.keys(Config.BODIES).every(b => A.bodyImg[b]);
