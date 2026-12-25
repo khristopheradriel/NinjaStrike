@@ -242,6 +242,80 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .inp input{padding-right:84px}
 .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:34px;padding:0 10px;border-radius:6px;border:1.5px solid #a87a44;background:#f3e2bb;color:var(--wood2);font:600 12px var(--font-ui);cursor:pointer}
 .hint{margin-top:4px;font:700 13px var(--font-body);color:var(--muted)}
+/* ---------- Equipamentos + Mochila (EquipUI) ----------
+   Mesma janela flutuante (.fwin) com dois painéis escuros no estilo da HUD de batalha: o boneco com os
+   slots de equipamento (borda da raridade) e a Mochila (filtros + páginas 4 × 4). Clique seleciona,
+   duplo clique (ou o botão) equipa/desequipa. Sem rolagem: em telas estreitas os painéis empilham.     */
+.eq-layer{z-index:30}
+.eq-layer .fwin{width:min(calc(var(--u) * 2400),94vw);max-width:860px}
+.eq-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:14px;align-items:stretch;text-align:left}
+.eq-panel{position:relative;display:flex;flex-direction:column;border-radius:12px;padding:30px 12px 12px;background:linear-gradient(180deg,#3a2c44,#1d1626);border:2.5px solid var(--line);
+  box-shadow:inset 0 0 0 1.5px rgba(242,199,92,.75),0 4px 0 rgba(42,23,10,.45)}
+.eq-h{position:absolute;left:50%;top:0;transform:translate(-50%,-45%);margin:0;padding:4px 18px 5px;border-radius:8px;white-space:nowrap;
+  font:400 17px/1.1 var(--font-title);color:#fff3d0;background:linear-gradient(180deg,#9a6232,#4a2a12);border:2px solid var(--line);box-shadow:inset 0 0 0 1px rgba(242,199,92,.85)}
+.eq-h small{font:800 11px var(--font-ui);color:#ffe08a;margin-left:6px;letter-spacing:.03em}
+.eq-doll{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:stretch}
+.eq-col{display:grid;align-content:space-evenly;gap:16px}
+.eq-fig{position:relative;height:100%;min-height:clamp(150px,30dvh,250px);border-radius:10px;background:radial-gradient(ellipse at 50% 85%,rgba(255,214,120,.22),rgba(0,0,0,0) 60%),linear-gradient(180deg,#2a2034,#15101c);border:1.5px solid rgba(242,199,92,.35)}
+.eq-fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.eq-fig p{position:absolute;left:0;right:0;bottom:6px;margin:0;text-align:center;font:400 15px var(--font-title);color:#fff3d0;text-shadow:0 2px 0 #1c1208}
+.eq-slot,.eq-cell{--rc:#5a4a66;--rl:#7a6a86;position:relative;display:grid;place-items:center;padding:0;cursor:pointer;border-radius:10px;
+  background:linear-gradient(180deg,#3a2e46,#14101c);border:3px solid var(--rc);box-shadow:inset 0 0 0 1px var(--rl),0 0 0 1px #1c1208;color:#8a7a9a}
+.eq-slot{width:clamp(48px,7.2dvh,62px);height:clamp(48px,7.2dvh,62px)}
+.eq-slot i{font:900 clamp(18px,2.8dvh,24px)/1 serif;font-style:normal;opacity:.5}
+.eq-slot span{position:absolute;left:50%;bottom:-2px;transform:translate(-50%,50%);padding:0 6px;border-radius:6px;background:#1c1208;color:#e8d6b0;font:800 9.5px/15px var(--font-ui);white-space:nowrap}
+.eq-slot.soon{cursor:default;opacity:.55}
+.eq-slot img,.eq-cell img{width:76%;height:76%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.eq-slot.sel,.eq-cell.sel{outline:3px solid #ffcf4a;outline-offset:2px}
+.eq-slot:focus-visible,.eq-cell:focus-visible,.eq-tabs button:focus-visible{outline:3px solid #ffcf4a;outline-offset:2px}
+.eq-tabs{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:8px}
+.eq-tabs button{padding:3px 10px;border-radius:999px;border:1.5px solid rgba(242,199,92,.6);background:rgba(0,0,0,.25);color:#e8d6b0;font:800 11.5px var(--font-ui);cursor:pointer}
+.eq-tabs button[aria-selected=true]{background:linear-gradient(180deg,#f0573f,#8a1a14);color:#fff;border-color:#2a170a}
+.eq-cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.eq-cell{aspect-ratio:1;width:100%;max-height:clamp(44px,8dvh,72px);justify-self:center}
+.eq-cell:disabled{cursor:default;opacity:.45}
+.eq-cell .new{position:absolute;top:-6px;right:-6px;padding:1px 5px;border-radius:6px;background:#c8312a;color:#fff;font:900 9px/1.3 var(--font-ui);font-style:normal;border:1.5px solid #2a170a}
+.eq-cell .on{position:absolute;left:3px;bottom:3px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#2e7d32;color:#fff;font:900 10px/1 var(--font-ui);border:1.5px solid #10300f}
+.eq-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px;color:#e8d6b0;font:800 12px var(--font-ui)}
+.eq-pager button{width:30px;height:26px;border-radius:7px;border:2px solid var(--line);background:linear-gradient(180deg,#d39a5a,#5e3618);color:#fff1cf;font:900 13px/1 var(--font-ui);cursor:pointer}
+.eq-pager button:disabled{filter:grayscale(.9) brightness(.7);cursor:default}
+.eq-info{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px;padding:8px 12px;border-radius:10px;background:rgba(255,250,236,.6);border:1.5px solid rgba(138,85,40,.6);text-align:left;min-height:64px}
+.eq-info .eq-cell{width:52px;height:52px;cursor:default}
+.eq-info b{display:block;font:400 18px/1.15 var(--font-title);color:var(--wood2)}
+.eq-info p{margin:2px 0 0;font:700 12.5px/1.3 var(--font-body);color:var(--ink2)}
+.eq-info .tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:9px;font:900 10px/1.5 var(--font-ui);color:#2a1a0a;vertical-align:middle}
+.eq-info .btn{min-width:130px}
+.eq-info.empty{grid-template-columns:1fr;text-align:center;color:var(--muted);font:700 13px var(--font-body)}
+@media (max-width:640px),(max-height:520px) and (max-width:900px){
+  .eq-body{grid-template-columns:1fr;gap:18px}
+  .eq-fig{min-height:120px}
+  .eq-cells{grid-template-columns:repeat(4,minmax(0,52px));justify-content:center;gap:6px}
+  .eq-cell{max-height:52px}
+  .eq-info{grid-template-columns:auto minmax(0,1fr)}
+  .eq-info .btn{grid-column:1 / -1;width:100%}
+}
+@media (max-height:520px){
+  .eq-layer{padding:1dvh 2vw}
+  .eq-layer .fwin{padding:calc(var(--u) * 110 + 16px) calc(var(--u) * 60 + 14px) calc(var(--u) * 80 + 8px);max-width:760px}
+  .eq-body{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:10px}
+  .eq-panel{padding:20px 8px 8px}
+  .eq-h{font-size:14px;padding:3px 12px 4px}
+  .eq-fig{min-height:96px}
+  .eq-slot{width:38px;height:38px}
+  .eq-slot i{font-size:16px}
+  .eq-col{gap:12px}
+  .eq-tabs{flex-wrap:nowrap;gap:3px;margin-bottom:5px}
+  .eq-tabs button{padding:2px 7px;font-size:10px}
+  .eq-cells{gap:5px;grid-template-columns:repeat(4,minmax(0,40px));justify-content:center}
+  .eq-cell{max-height:40px}
+  .eq-pager{margin-top:4px}
+  .eq-pager button{height:22px}
+  .eq-info{margin-top:8px;min-height:44px;padding:5px 10px;gap:8px}
+  .eq-info .eq-cell{width:38px;height:38px}
+  .eq-info b{font-size:15px}
+  .eq-info p{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .eq-info .btn{min-width:104px;min-height:34px}
+}
 /* Raridade das armas no DOM (inventário, loja, forja, recompensas): <span class="rar" data-r="common">…</span>
    Mesmas cores de Config.RARITY: Comum, Incomum, Raro, Mítico, Lendário, Divina. */
 .rar{--rc:#E5E7EB;--rl:#FFFFFF;display:inline-grid;place-items:center;border-radius:10px;background:linear-gradient(180deg,#3a2e46,#14101c);
@@ -512,6 +586,32 @@ const Config = {
   WEAPON_ITEMS: {
     shuriken: { name: 'Shuriken', rarity: 'common', throw: 'flick', desc: 'Lâmina giratória leve e precisa.' }
   },
+  /* Equipamentos (roupa, chapéu e futuros). art = imagens por gênero no MESMO quadro de base_<g>.png
+     (1728 × 2304, corpo inteiro): src = original, small = cópia leve (metade), walk = folha de
+     caminhada no mesmo formato de walk_<g>.png (a metade serve: o recorte é escalado sozinho).
+     Sem a folha `walk`, o ninja anda com a pose parada balançando.                            */
+  GEAR_ITEMS: {
+    roupa_ninja: {
+      name: 'Roupa Ninja', slot: 'outfit', rarity: 'common', desc: 'Conjunto de treino: blusa de gola alta, calça presa e sandálias.',
+      art: {
+        male:   { src: './assets/items/roupa_ninja_male.png',   small: './assets/items/small/roupa_ninja_male.png',   walk: './assets/items/walk/roupa_ninja_walk_male.png' },
+        female: { src: './assets/items/roupa_ninja_female.png', small: './assets/items/small/roupa_ninja_female.png', walk: './assets/items/walk/roupa_ninja_walk_female.png' }
+      },
+      icon: [270, 1120, 1130, 1180]   // recorte da miniatura (px da base): da gola aos pés
+    }
+  },
+  /* Slots do painel de Equipamentos, na ordem do boneco (esquerda: cabeça → corpo; direita: mãos → acessórios).
+     soon = slot já desenhado, sem itens por enquanto.                                                         */
+  EQUIP_SLOTS: [
+    { id: 'hat',    name: 'Chapéu',    side: 'L', glyph: '帽' },
+    { id: 'outfit', name: 'Roupa',     side: 'L', glyph: '衣' },
+    { id: 'face',   name: 'Máscara',   side: 'L', glyph: '面', soon: true },
+    { id: 'weapon', name: 'Arma',      side: 'R', glyph: '刃', keep: true },
+    { id: 'neck',   name: 'Colar',     side: 'R', glyph: '玉', soon: true },
+    { id: 'ring',   name: 'Anel',      side: 'R', glyph: '環', soon: true }
+  ],
+  /* Mochila: 4 × 4 por página e filtros por tipo */
+  BAG: { cols: 4, rows: 4, filters: [{ id: 'all', name: 'Todos' }, { id: 'weapon', name: 'Armas' }, { id: 'outfit', name: 'Roupas' }, { id: 'hat', name: 'Chapéus' }, { id: 'other', name: 'Outros' }] },
   /* Animação de arremesso (preparação → lançamento → recuperação), em segundos e radianos.
      O projétil sai no fim da preparação, exatamente da mão (muzzle). Cada arma escolhe um
      estilo (WEAPON_ITEMS.throw); disparos extras (1x/2x) usam o curto `quick`.
@@ -1214,7 +1314,7 @@ const AR = AssetRenderer;
    cabelo, 4 sheets de olhos) e as imagens dos cenários (fundo + plataforma).  */
 class AssetManager {
   constructor() {
-    this.parts = new Map(); this.rs = Config.RS; this.bodyImg = {}; this.hairSheets = {}; this.hairFiles = {}; this.eyeSheets = {}; this.mouthSheets = {};
+    this.parts = new Map(); this.rs = Config.RS; this.bodyImg = {}; this.outfitImg = {}; this.outfitWalk = {}; this.hairSheets = {}; this.hairFiles = {}; this.eyeSheets = {}; this.mouthSheets = {};
     this.eyeTrim = new Map(); this.walkImg = {}; this.stageImg = {}; this.thumbs = new Map(); this.missing = []; this.composer = new CharacterComposer(this);
   }
   build() {
@@ -1349,6 +1449,11 @@ class AssetManager {
     for (const [b, list] of Object.entries(EyeCatalog.SHEETS))
       list.forEach((src, i) => jobs.push([src, img => { (this.eyeSheets[b] ||= [])[i] = img; }]));
     for (const [b, w] of Object.entries(Config.WALK)) jobs.push([w.src, img => { this.walkImg[b] = img; }]);
+    // roupas: cópia leve primeiro (original de reserva) + folha de caminhada da roupa
+    for (const [id, it] of Object.entries(Config.GEAR_ITEMS)) for (const [b, a] of Object.entries(it.art || {})) {
+      jobs.push([a.small || a.src, img => { this.outfitImg[id + ':' + b] = img; }, a.small ? a.src : null]);
+      if (a.walk) jobs.push([a.walk, img => { this.outfitWalk[id + ':' + b] = img; }]);
+    }
     for (const [b, list] of Object.entries(MouthCatalog.SHEETS))
       list.forEach((src, i) => jobs.push([src, img => { const t = this.whiteToAlpha(img); if (t) (this.mouthSheets[b] ||= [])[i] = t; }, src.replace(/\.jpe?g$/, '.png')]));
     return jobs;
@@ -1727,17 +1832,25 @@ class CharacterComposer {
   clear() { this.cache.clear(); this.ports.clear(); }
   sync() { const v = HairCatalog.version + ':' + EyeCatalog.version + ':' + MouthCatalog.version; if (this.ver !== v) { this.ver = v; this.clear(); } }
   remember(map, key, val, max) { map.set(key, val); if (map.size > max) map.delete(map.keys().next().value); return val; }
-  baseAt(body, R) {
-    const key = body + ':' + R.toFixed(3); if (this.bases.has(key)) return this.bases.get(key);
-    const img = this.A.bodyImg[body];
-    return this.remember(this.bases, key, this.A.downscale(img, img.width * R, img.height * R), 8);
+  /* corpo parado: a base ou, com uma roupa equipada (L.outfit), a arte da roupa no mesmo quadro da base */
+  baseAt(body, R, outfit) {
+    const src = outfit && this.A.outfitImg[outfit + ':' + body], img = this.A.bodyImg[body];
+    const key = body + ':' + (src ? outfit : '') + ':' + R.toFixed(3); if (this.bases.has(key)) return this.bases.get(key);
+    return this.remember(this.bases, key, this.A.downscale(src || img, img.width * R, img.height * R), 12);
   }
-  /* desenha base + olhos + cabelo num contexto onde 1 px da base = R px, com a origem em (x0, y0) da base */
+  /* desenha corpo (base ou roupa) + olhos + cabelo num contexto onde 1 px da base = R px, com a origem em (x0, y0) da base */
   drawLayers(g, L, R, x0, y0) {
     const img = this.A.bodyImg[L.body]; if (!img) return;
     g.imageSmoothingQuality = 'high';
-    g.drawImage(this.baseAt(L.body, R), -x0 * R, -y0 * R, img.width * R, img.height * R);
+    g.drawImage(this.baseAt(L.body, R, L.outfit), -x0 * R, -y0 * R, img.width * R, img.height * R);
     this.drawFace(g, L, R, x0, y0, 0, 0);
+  }
+  /* aparência + roupa equipada (o Gear lê o equipamento do personagem salvo, ou look.outfit) */
+  lookOf(look) { const L = HairCatalog.normLook(look); if (L) L.outfit = Gear.outfitOf(look); return L; }
+  /* folha de caminhada da roupa (null = a roupa não tem folha → o sprite anda com a pose parada) */
+  walkSheet(body, outfit) {
+    if (!outfit) return this.A.walkImg[body] || null;
+    return this.A.outfitWalk[outfit + ':' + body] || null;
   }
   drawFace(g, L, R, x0, y0, dx, dy) {
     const e = EyeCatalog.place(L.body, L.eyeId, this.A);
@@ -1759,23 +1872,24 @@ class CharacterComposer {
     const headTop = M.feetY - (fr.feetY - fr.top) * W.scale + W.offsetY;
     return { x: W.offsetX, y: headTop - M.headTop + (W.walkBobY[f] || 0) };
   }
-  walkCut(body, f, R) {
-    const key = 'w:' + body + ':' + f + ':' + R.toFixed(3); if (this.bases.has(key)) return this.bases.get(key);
+  walkCut(body, f, R, outfit) {
+    const key = 'w:' + body + ':' + (outfit || '') + ':' + f + ':' + R.toFixed(3); if (this.bases.has(key)) return this.bases.get(key);
+    const sheet = this.walkSheet(body, outfit), ref = this.A.walkImg[body], q = ref ? sheet.width / ref.width : 1;   // folha da roupa pode ter outra resolução
     const [sx, sy, sw, sh] = Config.WALK[body].frames[f].rect, k = Config.WALK[body].scale;
-    const cut = makeCanvas(sw, sh); cut.getContext('2d').drawImage(this.A.walkImg[body], sx, sy, sw, sh, 0, 0, sw, sh);
-    return this.remember(this.bases, key, this.A.downscale(cut, sw * k * R, sh * k * R), 24);
+    const cut = makeCanvas(sw, sh); cut.getContext('2d').drawImage(sheet, sx * q, sy * q, sw * q, sh * q, 0, 0, sw, sh);
+    return this.remember(this.bases, key, this.A.downscale(cut, sw * k * R, sh * k * R), 32);
   }
   drawWalkLayers(g, L, f, R, x0, y0) {
     g.imageSmoothingQuality = 'high';
     const r = this.walkRect(L.body, f), b = this.walkBob(L.body, f);
-    g.drawImage(this.walkCut(L.body, f, R), (r.x - x0) * R, (r.y - y0) * R, r.w * R, r.h * R);
+    g.drawImage(this.walkCut(L.body, f, R, L.outfit), (r.x - x0) * R, (r.y - y0) * R, r.w * R, r.h * R);
     this.drawFace(g, L, R, x0, y0, b.x, b.y);
   }
   /* descritor do sprite: coordenadas locais (pés na origem, olhando à direita) */
   sprite(look) {
     this.sync();
-    const L = HairCatalog.normLook(look); if (!L || !this.A.bodyImg[L.body]) return null;
-    const key = L.body + ':' + L.hairId + ':' + L.eyeId + ':' + L.mouthId, hit = this.cache.get(key); if (hit) return hit;
+    const L = this.lookOf(look); if (!L || !this.A.bodyImg[L.body]) return null;
+    const key = L.body + ':' + L.hairId + ':' + L.eyeId + ':' + L.mouthId + ':' + (L.outfit || ''), hit = this.cache.get(key); if (hit) return hit;
     const M = Config.BODIES[L.body], s = M.scale, [ax, ay] = M.anchor, [x0, y0, w, h] = Config.COMPOSE;
     const local = (px, py) => [(px - ax) * s, (py - ay) * s];
     const pivot = local(...M.pivot), muzzle = local(...M.muzzle);
@@ -1792,7 +1906,7 @@ class CharacterComposer {
       },
       walkFrames: nF,
       walk: (rs, f) => {
-        if (!this.hasWalk(L.body) || !nF) return null;
+        if (!this.hasWalk(L.body) || !nF || !this.walkSheet(L.body, L.outfit)) return null;
         f = ((f % nF) + nF) % nF;
         const k = Math.round(rs * 8) + ':' + f; let c = walks.get(k);
         if (!c) { const R = rs * s; c = makeCanvas(w * R, h * R); this.drawWalkLayers(c.getContext('2d'), L, f, R, x0, y0); walks.set(k, c); }
@@ -1804,8 +1918,8 @@ class CharacterComposer {
   /* retrato quadrado (cabeça + olhos + cabelo) para HUD, slots e mapa */
   portrait(look, size = 240) {
     this.sync();
-    const L = HairCatalog.normLook(look); if (!L || !this.A.bodyImg[L.body]) return null;
-    const key = L.body + ':' + L.hairId + ':' + L.eyeId + ':' + L.mouthId + ':' + size, hit = this.ports.get(key); if (hit) return hit;
+    const L = this.lookOf(look); if (!L || !this.A.bodyImg[L.body]) return null;
+    const key = L.body + ':' + L.hairId + ':' + L.eyeId + ':' + L.mouthId + ':' + (L.outfit || '') + ':' + size, hit = this.ports.get(key); if (hit) return hit;
     const [hx, hy, side] = Config.BODIES[L.body].head, c = makeCanvas(size, size);
     this.drawLayers(c.getContext('2d'), L, size / side, hx - side / 2, hy - side / 2);
     return this.remember(this.ports, key, c, 32);
@@ -2264,7 +2378,8 @@ const BUF = { w: 150, h: 136, ox: 75, oy: 120 };
 class Character {
   constructor(game, idx, skinKey, x, isAI, opts = {}) {
     this.g = game; this.idx = idx; this.skinKey = skinKey; this.skin = SKINS[skinKey]; this.name = opts.name || this.skin.name; this.isAI = isAI; this.rs = opts.rs || Config.RS;
-    this.look = HairCatalog.normLook(opts.look);   // { body: 'male' | 'female', hairId: '01'..'30' | 'none' }
+    this.look = HairCatalog.normLook(opts.look);   // { body: 'male' | 'female', hairId: '01'..'30' | 'none', outfit }
+    if (this.look) this.look.outfit = Gear.outfitOf(opts.look);   // roupa equipada (CharacterComposer troca o corpo)
     this.x = x; this.y = 0; this.vy = 0; this.grounded = false; this.facing = idx === 0 ? 1 : -1;
     this.angle = 45; this.angleAcc = 45; this.lastAngle = null; this.lastPower = null; this.power = 0;
     this.maxHp = opts.maxHp || Config.MAX_HP; this.level = opts.level || 1; this.isPlayer = !!opts.player;
@@ -2754,12 +2869,96 @@ const Rarity = {
     c.restore();
     return R;
   },
-  /* miniatura da arma dentro da moldura (Shuriken: 1º quadro da sheet ou o ícone desenhado) */
+  /* miniatura de um item (arma, roupa…) dentro da moldura da sua raridade. o.body = gênero da arte da roupa */
   thumb(c, key, x, y, s, o = {}) {
-    const R = this.frame(c, x, y, s, (Config.WEAPON_ITEMS[key] || {}).rarity, o), pad = s * 0.16;
-    const F = Projectile.sheet, img = key === 'shuriken' ? (F && F[0]) || Projectile.single : null;
-    if (img) { const w = s - pad * 2, h = w * img.height / img.width; c.save(); if (o.spin) { c.translate(x + s / 2, y + s / 2); c.rotate(o.spin); c.drawImage(img, -w / 2, -h / 2, w, h); } else c.drawImage(img, x + pad, y + s / 2 - h / 2, w, h); c.restore(); }
+    const it = Gear.item(key), R = this.frame(c, x, y, s, it && it.rarity, o), pad = s * 0.16;
+    const img = Gear.icon(key, o.body);
+    if (img) {
+      const box = s - pad * 2, k = Math.min(box / img.width, box / img.height), w = img.width * k, h = img.height * k;
+      c.save(); if (o.spin) { c.translate(x + s / 2, y + s / 2); c.rotate(o.spin); c.drawImage(img, -w / 2, -h / 2, w, h); } else c.drawImage(img, x + s / 2 - w / 2, y + s / 2 - h / 2, w, h); c.restore();
+    }
     return R;
+  }
+};
+
+/* ========================== Equipamentos e Mochila ==========================
+   Itens do personagem: inventory = [{ uid, id, seen }] (uid único por exemplar, ex.: 'shuriken#1')
+   e equip = { slot: uid } (Config.EQUIP_SLOTS). Armas vêm de WEAPON_ITEMS (slot 'weapon');
+   roupas e chapéus de GEAR_ITEMS. O CharacterComposer veste a roupa equipada (look.outfit).   */
+const Gear = {
+  item(id) {
+    const W = Config.WEAPON_ITEMS[id]; if (W) return { id, slot: 'weapon', ...W };
+    const G = Config.GEAR_ITEMS[id]; return G ? { id, ...G } : null;
+  },
+  slotOf(id) { const it = this.item(id); return it ? it.slot : null; },
+  slot(id) { return Config.EQUIP_SLOTS.find(S => S.id === id) || null; },
+  /* inventário + equipamento válidos de um personagem salvo (personagens antigos que já fizeram o
+     tutorial ganham a Shuriken equipada e a Roupa Ninja na mochila)                              */
+  norm(c) {
+    const seenU = new Set(), inv = [];
+    for (const x of Array.isArray(c.inventory) ? c.inventory : []) {
+      if (!x || typeof x.uid !== 'string' || !this.item(x.id) || seenU.has(x.uid)) continue;
+      seenU.add(x.uid); inv.push({ uid: x.uid, id: x.id, seen: !!x.seen });
+    }
+    if (!Array.isArray(c.inventory) && c.tutorialCompleted) inv.push({ uid: 'shuriken#1', id: 'shuriken', seen: true }, { uid: 'roupa_ninja#1', id: 'roupa_ninja', seen: false });
+    const src = c.equip && typeof c.equip === 'object' ? c.equip : {}, equip = {};
+    for (const S of Config.EQUIP_SLOTS) { const it = inv.find(x => x.uid === src[S.id]); if (it && this.slotOf(it.id) === S.id) equip[S.id] = it.uid; }
+    if (!equip.weapon && c.tutorialCompleted) { const w = inv.find(x => this.slotOf(x.id) === 'weapon'); if (w) equip.weapon = w.uid; }
+    return { inventory: inv, equip };
+  },
+  equippedId(c, slot) { const u = c && c.equip && c.equip[slot], it = u && (c.inventory || []).find(x => x.uid === u); return it ? it.id : null; },
+  /* arma da batalha: a equipada (personagem sem itens ainda: Shuriken, salvo antes da entrega no tutorial) */
+  weaponOf(c) { return this.equippedId(c, 'weapon') || Config.DEFAULT_WEAPON; },
+  /* roupa vestida: look.outfit explícito (prévias) ou a equipada no personagem salvo */
+  outfitOf(c) {
+    if (!c) return null;
+    if (typeof c.outfit === 'string') return Config.GEAR_ITEMS[c.outfit] ? c.outfit : null;
+    const id = this.equippedId(c, 'outfit'); return id && Config.GEAR_ITEMS[id] ? id : null;
+  },
+  newUid(id, inv) { let n = 1; while (inv.some(x => x.uid === id + '#' + n)) n++; return id + '#' + n; },
+  /* adiciona itens (ids) ao personagem → patch { inventory, equip }. o.equip = equipa se o slot estiver vazio */
+  give(c, ids, o = {}) {
+    const inv = [...(c.inventory || [])], equip = { ...(c.equip || {}) };
+    for (const id of ids) {
+      if (!this.item(id)) continue;
+      const uid = this.newUid(id, inv); inv.push({ uid, id, seen: !!o.seen });
+      const sl = this.slotOf(id); if (o.equip && !equip[sl]) equip[sl] = uid;
+    }
+    return { inventory: inv, equip };
+  },
+  /* equipa um exemplar no seu slot (troca o que estava lá) → patch */
+  equip(c, uid) {
+    const it = (c.inventory || []).find(x => x.uid === uid); if (!it) return null;
+    const sl = this.slotOf(it.id), S = this.slot(sl); if (!S || S.soon) return null;
+    return { equip: { ...(c.equip || {}), [sl]: uid }, inventory: this.markSeen(c, uid) };
+  },
+  /* tira o item do slot (a arma não fica vazia: sempre há uma equipada) */
+  canUnequip(slot) { const S = this.slot(slot); return !!S && !S.keep; },
+  unequip(c, slot) { if (!this.canUnequip(slot)) return null; const equip = { ...(c.equip || {}) }; delete equip[slot]; return { equip }; },
+  isEquipped(c, uid) { return Object.values(c.equip || {}).includes(uid); },
+  markSeen(c, uid) { return (c.inventory || []).map(x => (x.uid === uid || uid === '*' ? { ...x, seen: true } : x)); },
+  unseen(c) { return (c && c.inventory || []).filter(x => !x.seen).length; },
+  /* miniatura (canvas, em cache): arma = 1º quadro da sheet; roupa = recorte da arte do gênero */
+  icons: new Map(),
+  icon(id, body = 'male') {
+    const it = this.item(id); if (!it) return null;
+    if (it.slot === 'weapon') { const F = Projectile.sheet; return id === 'shuriken' ? (F && F[0]) || Projectile.single || null : null; }
+    const A = window.ninjaStrike && ninjaStrike.assets, k = id + ':' + body; if (this.icons.has(k)) return this.icons.get(k);
+    const img = A && (A.outfitImg[k] || A.outfitImg[id + ':male']), ref = A && A.bodyImg[body]; if (!img || !it.icon) return null;
+    const q = img.width / (ref ? ref.width : 1728), [x, y, w, h] = it.icon, S = 192, cv = makeCanvas(S, S), g = cv.getContext('2d');
+    const k2 = Math.min(S / w, S / h); g.imageSmoothingQuality = 'high';
+    g.drawImage(img, x * q, y * q, w * q, h * q, S / 2 - w * k2 / 2, S / 2 - h * k2 / 2, w * k2, h * k2);
+    this.icons.set(k, cv); return cv;
+  },
+  /* imagem da miniatura para o DOM (mochila, painel de equipamentos) */
+  urls: new Map(),
+  iconURL(id, body) {
+    const k = id + ':' + body; if (this.urls.has(k)) return this.urls.get(k);
+    const img = this.icon(id, body); if (!img) return '';
+    let url = '';
+    try { const cv = makeCanvas(128, 128), g = cv.getContext('2d'), s = Math.min(128 / img.width, 128 / img.height); g.drawImage(img, 64 - img.width * s / 2, 64 - img.height * s / 2, img.width * s, img.height * s); url = cv.toDataURL('image/png'); }
+    catch (e) { url = ''; }   // file:// pode bloquear a leitura do canvas: mostra o glifo
+    if (url) this.urls.set(k, url); return url;
   }
 };
 
@@ -2918,7 +3117,7 @@ class HUD {
     const g = this.g, vw = g.viewW, vh = g.viewH, pw = Math.min(o.w || 560, vw - 40), U = 0.22, Wn = Config.WINDOW;
     const [cT, cR, cB, cL] = Wn.content, padT = cT * U + 22, padB = cB * U + 16, innerW = pw - (cL + cR) * U - 40;
     const ts = o.titleSize || 40, textFont = `700 15px ${Config.FONT}`, lines = o.text ? this.wrap(c, o.text, innerW, textFont).slice(0, 4) : [];
-    const sm = o.summary, smH = sm ? 30 + 40 + (sm.foot ? 24 : 0) : 0, bh = 48;
+    const sm = o.summary, itH = sm && sm.items && sm.items.length ? 92 : 0, smH = sm ? 30 + 40 + itH + (sm.foot ? 24 : 0) : 0, bh = 48;
     let h = padT + ts * 1.05 + (o.subtitle ? 28 : 0) + (o.tag ? 34 : 0) + (lines.length ? lines.length * 21 + 10 : 0) + (sm ? smH + 18 : 0) + (o.note ? 24 : 0) + 14 + bh + padB;
     h = Math.min(h, vh - 36);
     const px = Math.round(vw / 2 - pw / 2), py = Math.round(vh / 2 - h / 2 + 8 + (o.rise || 0)), cx = vw / 2;
@@ -2941,7 +3140,7 @@ class HUD {
     }
     if (lines.length) { c.font = textFont; c.fillStyle = '#4a2a12'; c.textAlign = 'center'; c.textBaseline = 'middle'; lines.forEach((l, i) => c.fillText(l, cx, y + 12 + i * 21)); y += lines.length * 21 + 10; }
     if (sm) {   // bloco simétrico: colunas de largura igual, divisórias centralizadas
-      const bw = Math.min(innerW, 420), bx = cx - bw / 2, n = sm.cols.length, cw = bw / n;
+      const bw = Math.min(innerW, itH ? 480 : 420), bx = cx - bw / 2, n = sm.cols.length, cw = bw / n;
       rr(c, bx, y + 6, bw, smH, 10); c.fillStyle = 'rgba(255,250,236,.55)'; c.fill(); c.strokeStyle = 'rgba(138,85,40,.6)'; c.lineWidth = 1.5; c.stroke();
       this.txt(c, sm.head, cx, y + 24, 11.5, '#8a6a44', { align: 'center', weight: 900 });
       sm.cols.forEach((col, i) => {
@@ -2950,6 +3149,22 @@ class HUD {
         this.txt(c, col.label, mx, y + 44, 10.5, '#8a6a44', { align: 'center', weight: 800 });
         this.txt(c, col.value, mx, y + 68, 20, col.color || '#2e7d32', { align: 'center', title: true, weight: 400, maxWidth: cw - 16 });
       });
+      if (itH) {   // itens ganhos: miniatura com a borda da raridade + nome + etiqueta da raridade
+        const iy = y + 6 + 76, ts = 60, list = sm.items;
+        c.strokeStyle = 'rgba(138,85,40,.35)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(bx + 16, iy); c.lineTo(bx + bw - 16, iy); c.stroke();
+        c.font = `400 17px ${Config.TITLE_FONT}`;
+        const wOf = it => ts + 12 + Math.max(c.measureText(it.name).width, 70), tot = list.reduce((a, it) => a + wOf(Gear.item(it.id) || { name: '' }), 0) + (list.length - 1) * 22;
+        let ix = cx - tot / 2;
+        for (const it of list) {
+          const I = Gear.item(it.id); if (!I) continue;
+          const R = Rarity.thumb(c, it.id, ix, iy + 12, ts, { t: g.time, body: it.body, bg0: '#4a3a56', bg1: '#1e1828' });
+          this.txt(c, I.name, ix + ts + 12, iy + 38, 17, '#4a2a12', { title: true, weight: 400 });
+          c.font = `900 10.5px ${Config.FONT}`; const tw = c.measureText(R.name.toUpperCase()).width + 16;
+          rr(c, ix + ts + 12, iy + 48, tw, 18, 9); c.fillStyle = R.color; c.fill(); c.strokeStyle = R.dark; c.lineWidth = 1.2; c.stroke();
+          this.txt(c, R.name.toUpperCase(), ix + ts + 12 + tw / 2, iy + 61, 10.5, '#2a1a0a', { align: 'center', weight: 900 });
+          c.font = `400 17px ${Config.TITLE_FONT}`; ix += wOf(I) + 22;
+        }
+      }
       if (sm.foot) this.txt(c, sm.foot, cx, y + 6 + smH - 10, 15, '#c8312a', { align: 'center', title: true, weight: 400 });
       y += smH + 18;
     }
@@ -3602,7 +3817,7 @@ class TutorialController {
     tell('Estamos no Vale Neutro, a área entre as cinco vilas: Folha, Névoa, Nuvem, Pedra e Areia. Aqui todo aprendiz treina em paz.');
     tell('Mas espere... você está de mãos vazias! Nenhum ninja vai a campo sem uma Shuriken.', { pose: 'idle' });
     tell('', { act: () => this.startGift() });
-    tell('Ela é sua! Uma arma Comum, mas confiável. Com treino você vai conquistar armas Incomuns, Raras, Míticas, Lendárias... e até Divinas!');
+    tell('Ela é sua! Uma arma Comum, mas confiável.');
     tell('Agora mostre o que sabe. Vamos começar pelo básico.', { act: () => { this.queueStart = true; } });
   }
   enter(i) {
@@ -3627,10 +3842,13 @@ class TutorialController {
     g.particles.text(g.player.x, g.player.y - 110, 'Muito bem!', { color: '#9ff06a', size: 24 });
     if (this.i + 1 >= this.STEPS.length) this.complete(); else this.enter(this.i + 1);
   }
+  /* fim do treino: Ebasu se despede (falas que seguram o jogo) e só então abre o "Treino Concluído" */
   complete() {
-    if (this.finished) return; this.finished = true; this.i = this.STEPS.length; this.line = null; this.lines = [];
-    const g = this.g; g.log('Ebasu: Você está pronto! Agora escolha a vila onde vai viver.', '#2e7d32');
-    g.finish(g.player, { tutorial: true });
+    if (this.finished || this.ending) return; this.ending = true; this.i = this.STEPS.length; this.line = null; this.lines = []; this.hint = '';
+    const tell = (t, o = {}) => this.say(t, { block: true, ...o });
+    tell('Excelente! Você concluiu o treino básico.', { pose: 'talk' });
+    tell('Agora você deve colocar sua roupa, nos encontraremos aqui novamente para mais aulas.', { pose: 'idle' });
+    tell('', { act: () => { this.finished = true; this.line = null; this.lines = []; this.g.finish(this.g.player, { tutorial: true }); } });
   }
   /* --------------------- entrega da Shuriken (animação) ---------------------
      0–0.9 s: Ebasu faz o selo e a miniatura surge acima dele num halo de chakra (como os selos)
@@ -4150,9 +4368,17 @@ class VillageScene {
     c.fillStyle = wg; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#2a170a'; c.stroke();
     rr(c, px + 4, py + 4, pw - 8, 46, 7); c.lineWidth = 1.4; c.strokeStyle = 'rgba(242,199,92,.85)'; c.stroke(); c.restore();
     NSFont.draw(c, name, px + pw / 2, py + 37, { size: 27, align: 'center', maxWidth: pw - 24, outline: { color: '#1c1208', width: 1.2 } });
-    const bw = 150, bh = 40, by = 14;
+    const bw = clamp((vw - pw - px - 110) / 3, 96, 150), bh = 40, by = 14;
     g.woodButton(c, 'v-map', vw - bw * 2 - 70, by, bw, bh, 'HISTÓRIA', 'M', true);
     g.woodButton(c, 'v-roster', vw - bw - 60, by, bw, bh, 'NINJAS', 'Esc');
+    // Mochila (Equipamentos + inventário): selo vermelho com a quantidade de itens novos
+    const bx = vw - bw * 3 - 80; g.woodButton(c, 'v-bag', bx, by, bw, bh, 'MOCHILA', 'I');
+    const nNew = Gear.unseen(g.selected);
+    if (nNew) {
+      const r = 11 + Math.sin(this.t * 5) * 1.2, ex = bx + bw - 4, ey = by + 3;
+      c.save(); c.beginPath(); c.arc(ex, ey, r, 0, TAU); c.fillStyle = '#c8312a'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#2a170a'; c.stroke();
+      c.fillStyle = '#fff'; c.font = `900 12px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(nNew), ex, ey + 1); c.restore();
+    }
     const mr = 18, mx = vw - 34, my = by + bh / 2, mh = g.hoverId === 'mute';
     c.save(); c.beginPath(); c.arc(mx, my, mr, 0, TAU); c.fillStyle = mh ? '#d39a5a' : '#9a6232'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#2a170a'; c.stroke();
     c.fillStyle = '#fff3d0'; c.font = `900 15px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(g.sound.muted ? '×' : '♪', mx, my + 1); c.restore();
@@ -4216,6 +4442,7 @@ class Game {
     const lv = MissionManager.levelInfo(s.xp || 0).level;
     const ch = new Character(this, 0, Config.BODIES[s.body].theme, x, false, { name: s.name, look: s, level: lv, maxHp: Config.MAX_HP + 50 * (lv - 1), player: true });
     ch.unlockedAtk = this.selected ? Progress.unlockedAttacks(s) : null;   // ataques da barra lateral liberados pelo progresso
+    ch.equipped = Gear.weaponOf(s);   // arma equipada na Mochila
     return ch;
   }
   /* salva campos no personagem selecionado (localStorage via AccountUI) */
@@ -4396,13 +4623,22 @@ class Game {
       const firstClear = M.id === 'tutorial' ? !this.selected.tutorialCompleted : !(this.selected.missions || []).includes(M.id);
       const xp = firstClear ? R.xp : Math.round(R.xp * 0.3), gold = firstClear ? R.gold : Math.round(R.gold * 0.3);
       const patch = { xp: (this.selected.xp || 0) + xp, gold: (this.selected.gold || 0) + gold };
-      if (M.id === 'tutorial') patch.tutorialCompleted = true;
-      else patch.missions = [...new Set([...(this.selected.missions || []), M.id])];
+      let items = [];
+      if (M.id === 'tutorial') {
+        patch.tutorialCompleted = true;
+        if (firstClear) {   // a Shuriken do Ebasu vai equipada; a Roupa Ninja vai para a Mochila
+          let c = this.selected;
+          if (!Gear.equippedId(c, 'weapon')) c = { ...c, ...Gear.give(c, ['shuriken'], { equip: true, seen: true }) };
+          if (!(c.inventory || []).some(x => x.id === 'roupa_ninja')) { c = { ...c, ...Gear.give(c, ['roupa_ninja']) }; items.push('roupa_ninja'); }
+          patch.inventory = c.inventory; patch.equip = c.equip;
+        }
+      } else patch.missions = [...new Set([...(this.selected.missions || []), M.id])];
       const saved = this.onReward ? this.onReward(this.selected.id, patch) : null;
       this.selected = { ...this.selected, ...(saved || patch) };
       const after = MissionManager.levelInfo(this.selected.xp).level;
       const unlocks = [...Progress.unlockedAttacks(this.selected)].filter(id => !openBefore.has(id)).map(id => this.attack(id).name);
-      this.reward = { xp, gold, levelUp: after > before ? after : 0, tutorial: M.id === 'tutorial', unlocks };
+      this.reward = { xp, gold, levelUp: after > before ? after : 0, tutorial: M.id === 'tutorial', unlocks, items };
+      if (items.length) this.log(`Item recebido: ${items.map(id => Gear.item(id).name).join(', ')}`, '#6b4a2a');
       if (unlocks.length) this.log(`Novo ataque liberado: ${unlocks.join(', ')}`, '#1f5f8a');
       this.log(`Recompensa: +${xp} XP · +${gold} ouro`, '#2e7d32');
     }
@@ -4709,6 +4945,7 @@ class Game {
     const typing = e => { const t = e.target; return !!t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter'))); };
     addEventListener('keydown', e => {
       if (window.nsLoading && window.nsLoading.active) { if (!typing(e)) e.preventDefault(); this.keys.clear(); return; }   // carregando: nada passa
+      if (this.bag && this.bag.open) { if (e.code === 'Escape' && !this.bag.L.contains(e.target)) this.bag.close(); return; }   // Mochila aberta: o teclado é dela
       this.sound.init();
       if (this.mode === 'menu') return;   // telas de conta/mapa usam o teclado normalmente
       if (typing(e)) return;
@@ -4753,6 +4990,7 @@ class Game {
     if (this.mode === 'village') {
       const V = this.village; if (!V) return;
       if (!V.modal && k === 'KeyM') return this.onButton('v-map');
+      if (!V.modal && k === 'KeyI') return this.onButton('v-bag');
       if (!V.modal && k === 'Escape') return this.onButton('v-roster');
       return V.onKey(k);
     }
@@ -4778,6 +5016,7 @@ class Game {
     if (id === 'mute') { this.sound.toggle(); return; }
     if (this.mode === 'village') {
       if (id === 'v-map') { this.sound.click(); return this.leaveTo('map'); }
+      if (id === 'v-bag') { if (this.bag) this.bag.show(); return; }
       if (id === 'v-roster') { this.sound.click(); return this.leaveTo('roster'); }
       return this.village && this.village.onButton(id);
     }
@@ -4886,7 +5125,8 @@ class Game {
   /* arma equipada na mão (padrão: shuriken). Na FÚRIA ativa mostra a arte da Fúria. */
   drawHeldWeapon(c, ch) {
     if (!ch.alive || ch.fellOut || ch.isDummy) return;
-    const art = Config.WEAPON_ART[ch.equipped || Config.DEFAULT_WEAPON]; if (!art) return;
+    if (!ch.equipped) return;   // mãos vazias (tutorial, antes de o Ebasu entregar a Shuriken)
+    const art = Config.WEAPON_ART[ch.equipped]; if (!art) return;
     // some ao caminhar (ou no ar) e reaparece suave em idle / mirando / carregando
     const TP = ch.throwPose(), thrown = TP && TP.phase !== 'windup';   // depois do lançamento a mão fica vazia
     const show = (ch.walking <= 0 || !!TP) && ch.grounded !== false && this.phase !== 'over' && !thrown;
@@ -4987,7 +5227,8 @@ class Game {
     const sub = needVillage ? 'Agora escolha a vila onde seu ninja vai viver!' : tut && won ? 'O Mapa da História foi liberado. A Missão 1 te espera!' : won ? `${w.name} venceu o duelo!` : w ? `${w.name} venceu. Treine e tente de novo!` : 'Os dois caíram ao mesmo tempo!';
     // bloco de resumo simétrico: recompensa (XP | ouro) ou desempenho (dano | acertos)
     const p = this.player;
-    const summary = R ? { head: 'RECOMPENSA', cols: [{ label: 'EXPERIÊNCIA', value: `+${R.xp} XP`, color: '#2e7d32' }, { label: 'OURO', value: `+${R.gold}`, color: '#a8741c' }], foot: R.levelUp ? `Subiu para o nível ${R.levelUp}!` : null }
+    const summary = R ? { head: 'RECOMPENSA', cols: [{ label: 'EXPERIÊNCIA', value: `+${R.xp} XP`, color: '#2e7d32' }, { label: 'OURO', value: `+${R.gold}`, color: '#a8741c' }], foot: R.levelUp ? `Subiu para o nível ${R.levelUp}!` : null,
+      items: (R.items || []).map(id => ({ id, body: this.selected && this.selected.body })) }
       : !tut && p ? { head: 'DESEMPENHO', cols: [{ label: 'DANO CAUSADO', value: String(p.stats.dmg), color: '#8a1a14' }, { label: 'ACERTOS', value: `${p.stats.hits}/${p.stats.shots}`, color: '#4a2a12' }] } : null;
     let buttons;
     if (needVillage) { this.overPrimary = 'to-villages'; buttons = [{ id: 'to-villages', label: 'ESCOLHER VILA', red: true }]; }
@@ -4996,7 +5237,7 @@ class Game {
     else if (won) { const nx = this.nextMission(); this.overPrimary = nx ? 'next' : 'to-map'; buttons = [{ id: 'to-map', label: 'MAPA' }, { id: nx ? 'next' : 'to-map', label: nx ? 'PRÓXIMA MISSÃO' : 'CONTINUAR', red: true }]; }
     else { this.overPrimary = 'again'; buttons = [{ id: 'to-map', label: 'MAPA' }, { id: 'again', label: 'TENTAR DE NOVO', red: true }]; }
     this.hud.menuPanel(c, {
-      ribbon: tut ? 'Treinamento' : arena ? 'Arena de Treino' : 'Resultado', alpha: a, w: 580,
+      ribbon: tut ? 'Treinamento' : arena ? 'Arena de Treino' : 'Resultado', alpha: a, w: R && R.items && R.items.length ? 620 : 580,
       title, titleSize: tut ? 40 : 54, pulse: true, titleTint: won ? null : { color: '#8a7ab8', amount: 0.55 }, lose: !won,
       subtitle: sub, summary, buttons, note: R && R.unlocks && R.unlocks.length ? `Novo ataque liberado: ${R.unlocks.join(', ')}` : null, noteColor: '#1f5f8a'
     });
@@ -5119,9 +5360,9 @@ class CharacterRoster {
       c = { ...c, body: old[0], hairId: old[1] }; delete c.cls;
     }
     const L = HairCatalog.normLook(c); if (!L) return null;
-    const legacy = !('tutorialCompleted' in c);
+    const legacy = !('tutorialCompleted' in c), done = legacy ? true : !!c.tutorialCompleted;
     return {
-      ...c, ...L,
+      ...c, ...L, ...Gear.norm({ ...c, tutorialCompleted: done }),   // mochila + equipamentos
       eyeId: L.eyeId === 'none' && legacy ? '01' : L.eyeId,
       tutorialCompleted: legacy ? true : !!c.tutorialCompleted,
       xp: Math.max(0, c.xp | 0), gold: Math.max(0, c.gold | 0),
@@ -5159,7 +5400,7 @@ class CharacterRoster {
     const i = Number.isInteger(slotIndex) && slotIndex >= 0 && slotIndex < this.MAX && !s[slotIndex] ? slotIndex : s.indexOf(null);
     const ch = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: v.name, body, hairId: look.hairId, eyeId: look.eyeId, mouthId: look.mouthId,
-      tutorialCompleted: false, xp: 0, gold: 0, missions: [], unlocks: { hair: [], eyes: [], mouth: [] }, created: Date.now()
+      tutorialCompleted: false, xp: 0, gold: 0, missions: [], unlocks: { hair: [], eyes: [], mouth: [] }, inventory: [], equip: {}, created: Date.now()
     };
     s[i] = ch; Store.set(this.key(email), s);
     return { ok: true, character: ch, slot: i };
@@ -5178,6 +5419,172 @@ class CharacterRoster {
 /* ------------------------------- AccountUI -------------------------------
    Telas em DOM no estilo pergaminho: auth | roster | create | villages | map | play
    (a vila explorável é desenhada no canvas: Game.enterVillage)              */
+/* ========================= Equipamentos + Mochila (DOM) =========================
+   Janela flutuante própria (fica por cima da vila, do mapa e dos menus). Lê e salva o
+   personagem selecionado pelo CharacterRoster (inventory / equip, ver Gear).          */
+class EquipUI {
+  constructor(game, auth, roster) {
+    this.g = game; this.auth = auth; this.roster = roster; this.open = false; this.L = null;
+    this.filter = 'all'; this.page = 0; this.sel = null; this.fresh = new Set(); this.raf = 0;
+  }
+  get ch() { const s = this.g.selected, u = this.auth.user; return s && u ? this.roster.get(u, s.id) : null; }
+  save(patch) {
+    const u = this.auth.user, s = this.g.selected; if (!u || !s || !patch) return null;
+    const saved = this.roster.progress(u, s.id, patch); if (saved) this.g.selected = { ...this.g.selected, ...saved };
+    return saved;
+  }
+  show() {
+    const ch = this.ch; if (!ch || this.open) return;
+    this.open = true; this.filter = 'all'; this.page = 0; this.sel = null;
+    this.fresh = new Set(ch.inventory.filter(x => !x.seen).map(x => x.uid));   // "NOVO" até fechar a mochila
+    const L = document.createElement('div');
+    L.className = 'fwin-layer eq-layer'; L.setAttribute('role', 'dialog'); L.setAttribute('aria-modal', 'true'); L.setAttribute('aria-label', 'Equipamentos e Mochila');
+    L.innerHTML = `<div class="fwin"><div class="fwin-sheet" aria-hidden="true"></div><p class="fwin-ribbon">Equipamentos</p>
+      <button type="button" class="fwin-x" aria-label="Fechar">×</button>
+      <div class="eq-body">
+        <section class="eq-panel" aria-label="Equipamentos"><h3 class="eq-h">Equipamentos</h3>
+          <div class="eq-doll"><div class="eq-col L"></div><div class="eq-fig"><canvas aria-hidden="true"></canvas><p></p></div><div class="eq-col R"></div></div></section>
+        <section class="eq-panel" aria-label="Mochila"><h3 class="eq-h">Mochila <small></small></h3>
+          <div class="eq-tabs" role="tablist" aria-label="Filtrar itens"></div><div class="eq-cells"></div>
+          <div class="eq-pager"><button type="button" class="prev" aria-label="Página anterior">◀</button><span></span><button type="button" class="next" aria-label="Próxima página">▶</button></div></section>
+      </div>
+      <div class="eq-info" aria-live="polite"></div></div>`;
+    L.querySelector('.fwin-x').onclick = () => this.close();
+    L.addEventListener('mousedown', e => { if (e.target === L) this.close(); });
+    L.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); this.close(); } });
+    L.querySelector('.prev').onclick = () => { this.g.sound.click(); this.page--; this.renderBag(); };
+    L.querySelector('.next').onclick = () => { this.g.sound.click(); this.page++; this.renderBag(); };
+    const tabs = L.querySelector('.eq-tabs');
+    for (const F of Config.BAG.filters) {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.f = F.id; b.textContent = F.name;
+      b.onclick = () => { this.g.sound.click(); this.filter = F.id; this.page = 0; this.render(); };
+      tabs.appendChild(b);
+    }
+    document.body.appendChild(L); this.L = L;
+    this.g.keys.clear(); this.g.sound.click();
+    const cv = L.querySelector('.eq-fig canvas');
+    this.fig = new Character(this.g, 0, Config.BODIES[ch.body].theme, 0, false, { rs: Config.RS * 2, look: ch });
+    this.fig.facing = 1; this.fig.angle = 32; this.fig.grounded = true; this.fig.equipped = null;
+    let last = performance.now();
+    const loop = now => {
+      if (!this.open) return; const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      this.drawFig(cv, dt); this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+    this.render();
+    setTimeout(() => { const f = L.querySelector('.eq-cell:not(:disabled)') || L.querySelector('.fwin-x'); if (f) f.focus(); }, 0);
+  }
+  close() {
+    if (!this.open) return;
+    this.open = false; cancelAnimationFrame(this.raf); this.g.sound.click();
+    const ch = this.ch; if (ch && Gear.unseen(ch)) this.save({ inventory: Gear.markSeen(ch, '*') });
+    if (this.L) this.L.remove(); this.L = null; this.fig = null;
+    if (this.g.cv) this.g.cv.focus();
+  }
+  drawFig(cv, dt) {
+    const ch = this.fig; if (!ch) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const c = cv.getContext('2d'); c.clearRect(0, 0, w, h);
+    ch.animate(dt); ch.render();
+    const s = Math.min(h / 104, w / 72), fx = w / 2, fy = h - 26 * dpr;
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(fx, fy, 22 * s, 4.5 * s, 0, 0, TAU); c.fill();
+    c.drawImage(ch.buf, fx - BUF.ox * s, fy - BUF.oy * s, BUF.w * s, BUF.h * s);
+  }
+  /* estilo da borda pela raridade (mesmas cores de Config.RARITY) */
+  rarStyle(id) {
+    const it = Gear.item(id); if (!it) return '';
+    const R = Rarity.get(it.rarity);
+    return `--rc:${R.color};--rl:${R.light};${R.glow ? `box-shadow:inset 0 0 0 1px ${R.light},0 0 12px ${R.color};` : ''}`;
+  }
+  iconHTML(id, body) {
+    const url = Gear.iconURL(id, body), it = Gear.item(id);
+    return url ? `<img src="${url}" alt="">` : `<i>${(Gear.slot(it.slot) || {}).glyph || '?'}</i>`;
+  }
+  render() { this.renderDoll(); this.renderBag(); this.renderInfo(); }
+  renderDoll() {
+    const ch = this.ch, L = this.L; if (!ch || !L) return;
+    L.querySelector('.eq-fig p').textContent = ch.name;
+    for (const side of ['L', 'R']) {
+      const col = L.querySelector('.eq-col.' + side); col.innerHTML = '';
+      for (const S of Config.EQUIP_SLOTS.filter(x => x.side === side)) {
+        const uid = ch.equip[S.id], it = uid && ch.inventory.find(x => x.uid === uid);
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'eq-slot' + (S.soon ? ' soon' : '') + (this.sel && this.sel.slot === S.id && !this.sel.uid ? ' sel' : '') + (it && this.sel && this.sel.uid === it.uid ? ' sel' : '');
+        b.dataset.slot = S.id;
+        if (it) { b.setAttribute('style', this.rarStyle(it.id)); b.innerHTML = this.iconHTML(it.id, ch.body); }
+        else b.innerHTML = `<i aria-hidden="true">${S.glyph}</i>`;
+        b.insertAdjacentHTML('beforeend', '<span></span>'); b.querySelector('span').textContent = S.name;
+        b.setAttribute('aria-label', it ? `${S.name}: ${Gear.item(it.id).name}` : `${S.name}: vazio${S.soon ? ' (em breve)' : ''}`);
+        b.title = it ? Gear.item(it.id).name : S.soon ? `${S.name} · em breve` : `${S.name} · vazio`;
+        b.onclick = () => { this.g.sound.click(); this.sel = it ? { uid: it.uid } : { slot: S.id }; this.render(); };
+        if (it) b.ondblclick = () => this.toggle(it.uid);
+        col.appendChild(b);
+      }
+    }
+  }
+  list() {
+    const ch = this.ch, F = this.filter, main = ['weapon', 'outfit', 'hat'];
+    return ch.inventory.filter(x => { const sl = Gear.slotOf(x.id); return F === 'all' || (F === 'other' ? !main.includes(sl) : sl === F); })
+      .sort((a, b) => Rarity.rank(Gear.item(b.id).rarity) - Rarity.rank(Gear.item(a.id).rarity) || a.uid.localeCompare(b.uid));
+  }
+  renderBag() {
+    const ch = this.ch, L = this.L; if (!ch || !L) return;
+    const B = Config.BAG, per = B.cols * B.rows, items = this.list(), pages = Math.max(1, Math.ceil(items.length / per));
+    this.page = clamp(this.page, 0, pages - 1);
+    L.querySelector('.eq-h small').textContent = `${ch.inventory.length} ${ch.inventory.length === 1 ? 'item' : 'itens'}`;
+    L.querySelectorAll('.eq-tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.f === this.filter)));
+    const box = L.querySelector('.eq-cells'); box.innerHTML = '';
+    for (let i = 0; i < per; i++) {
+      const x = items[this.page * per + i], b = document.createElement('button'); b.type = 'button'; b.className = 'eq-cell';
+      if (!x) { b.disabled = true; b.setAttribute('aria-hidden', 'true'); b.tabIndex = -1; box.appendChild(b); continue; }
+      const it = Gear.item(x.id), on = Gear.isEquipped(ch, x.uid);
+      b.setAttribute('style', this.rarStyle(x.id)); b.innerHTML = this.iconHTML(x.id, ch.body);
+      if (this.sel && this.sel.uid === x.uid) b.classList.add('sel');
+      if (this.fresh.has(x.uid)) b.insertAdjacentHTML('beforeend', '<i class="new">NOVO</i>');
+      if (on) b.insertAdjacentHTML('beforeend', '<b class="on" title="Equipado">E</b>');
+      b.dataset.uid = x.uid; b.title = `${it.name} · ${Rarity.get(it.rarity).name}${on ? ' · equipado' : ''}`;
+      b.setAttribute('aria-label', b.title);
+      b.onclick = () => { this.g.sound.click(); this.sel = { uid: x.uid }; this.render(); };
+      b.ondblclick = () => this.toggle(x.uid);
+      box.appendChild(b);
+    }
+    if (!items.length) box.insertAdjacentHTML('afterbegin', '');
+    L.querySelector('.eq-pager span').textContent = `${this.page + 1} / ${pages}`;
+    L.querySelector('.prev').disabled = this.page <= 0; L.querySelector('.next').disabled = this.page >= pages - 1;
+  }
+  renderInfo() {
+    const ch = this.ch, box = this.L && this.L.querySelector('.eq-info'); if (!ch || !box) return;
+    const x = this.sel && this.sel.uid && ch.inventory.find(y => y.uid === this.sel.uid);
+    if (!x) {
+      const S = this.sel && Gear.slot(this.sel.slot);
+      box.className = 'eq-info empty';
+      box.textContent = S ? (S.soon ? `${S.name}: slot previsto para uma próxima atualização.` : `${S.name}: nenhum item equipado. Escolha um na Mochila.`)
+        : ch.inventory.length ? 'Selecione um item. Duplo clique equipa ou desequipa.' : 'A Mochila está vazia. Complete o treino para ganhar seus primeiros itens.';
+      return;
+    }
+    const it = Gear.item(x.id), R = Rarity.get(it.rarity), on = Gear.isEquipped(ch, x.uid), S = Gear.slot(it.slot);
+    box.className = 'eq-info';
+    box.innerHTML = `<div class="eq-cell" style="${this.rarStyle(x.id)}">${this.iconHTML(x.id, ch.body)}</div>
+      <div><b></b><p></p></div><button type="button" class="btn sm ${on ? 'wood' : 'gold'}"></button>`;
+    box.querySelector('b').textContent = it.name;
+    box.querySelector('b').insertAdjacentHTML('beforeend', `<span class="tag" style="background:${R.color};border:1px solid ${R.dark}">${R.name.toUpperCase()}</span>`);
+    box.querySelector('p').textContent = `${S ? S.name : ''} · ${it.desc || ''}`;
+    const btn = box.querySelector('button');
+    if (on && !Gear.canUnequip(it.slot)) { btn.textContent = 'Equipado'; btn.disabled = true; btn.title = 'Sempre há uma arma equipada: troque por outra arma'; }
+    else { btn.textContent = on ? 'Desequipar' : 'Equipar'; btn.onclick = () => this.toggle(x.uid); }
+  }
+  toggle(uid) {
+    const ch = this.ch; if (!ch) return;
+    const x = ch.inventory.find(y => y.uid === uid); if (!x) return;
+    const sl = Gear.slotOf(x.id), on = Gear.isEquipped(ch, uid);
+    const patch = on ? Gear.unequip(ch, sl) : Gear.equip(ch, uid); if (!patch) return;
+    this.save(patch); this.sel = { uid };
+    this.g.sound[on ? 'click' : 'select']();
+    const now = this.ch; if (this.fig) { this.fig.look.outfit = Gear.outfitOf(now); this.fig.celebrate = !on; setTimeout(() => { if (this.fig) this.fig.celebrate = false; }, 650); }
+    this.render();
+  }
+}
+
 class AccountUI {
   constructor(game, auth, roster) {
     this.g = game; this.auth = auth; this.roster = roster;
@@ -5361,13 +5768,13 @@ class AccountUI {
   /* ------------------------------ previews animados ------------------------------ */
   addPreview(cv, look, rs = Config.RS * 2, o = {}) {
     const L = HairCatalog.normLook(look) || { body: 'male', hairId: 'none', eyeId: 'none', mouthId: 'none' };
-    const ch = new Character(this.g, 0, Config.BODIES[L.body].theme, 0, false, { rs, look: L });
+    const ch = new Character(this.g, 0, Config.BODIES[L.body].theme, 0, false, { rs, look: { ...L, outfit: Gear.outfitOf(look) } });   // com a roupa equipada
     ch.facing = 1; ch.angle = 32; ch.grounded = true; ch.t = Math.random() * 3;
     const entry = { cv, ch, ...o }; this.previews.push(entry); return entry;
   }
   setPreviewLook(entry, look) {
     const L = HairCatalog.normLook(look); if (!L) return;
-    entry.ch.look = L; entry.ch.skinKey = Config.BODIES[L.body].theme; entry.ch.skin = SKINS[entry.ch.skinKey];
+    L.outfit = Gear.outfitOf(look); entry.ch.look = L; entry.ch.skinKey = Config.BODIES[L.body].theme; entry.ch.skin = SKINS[entry.ch.skinKey];
   }
   animatePreviews(dt) {
     if (!this.previews.length || !this.root.classList.contains('on')) return;
@@ -5829,7 +6236,7 @@ const boot = async () => {
     { label: 'Campo de Treinamento', weight: 2, run: r => Loader.cap(Promise.all([game.assets.loadStage('training', r), game.assets.loadEbasu()]), 8000) },
     { label: 'Arte da batalha', weight: 1, run: r => Loader.cap(game.assets.loadBattleArt(r), 8000) },
     { label: 'Afinando os sons', weight: 1, run: () => game.sound.prepare() },
-    { label: 'Abrindo a vila oculta', weight: 1, run: () => { game.ui = new AccountUI(game, auth, roster); game.start(); game.ui.init(); } }
+    { label: 'Abrindo a vila oculta', weight: 1, run: () => { game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.start(); game.ui.init(); } }
   ], { minTime: 1100 });
   LoadingCatalog.preload();   // as 20 telas de carregamento chegam em segundo plano
   const A = game.assets, bodiesOk = Object.keys(Config.BODIES).every(b => A.bodyImg[b]);
