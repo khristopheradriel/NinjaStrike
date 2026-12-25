@@ -30,12 +30,12 @@ Abra `index.html` por um servidor local (ex.: `python3 -m http.server`) com a pa
    3. Ebasu **ensina o Jutsu Shunshin** (Ranking D) com a mesma animação da entrega da Shuriken e o cartão *Shunshin aprendido · Jutsu · Ranking D*. Ele vai para o slot **F**.
    4. **Passo 1:** apertar **F** (100 de Chakra).
    5. **Passo 2:** arremessar a pedra perto da bandeira. A bomba de fumaça estoura aos pés do ninja, a cortina o esconde por completo até ele sumir, outra cortina se abre onde a pedra caiu e ele reaparece dali.
-   6. **Adversário:** um colega da Academia com visual sorteado, Roupa Ninja, Shuriken e Shunshin, porém mais fraco (600 de HP, 60% de dano, mira pior). Ele joga um turno depois de cada disparo seu e alterna entre o Shunshin (some e reaparece longe de você) e o ataque básico com a Shuriken. Ninguém é derrotado no treino: com pouca vida, Ebasu cura quem precisar.
+   6. **Adversário:** Ebasu apresenta o colega: *"{nome do BOT} também usa Shuriken e aprendeu o Shunshin."* É um colega da Academia com visual sorteado e Roupa Ninja, porém mais fraco (600 de HP, 60% de dano, mira pior). Ele joga um turno depois de cada disparo seu e alterna entre o Shunshin (some e reaparece longe de você) e o ataque básico com a Shuriken. Ninguém é derrotado no treino: com pouca vida, Ebasu cura quem precisar.
    7. **Passo 3 — Vento:** começa a ventar e é preciso acertar o adversário compensando.
    8. **Passos 4 e 5 — Combinações:** ele libera os slots 1 e 3 e explica que os dois custam 110 de Chakra (de 240), são do mesmo tipo e não se somam, mas combinam com o Tiro Triplo (slot 2, sem custo). O aluno faz **3 + 2** e depois **1 + 2**.
-   9. Despedida: *"Perfeito. Aprendeu sobre o Shunshin, vento e combinações. Você está pronto para novas missões."*, *"Shunshin ficará equipado no botão F. Você poderá ou trocar sempre que quiser no menu."* e *"Na próxima vez que vier ao Vale, vou te mostrar como aumentar o dano infundindo chakra nas suas armas."*
+   9. Despedida: *"Perfeito. Aprendeu sobre o Shunshin, vento e combinações. Você está pronto para novas missões."*, *"Shunshin ficará equipado no botão F. Você poderá ou trocar sempre que quiser no menu."* e *"Na próxima vez que vier ao Vale, vou te mostrar como aumentar o dano infundindo chakra nas suas armas. E também vou te ensinar sobre os itens."*
 
-   Ao concluir: +80 XP, +120 ouro, `missions` ganha `tutorial2`, o Shunshin fica aprendido e equipado no slot F, e o botão **VOLTAR AO VALE** volta para o vale. Depois disso o "!" some e Ebasu só comenta a próxima aula.
+   Ao concluir: +80 XP, +120 ouro, `missions` ganha `tutorial2`, o Shunshin fica aprendido e equipado no slot F, **3 Bombas de Fumaça** vão para a Mochila (empilhadas num só espaço) e o botão **VOLTAR AO VALE** volta para o vale. Depois disso o "!" some e Ebasu só comenta a próxima aula.
 6. **Escolha sua Vila** — só aparece depois do tutorial para personagens antigos que ainda não têm vila (ver *Vilas*). Daí em diante, **Jogar** abre a vila escolhida, um mapa com locais clicáveis.
 7. **Missões** — o fluxo é todo por missões, abertas no painel de Missões da vila (não há mais menu *História*): Campo de Treinamento (repetível), Shunshin e Vento (2º treino), **Missão 1 — Trilha das Folhas** (duelo contra o ninja Kage, controlado pela IA) e Missões 2–5 marcadas como *Em breve*. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP; cada nível dá +50 de HP máximo.
 
@@ -49,7 +49,7 @@ Personagens criados em versões anteriores são convertidos ao abrir: ganham olh
 | `Espaço` (segurar/soltar) | carregar força e disparar (ou segure a barra de força com o mouse) |
 | `1` … `9` | slots de ataque da barra lateral (liga/desliga) |
 | `F` · `R` | Jutsu equipado no slot (Shunshin: o próximo disparo é a pedra do teleporte) |
-| `Z` `X` `C` | itens: slots vazios por enquanto |
+| `Z` `X` `C` | usar o item do slot (Bomba de Fumaça: cortina de fumaça aos pés) |
 | `B` | FÚRIA (com a Fúria em 100%) |
 | `P` | Passar (encerra o turno sem disparar) |
 | `Esc` | sair da batalha (pede confirmação) |
@@ -67,7 +67,7 @@ Mesmos gráficos (pergaminho, madeira, metal dourado), posições numeradas em `
 | 4 | lateral direita | barra vertical de ataques `1`–`9` (arte em `assets/hud/atk_*.png`) |
 | 5 | canto inferior direito | botão da **FÚRIA** (`B`), maior, com o nome "FÚRIA" piscando letra a letra e pulsando, e fogo de chakra azul em volta quando ela está pronta |
 | 6 | ao lado da FÚRIA | barras de **HP** e **Chakra** (com o total já gasto nos slots) |
-| 7 | base, à direita da força | itens (vazios), só com as letras `Z` `X` `C` embaixo de cada caixa |
+| 7 | base, à direita da força | itens usáveis da Mochila, em ordem, com o contador da pilha; letras `Z` `X` `C` embaixo de cada caixa |
 | 8 | base central | barra de **Força 0–100**, na mesma linha e com a mesma altura das caixas de itens/poderes, com listras correndo e ponta brilhante enquanto carrega (marcador do último tiro + resumo do disparo montado) |
 | 9 | base esquerda, ao lado do ângulo | poderes (vazios), só com as letras `F` `R` embaixo de cada caixa |
 | 10 | canto inferior esquerdo | medidor de ângulo atual/anterior |
@@ -75,7 +75,7 @@ Mesmos gráficos (pergaminho, madeira, metal dourado), posições numeradas em `
 O log de batalha fica à esquerda, acima do ângulo.
 
 ### Chakra e ataques (barra lateral)
-**Bloqueio progressivo:** todos os ataques começam **bloqueados** (cadeado e requisito no slot; a dica diz como liberar) e vão sendo liberados pelo progresso do personagem (`Config.ATTACK_UNLOCK`):
+**Bloqueio progressivo:** todos os ataques começam **bloqueados** (o slot mostra só o cadeado, `assets/ui/jutsu_slot_locked.png`; a dica ao passar o mouse diz como liberar) e vão sendo liberados pelo progresso do personagem (`Config.ATTACK_UNLOCK`):
 
 | Slot | Libera |
 |---|---|
@@ -183,8 +183,12 @@ Cada jutsu mostra o seu ranking num selo (miniaturas, slots da HUD, menu e recom
 - Na batalha ele aparece no slot da HUD em que foi equipado. Apertar a tecla (ou clicar) gasta **100 de Chakra** e troca o próximo disparo pela **pedra** (`Config.WEAPONS.rock`): mesmo arremesso da Shuriken, sem dano e sem cratera. Não combina com os ataques 1–9 nem com a FÚRIA.
 - Onde a pedra cai, o teleporte acontece: uma bomba de fumaça cai aos pés do ninja, a cortina de fumaça densa o esconde por completo e ele some; outra cortina se abre no ponto da pedra (ou no chão firme mais próximo) e ele reaparece de dentro dela. O turno só termina quando a fumaça baixa.
 
-### Bomba de Fumaça (Item, Comum)
-`Config.GEAR_ITEMS.bomba_fumaca`, slot `item`, arte `assets/items/bomba_fumaca_comum.png` (cópia leve sem fundo em `assets/items/small/`). Fica na Mochila (filtro **Itens**) e não se equipa; ganha uma nova utilidade no próximo treino.
+### Bomba de Fumaça (Item consumível, Comum)
+`Config.GEAR_ITEMS.bomba_fumaca`, slot `item`, borda Comum (cinza claro/branco), arte `assets/items/bomba_fumaca_comum.png` (cópia leve sem fundo em `assets/items/small/`). Fica na Mochila (filtro **Itens**) e não se equipa.
+- **Acumulável** (`stack`): todas as bombas ocupam um só espaço com o contador; o número diminui a cada uso, e o espaço some quando acaba.
+- **Na batalha** os itens usáveis entram nos slots **Z X C** em ordem, com o contador. Usar é uma ação livre (não encerra o turno): a bomba estoura aos pés do ninja e abre uma **cortina de fumaça translúcida** em volta dele, que dura de **1 a 3 turnos** (sorteado; o número de turnos restantes aparece ao lado). Enquanto ela dura, cada ataque inimigo tem **50% de chance de errar** (*ERROU!*, 0 de dano).
+- **1 uso por partida** por jogador (o slot fica marcado *USADO*). O gasto já sai da pilha salva no personagem.
+- Regras em `use: { kind: 'veil', turns: [1, 3], evade: 0.5, perMatch: 1 }`. Recebe-se no 2º treino (3 unidades); quem já tinha concluído o 2º treino ganha as 3 uma vez ao abrir o personagem (`smokeKit`).
 
 Personagens que concluíram o 2º treino na versão anterior (Bomba de Fumaça como poder no slot F) são convertidos ao abrir: aprendem o Shunshin já equipado no F e mantêm a Bomba de Fumaça na Mochila, agora como item.
 
@@ -194,7 +198,9 @@ Personagens que concluíram o 2º treino na versão anterior (Bomba de Fumaça c
 Para a caminhada, `assets/items/walk/roupa_ninja_walk_<gênero>.png` são as folhas de `walk_<gênero>.png` repintadas com a roupa (blusa e calça escuras, faixas nas canelas, sandálias). Uma roupa nova sem folha de caminhada anda com a pose parada balançando. Roupas e chapéus novos entram em `GEAR_ITEMS` com `slot`, `rarity`, `art` e o recorte `icon` da miniatura.
 
 ## Janelas flutuantes
-Moldura padrão para menus e janelas flutuantes: `assets/ui/floating_window.png` (madeira + pergaminho), desenhada em 9 fatias para esticar sem deformar os cantos. O jogo usa a cópia simétrica `assets/ui/small/floating_window_sym.png` (metade direita espelhada, sem a fita do canto) e desenha a **faixa vermelha do título centralizada e fixa no topo**. Medidas em `Config.WINDOW`.
+Moldura padrão para menus e janelas flutuantes: `assets/ui/floating_window.png` (madeira + pergaminho), desenhada em 9 fatias para esticar sem deformar os cantos. O jogo usa a cópia simétrica `assets/ui/small/floating_window_sym.png` (metade direita espelhada, sem a fita do canto) e desenha a **faixa do título centralizada e fixa no topo**. Medidas em `Config.WINDOW`.
+
+**Faixa de título:** `assets/ui/menu_header_banner.png` (placa de madeira com fitas vermelhas) em todas as janelas, no canvas (`HUD.ribbon`) e no DOM (`.fwin-ribbon`, também disponível como `.ns-header` para menus futuros). Ela é recortada em `assets/ui/small/menu_header_{l,c,r,fill}.png`: as pontas e o miolo com o ornamento ficam fixos, e a tira lisa estica dos dois lados do miolo para caber qualquer título sem deformar. Medidas em `Config.UI_ART.header`.
 
 **Layout padrão (vale para todas as janelas, atuais e futuras: loja, forja, missões, inventário, rankings, configurações, confirmações):**
 faixa centralizada no topo → título e subtítulo centralizados → etiqueta/texto → bloco de resumo ou recompensa **simétrico** (colunas de largura igual) → nota → **botões na base com a mesma largura**, centralizados, rótulo numa linha só (encolhe para caber).
@@ -243,17 +249,17 @@ Sem essas imagens, o tutorial usa um Campo de Treinamento procedural no mesmo es
 Depois do tutorial (`tutorialCompleted`), um personagem sem vila abre a tela **Escolha sua Vila**: ilustração e miniaturas das 5 vilas. A escolha salva `{ villageId, villageSelectedAt }` no personagem (localStorage), e o botão **Jogar** passa a levar direto para a vila.
 
 - **Hub clicável (sem caminhada):** cada vila é uma ilustração isométrica 16:9 em `assets/villages/vila_{folha,nuvem,nevoa,pedra,areia}_hub.jpeg` (também aceita `_hub.jpg`). O jogo carrega a cópia leve de 1920 px em `assets/villages/small/`, e só usa o arquivo enviado ou o panorama antigo `_map.jpeg` se ela faltar. Miniaturas (960 px) em `assets/villages/thumbs/*.jpg`, geradas a partir dos hubs.
-- **Locais** (`VillageCatalog.LIST[id].hub`): Sede do Líder, **Arena de Treino**, Forja, Mercado e Quadro de Missões, cada um com uma elipse clicável `[cx, cy, rx, ry]` medida sobre a ilustração (referência 1200 × 675). O mouse por cima acende um brilho quente discreto com contorno pontilhado, e o rótulo (placa pequena) fica mais forte. Um clique abre o pergaminho do local; na Arena, **LUTAR** começa o duelo contra um bot. Pelo teclado: Tab/W/S passam pelos locais e Enter/E/Espaço abre.
+- **Locais** (`VillageCatalog.LIST[id].hub`): Sede do Líder, **Arena de Treino**, Forja, Mercado e Quadro de Missões, cada um com uma elipse clicável `[cx, cy, rx, ry]` medida sobre a ilustração (referência 1200 × 675). O local em foco (mouse ou teclado) ganha um **contorno dourado que acompanha a caixa da estrutura**, com cantos arredondados, cantoneiras e brilho suave pulsando, e a própria estrutura fica um pouco mais clara; o rótulo (placa pequena) também fica mais forte. Um clique abre o pergaminho do local; na Arena, **LUTAR** começa o duelo contra um bot. Pelo teclado: Tab/W/S passam pelos locais e Enter/E/Espaço abre.
 - **Tela:** a ilustração cobre a tela inteira. Em telas estreitas (celular em pé), dá para deslizar com A/D, setas ou tocando perto da borda, e uma barrinha na base mostra a posição.
 - **HUD da vila:**
   - **Cartão do personagem** (canto superior direito, para não cobrir as trilhas do lado esquerdo das ilustrações): retrato no anel dourado, nome, **Lv** em amarelo, ouro, ranking ninja e vila natal, e a barra de **EXP**. Clicar no retrato abre a Mochila.
   - **Placa** com o nome da vila no topo.
-  - **Ícones coloridos com contorno escuro** no canto inferior direito (`UIIcons`, desenhados em vetor), com uma legenda curta embaixo:
+  - **Medalhões** no canto inferior direito, da arte `assets/ui/hud_icons_pack.png` (tira leve em `assets/ui/small/hud_icons_pack.png`, ordem em `Config.UI_ART.hudIcons`), com uma legenda curta embaixo. Sem a imagem, cai nos ícones vetoriais (`UIIcons`):
     - **Missões** (N): pergaminho com selo, com um "!" quando há treino novo com um NPC;
     - **Mochila** (I): mochila de lona, com o contador de itens novos;
     - **Jutsus** (J): pergaminho aberto com a espiral de chakra;
     - **Ninjas** (Esc): volta para os personagens;
-    - **Som**: alto-falante, com um X vermelho quando está mudo.
+    - **Som**: alto-falante, com um risco vermelho quando está mudo.
   - Não há botão de menu para o Vale Verdejante: o caminho é a trilha desenhada na própria ilustração.
 - **Painel de Missões** (`MissionsUI`): janela flutuante com a moldura padrão, sem rolagem (cabe em 100dvh). No topo ficam as abas em pílula escura **Atual | Disponíveis**, com a aba ativa em amarelo.
   - **Atual:** a próxima missão liberada, com a recompensa e o botão **Jogar** (ou **Treinar**).

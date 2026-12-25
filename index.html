@@ -129,10 +129,16 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:
 .fwin[data-theme=jade]{--fwin-filter:hue-rotate(95deg) saturate(.7)}
 .fwin[data-theme=noite]{--fwin-filter:hue-rotate(230deg) saturate(.6) brightness(.86)}
 .fwin[data-theme=deserto]{--fwin-filter:sepia(.25) saturate(1.15) brightness(1.03)}
-.fwin-ribbon{position:absolute;left:50%;top:2px;transform:translate(-50%,-50%);margin:0;min-width:150px;max-width:70%;padding:7px 34px 8px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:900 15px/1.1 var(--font-ui);letter-spacing:.05em;text-transform:uppercase;color:#fff6e6;
-  text-shadow:0 1px 0 #46100a,0 0 3px #46100a;background:linear-gradient(180deg,#f0573f,#c8312a 45%,#8a1a14);border:2px solid var(--line);
-  clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%,12px 50%);filter:drop-shadow(0 3px 3px rgba(20,8,0,.45))}
+/* faixa de título de todas as janelas: arte menu_header_banner.png (Config.UI_ART.header) em 4 peças:
+   pontas fixas, miolo com o ornamento fixo e a tira lisa esticada entre eles (cabe qualquer título) */
+.fwin-ribbon,.ns-header{--rh:74px;position:absolute;left:50%;top:2px;transform:translate(-50%,-50%);margin:0;box-sizing:border-box;height:var(--rh);
+  min-width:calc(var(--rh) * 2.947);max-width:94%;padding:0 calc(var(--rh) * .7);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:900 15px/var(--rh) var(--font-ui);letter-spacing:.06em;text-transform:uppercase;text-align:center;color:#fff6e6;font-size:17px;
+  text-shadow:0 1px 0 #46100a,0 0 3px #46100a,0 0 6px rgba(70,16,10,.6);border:0;
+  background:url("./assets/ui/small/menu_header_c.png") center top / auto 100% no-repeat,url("./assets/ui/small/menu_header_l.png") left top / auto 100% no-repeat,
+    url("./assets/ui/small/menu_header_r.png") right top / auto 100% no-repeat,url("./assets/ui/small/menu_header_fill.png") calc(var(--rh) * .84) 0 / calc(100% - var(--rh) * 1.68) 100% no-repeat;
+  filter:drop-shadow(0 3px 3px rgba(20,8,0,.45))}
+@media (max-height:520px),(max-width:520px){ .fwin-ribbon,.ns-header{--rh:56px;font-size:14px} }
 .fwin-x{position:absolute;right:-6px;top:-6px;width:32px;height:32px;padding:0;border-radius:50%;border:2.5px solid var(--line);cursor:pointer;
   background:linear-gradient(180deg,#e0472f,#7c1510);color:#fff3d0;font:900 18px/1 var(--font-ui);box-shadow:0 3px 0 rgba(42,23,10,.6)}
 .fwin-x:hover{background:linear-gradient(180deg,#ff7a5a,#9c2216)}
@@ -332,6 +338,7 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .eq-cell{aspect-ratio:1;width:100%;max-height:clamp(44px,8dvh,72px);justify-self:center}
 .eq-cell:disabled{cursor:default;opacity:.45}
 .eq-cell .new{position:absolute;top:-6px;right:-6px;padding:1px 5px;border-radius:6px;background:#c8312a;color:#fff;font:900 9px/1.3 var(--font-ui);font-style:normal;border:1.5px solid #2a170a}
+.eq-cell .qty{position:absolute;right:4px;bottom:2px;font:900 13px/1 var(--font-ui);font-style:normal;color:#fff;text-shadow:0 0 2px #1c1208,0 1px 0 #1c1208,1px 0 0 #1c1208,-1px 0 0 #1c1208}
 .eq-cell .on{position:absolute;left:3px;bottom:3px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#2e7d32;color:#fff;font:900 10px/1 var(--font-ui);border:1.5px solid #10300f}
 .eq-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px;color:#e8d6b0;font:800 12px var(--font-ui)}
 .eq-pager button{width:30px;height:26px;border-radius:7px;border:2px solid var(--line);background:linear-gradient(180deg,#d39a5a,#5e3618);color:#fff1cf;font:900 13px/1 var(--font-ui);cursor:pointer}
@@ -656,10 +663,15 @@ const Config = {
       },
       icon: [270, 1120, 1130, 1180]   // recorte da miniatura (px da base): da gola aos pés
     },
-    /* Itens (slot 'item'): ficam na Mochila e não se equipam; img = miniatura própria (fundo transparente) */
+    /* Itens (slot 'item'): ficam na Mochila e não se equipam; img = miniatura própria (fundo transparente).
+       stack = acumulam num só espaço com contador (qty) · use = efeito ao usar na batalha (teclas Z X C)
+       veil: cortina de fumaça aos pés por turns [mín, máx] turnos do dono; cada ataque inimigo tem
+       `evade` de chance de errar (0 de dano) · perMatch = usos por partida, por jogador              */
     bomba_fumaca: {
-      name: 'Bomba de Fumaça', slot: 'item', rarity: 'common',
-      desc: 'Item ninja. O Ebasu vai mostrar uma nova utilidade para ela no próximo treino.',
+      name: 'Bomba de Fumaça', slot: 'item', rarity: 'common', stack: true,
+      desc: 'Estoura aos seus pés e abre uma cortina de fumaça que dura de 1 a 3 turnos: cada ataque inimigo tem 50% de chance de errar. 1 uso por partida.',
+      use: { kind: 'veil', turns: [1, 3], evade: 0.5, perMatch: 1 },
+      hint: 'Fumaça por 1–3 turnos · ataques inimigos: 50% de erro · 1 uso por partida',
       img: { src: './assets/items/bomba_fumaca_comum.png', small: './assets/items/small/bomba_fumaca_comum.png' }
     }
   },
@@ -787,10 +799,24 @@ const Config = {
     kanji: ['辰', '寅', '戌', '子', '未', '午', '申', '酉', '丑', '巳', '卯', '亥'],
     count: 3, step: 0.16, size: 92
   },
-  /* [7] Itens (Z X C) e [9] Poderes (F R): slots vazios por enquanto */
+  /* [7] Itens (Z X C): os itens usáveis da Mochila entram nos slots em ordem, com o contador da pilha.
+     [9] Jutsus (F R): os equipados no menu de Jutsus */
   ITEMS: [{ id: 'z', key: 'Z' }, { id: 'x', key: 'X' }, { id: 'c', key: 'C' }],
   POWERS: [{ id: 'f', key: 'F' }, { id: 'r', key: 'R' }],
-  KEYMAP: { KeyB: 'pow', KeyP: 'pass', KeyF: 'jutsu:f', KeyR: 'jutsu:r' },
+  KEYMAP: { KeyB: 'pow', KeyP: 'pass', KeyF: 'jutsu:f', KeyR: 'jutsu:r', KeyZ: 'item:z', KeyX: 'item:x', KeyC: 'item:c' },
+  /* Arte da interface (./assets/ui; cópias leves em ./assets/ui/small):
+     hudIcons  = hud_icons_pack.png, 5 medalhões na ordem `order` (tira leve de 5 × 160 px)
+     slotLocked = jutsu_slot_locked.png, só o cadeado, para qualquer slot bloqueado
+     header    = menu_header_banner.png, faixa de título de TODAS as janelas (canvas e DOM), recortada em
+                 ponta esquerda (l), miolo com o ornamento (c), ponta direita (r) e uma tira lisa (fill)
+                 que estica dos dois lados do miolo para caber qualquer título. Medidas na cópia de 940 × 319:
+                 text = área vermelha útil [x0, x1] (o texto fica centralizado, na altura `mid`)          */
+  UI_ART: {
+    hudIcons: { src: './assets/ui/hud_icons_pack.png', small: './assets/ui/small/hud_icons_pack.png', order: ['missions', 'bag', 'jutsus', 'ninjas', 'sound'] },
+    slotLocked: { src: './assets/ui/jutsu_slot_locked.png', small: './assets/ui/small/jutsu_slot_locked.png' },
+    header: { src: './assets/ui/menu_header_banner.png', parts: { l: './assets/ui/small/menu_header_l.png', c: './assets/ui/small/menu_header_c.png', r: './assets/ui/small/menu_header_r.png', fill: './assets/ui/small/menu_header_fill.png' },
+      W: 940, H: 319, text: [214, 726], mid: 0.5 }
+  },
   /* Progressão: XP necessário por nível = LEVEL_XP × nível atual */
   LEVEL_XP: 100,
   /* Rankings ninja (o nível mínimo de cada um). Todo personagem começa como Ninja Gakusei. */
@@ -1447,6 +1473,14 @@ class AssetManager {
     jobs.push([[H.small, H.src], img => { this.seals = this.sliceSheet(img, H.cols, H.rows, 200).map(f => this.chromaKey(f)); }]);
     const Wn = Config.WINDOW;
     jobs.push([[Wn.small, Wn.orig], img => { this.fwin = img; this.fwinThemed = {}; }]);
+    const U = Config.UI_ART;
+    jobs.push([[U.hudIcons.small, U.hudIcons.small], img => {   // tira de medalhões → um canvas por ícone
+      const n = U.hudIcons.order.length, cw = img.width / n; this.hudIcons = {};
+      U.hudIcons.order.forEach((k, i) => { const cv = makeCanvas(Math.round(cw), img.height); cv.getContext('2d').drawImage(img, i * cw, 0, cw, img.height, 0, 0, cv.width, cv.height); this.hudIcons[k] = cv; });
+    }]);
+    jobs.push([[U.slotLocked.small, U.slotLocked.src], img => { this.slotLocked = this.fit(img, 128); }]);
+    this.header = {};
+    for (const [k, url] of Object.entries(U.header.parts)) jobs.push([[url, url], img => { this.header[k] = img; }]);
     return Promise.all(jobs.map(([urls, ok]) => this.loadImageAny(urls).then(ok)
       .catch(() => { this.missing.push(urls[1]); console.warn(`[Ninja Strike] imagem não encontrada: ${urls[1]}`); })
       .finally(() => onProgress && onProgress(++done / jobs.length))))
@@ -3053,13 +3087,37 @@ const Gear = {
     const seenU = new Set(), inv = [];
     for (const x of Array.isArray(c.inventory) ? c.inventory : []) {
       if (!x || typeof x.uid !== 'string' || !this.bagItem(x.id) || seenU.has(x.uid)) continue;
-      seenU.add(x.uid); inv.push({ uid: x.uid, id: x.id, seen: !!x.seen });
+      seenU.add(x.uid);
+      if (this.stacks(x.id)) {   // itens acumuláveis: um só espaço com contador
+        const q = Math.max(1, Math.floor(+x.qty || 1)), have = inv.find(y => y.id === x.id);
+        if (have) { have.qty += q; have.seen = have.seen && !!x.seen; } else inv.push({ uid: x.uid, id: x.id, seen: !!x.seen, qty: q });
+        continue;
+      }
+      inv.push({ uid: x.uid, id: x.id, seen: !!x.seen });
     }
     if (!Array.isArray(c.inventory) && c.tutorialCompleted) inv.push({ uid: 'shuriken#1', id: 'shuriken', seen: true }, { uid: 'roupa_ninja#1', id: 'roupa_ninja', seen: false });
     const src = c.equip && typeof c.equip === 'object' ? c.equip : {}, equip = {};
     for (const S of Config.EQUIP_SLOTS) { const it = inv.find(x => x.uid === src[S.id]); if (it && this.slotOf(it.id) === S.id) equip[S.id] = it.uid; }
     if (!equip.weapon && c.tutorialCompleted) { const w = inv.find(x => this.slotOf(x.id) === 'weapon'); if (w) equip.weapon = w.uid; }
     return { inventory: inv, equip };
+  },
+  /* kit do 2º treino: 3 Bombas de Fumaça (consumíveis). Quem concluiu o treino antes delas existirem
+     como consumível recebe o kit uma vez (smokeKit marca a entrega). G = resultado de norm()          */
+  KIT2: ['bomba_fumaca', 'bomba_fumaca', 'bomba_fumaca'],
+  smokeKit(c, G) {
+    if (c.smokeKit || !(Array.isArray(c.missions) && c.missions.includes('tutorial2'))) return G;
+    return { ...G, inventory: this.give({ inventory: G.inventory, equip: G.equip }, this.KIT2).inventory, smokeKit: true };
+  },
+  /* pilhas de itens consumíveis */
+  stacks(id) { const it = this.item(id); return !!(it && it.stack); },
+  qty(c, id) { const x = (c && c.inventory || []).find(y => y.id === id); return x ? (this.stacks(id) ? x.qty || 1 : 1) : 0; },
+  /* itens usáveis em batalha (Bomba de Fumaça…), na ordem da Mochila → [{ id, qty }] */
+  usable(c) { return (c && c.inventory || []).filter(x => { const it = this.item(x.id); return it && it.use; }).map(x => ({ id: x.id, qty: x.qty || 1 })); },
+  /* gasta n de uma pilha → patch { inventory } (o espaço some quando acaba) */
+  consume(c, id, n = 1) {
+    const inv = [];
+    for (const x of c.inventory || []) { if (x.id !== id) { inv.push(x); continue; } const q = (x.qty || 1) - n; if (q > 0) inv.push({ ...x, qty: q }); }
+    return { inventory: inv };
   },
   equippedId(c, slot) { const u = c && c.equip && c.equip[slot], it = u && (c.inventory || []).find(x => x.uid === u); return it ? it.id : null; },
   /* arma da batalha: a equipada (personagem sem itens ainda: Shuriken, salvo antes da entrega no tutorial) */
@@ -3076,6 +3134,11 @@ const Gear = {
     const inv = [...(c.inventory || [])], equip = { ...(c.equip || {}) };
     for (const id of ids) {
       if (!this.bagItem(id)) continue;
+      if (this.stacks(id)) {   // acumula no espaço que já existe
+        const i = inv.findIndex(x => x.id === id);
+        if (i >= 0) { inv[i] = { ...inv[i], qty: (inv[i].qty || 1) + 1, seen: inv[i].seen && !!o.seen }; continue; }
+        inv.push({ uid: this.newUid(id, inv), id, seen: !!o.seen, qty: 1 }); continue;
+      }
       const uid = this.newUid(id, inv); inv.push({ uid, id, seen: !!o.seen });
       const sl = this.slotOf(id); if (o.equip && !equip[sl]) equip[sl] = uid;
     }
@@ -3233,6 +3296,8 @@ class HUD {
   }
   /* faixa (ribbon) vermelha centralizada no topo das janelas, com pontas dobradas */
   ribbon(c, cx, cy, text, o = {}) {
+    const P = this.g.assets.header;
+    if (P && P.l && P.c && P.r && P.fill) return this.ribbonArt(c, cx, cy, text, o, P);
     const T = String(text || '').toUpperCase(), fs = o.size || 16;
     c.save(); c.font = `900 ${fs}px ${Config.FONT}`;
     const tw = Math.min(c.measureText(T).width, o.maxText || 340), w = Math.max(150, tw + 64), h = Math.round(fs * 2.05), x = cx - w / 2, y = cy - h / 2, tail = h * 0.75;
@@ -3252,6 +3317,22 @@ class HUD {
     c.beginPath(); c.moveTo(x + 6, y + 4); c.quadraticCurveTo(cx, y - bend + 4, x + w - 6, y + 4); c.lineWidth = 1.4; c.strokeStyle = 'rgba(255,200,170,.55)'; c.stroke();
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 3.4; c.strokeStyle = 'rgba(70,10,4,.9)';
     c.strokeText(T, cx, y + h / 2 - bend / 2 + 1, w - 36); c.fillStyle = '#fff6e6'; c.fillText(T, cx, y + h / 2 - bend / 2 + 1, w - 36);
+    c.restore();
+    return { x, y, w, h };
+  }
+  /* faixa com a arte (Config.UI_ART.header): pontas e miolo fixos, tira lisa esticada dos dois lados do miolo */
+  ribbonArt(c, cx, cy, text, o, P) {
+    const H = Config.UI_ART.header, T = String(text || '').toUpperCase(), fs = o.size || 16, h = Math.round(fs * 4.7), k = h / H.H;
+    c.save(); c.font = `900 ${fs}px ${Config.FONT}`;
+    const tw = Math.min(c.measureText(T).width * 1.06, o.maxText || 420), room = (H.text[1] - H.text[0]) * k - fs * 0.8, extra = Math.max(0, tw - room);
+    const lw = P.l.width * (h / P.l.height), cw = P.c.width * (h / P.c.height), rw = P.r.width * (h / P.r.height), w = lw + cw + rw + extra, x = cx - w / 2, y = cy - h / 2;
+    c.shadowColor = 'rgba(20,8,0,.45)'; c.shadowBlur = 5; c.shadowOffsetY = 3;
+    if (extra) { c.drawImage(P.fill, x + lw - 1, y, extra / 2 + 2, h); c.drawImage(P.fill, x + lw + extra / 2 + cw - 1, y, extra / 2 + 2, h); }
+    c.drawImage(P.l, x, y, lw, h); c.drawImage(P.c, x + lw + extra / 2, y, cw, h); c.drawImage(P.r, x + w - rw, y, rw, h);
+    c.shadowColor = 'transparent';
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 3.4; c.strokeStyle = 'rgba(70,10,4,.9)';
+    const ty = y + h * H.mid + 1, maxW = room + extra;
+    c.strokeText(T, cx, ty, maxW); c.fillStyle = '#fff6e6'; c.fillText(T, cx, ty, maxW);
     c.restore();
     return { x, y, w, h };
   }
@@ -3296,7 +3377,7 @@ class HUD {
     }
     if (lines.length) { c.font = textFont; c.fillStyle = '#4a2a12'; c.textAlign = 'center'; c.textBaseline = 'middle'; lines.forEach((l, i) => c.fillText(l, cx, y + 12 + i * 21)); y += lines.length * 21 + 10; }
     if (sm) {   // bloco simétrico: colunas de largura igual, divisórias centralizadas
-      const bw = Math.min(innerW, itH ? 480 : 420), bx = cx - bw / 2, n = sm.cols.length, cw = bw / n;
+      const bw = Math.min(innerW, itH ? (sm.items.length > 1 ? 600 : 480) : 420), bx = cx - bw / 2, n = sm.cols.length, cw = bw / n;
       rr(c, bx, y + 6, bw, smH, 10); c.fillStyle = 'rgba(255,250,236,.55)'; c.fill(); c.strokeStyle = 'rgba(138,85,40,.6)'; c.lineWidth = 1.5; c.stroke();
       this.txt(c, sm.head, cx, y + 24, 11.5, '#8a6a44', { align: 'center', weight: 900 });
       sm.cols.forEach((col, i) => {
@@ -3309,17 +3390,18 @@ class HUD {
         const iy = y + 6 + 76, ts = 60, list = sm.items;
         c.strokeStyle = 'rgba(138,85,40,.35)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(bx + 16, iy); c.lineTo(bx + bw - 16, iy); c.stroke();
         c.font = `400 17px ${Config.TITLE_FONT}`;
-        const wOf = it => ts + 12 + Math.max(c.measureText(it.name).width, 70), tot = list.reduce((a, it) => a + wOf(Gear.item(it.id) || { name: '' }), 0) + (list.length - 1) * 22;
+        const nm = it => ((Gear.item(it.id) || {}).name || '') + (it.qty > 1 ? ` x${it.qty}` : '');
+        const wOf = it => ts + 12 + Math.max(c.measureText(nm(it)).width, 70), tot = list.reduce((a, it) => a + wOf(it), 0) + (list.length - 1) * 22;
         let ix = cx - tot / 2;
         for (const it of list) {
           const I = Gear.item(it.id); if (!I) continue;
           const R = Rarity.thumb(c, it.id, ix, iy + 12, ts, { t: g.time, body: it.body, bg0: '#4a3a56', bg1: '#1e1828' });
-          this.txt(c, I.name, ix + ts + 12, iy + 38, 17, '#4a2a12', { title: true, weight: 400 });
+          this.txt(c, nm(it), ix + ts + 12, iy + 38, 17, '#4a2a12', { title: true, weight: 400 });
           const tag = I.rank ? `JUTSU · RANKING ${I.rank}` : R.name.toUpperCase();   // jutsu: ranking na cor da raridade
           c.font = `900 10.5px ${Config.FONT}`; const tw = c.measureText(tag).width + 16;
           rr(c, ix + ts + 12, iy + 48, tw, 18, 9); c.fillStyle = R.color; c.fill(); c.strokeStyle = R.dark; c.lineWidth = 1.2; c.stroke();
           this.txt(c, tag, ix + ts + 12 + tw / 2, iy + 61, 10.5, '#2a1a0a', { align: 'center', weight: 900 });
-          c.font = `400 17px ${Config.TITLE_FONT}`; ix += wOf(I) + 22;
+          c.font = `400 17px ${Config.TITLE_FONT}`; ix += wOf(it) + 22;
         }
       }
       if (sm.foot) this.txt(c, sm.foot, cx, y + 6 + smH - 10, 15, '#c8312a', { align: 'center', title: true, weight: 400 });
@@ -3648,14 +3730,16 @@ class HUD {
       }
     });
   }
+  /* slot bloqueado: só o cadeado (Config.UI_ART.slotLocked); o requisito fica na dica ao passar o mouse */
   drawLockedSlot(c, a, img, x, y, s, hv) {
+    const L = this.g.assets.slotLocked;
     c.save();
-    if (img) { c.globalAlpha = 0.32; c.filter = 'grayscale(1)'; c.drawImage(img, x - 3, y - 3, s + 6, s + 6); c.filter = 'none'; c.globalAlpha = 1; }
-    else this.slotFrame(c, x, y, s, false);
-    rr(c, x + 1, y + 1, s - 2, s - 2, 4); c.fillStyle = 'rgba(10,6,18,0.62)'; c.fill();
-    if (hv) { rr(c, x - 1, y - 1, s + 2, s + 2, 6); c.strokeStyle = 'rgba(242,199,92,.7)'; c.lineWidth = 1.6; c.stroke(); }
-    this.padlock(c, x + s / 2, y + s * 0.44, s * 0.36);
-    this.txt(c, Progress.shortNeed(a.id), x + s / 2, y + s - 4, Math.max(8, s * 0.22), '#ffd45a', { align: 'center', sw: 2.5, weight: 900 });
+    if (L) { if (hv) { c.shadowColor = 'rgba(242,199,92,.9)'; c.shadowBlur = 10; } c.drawImage(L, x - 3, y - 3, s + 6, s + 6); }
+    else {   // reserva: moldura escura + cadeado desenhado
+      this.slotFrame(c, x, y, s, false); rr(c, x + 1, y + 1, s - 2, s - 2, 4); c.fillStyle = 'rgba(10,6,18,0.62)'; c.fill();
+      this.padlock(c, x + s / 2, y + s / 2, s * 0.42);
+      if (hv) { rr(c, x - 1, y - 1, s + 2, s + 2, 6); c.strokeStyle = 'rgba(242,199,92,.7)'; c.lineWidth = 1.6; c.stroke(); }
+    }
     c.restore();
   }
   /* cadeado desenhado (slots bloqueados) */
@@ -3759,8 +3843,16 @@ class HUD {
     list.forEach((d, i) => {
       const x = P.x + i * (P.s + P.gap), y = P.y, s = P.s;
       const pw = kind === 'p' && ch && ch.jutsu && ch.jutsu[d.id];   // Jutsu equipado no slot (menu de Jutsus)
-      const id = pw ? 'c:jutsu:' + d.id : `c:empty:${d.key}`, hv = this.hovered(id);
+      const iq = kind === 'i' && ch ? g.itemQuote(ch, d.id) : null, st = iq && iq.st;   // item usável (pilha) no slot
+      const id = pw ? 'c:jutsu:' + d.id : st ? 'c:item:' + d.id : `c:empty:${d.key}`, hv = this.hovered(id);
       this.slotFrame(c, x, y, s, hv);
+      if (st) {
+        const mine = g.current === ch && g.phase === 'aim', can = iq.ok && mine;
+        c.save(); if (!can) c.globalAlpha = iq.used || st.qty <= 0 ? 0.35 : 0.6; Rarity.thumb(c, st.id, x + 2, y + 2, s - 4, { t: g.time }); c.restore();
+        this.txt(c, String(Math.max(0, st.qty)), x + s - 4, y + s - 4, Math.max(11, s * 0.3), '#ffffff', { align: 'right', sw: 3.2, weight: 900 });   // contador da pilha
+        if (iq.used) this.txt(c, 'USADO', x + s / 2, y + s / 2 + 4, Math.max(8, s * 0.2), '#ffd45a', { align: 'center', sw: 2.6, weight: 900 });
+        if (hv) this.tip(x + s / 2, y - 10, `${iq.it.name} · ${Math.max(0, st.qty)}`, iq.ok ? iq.it.hint || iq.it.desc : iq.why);
+      }
       if (pw) {
         const it = Jutsu.get(pw), on = ch.special === 'smoke' && ch.specialSlot === d.id, can = !on && ch.energy >= (it.power.cost || 0) && !ch.mods.size && !ch.powOn;
         c.save(); if (!on && !can) c.globalAlpha = 0.5; Rarity.thumb(c, pw, x + 2, y + 2, s - 4, { t: g.time }); c.restore();
@@ -4289,7 +4381,7 @@ class Tutorial2Controller extends TutorialController {
       const look = g.rollBot();   // sorteado já aqui para o Ebasu dizer o nome
       tell('Isso! Sumiu e reapareceu na fumaça. Esse é o "voo" ninja.', { pose: 'talk' });
       tell('Chega de alvos parados: chamei um colega da Academia para ser seu adversário.', { act: () => this.addBot(look) });
-      tell(`${look.name} ainda está mais fraco que você, com menos vida e menos dano, mas também sabe usar o Shunshin e vai alternar entre sumir na fumaça e atacar com a Shuriken.`, { pose: 'idle' });
+      tell(`${look.name} também usa Shuriken e aprendeu o Shunshin.`, { pose: 'idle' });
       tell('E sinta isso: hoje está ventando. O vento empurra tudo o que voa, inclusive a Shuriken e a pedra.', { act: () => { g.wind = (Math.random() < 0.5 ? -1 : 1) * 2.6; g.windShown = g.wind; g.log(`Vento ${g.windText()}`, '#1f5f8a'); } });
     }
     if (i === 3) {
@@ -4372,7 +4464,7 @@ class Tutorial2Controller extends TutorialController {
     const tell = (t, o = {}) => this.say(t, { block: true, ...o });
     tell('Perfeito. Aprendeu sobre o Shunshin, vento e combinações. Você está pronto para novas missões.', { pose: 'talk' });
     tell('Shunshin ficará equipado no botão F. Você poderá ou trocar sempre que quiser no menu.', { pose: 'idle' });
-    tell('Na próxima vez que vier ao Vale, vou te mostrar como aumentar o dano infundindo chakra nas suas armas.', { pose: 'talk' });
+    tell('Na próxima vez que vier ao Vale, vou te mostrar como aumentar o dano infundindo chakra nas suas armas. E também vou te ensinar sobre os itens.', { pose: 'talk' });
     tell('', { act: () => { this.finished = true; this.line = null; this.lines = []; this.g.finish(this.g.player, { tutorial: true }); } });
   }
   drawToast(c) {
@@ -4724,7 +4816,7 @@ class VillageScene {
     if (m) { g.sound.click(); if (m.id === 'tutorial2') return g.startTutorial2(); return g.startMission(m.id); }
     g.sound.click();
     const done = (ch && ch.missions || []).includes('tutorial2');
-    this.bubble = { n, t: 0, text: done ? 'Na próxima aula vou te mostrar como infundir chakra nas armas. Volte em breve!' : 'Bom te ver! Continue treinando.' };
+    this.bubble = { n, t: 0, text: done ? 'Na próxima aula vou te mostrar como infundir chakra nas armas e te ensinar sobre os itens. Volte em breve!' : 'Bom te ver! Continue treinando.' };
   }
   layout(vw, vh) {
     if (vw === this.vw && vh === this.vh) return;
@@ -4865,14 +4957,26 @@ class VillageScene {
       c.restore();
     }
   }
-  /* hover discreto: brilho quente suave dentro da área + contorno pontilhado dourado */
+  /* local em foco (mouse ou teclado): a própria estrutura clareia e ganha um contorno dourado que
+     acompanha a sua caixa (cantos arredondados + cantoneiras), com brilho suave pulsando              */
   drawGlow(c, P) {
-    c.save(); c.globalCompositeOperation = 'lighter';
-    const gr = c.createRadialGradient(P.x, P.y, 0, P.x, P.y, Math.max(P.rx, P.ry));
-    gr.addColorStop(0, 'rgba(255,220,140,.22)'); gr.addColorStop(0.7, 'rgba(255,200,110,.10)'); gr.addColorStop(1, 'rgba(255,190,90,0)');
-    c.fillStyle = gr; c.beginPath(); c.ellipse(P.x, P.y, P.rx, P.ry, 0, 0, TAU); c.fill(); c.restore();
-    c.save(); c.setLineDash([7, 6]); c.lineDashOffset = -this.t * 18; c.lineWidth = 2; c.strokeStyle = 'rgba(255,226,150,.75)';
-    c.beginPath(); c.ellipse(P.x, P.y, P.rx * 0.96, P.ry * 0.96, 0, 0, TAU); c.stroke(); c.restore();
+    const w = P.rx * 1.84, h = P.ry * 1.84, x = P.x - w / 2, y = P.y - h / 2, r = Math.min(w, h) * 0.14, pulse = 0.5 + 0.5 * Math.sin(this.t * 3.2);
+    if (this.img) {   // realce da estrutura: a ilustração do recorte redesenhada mais clara
+      const k = this.k;
+      c.save(); rr(c, x, y, w, h, r); c.clip(); c.filter = `brightness(${1.12 + 0.05 * pulse}) saturate(1.12)`;
+      c.drawImage(this.img, (x + this.cam.x) / k, (y + this.cam.y) / k, w / k, h / k, x, y, w, h); c.filter = 'none'; c.restore();
+    }
+    c.save(); c.lineJoin = 'round';
+    c.shadowColor = `rgba(255,200,90,${0.75 + 0.2 * pulse})`; c.shadowBlur = 14 + 6 * pulse;
+    rr(c, x, y, w, h, r); c.lineWidth = 2.6; c.strokeStyle = 'rgba(255,226,140,.95)'; c.stroke();
+    c.shadowBlur = 0; rr(c, x + 3, y + 3, w - 6, h - 6, Math.max(2, r - 3)); c.lineWidth = 1; c.strokeStyle = 'rgba(255,246,214,.55)'; c.stroke();
+    const L = Math.min(w, h) * 0.22;   // cantoneiras douradas
+    c.lineWidth = 4; c.lineCap = 'round'; c.strokeStyle = '#ffd45a';
+    for (const [sx, sy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+      const ax = x + sx * w, ay = y + sy * h, dx = sx ? -1 : 1, dy = sy ? -1 : 1;
+      c.beginPath(); c.moveTo(ax, ay + dy * L); c.lineTo(ax, ay + dy * r * 0.4); c.quadraticCurveTo(ax, ay, ax + dx * r * 0.4, ay); c.lineTo(ax + dx * L, ay); c.stroke();
+    }
+    c.restore();
   }
   /* rótulo limpo: placa de madeira pequena acima do local (mais forte no hover) */
   drawLabel(c, s, P, on) {
@@ -4930,7 +5034,19 @@ class VillageScene {
   }
   /* botão redondo com ícone colorido e contorno escuro; legenda curta embaixo (ou ao passar o mouse) */
   iconButton(c, b, cx, cy, R, hideLabel) {
-    const g = this.g, hov = g.hoverId === b.id, k = hov ? 1.08 : 1, r = R * k;
+    const g = this.g, hov = g.hoverId === b.id, k = hov ? 1.08 : 1, r = R * k, art = g.assets.hudIcons && g.assets.hudIcons[b.icon];
+    if (art) {   // medalhão do pacote hud_icons_pack.png (Config.UI_ART.hudIcons)
+      const d = r * 2.16;
+      c.save(); c.shadowColor = hov ? 'rgba(255,207,106,.9)' : 'rgba(10,4,0,.45)'; c.shadowBlur = hov ? 16 : 8; c.shadowOffsetY = hov ? 0 : 3;
+      c.drawImage(art, cx - d / 2, cy - d / 2, d, d); c.restore();
+      if (b.icon === 'sound' && b.muted) {   // som desligado: risco vermelho sobre o alto-falante
+        c.save(); c.lineCap = 'round'; c.lineWidth = Math.max(3, r * 0.14); c.strokeStyle = '#1c1208'; c.beginPath(); c.moveTo(cx - r * 0.55, cy - r * 0.55); c.lineTo(cx + r * 0.55, cy + r * 0.55); c.stroke();
+        c.lineWidth = Math.max(2, r * 0.08); c.strokeStyle = '#e0472f'; c.stroke(); c.restore();
+      }
+      if (!hideLabel || hov) g.hud.txt(c, b.label, cx, hideLabel ? cy + r + 16 : cy + r + 15, 12, '#fff6e0', { align: 'center', weight: 900, sw: 3.5, stroke: '#1c1208' });
+      g.hud.btn(b.id, cx - r, cy - r, r * 2, r * 2);
+      return;
+    }
     c.save();
     c.shadowColor = hov ? 'rgba(255,207,106,.9)' : 'rgba(10,4,0,.45)'; c.shadowBlur = hov ? 16 : 8; c.shadowOffsetY = hov ? 0 : 3;
     c.beginPath(); c.arc(cx, cy, r, 0, TAU); const bg = c.createRadialGradient(cx - r * 0.3, cy - r * 0.4, r * 0.1, cx, cy, r);
@@ -5045,6 +5161,8 @@ class Game {
     ch.unlockedAtk = this.selected ? Progress.unlockedAttacks(s) : null;   // ataques da barra lateral liberados pelo progresso
     ch.equipped = Gear.weaponOf(s);   // arma equipada na Mochila
     ch.jutsu = this.selected ? { f: Jutsu.equipped(s, 'f'), r: Jutsu.equipped(s, 'r') } : {};   // Jutsus nas teclas F e R (menu de Jutsus)
+    ch.items = this.selected ? Gear.usable(s).slice(0, Config.ITEMS.length) : [];   // itens usáveis nos slots Z X C (pilhas)
+    ch.itemUses = {};   // usos nesta partida, por item
     ch.team = 'p';
     return ch;
   }
@@ -5207,6 +5325,7 @@ class Game {
     this.turnNo++;
     const c = this._cur = this.chars[this.turnIndex]; this.other = this.chars[1 - this.turnIndex] || null;
     if (!c.alive) { this.finish(this.other && this.other.alive ? this.other : null); return; }
+    if (c.veil && !first && --c.veil.turns <= 0) { c.veil = null; this.log(`A fumaça em volta de ${c.name} se dissipou.`, '#6b4a2a'); }
     c.energy = Config.VIGOR; c.power = 0; c.weapon = 'simple'; c.angleAcc = c.angle;
     c.mods.clear(); c.special = null; c.powOn = false; c.reserved = 0; c.shield = false; c.paid = {}; c.maxPick = null; c.stack = {}; this.seals = null;
     this.volleysLeft = 0; this.camFree = null;
@@ -5258,12 +5377,16 @@ class Game {
       if (M.id === 'tutorial2' && !Jutsu.learned(this.selected).includes('shunshin')) {   // Shunshin aprendido, já no slot F
         Object.assign(patch, Jutsu.learn(this.selected, 'shunshin', { equip: true })); items.push('shunshin');
       }
+      if (M.id === 'tutorial2' && !this.selected.smokeKit) {   // kit de Bombas de Fumaça (item consumível, acumulável)
+        patch.inventory = Gear.give({ ...this.selected, ...patch }, Gear.KIT2).inventory; patch.smokeKit = true; items.push({ id: 'bomba_fumaca', qty: Gear.KIT2.length });
+      }
       const saved = this.onReward ? this.onReward(this.selected.id, patch) : null;
       this.selected = { ...this.selected, ...(saved || patch) };
       const after = MissionManager.levelInfo(this.selected.xp).level;
       const unlocks = [...Progress.unlockedAttacks(this.selected)].filter(id => !openBefore.has(id)).map(id => this.attack(id).name);
+      items = items.map(x => typeof x === 'string' ? { id: x, qty: 1 } : x);
       this.reward = { xp, gold, levelUp: after > before ? after : 0, tutorial: MissionManager.isTraining(M.id), unlocks, items };
-      if (items.length) this.log(`${items.some(id => Jutsu.get(id)) ? 'Aprendido' : 'Item recebido'}: ${items.map(id => Gear.item(id).name).join(', ')}`, '#6b4a2a');
+      for (const x of items) this.log(`${Jutsu.get(x.id) ? 'Aprendido' : 'Item recebido'}: ${Gear.item(x.id).name}${x.qty > 1 ? ' x' + x.qty : ''}`, '#6b4a2a');
       if (unlocks.length) this.log(`Novo ataque liberado: ${unlocks.join(', ')}`, '#1f5f8a');
       this.log(`Recompensa: +${xp} XP · +${gold} ouro`, '#2e7d32');
     }
@@ -5442,6 +5565,33 @@ class Game {
     this.particles.text(c.x, c.y - 112, it.name + '!', { color: '#e6ecf0', size: 18 });
     if (c.isPlayer) { this.playSeals(c); this.log(`${it.name} preparado: a pedra marca onde você vai reaparecer.`, '#1f5f8a'); }
   }
+  /* item do slot Z/X/C (ação livre: não encerra o turno). Bomba de Fumaça: cortina aos pés que dura
+     1–3 turnos e faz ataques inimigos errarem · 1 uso por partida · gasta 1 da pilha na Mochila      */
+  itemQuote(c, slot) {
+    const i = Config.ITEMS.findIndex(d => d.id === slot), st = c && c.items && c.items[i]; if (!st) return { ok: false, empty: true };
+    const it = Gear.item(st.id), U = it.use, used = (c.itemUses || {})[st.id] || 0;
+    if (st.qty <= 0) return { ok: false, st, it, why: 'Acabou' };
+    if (used >= (U.perMatch || 1)) return { ok: false, st, it, used: true, why: `Já usado nesta partida (${U.perMatch || 1} por partida)` };
+    if (U.kind === 'veil' && c.veil) return { ok: false, st, it, why: 'A fumaça ainda está ativa' };
+    if (this.charging) return { ok: false, st, it, why: 'Solte a força primeiro' };
+    return { ok: true, st, it };
+  }
+  useItem(slot) {
+    const c = this._cur; if (!c || this.phase !== 'aim') return;
+    const q = this.itemQuote(c, slot);
+    if (!q.ok) { if (q.why && c.isPlayer) this.deny(c, `${q.it.name}: ${q.why}`); return; }
+    const { st, it } = q, U = it.use;
+    st.qty--; (c.itemUses ||= {})[st.id] = ((c.itemUses || {})[st.id] || 0) + 1;
+    if (c.isPlayer && this.selected) this.saveCharacter(Gear.consume(this.selected, st.id));   // gasta 1 da pilha salva
+    if (U.kind === 'veil') {
+      const n = U.turns[0] + Math.floor(Math.random() * (U.turns[1] - U.turns[0] + 1));
+      c.veil = { turns: n, max: n, evade: U.evade, t: 0 };
+      this.smokeCloud(c.x, c.y - 30, 58);
+      this.particles.text(c.x, c.y - 116, 'Bomba de Fumaça!', { color: '#e6ecf0', size: 18 });
+      this.log(`${c.name} usou ${it.name}: cortina de fumaça por ${n} ${n === 1 ? 'turno' : 'turnos'}.`, '#1f5f8a');
+    }
+    this.sound.select();
+  }
   /* Passar: encerra o turno sem disparar */
   passTurn() {
     const c = this._cur; if (this.charging) return;
@@ -5456,6 +5606,7 @@ class Game {
     if (id === 'pow') return this.togglePow();
     if (id === 'special') return this.toggleSpecial('f');
     if (id.startsWith('jutsu:')) return this.toggleSpecial(id.slice(6));
+    if (id.startsWith('item:')) return this.useItem(id.slice(5));
     if (/^a[1-9]$/.test(id)) return this.toggleAttack(id);
   }
   fire() {
@@ -5558,6 +5709,10 @@ class Game {
       if (ch === direct && !crit && Math.random() < 0.3) crit = true;
       if (crit) dmg *= 1.25;
       if (ch === owner) dmg *= 0.5;
+      if (ch.veil && ch !== owner && Math.random() < ch.veil.evade) {   // cortina da Bomba de Fumaça: o ataque erra
+        this.particles.text(ch.x + rand(-8, 8), ch.y - ch.headTop - 16, 'ERROU!', { color: '#e6ecf0', size: 28 });
+        this.log(`A fumaça escondeu ${ch.name}: ${owner.name} errou (0 de dano).`, '#1f5f8a'); continue;
+      }
       if (ch.shield) dmg *= 0.5;   // Pergaminho de Escudo
       dmg = Math.round(dmg * rand(0.95, 1.05)); if (dmg <= 0) continue;
       ch.damage(dmg);
@@ -5581,6 +5736,24 @@ class Game {
     this.tp = { c, x0: c.x, y0: c.y, x1: tx, y1: ty, t: 0, step: 0 };
     c.hideK = 1;
     this.sound.click();
+  }
+  /* cortina translúcida da Bomba de Fumaça: anel de fumaça girando em volta do ninja + turnos restantes */
+  drawVeils(c) {
+    const t = this.time;
+    for (const ch of this.chars) {
+      const V = ch.veil; if (!V || !ch.alive || (ch.hideK ?? 1) <= 0.3) continue;
+      const cx = ch.x, cy = ch.y - 34, R = 52, a = Math.min(1, (V.t = (V.t || 0) + 1 / 60) * 2);
+      c.save(); c.globalAlpha = 0.55 * a;
+      const halo = c.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.25); halo.addColorStop(0, 'rgba(230,236,240,0.05)'); halo.addColorStop(0.6, 'rgba(220,228,234,0.30)'); halo.addColorStop(1, 'rgba(210,220,228,0)');
+      c.fillStyle = halo; c.beginPath(); c.ellipse(cx, cy, R * 1.25, R * 1.05, 0, 0, TAU); c.fill();
+      for (let i = 0; i < 12; i++) {
+        const ang = i / 12 * TAU + t * (i % 2 ? 0.5 : -0.35), rr2 = R * (0.86 + 0.1 * Math.sin(t * 1.7 + i)), px = cx + Math.cos(ang) * rr2, py = cy + Math.sin(ang) * rr2 * 0.85, pr = 15 + 5 * Math.sin(t * 2.3 + i * 1.7);
+        const gp = c.createRadialGradient(px, py, 0, px, py, pr); gp.addColorStop(0, 'rgba(240,244,247,0.55)'); gp.addColorStop(1, 'rgba(230,236,240,0)');
+        c.fillStyle = gp; c.beginPath(); c.arc(px, py, pr, 0, TAU); c.fill();
+      }
+      c.restore();
+      this.hud.txt(c, `${V.turns}`, cx + R * 0.95, cy - R * 0.72, 13, '#ffffff', { align: 'center', weight: 900, sw: 3, stroke: '#3a4a56' });
+    }
   }
   smokeCloud(x, y, r = 62) {
     const puffs = []; for (let i = 0; i < 16; i++) { const a = rand(0, TAU), d = Math.sqrt(Math.random()) * r * 0.62; puffs.push({ dx: Math.cos(a) * d, dy: Math.sin(a) * d * 0.85 - r * 0.15, r: r * rand(0.34, 0.55), sp: rand(-0.6, 0.6) }); }
@@ -5796,6 +5969,7 @@ class Game {
       for (const ch of this.chars) { if ((ch.hideK ?? 1) <= 0) continue; c.save(); c.globalAlpha = ch.hideK ?? 1; ch.draw(c); this.drawHeldWeapon(c, ch); c.restore(); }
       this.drawTeleportBomb(c);
       this.drawSmokes(c);
+      this.drawVeils(c);
       if (this.seals) this.drawSeals(c);
       for (const p of this.projectiles) p.draw(c, this.particles, t);
       this.particles.draw(c);
@@ -5962,7 +6136,7 @@ class Game {
     // bloco de resumo simétrico: recompensa (XP | ouro) ou desempenho (dano | acertos)
     const p = this.player;
     const summary = R ? { head: 'RECOMPENSA', cols: [{ label: 'EXPERIÊNCIA', value: `+${R.xp} XP`, color: '#2e7d32' }, { label: 'OURO', value: `+${R.gold}`, color: '#a8741c' }], foot: R.levelUp ? `Subiu para o nível ${R.levelUp}!` : null,
-      items: (R.items || []).map(id => ({ id, body: this.selected && this.selected.body })) }
+      items: (R.items || []).map(x => ({ id: x.id, qty: x.qty, body: this.selected && this.selected.body })) }
       : !tut && p ? { head: 'DESEMPENHO', cols: [{ label: 'DANO CAUSADO', value: String(p.stats.dmg), color: '#8a1a14' }, { label: 'ACERTOS', value: `${p.stats.hits}/${p.stats.shots}`, color: '#4a2a12' }] } : null;
     let buttons;
     if (needVillage) { this.overPrimary = 'to-villages'; buttons = [{ id: 'to-villages', label: 'ESCOLHER VILA', red: true }]; }
@@ -5972,7 +6146,7 @@ class Game {
     else if (won) { const nx = this.nextMission(); this.overPrimary = nx ? 'next' : 'to-map'; buttons = [{ id: 'to-map', label: 'VILA' }, { id: nx ? 'next' : 'to-map', label: nx ? 'PRÓXIMA MISSÃO' : 'CONTINUAR', red: true }]; }
     else { this.overPrimary = 'again'; buttons = [{ id: 'to-map', label: 'VILA' }, { id: 'again', label: 'TENTAR DE NOVO', red: true }]; }
     this.hud.menuPanel(c, {
-      ribbon: tut ? 'Treinamento' : arena ? 'Arena de Treino' : 'Resultado', alpha: a, w: R && R.items && R.items.length ? 620 : 580,
+      ribbon: tut ? 'Treinamento' : arena ? 'Arena de Treino' : 'Resultado', alpha: a, w: R && R.items && R.items.length ? (R.items.length > 1 ? 700 : 620) : 580,
       title, titleSize: tut ? 40 : 54, pulse: true, titleTint: won ? null : { color: '#8a7ab8', amount: 0.55 }, lose: !won,
       subtitle: sub, summary, buttons, note: R && R.unlocks && R.unlocks.length ? `Novo ataque liberado: ${R.unlocks.join(', ')}` : null, noteColor: '#1f5f8a'
     });
@@ -6097,7 +6271,7 @@ class CharacterRoster {
     const L = HairCatalog.normLook(c); if (!L) return null;
     const legacy = !('tutorialCompleted' in c), done = legacy ? true : !!c.tutorialCompleted;
     return {
-      ...c, ...L, ...Gear.norm({ ...c, tutorialCompleted: done }), ...Jutsu.norm(c),   // mochila + equipamentos + jutsus
+      ...c, ...L, ...Gear.smokeKit(c, Gear.norm({ ...c, tutorialCompleted: done })), ...Jutsu.norm(c),   // mochila + equipamentos + jutsus
       eyeId: L.eyeId === 'none' && legacy ? '01' : L.eyeId,
       tutorialCompleted: legacy ? true : !!c.tutorialCompleted,
       xp: Math.max(0, c.xp | 0), gold: Math.max(0, c.gold | 0),
@@ -6403,7 +6577,8 @@ class EquipUI {
       if (this.sel && this.sel.uid === x.uid) b.classList.add('sel');
       if (this.fresh.has(x.uid)) b.insertAdjacentHTML('beforeend', '<i class="new">NOVO</i>');
       if (on) b.insertAdjacentHTML('beforeend', '<b class="on" title="Equipado">E</b>');
-      b.dataset.uid = x.uid; b.title = `${it.name} · ${Rarity.get(it.rarity).name}${on ? ' · equipado' : ''}`;
+      if (it.stack) b.insertAdjacentHTML('beforeend', `<em class="qty">${x.qty || 1}</em>`);   // contador da pilha
+      b.dataset.uid = x.uid; b.title = `${it.name}${it.stack ? ' x' + (x.qty || 1) : ''} · ${Rarity.get(it.rarity).name}${on ? ' · equipado' : ''}`;
       b.setAttribute('aria-label', b.title);
       b.onclick = () => { this.g.sound.click(); this.sel = { uid: x.uid }; this.render(); };
       b.ondblclick = () => this.toggle(x.uid);
@@ -6429,9 +6604,10 @@ class EquipUI {
       <div><b></b><p></p></div><button type="button" class="btn sm ${on ? 'wood' : 'gold'}"></button>`;
     box.querySelector('b').textContent = it.name;
     box.querySelector('b').insertAdjacentHTML('beforeend', `<span class="tag" style="background:${R.color};border:1px solid ${R.dark}">${R.name.toUpperCase()}</span>`);
-    box.querySelector('p').textContent = `${S ? S.name : it.slot === 'item' ? 'Item' : ''} · ${it.desc || ''}`;
+    box.querySelector('p').textContent = `${S ? S.name : it.use ? `Item consumível · ${x.qty || 1} na pilha` : it.slot === 'item' ? 'Item' : ''} · ${it.desc || ''}`;
+    if (it.stack) box.querySelector('.eq-cell').insertAdjacentHTML('beforeend', `<em class="qty">${x.qty || 1}</em>`);
     const btn = box.querySelector('button');
-    if (!S) { btn.textContent = 'Item'; btn.disabled = true; btn.title = 'Itens não se equipam'; }   // itens (ex.: Bomba de Fumaça) só ficam na Mochila
+    if (!S) { btn.textContent = it.use ? 'Teclas Z X C' : 'Item'; btn.disabled = true; btn.title = it.use ? 'Use durante a batalha nos slots de item (Z X C)' : 'Itens não se equipam'; }   // itens só ficam na Mochila
     else if (on && !Gear.canUnequip(it.slot)) { btn.textContent = 'Equipado'; btn.disabled = true; btn.title = 'Sempre há uma arma equipada: troque por outra arma'; }
     else { btn.textContent = on ? 'Desequipar' : 'Equipar'; btn.onclick = () => this.toggle(x.uid); }
   }
