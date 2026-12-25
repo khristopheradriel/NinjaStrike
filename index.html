@@ -379,6 +379,35 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .im-acts .btn{min-width:0;min-height:0;height:max(26px,4.6cqw);padding:0 1.4cqw;font-size:max(11px,1.6cqw);white-space:nowrap}
 .im-acts .btn.on{box-shadow:0 0 0 .25cqw #2e7d32}
 @media(max-width:560px){.im-info{gap:1cqw;padding:0 1cqw}.im-info .tx p{-webkit-line-clamp:1}.im-acts .btn{padding:0 1cqw}}
+/* janela de Status Base: arte status_menu_frame.png (Config.UI_ART.statusFrame) com os elementos em %
+   (StatusUI.BOX, base 1000 × 928). Reaproveita .im-title/.im-x/.im-h/.im-fig do menu de Itens       */
+.st-win{position:relative;container-type:inline-size;width:min(96vw,calc(96dvh * 1100 / 1021),860px);aspect-ratio:1100/1021;
+  background:url("./assets/ui/small/status_menu_frame.png") center / 100% 100% no-repeat;filter:drop-shadow(0 10px 18px rgba(20,8,30,.45))}
+.st-win>*{position:absolute;box-sizing:border-box;margin:0}
+.st-ic{display:grid;place-items:center;padding:0;border:0;background:transparent;border-radius:.8cqw;cursor:pointer}
+.st-ic svg{width:62%;height:62%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.st-bar{display:flex;align-items:center;gap:1cqw;padding:0 2.2cqw 0 1.4cqw;border:0;background:transparent;cursor:pointer;color:#fff3d6;font:900 max(10px,1.6cqw)/1 var(--font-ui);text-align:left;overflow:hidden;border-radius:.6cqw}
+.st-bar .fill{position:absolute;left:1.1cqw;top:28%;bottom:28%;border-radius:99px;opacity:.38;pointer-events:none}
+.st-bar b{position:relative;min-width:4.2em;letter-spacing:.04em;color:#ffe08a;text-shadow:0 1px 0 #1c1208}
+.st-bar span{position:relative;flex:1;text-align:right;text-shadow:0 1px 0 #1c1208,0 0 2px #1c1208}
+.st-bar em{position:relative;font-style:normal;font-size:.82em;color:#8ef08a;min-width:3.4em;text-align:right;text-shadow:0 1px 0 #10300f}
+.st-bar.sel,.st-ic.sel{box-shadow:0 0 0 .3cqw #ffd45a,0 0 1.4cqw rgba(255,212,90,.7)}
+.st-bar:hover,.st-ic:hover{background:rgba(255,230,170,.08)}
+.st-pill{display:flex;align-items:center;justify-content:center;padding:0 1cqw;font:900 max(9px,1.35cqw)/1 var(--font-ui);color:#fff3d6;text-shadow:0 1px 0 #1c1208;white-space:nowrap;overflow:hidden}
+.st-pic{display:grid;place-items:center;font:900 max(8px,1.2cqw)/1 var(--font-ui);color:#ffe08a;text-shadow:0 1px 0 #1c1208}
+.st-pic svg{width:66%;height:66%}
+.st-rank{padding:.25cqw .9cqw;border-radius:99px;border:1px solid rgba(255,240,200,.75);color:#fff}
+.st-wslot{display:grid;place-items:center;border-radius:1cqw}
+.st-wslot img{width:74%;height:74%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.st-side{display:flex;flex-direction:column;justify-content:center;gap:.5cqw;padding:0 1cqw;font:800 max(9px,1.3cqw)/1.2 var(--font-ui);color:#3a2210}
+.st-side b{font:400 max(11px,1.8cqw)/1.1 var(--font-title);color:#2a170a}
+.st-side.r{text-align:left}.st-side.l{text-align:right}
+.st-info{display:flex;align-items:center;gap:1.6cqw;padding:0 2cqw;font:700 max(10px,1.45cqw)/1.3 var(--font-body);color:var(--ink2,#4a2a12)}
+.st-info .ic{flex:0 0 auto;width:6.5cqw;height:6.5cqw;border-radius:1cqw;background:#2a1d33;display:grid;place-items:center}
+.st-info .ic svg{width:66%;height:66%}
+.st-info b{display:block;font:400 max(12px,2cqw)/1.1 var(--font-title);color:var(--wood2,#4a2a12);margin-bottom:.3cqw}
+.st-info p{margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:560px){.st-info p{-webkit-line-clamp:2}.st-bar em{display:none}.st-side{padding:0 .4cqw}.st-side b{font-size:10px;word-break:break-word}}
 .eq-cell .qty{position:absolute;right:4px;bottom:2px;font:900 13px/1 var(--font-ui);font-style:normal;color:#fff;text-shadow:0 0 2px #1c1208,0 1px 0 #1c1208,1px 0 0 #1c1208,-1px 0 0 #1c1208}
 .eq-cell .on{position:absolute;left:3px;bottom:3px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#2e7d32;color:#fff;font:900 10px/1 var(--font-ui);border:1.5px solid #10300f}
 .eq-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px;color:#e8d6b0;font:800 12px var(--font-ui)}
@@ -689,7 +718,7 @@ const Config = {
   /* Armas do inventário (atuais e futuras): nome, raridade, estilo de arremesso e arte.
      A Shuriken inicial é Comum; novas armas entram aqui com a raridade da sua força.      */
   WEAPON_ITEMS: {
-    shuriken: { name: 'Shuriken', rarity: 'common', throw: 'flick', desc: 'Lâmina giratória leve e precisa.' }
+    shuriken: { name: 'Shuriken', rarity: 'common', throw: 'flick', desc: 'Lâmina giratória leve e precisa.', fury: 'Shuriken gigante de chakra', passive: [], active: null }
   },
   /* Equipamentos (roupa, chapéu e futuros). art = imagens por gênero no MESMO quadro de base_<g>.png
      (1728 × 2304, corpo inteiro): src = original, small = cópia leve (metade), walk = folha de
@@ -697,7 +726,7 @@ const Config = {
      Sem a folha `walk`, o ninja anda com a pose parada balançando.                            */
   GEAR_ITEMS: {
     roupa_ninja: {
-      name: 'Roupa Ninja', slot: 'outfit', rarity: 'common', desc: 'Conjunto de treino: blusa de gola alta, calça presa e sandálias.',
+      name: 'Roupa Ninja', slot: 'outfit', rarity: 'common', passive: [], active: null, desc: 'Conjunto de treino: blusa de gola alta, calça presa e sandálias.',
       art: {
         male:   { src: './assets/items/roupa_ninja_male.png',   small: './assets/items/small/roupa_ninja_male.png',   walk: './assets/items/walk/roupa_ninja_walk_male.png' },
         female: { src: './assets/items/roupa_ninja_female.png', small: './assets/items/small/roupa_ninja_female.png', walk: './assets/items/walk/roupa_ninja_walk_female.png' }
@@ -709,7 +738,7 @@ const Config = {
        veil: cortina de fumaça aos pés por turns [mín, máx] turnos do dono; cada ataque inimigo tem
        `evade` de chance de errar (0 de dano) · perMatch = usos por partida, por jogador              */
     bomba_fumaca: {
-      name: 'Bomba de Fumaça', slot: 'item', rarity: 'common', stack: true,
+      name: 'Bomba de Fumaça', slot: 'item', rarity: 'common', stack: true, passive: [],
       desc: 'Estoura aos seus pés e abre uma cortina de fumaça que dura de 1 a 3 turnos: cada ataque inimigo tem 50% de chance de errar. 1 uso por partida. Equipe no menu de Itens (Z, X, C).',
       use: { kind: 'veil', turns: [1, 3], evade: 0.5, perMatch: 1 },
       hint: 'Fumaça por 1–3 turnos · ataques inimigos: 50% de erro · 1 uso por partida',
@@ -735,6 +764,31 @@ const Config = {
     { id: 'f', name: 'Slot F', key: 'F', side: 'L', glyph: '術' },
     { id: 'r', name: 'Slot R', key: 'R', side: 'R', glyph: '術' }
   ],
+  /* ============ Status Base (HP, ATK, DEF, CHK, VEL) ============
+     base = ninja de nível 1 sem equipamento · perLevel = ganho por nível acima do 1.
+     HP = HP máximo em jogo · ATK/DEF = comparação no dano (Stats.factor) · CHK = Chakra por turno
+     VEL = ordem dos turnos e chance de rodada extra (Stats.extraChance).                          */
+  BASE_STATS: { base: { hp: 1000, atk: 100, def: 100, chk: 240, vel: 100 }, perLevel: { hp: 50, atk: 2, def: 2, chk: 0, vel: 1 } },
+  /* ATK × DEF: dano × (ATK / DEF)^exp, limitado entre min e max (iguais = ×1) */
+  ATK_DEF: { exp: 0.75, min: 0.5, max: 1.8 },
+  /* VEL: rodada extra antes dos adversários = (VEL − VEL média dos adversários) / VEL deles × k,
+     no máximo `max`, nunca duas seguidas e nunca nos treinos do Ebasu                         */
+  SPEED: { k: 0.5, max: 0.25 },
+  /* Status dos equipamentos por raridade: perfil Comum do tipo (slot) × multiplicador da raridade.
+     Equipamentos novos só dizem slot e raridade; `stats` no item substitui a conta, se precisar.
+     Consumíveis (slot 'item') e jutsus não dão status.                                          */
+  GEAR_STATS: {
+    slots: {
+      weapon: { atk: 12, vel: 2 },   outfit: { hp: 60, def: 10 }, hat: { def: 6, chk: 10 },
+      face:   { def: 4, vel: 4 },    neck:   { hp: 40, chk: 20 }, ring: { atk: 6, chk: 10 }
+    },
+    mult: { common: 1, uncommon: 1.8, rare: 3, mythic: 4.5, legendary: 6.5, divine: 9 }
+  },
+  /* Estrutura reservada para habilidades de equipamentos e itens (nenhum tem ainda):
+       passive: [{ id, name, desc, stat?: { atk: +10 }, when?: 'always' | 'lowHp' | 'veil' … }]
+       active:  { id, name, desc, cost (Chakra), cooldown (turnos), effect: { kind, … } }
+     Stats.of soma `passive[].stat` com when 'always'; o resto fica para as próximas versões.   */
+  ABILITY_KINDS: { passive: ['always', 'lowHp', 'veil', 'turnStart'], active: ['buff', 'heal', 'shot'] },
   /* Slots do painel de Equipamentos, na ordem do boneco (esquerda: cabeça → corpo; direita: mãos → acessórios).
      soon = slot já desenhado, sem itens por enquanto.                                                         */
   EQUIP_SLOTS: [
@@ -746,7 +800,8 @@ const Config = {
     { id: 'ring',   name: 'Anel',      side: 'R', glyph: '環', soon: true }
   ],
   /* Mochila: 4 × 4 por página e filtros por tipo */
-  BAG: { cols: 4, rows: 4, filters: [{ id: 'all', name: 'Todos' }, { id: 'weapon', name: 'Armas' }, { id: 'outfit', name: 'Roupas' }, { id: 'hat', name: 'Chapéus' }, { id: 'item', name: 'Itens' }, { id: 'other', name: 'Outros' }] },
+  /* Mochila: só equipamentos (consumíveis ficam no menu de Itens); 'acc' = Máscaras, Colares e Anéis */
+  BAG: { cols: 4, rows: 4, filters: [{ id: 'all', name: 'Todos' }, { id: 'weapon', name: 'Armas' }, { id: 'outfit', name: 'Roupas' }, { id: 'hat', name: 'Chapéus' }, { id: 'acc', name: 'Acessórios', slots: ['face', 'neck', 'ring'] }] },
   /* Animação de arremesso (preparação → lançamento → recuperação), em segundos e radianos.
      O projétil sai no fim da preparação, exatamente da mão (muzzle). Cada arma escolhe um
      estilo (WEAPON_ITEMS.throw); disparos extras (1x/2x) usam o curto `quick`.
@@ -814,9 +869,9 @@ const Config = {
      turno enquanto houver chakra · 9 = melhor combinação de 4–8 (com repetição) para o chakra disponível.
      img = arte do slot em ./assets/hud/ (cópia leve em ./assets/hud/small/).                     */
   ATTACKS: [
-    { id: 'a1', key: '1', img: 'atk_1_plus2',  label: '2x',   name: 'Ataque 2x',   desc: '+2 disparos extras · -40% de dano', cost: 110, extra: 2, dmg: -0.40, group: 'count' },
-    { id: 'a2', key: '2', img: 'atk_2_triple', icon: 'triple', name: 'Tiro Triplo', desc: '3 shurikens espalhadas · -50% de dano · indisponível na FÚRIA', cost: 0, triple: true, dmg: -0.50 },
-    { id: 'a3', key: '3', img: 'atk_3_plus1',  label: '1x',   name: 'Ataque 1x',   desc: '+1 disparo extra · -10% de dano', cost: 110, extra: 1, dmg: -0.10, group: 'count' },
+    { id: 'a1', key: '1', img: 'atk_1_plus2',  label: '2x',   name: 'Ataque 2x',   desc: '+2 disparos extras · -40% de dano · não combina com a FÚRIA', cost: 110, extra: 2, dmg: -0.40, group: 'count' },
+    { id: 'a2', key: '2', img: 'atk_2_triple', icon: 'triple', name: 'Tiro Triplo', desc: '3 shurikens espalhadas · -50% de dano · não combina com a FÚRIA', cost: 0, triple: true, dmg: -0.50 },
+    { id: 'a3', key: '3', img: 'atk_3_plus1',  label: '1x',   name: 'Ataque 1x',   desc: '+1 disparo extra · -10% de dano · não combina com a FÚRIA', cost: 110, extra: 1, dmg: -0.10, group: 'count' },
     { id: 'a4', key: '4', img: 'atk_4', label: '+50%', name: 'Dano +50%',   desc: '+50% de dano', cost: 85, boost: 0.50 },
     { id: 'a5', key: '5', img: 'atk_5', label: '+40%', name: 'Dano +40%',   desc: '+40% de dano', cost: 80, boost: 0.40 },
     { id: 'a6', key: '6', img: 'atk_6', label: '+30%', name: 'Dano +30%',   desc: '+30% de dano', cost: 70, boost: 0.30 },
@@ -828,11 +883,13 @@ const Config = {
      do personagem. tutorial = liberado durante/depois do tutorial · mission = ao vencer a missão ·
      level = ao chegar no nível. Bots e inimigos não têm bloqueio.                               */
   /* qualquer requisito atendido libera: mission (uma ou várias) OU level. Os ataques 1 e 3 vêm com o
-     2º treino (combinações) e os bônus de chakra 4–9 com o 3º treino (Itens e Infusão de Chakra).   */
+     2º treino (combinações), os bônus de chakra 4–9 com o 3º treino (Itens e Infusão de Chakra) e o
+     4º treino (A Fúria) libera a FÚRIA e qualquer ataque que ainda faltar.                          */
+  FURY_UNLOCK: 'tutorial4',
   ATTACK_UNLOCK: {
-    a2: { tutorial: true }, a3: { mission: 'tutorial2', level: 2 }, a1: { mission: 'tutorial2', level: 5 },
-    a8: { mission: ['m1', 'tutorial3'] }, a7: { mission: 'tutorial3', level: 3 }, a6: { mission: 'tutorial3', level: 4 },
-    a5: { mission: 'tutorial3', level: 6 }, a4: { mission: 'tutorial3', level: 7 }, a9: { mission: 'tutorial3', level: 8 }
+    a2: { tutorial: true }, a3: { mission: ['tutorial2', 'tutorial4'], level: 2 }, a1: { mission: ['tutorial2', 'tutorial4'], level: 5 },
+    a8: { mission: ['m1', 'tutorial3', 'tutorial4'] }, a7: { mission: ['tutorial3', 'tutorial4'], level: 3 }, a6: { mission: ['tutorial3', 'tutorial4'], level: 4 },
+    a5: { mission: ['tutorial3', 'tutorial4'], level: 6 }, a4: { mission: ['tutorial3', 'tutorial4'], level: 7 }, a9: { mission: ['tutorial3', 'tutorial4'], level: 8 }
   },
   /* Selos de mão: sheet 4 × 3 (lida linha a linha). A cada ataque escolhido, alguns selos sorteados
      aparecem um por vez sobre o ninja (curto e sem bloquear o disparo). Sem a sheet, cada selo vira
@@ -861,6 +918,8 @@ const Config = {
     /* menu de Itens: items_menu_frame.png recortado (cópia leve 1100 × 1021). Medidas dos elementos
        (painéis, slots Z X C, grade 4 × 4, abas, setas e caixa de informação) em ItemsUI.BOX */
     itemsFrame: { src: './assets/ui/items_menu_frame.png', small: './assets/ui/small/items_menu_frame.png' },
+    /* janela de Status Base (avatar da vila): status_menu_frame.png, mesmo recorte do menu de Itens */
+    statusFrame: { src: './assets/ui/status_menu_frame.png', small: './assets/ui/small/status_menu_frame.png' },
     slotLocked: { src: './assets/ui/jutsu_slot_locked.png', small: './assets/ui/small/jutsu_slot_locked.png' },
     header: { src: './assets/ui/menu_header_banner.png', parts: { l: './assets/ui/small/menu_header_l.png', c: './assets/ui/small/menu_header_c.png', r: './assets/ui/small/menu_header_r.png', fill: './assets/ui/small/menu_header_fill.png' },
       W: 940, H: 319, text: [214, 726], mid: 0.5 }
@@ -881,15 +940,16 @@ const Config = {
      `keep` de manter o mesmo (um lugar vazio continua vazio). Quem é derrotado deixa o lugar vazio
      até a próxima renovação. weight = chance de cada ranking aparecer.                         */
   VALE_BOTS: { slots: 6, period: 5 * 60 * 1000, empty: 0.3, change: 0.6, keep: 0.1, need: 'tutorial3' },
-  /* Dificuldade por ranking (bots): hp, dmg = multiplicador de dano, aim = erro de mira da IA (menor =
+  /* Dificuldade por ranking (bots): status base (hp, atk, def, chk, vel) pensados como um ninja daquele
+     ranking com equipamentos da raridade `gear` (Comum → Divino); aim = erro de mira da IA (menor =
      mais preciso), lv = faixa de nível, reward = XP/ouro ao vencer, weight = chance no Vale          */
   RANK_DIFF: {
-    gakusei: { hp: 600,  dmg: 0.55, aim: 2.4,  lv: [1, 9],   reward: { xp: 20,  gold: 30 },  weight: 30, label: 'Fácil' },
-    genin:   { hp: 800,  dmg: 0.75, aim: 1.8,  lv: [10, 19], reward: { xp: 35,  gold: 50 },  weight: 28, label: 'Normal' },
-    chuunin: { hp: 1000, dmg: 0.95, aim: 1.3,  lv: [20, 34], reward: { xp: 55,  gold: 80 },  weight: 20, label: 'Desafiador' },
-    jounin:  { hp: 1250, dmg: 1.1,  aim: 0.9,  lv: [35, 49], reward: { xp: 80,  gold: 120 }, weight: 12, label: 'Difícil' },
-    anbu:    { hp: 1500, dmg: 1.25, aim: 0.55, lv: [50, 69], reward: { xp: 110, gold: 170 }, weight: 7,  label: 'Muito difícil' },
-    kage:    { hp: 1900, dmg: 1.45, aim: 0.3,  lv: [70, 80], reward: { xp: 150, gold: 240 }, weight: 3,  label: 'Lendário' }
+    gakusei: { hp: 800,  atk: 95,  def: 95,  chk: 240, vel: 100, gear: 'common',    aim: 2.4,  lv: [1, 9],   reward: { xp: 20,  gold: 30 },  weight: 30, label: 'Fácil' },
+    genin:   { hp: 1300, atk: 140, def: 135, chk: 250, vel: 112, gear: 'uncommon',  aim: 1.8,  lv: [10, 19], reward: { xp: 35,  gold: 50 },  weight: 28, label: 'Normal' },
+    chuunin: { hp: 1900, atk: 185, def: 175, chk: 260, vel: 125, gear: 'rare',      aim: 1.3,  lv: [20, 34], reward: { xp: 55,  gold: 80 },  weight: 20, label: 'Desafiador' },
+    jounin:  { hp: 2600, atk: 240, def: 225, chk: 275, vel: 140, gear: 'mythic',    aim: 0.9,  lv: [35, 49], reward: { xp: 80,  gold: 120 }, weight: 12, label: 'Difícil' },
+    anbu:    { hp: 3400, atk: 300, def: 285, chk: 290, vel: 158, gear: 'legendary', aim: 0.55, lv: [50, 69], reward: { xp: 110, gold: 170 }, weight: 7,  label: 'Muito difícil' },
+    kage:    { hp: 4200, atk: 370, def: 350, chk: 310, vel: 175, gear: 'divine',    aim: 0.3,  lv: [70, 80], reward: { xp: 150, gold: 240 }, weight: 3,  label: 'Lendário' }
   },
   /* Corpos base PNG (fundo transparente, olhando para a DIREITA). Coordenadas em pixels da imagem:
      anchor = ponto entre os pés · pivot = ombro do braço estendido · muzzle = punho (saída do disparo)
@@ -958,7 +1018,9 @@ const Config = {
       'Segure ESPAÇO para carregar a força e solte para lançar.',
       'O vento muda a cada rodada: confira a seta no topo antes de mirar.',
       'Andar gasta Chakra. Guarde um pouco para os ataques da barra lateral.',
-      'Com a FÚRIA cheia, aperte B para um golpe crítico.',
+      'Com a FÚRIA cheia, aperte B: ela só soma com as infusões de chakra (4 a 9).',
+      'VEL alta: você começa a partida e pode ganhar rodadas extras.',
+      'ATK contra DEF: clique na sua foto na vila para ver o seu Status Base.',
       'Novos ataques da barra lateral são liberados conforme você sobe de nível.',
       'Armas têm raridade: Comum, Incomum, Raro, Mítico, Lendário e Divina.',
       'Clique na sua foto para a câmera voltar ao seu ninja.',
@@ -2575,7 +2637,9 @@ class Character {
     this.angle = 45; this.angleAcc = 45; this.lastAngle = null; this.lastPower = null; this.power = 0;
     this.maxHp = opts.maxHp || Config.MAX_HP; this.level = opts.level || 1; this.isPlayer = !!opts.player;
     this.hp = this.maxHp; this.shownHp = this.hp; this.lagHp = this.hp; this.lagT = 0;
-    this.fury = 0; this.energy = Config.VIGOR; this.reserved = 0; this.shield = false; this.paid = {}; this.maxPick = null; this.stack = {}; this.equipped = Config.DEFAULT_WEAPON;
+    const st = opts.stats || {};   // Status Base (Stats): ATK/DEF no dano, CHK = Chakra por turno, VEL = ordem e rodada extra
+    this.atk = st.atk || 100; this.def = st.def || 100; this.vel = st.vel || 100; this.maxEnergy = st.chk || Config.VIGOR; this.furyOpen = opts.furyOpen ?? true;
+    this.fury = 0; this.energy = this.maxEnergy; this.reserved = 0; this.shield = false; this.paid = {}; this.maxPick = null; this.stack = {}; this.equipped = Config.DEFAULT_WEAPON;
     // cargas por partida: itens Z X C + poderes F R · escolhas do próximo disparo: mods (slots 1–9), special (F), powOn (B)
     this.items = { heal: 2, vigor: 2, shield: 1, heavy: 2, calm: 1 }; this.weapon = 'simple';
     this.mods = new Set(); this.special = null; this.powOn = false;
@@ -2987,10 +3051,10 @@ class AIController {
       }
       return g.shotPlan(me).wKey;
     }
-    if (me.fury >= 100) g.togglePow();
+    if (me.fury >= 100 && me.furyOpen) g.togglePow();
     else if (Math.random() < 0.4) g.toggleAttack('a2');
     const r2 = Math.random();
-    if (r2 < 0.25) g.toggleAttack('a3'); else if (r2 < 0.5) g.toggleAttack('a6');
+    if (r2 < 0.25 && !me.powOn) g.toggleAttack('a3'); else if (r2 < 0.5) g.toggleAttack('a6');   // FÚRIA: só infusões (4–9)
     return g.shotPlan(me).wKey;
   }
   startPlan() {
@@ -3135,6 +3199,54 @@ const Jutsu = {
    Itens do personagem: inventory = [{ uid, id, seen }] (uid único por exemplar, ex.: 'shuriken#1')
    e equip = { slot: uid } (Config.EQUIP_SLOTS). Armas vêm de WEAPON_ITEMS (slot 'weapon');
    roupas e chapéus de GEAR_ITEMS. O CharacterComposer veste a roupa equipada (look.outfit).   */
+/* ============================ Status Base ============================
+   HP, ATK, DEF, CHK e VEL: base do nível (Config.BASE_STATS) + equipamentos vestidos (tabela por
+   raridade em Config.GEAR_STATS) + passivas 'always' (nenhum item tem ainda). Bots do Vale usam
+   Config.RANK_DIFF; os demais adversários, a base do próprio nível.                              */
+const Stats = {
+  KEYS: ['hp', 'atk', 'def', 'chk', 'vel'],
+  INFO: {
+    hp:  { name: 'HP',  full: 'Vida',   desc: 'Aumenta o HP máximo em jogo. Sobe 50 por nível e com roupas e colares.' },
+    atk: { name: 'ATK', full: 'Ataque', desc: 'Aumenta o dano das armas. Contra a DEF do alvo: ATK maior causa mais dano. Sobe com o nível, armas e anéis.' },
+    def: { name: 'DEF', full: 'Defesa', desc: 'Reduz o dano recebido. Contra o ATK de quem ataca: DEF maior recebe menos dano. Sobe com o nível, roupas, chapéus e máscaras.' },
+    chk: { name: 'CHK', full: 'Chakra', desc: 'Chakra de cada turno em jogo (andar e os ataques 1 a 9 gastam Chakra). Sobe com chapéus, colares e anéis.' },
+    vel: { name: 'VEL', full: 'Velocidade', desc: 'Define a ordem dos turnos (o mais rápido começa) e dá uma chance de rodada extra antes dos adversários. Sobe com o nível, armas e máscaras.' }
+  },
+  zero() { return { hp: 0, atk: 0, def: 0, chk: 0, vel: 0 }; },
+  add(a, b) { const o = { ...a }; for (const k of this.KEYS) o[k] = (o[k] || 0) + ((b && b[k]) || 0); return o; },
+  base(level = 1) { const B = Config.BASE_STATS, n = Math.max(0, (level | 0) - 1), o = {}; for (const k of this.KEYS) o[k] = B.base[k] + B.perLevel[k] * n; return o; },
+  /* status de um equipamento: perfil do slot × raridade (ou `stats` do próprio item) */
+  gear(id) {
+    const it = typeof id === 'string' ? Gear.item(id) : id; if (!it || it.slot === 'item' || it.slot === 'jutsu') return this.zero();
+    if (it.stats) return this.add(this.zero(), it.stats);
+    const P = Config.GEAR_STATS.slots[it.slot] || {}, m = Config.GEAR_STATS.mult[it.rarity] || 1, o = this.zero();
+    for (const k of this.KEYS) if (P[k]) o[k] = Math.round(P[k] * m);
+    return o;
+  },
+  /* passivas sempre ativas dos itens (estrutura pronta: nenhum item tem ainda) */
+  passive(it) { let o = this.zero(); for (const P of (it && it.passive) || []) if ((P.when || 'always') === 'always' && P.stat) o = this.add(o, P.stat); return o; },
+  equippedIds(c) { return Object.values((c && c.equip) || {}).map(u => (c.inventory || []).find(x => x.uid === u)).filter(Boolean).map(x => x.id); },
+  bonus(c) { let o = this.zero(); for (const id of this.equippedIds(c)) { o = this.add(o, this.gear(id)); o = this.add(o, this.passive(Gear.item(id))); } return o; },
+  /* status completos do personagem salvo: { hp, atk, def, chk, vel, level, base, bonus } */
+  of(c) {
+    const level = MissionManager.levelInfo((c && c.xp) || 0).level, base = this.base(level), bonus = c ? this.bonus(c) : this.zero();
+    return { ...this.add(base, bonus), level, base, bonus };
+  },
+  /* bot do Vale pelo ranking */
+  rank(id) { const D = Config.RANK_DIFF[id] || Config.RANK_DIFF.gakusei; return { hp: D.hp, atk: D.atk, def: D.def, chk: D.chk, vel: D.vel }; },
+  power(st) { return Math.round(st.hp / 10 + st.atk + st.def + st.chk / 2 + st.vel); },
+  /* ATK × DEF → multiplicador do dano */
+  factor(atk = 100, def = 100) { const A = Config.ATK_DEF; return clamp(Math.pow(Math.max(1, atk) / Math.max(1, def), A.exp), A.min, A.max); },
+  /* chance de rodada extra de `me` contra os adversários vivos */
+  extraChance(me, foes) {
+    const F = foes.filter(f => f.alive); if (!F.length) return 0;
+    const v = F.reduce((r, f) => r + (f.vel || 100), 0) / F.length, S = Config.SPEED;
+    return clamp(((me.vel || 100) - v) / v * S.k, 0, S.max);
+  },
+  /* ordem dos turnos: VEL maior primeiro (empate: jogador, depois a ordem de entrada) */
+  order(chars) { return chars.map((c, i) => ({ c, i })).sort((a, b) => (b.c.vel || 100) - (a.c.vel || 100) || (b.c.isPlayer - a.c.isPlayer) || a.i - b.i).map(o => o.c); }
+};
+
 /* ============================ Slots de itens (Z X C) ============================
    Personagem salvo: itemEquip = { z, x, c } com o id do item (pilha) equipado em cada slot rápido.
    Só itens usáveis em batalha (Config.GEAR_ITEMS[…].use) entram. Equipados no menu de Itens.      */
@@ -3248,7 +3360,9 @@ const Gear = {
   unequip(c, slot) { if (!this.canUnequip(slot)) return null; const equip = { ...(c.equip || {}) }; delete equip[slot]; return { equip }; },
   isEquipped(c, uid) { return Object.values(c.equip || {}).includes(uid); },
   markSeen(c, uid) { return (c.inventory || []).map(x => (x.uid === uid || uid === '*' ? { ...x, seen: true } : x)); },
-  unseen(c) { return (c && c.inventory || []).filter(x => !x.seen).length; },
+  /* equipamento = tudo que se veste (armas, roupas, chapéus, máscaras, colares, anéis e futuros) */
+  isEquipment(id) { const it = this.item(id); return !!it && it.slot !== 'item' && it.slot !== 'jutsu'; },
+  unseen(c) { return (c && c.inventory || []).filter(x => !x.seen && this.isEquipment(x.id)).length; },   // selo da Mochila
   /* miniatura (canvas, em cache): arma = 1º quadro da sheet; roupa = recorte da arte do gênero */
   icons: new Map(),
   icon(id, body = 'male') {
@@ -3279,6 +3393,8 @@ const Gear = {
    o tutorial libera o Tiro Triplo, a Missão 1 o +10% e o resto chega com os níveis.    */
 const Progress = {
   rule(id) { return Config.ATTACK_UNLOCK[id] || {}; },
+  /* FÚRIA: liberada no 4º treino (Config.FURY_UNLOCK) */
+  furyOpen(ch) { return !!ch && (ch.missions || []).includes(Config.FURY_UNLOCK); },
   attackOpen(ch, id) {
     const R = this.rule(id); if (!ch) return false;
     if (R.tutorial) return !!ch.tutorialCompleted;
@@ -3902,6 +4018,14 @@ class HUD {
   /* ---------- [5] canto inferior direito: medidor da FÚRIA (B) ---------- */
   drawPowGauge(c, L) {
     const g = this.g, ch = g.player, { x, y, w, h } = L.pow, cx = x + w / 2, cy = y + h / 2 - 2, r = 37, f = clamp(ch.fury / 100, 0, 1), full = f >= 1, hv = this.hovered('c:pow');
+    if (!ch.furyOpen) {   // FÚRIA bloqueada até o treino "A Fúria" (só o cadeado, como os slots)
+      c.save(); c.beginPath(); c.arc(cx, cy, r + 7, 0, TAU); c.fillStyle = '#2a1d14'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#2a170a'; c.stroke(); c.restore();
+      const Lk = g.assets.slotLocked; if (Lk) { c.save(); if (hv) { c.shadowColor = 'rgba(242,199,92,.9)'; c.shadowBlur = 10; } c.drawImage(Lk, cx - r - 4, cy - r - 4, 2 * r + 8, 2 * r + 8); c.restore(); } else this.padlock(c, cx, cy, r * 0.8);
+      this.txt(c, 'FÚRIA', cx, y + h + 1, 10.5, '#bfae96', { align: 'center', sw: 3, weight: 900 });
+      if (this.human()) this.btn('c:pow', cx - r - 6, cy - r - 6, 2 * r + 12, 2 * r + 12);
+      if (hv) this.tip(cx, y - 2, 'FÚRIA bloqueada', 'Libera no treino A Fúria, com o Ebasu no Vale Verdejante');
+      return;
+    }
     if (full) this.chakraFire(c, cx, cy, r + 7);   // fogo de chakra azul só com a FÚRIA pronta
     c.save();
     if (ch.powOn || full) { c.shadowColor = ch.powOn ? '#ff6a3a' : '#ffcf4a'; c.shadowBlur = 12 + 6 * Math.sin(g.time * 8); }
@@ -3916,7 +4040,7 @@ class HUD {
     this.furyName(c, cx, cy + 1, full || ch.powOn);
     this.txt(c, ch.powOn ? 'ATIVO' : `${Math.floor(ch.fury)}%`, cx, y + h + 1, 10.5, ch.powOn ? '#ffb08a' : '#fff3d0', { align: 'center', sw: 3, weight: 900 });
     if (this.human()) this.btn('c:pow', cx - r - 6, cy - r - 6, 2 * r + 12, 2 * r + 12);
-    if (hv) this.tip(cx, y - 2, 'FÚRIA', full ? 'Golpe crítico no próximo disparo · sem Tiro Triplo' : `Enche com o tempo e com o dano · ${Math.floor(ch.fury)}%`);
+    if (hv) this.tip(cx, y - 2, 'FÚRIA', full ? 'Golpe crítico no próximo disparo · só soma com 4 a 9' : `Enche com o tempo e com o dano · ${Math.floor(ch.fury)}%`);
   }
   /* nome "FÚRIA" animado: letras piscando em sequência + escala pulsando suavemente */
   furyName(c, cx, cy, hot) {
@@ -3939,7 +4063,7 @@ class HUD {
     const g = this.g, ch = g.player, { x, y, w } = L.vit, bh = 17;
     const f = ch.shownHp / ch.maxHp, [c1, c2] = this.hpCol(f);
     this.metalBar(c, x + 10, y + 8, w - 20, bh, f, c1, c2, `HP ${Math.ceil(ch.hp)}/${ch.maxHp}`, ch.lagHp / ch.maxHp);
-    const V = Config.VIGOR, ve = clamp(ch.energy / V, 0, 1), spent = Object.values(ch.paid || {}).reduce((r, v) => r + v, 0);
+    const V = ch.maxEnergy || Config.VIGOR, ve = clamp(ch.energy / V, 0, 1), spent = Object.values(ch.paid || {}).reduce((r, v) => r + v, 0);
     this.metalBar(c, x + 10, y + 40, w - 20, bh, ve, '#9ee8ff', '#2f7fb8', '', null);
     const f2 = this.fx && this.fx.bar; if (f2) {   // a barra pisca quando o chakra é gasto/devolvido
       const t = (g.time - f2.t) / 0.6; if (t >= 1) delete this.fx.bar;
@@ -4070,6 +4194,8 @@ const MissionManager = {
       desc: 'Ebasu ensina o Jutsu Shunshin (Ranking D: teleporte com cortina de fumaça), o vento e as combinações dos ataques 1 e 3, contra um adversário.', reward: { xp: 80, gold: 120 } },
     { id: 'tutorial3', num: '✦', name: 'Itens e Chakra', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial2', training: true,
       desc: 'Ebasu entrega a Bomba de Fumaça, mostra o efeito dela contra um adversário e ensina a infundir chakra nas armas (ataques 4 a 9).', reward: { xp: 100, gold: 150 } },
+    { id: 'tutorial4', num: '✦', name: 'A Fúria', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial3', training: true,
+      desc: 'O último encontro com o Ebasu, por enquanto: ele ensina a Fúria contra um adversário e libera a Fúria e os ataques que faltarem.', reward: { xp: 150, gold: 250 } },
     { id: 'm1', num: '1', name: 'Trilha das Folhas', area: 'Floresta Kirin', after: 'tutorial', desc: 'Um ninja renegado bloqueia a trilha da vila. Derrote Kage!', reward: { xp: 120, gold: 150 },
       enemy: { name: 'Kage', body: 'male', hairId: '06', eyeId: '05', maxHp: 900, aim: 1.4 }, wind: 4 },
     { id: 'm2', num: '2', name: 'Ponte do Desfiladeiro', area: 'Montes Rubros', desc: 'Atravesse a ponte suspensa sob ventos fortes.', soon: true },
@@ -4276,7 +4402,7 @@ class TutorialController {
     if (this.gift) { this.updateGift(dt); return; }
     if (this.queueStart && !(this.line && this.line.block) && !this.lines.length) { this.queueStart = false; this.enter(0); }
     if (this.i < 0 || this.locked()) return;
-    if (!Object.keys(p.paid).length) p.energy = Config.VIGOR;   // no treino o chakra não acaba (recarrega fora da escolha de ataques)
+    if (!Object.keys(p.paid).length) p.energy = p.maxEnergy || Config.VIGOR;   // no treino o chakra não acaba (recarrega fora da escolha de ataques)
     if (this.i === 0 && Math.abs(p.x - g.markX) < 26 && p.grounded) this.advance();
     else if (this.i === 1 && p.angle >= 40 && p.angle <= 55 && this.t > 0.3) { this.holdT = (this.holdT || 0) + dt; if (this.holdT > 0.35) { this.holdT = 0; this.advance(); } }
     else if (this.i === 1) this.holdT = 0;
@@ -4471,14 +4597,15 @@ class Tutorial2Controller extends TutorialController {
     p.angle = p.angleAcc = 30; p.jutsu = {}; p.guard = true;   // o Shunshin só entra no slot F quando Ebasu ensina
     this.mentor = new Mentor(g, Math.max(60, p.x - 92)); this.mentor.facing = 1; this.mentor.update(0, false);
     const tell = (t, o = {}) => this.say(t, { block: true, ...o });
-    tell('Que bom que voltou! E já está de Roupa Ninja, hein? Hoje a aula é especial.', { pose: 'talk' });
+    const dressed = !g.selected || !!Gear.outfitOf(g.selected);
+    tell(dressed ? 'Que bom que voltou! E já está de Roupa Ninja, hein? Hoje a aula é especial.' : 'Que bom que voltou! Ainda não colocou sua roupa ninja não é?', { pose: 'talk' });
     tell('Vou te ensinar seu primeiro Jutsu.', { pose: 'idle' });
     tell('Você já notou como os ninjas se movimentam?', { pose: 'talk' });
     tell('Muito bem, esse é o princípio básico do Shunshin. Ele é um Jutsu de Ranking D. No mundo ninja, os Jutsus são ranqueados em D, C, B, A, S e SS.', { pose: 'idle' });
     tell('', { act: () => this.startGift('shunshin') });
     tell('Agora o Shunshin é seu! Ele fica no seu slot de Jutsu, na tecla F.', { pose: 'talk' });
-    tell('Funciona assim: com ele pronto, você arremessa uma pedra, do mesmo jeito que a Shuriken. Uma bomba de fumaça estoura aos seus pés e a fumaça te esconde por completo.');
-    tell('Onde a pedra cair, outra cortina de fumaça se abre, e é dali que você reaparece. A pedra não fere ninguém: ela só marca o lugar.', { pose: 'idle' });
+    tell('Com o Shunshin pronto, você arremessa uma pedra para lhe guiar no seu transporte, como se joga sua arma, assim você some em fumaça e aparece em fumaça onde a pedra caiu');
+    tell('A pedra não causará nenhum dano, apenas marcará seu lugar de transporte', { pose: 'idle' });
     tell('Vamos tentar!', { act: () => { this.queueStart = true; } });
   }
   onGiftCaught() {
@@ -4492,7 +4619,7 @@ class Tutorial2Controller extends TutorialController {
     const tell = (t, o = {}) => this.say(t, { block: true, ...o });
     if (i === 2) {
       const look = g.rollBot();   // sorteado já aqui para o Ebasu dizer o nome
-      tell('Isso! Sumiu e reapareceu na fumaça. Esse é o "voo" ninja.', { pose: 'talk' });
+      tell('Isso, sumiu e reapareceu na fumaça. É assim que os ninjas percorrem grandes distancias', { pose: 'talk' });
       tell('Chega de alvos parados: chamei um colega da Academia para ser seu adversário.', { act: () => this.addBot(look) });
       tell(`${look.name} também usa Shuriken e aprendeu o Shunshin.`, { pose: 'idle' });
       tell('E sinta isso: hoje está ventando. O vento empurra tudo o que voa, inclusive a Shuriken e a pedra.', { act: () => { g.wind = (Math.random() < 0.5 ? -1 : 1) * 2.6; g.windShown = g.wind; g.log(`Vento ${g.windText()}`, '#1f5f8a'); } });
@@ -4718,6 +4845,78 @@ class Tutorial3Controller extends Tutorial2Controller {
   }
 }
 
+/* ======================= 4º treino: A Fúria (último encontro com o Ebasu) =======================
+   Vale Verdejante, missão 'tutorial4' (depois do 3º treino). A FÚRIA fica bloqueada até aqui: Ebasu
+   explica que ela amplifica o ataque, que cada arma tem o seu ataque de Fúria e que ela não combina
+   com os slots 1, 2 e 3 (só com as infusões 4 a 9). Ele enche a Fúria, o aluno ativa (B) e acerta o
+   BOT com Fúria + infusão. No fim: Fúria e ataques pendentes liberados e o Ebasu deixa o Vale.     */
+class Tutorial4Controller extends Tutorial3Controller {
+  constructor(game) {
+    super(game);
+    this.STEPS = [
+      { title: 'Ativar a Fúria', text: 'Com a Fúria cheia, aperte B (ou clique no medidor FÚRIA).', keys: [['B']],
+        say: 'Sua Fúria está cheia. Aperte B para ativar.' },
+      { title: 'Fúria + Infusão', text: 'Some uma infusão (4 a 9) e acerte o adversário. 1, 2 e 3 não combinam.', keys: [['4', '9'], '+', ['ESPAÇO']],
+        say: 'Agora some uma infusão de chakra, de 4 a 9, e acerte o adversário com a Fúria!' }
+    ];
+  }
+  begin() {
+    const g = this.g, p = g.player;
+    p.angle = p.angleAcc = 30; p.guard = true; p.furyOpen = false; p.fury = 0;
+    this.mentor = new Mentor(g, Math.max(60, p.x - 92)); this.mentor.facing = 1; this.mentor.update(0, false);
+    const look = g.rollBot(), weapon = (Config.WEAPON_ITEMS[p.equipped] || Config.WEAPON_ITEMS.shuriken);
+    const tell = (t, o = {}) => this.say(t, { block: true, ...o });
+    tell('Você voltou! Este é o nosso último encontro, pelo menos por enquanto.', { pose: 'talk' });
+    tell('Por isso guardei o melhor para o fim: hoje vou te ensinar a Fúria.', { pose: 'idle' });
+    tell('A Fúria amplifica o seu ataque. Ela enche com o tempo e com o dano que você causa e, quando chega a 100%, o próximo disparo vira um golpe muito mais forte.', { pose: 'talk' });
+    tell(`Cada arma tem o seu próprio ataque de Fúria. Com a ${weapon.name}, você arremessa uma ${weapon.fury || 'versão gigante de chakra'}.`, { pose: 'idle' });
+    tell('Atenção: a Fúria não combina com os ataques 1, 2 e 3. Ela só soma com as infusões de chakra, os slots 4 a 9.', { pose: 'talk' });
+    tell('Chamei um adversário para você testar.', { act: () => this.addBot(look) });
+    tell('Vou liberar a sua Fúria e enchê-la agora. Sinta o chakra!', { pose: 'talk', act: () => this.unlockFury() });
+    tell(`${look.name} está pronto. Mostre a sua Fúria!`, { pose: 'idle', act: () => { this.queueStart = true; } });
+  }
+  addBot(look) { super.addBot(look); const b = this.bot; b.aimErr = 1.6; b.dmgK = 0.5; b.furyOpen = false; }
+  unlockFury() {
+    const g = this.g, p = g.player; p.furyOpen = true; p.fury = 100;
+    this.toast = { title: 'FÚRIA LIBERADA', text: 'Golpe amplificado · só soma com 4 a 9', t: 0, id: 'a9' }; g.sound.pow();
+    g.particles.text(p.x, p.y - 118, 'FÚRIA CHEIA!', { color: '#ffd45a', size: 22 });
+    g.log('FÚRIA liberada: ela soma só com as infusões de chakra (4 a 9).', '#1f5f8a');
+  }
+  onItemUsed() {}
+  enter(i) {
+    this.i = i; this.t = 0; this.hint = ''; const S = this.STEPS[i]; if (!S) return;
+    this.g.sound.select();
+    if (i === 1) this.say('Isso! A Fúria está ativa. Repare: os slots 1, 2 e 3 ficam de fora.', { block: true, pose: 'talk' });
+    this.say(S.say);
+  }
+  nextTurn(cur) { if (!this.bot || this.ending || this.finished || this.i < 1) return 0; return cur === 0 ? 1 : 0; }
+  update(dt) {
+    super.update(dt); if (this.finished || this.locked()) return;
+    const g = this.g, p = g.player;
+    if (p.furyOpen && g.current === p && g.phase === 'aim' && !p.powOn && p.fury < 100) p.fury = 100;   // no treino a Fúria recarrega
+    if (this.i === 0 && p.powOn) this.advance();
+  }
+  onResolved(shot) {
+    const g = this.g, p = g.player, b = this.bot;
+    if (this.finished || !shot || shot.who !== p || shot.step !== this.i) return;
+    if (this.i === 0) { this.hint = 'Aperte B para ativar a Fúria.'; this.say('Antes de disparar, aperte B para ativar a Fúria.'); return; }
+    const near = shot.boom && b && Math.hypot(b.x - shot.boom.x, b.y - 34 - shot.boom.y) < 110;
+    if (shot.weapon !== 'pow') { this.hint = 'Ative a Fúria (B).'; this.say('Faltou ativar a Fúria. Aperte B antes de disparar.'); return; }
+    if (!(shot.boost > 0)) { this.hint = 'Some uma infusão (4 a 9).'; this.say('Desta vez some uma infusão de chakra, de 4 a 9, à Fúria.'); return; }
+    if (near) { this.complete(); return; }
+    this.hint = 'Quase! Acerte o adversário.'; this.say(`A Fúria estava pronta, mas não acertou. O vento está ${g.windText()}.`);
+  }
+  complete() {
+    if (this.finished || this.ending) return; this.ending = true; this.i = this.STEPS.length; this.line = null; this.lines = []; this.hint = '';
+    const tell = (t, o = {}) => this.say(t, { block: true, ...o });
+    tell('Perfeito! Essa é a Fúria. Use na hora certa: ela leva tempo para encher.', { pose: 'talk' });
+    tell('Agora você já sabe tudo o que eu podia te ensinar por enquanto. A Fúria e todos os seus ataques estão liberados.', { pose: 'idle' });
+    tell('Chegou a hora de eu partir. Continue treinando aqui no Vale Verdejante: os ninjas das vilas vão seguir aparecendo para batalhar.', { pose: 'talk' });
+    tell('Até o nosso próximo encontro, ninja!', { pose: 'idle' });
+    tell('', { act: () => { this.finished = true; this.line = null; this.lines = []; this.g.finish(this.g.player, { tutorial: true }); } });
+  }
+}
+
 class Dummy {
   constructor(game, x, tag, hp = 150) {
     this.g = game; this.x = this.homeX = x; this.y = 0; this.vy = 0; this.tag = tag; this.isDummy = true; this.name = 'Espantalho';
@@ -4920,7 +5119,7 @@ const VillageCatalog = {
     order: [], hub: {},
     /* NPCs do mapa (fração da ilustração: pés em fx/fy, altura h). need = treino que libera o NPC;
        o "!" sobre a cabeça aparece quando há missão disponível ligada a ele (MissionManager.npc) */
-    npcs: [{ id: 'ebasu', name: 'Ebasu', role: 'Professor', fx: 0.42, fy: 0.8, h: 0.3, need: 'tutorial', facing: 1 }],
+    npcs: [{ id: 'ebasu', name: 'Ebasu', role: 'Professor', fx: 0.42, fy: 0.8, h: 0.3, need: 'tutorial', until: 'tutorial4', facing: 1 }],   // until: sai do Vale depois desse treino
     /* 6 lugares de ninjas de passagem (pés em fx/fy, altura h): aparecem depois do 3º treino (ValeBots) */
     bots: [{ fx: 0.14, fy: 0.66, h: 0.21 }, { fx: 0.27, fy: 0.76, h: 0.25 }, { fx: 0.57, fy: 0.66, h: 0.21 },
       { fx: 0.64, fy: 0.85, h: 0.28 }, { fx: 0.8, fy: 0.73, h: 0.25 }, { fx: 0.92, fy: 0.65, h: 0.21 }],
@@ -5087,17 +5286,17 @@ class VillageScene {
   /* NPCs visíveis (os que o personagem já liberou) */
   npcs() {
     const ch = this.g.selected;
-    return (this.def.npcs || []).filter(n => !n.need || (n.need === 'tutorial' ? !!(ch && ch.tutorialCompleted) : (ch && ch.missions || []).includes(n.need)));
+    return (this.def.npcs || []).filter(n => (!n.need || (n.need === 'tutorial' ? !!(ch && ch.tutorialCompleted) : (ch && ch.missions || []).includes(n.need))) && !(n.until && (ch && ch.missions || []).includes(n.until)));
   }
   npcHasMission(n) { return MissionManager.npcHasMission(this.g.selected, n.id); }
   /* falar com o NPC: abre a missão disponível ligada a ele, ou uma fala curta */
   talk(n) {
     const g = this.g, ch = g.selected; if (!n) return;
     const m = MissionManager.LIST.find(x => x.npc === n.id && MissionManager.status(ch, x.id) === 'open');
-    if (m) { g.sound.click(); if (m.id === 'tutorial2') return g.startTutorial2(); if (m.id === 'tutorial3') return g.startTutorial3(); return g.startMission(m.id); }
+    if (m) { g.sound.click(); if (m.id === 'tutorial2') return g.startTutorial2(); if (m.id === 'tutorial3') return g.startTutorial3(); if (m.id === 'tutorial4') return g.startTutorial4(); return g.startMission(m.id); }
     g.sound.click();
     const done = (ch && ch.missions || []).includes('tutorial2'), all = (ch && ch.missions || []).includes('tutorial3');
-    this.bubble = { n, t: 0, text: all ? 'Bom te ver! Ninjas de várias vilas passam pelo Vale: desafie quem aparecer e continue treinando.'
+    this.bubble = { n, t: 0, text: all ? 'Bom te ver! Ninjas de várias vilas passam pelo Vale: desafie quem aparecer. Quando estiver pronto, venha aprender a Fúria.'
       : done ? 'Na próxima aula vou te mostrar como infundir chakra nas armas e te ensinar sobre os itens. Volte em breve!' : 'Bom te ver! Continue treinando.' };
   }
   layout(vw, vh) {
@@ -5235,9 +5434,9 @@ class VillageScene {
       if (!this.modal) g.buttons.push({ id, x: x - H * 0.24, y: py, w: H * 0.48, h: y - py + 10 });
     }
     // aviso da próxima renovação (topo, abaixo da placa do Vale)
-    const ms = ValeBots.nextIn(), m = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60, n = list.filter(Boolean).length;
+    const ms = ValeBots.nextIn(), m = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60;
     const narrow = this.vw < 700;
-    g.hud.txt(c, `${n ? `${n} ${n === 1 ? 'ninja' : 'ninjas'} no Vale` : 'Nenhum ninja no Vale agora'} · novos em ${m}:${String(sec).padStart(2, '0')}`, narrow ? this.vw / 2 : Math.min(this.vw / 2, this.vw - 360), narrow ? 104 : 82, 12, '#fff6e0', { align: 'center', weight: 900, sw: 3.5, stroke: '#1c1208' });
+    g.hud.txt(c, `Novos ninjas em ${m}:${String(sec).padStart(2, '0')}`, narrow ? this.vw / 2 : Math.min(this.vw / 2, this.vw - 360), narrow ? 104 : 82, 12, '#fff6e0', { align: 'center', weight: 900, sw: 3.5, stroke: '#1c1208' });
   }
   /* NPC no mapa: arte do Ebasu (pose parada, respirando), placa com o nome e "!" quando há missão */
   drawNpc(c, n) {
@@ -5330,9 +5529,9 @@ class VillageScene {
     if (this.def.neutral) hud.txt(c, 'Campo aberto de treino · acesso das 5 vilas', pcx, py + 62, 11.5, '#fff3d0', { align: 'center', weight: 900, sw: 3 });
     // botões em ícones coloridos (canto inferior direito); no Vale só a volta para a vila natal
     const snd = { id: 'mute', icon: 'sound', label: 'Som', muted: g.sound.muted };
-    const B = this.def.open ? [{ id: 'v-home', icon: 'home', label: 'Voltar à vila' }, snd]
-      : [{ id: 'v-missions', icon: 'missions', label: 'Missões' }, { id: 'v-bag', icon: 'bag', label: 'Mochila' }, { id: 'v-jutsus', icon: 'jutsus', label: 'Jutsus' }, { id: 'v-items', icon: 'items', label: 'Itens' }, { id: 'v-roster', icon: 'ninjas', label: 'Ninjas' }, snd];
-    const R = vw < 520 ? 24 : 28, gap = vw < 520 ? 12 : 18, cyB = vh - R - 26;
+    const menus = [{ id: 'v-missions', icon: 'missions', label: 'Missões' }, { id: 'v-bag', icon: 'bag', label: 'Mochila' }, { id: 'v-jutsus', icon: 'jutsus', label: 'Jutsus' }, { id: 'v-items', icon: 'items', label: 'Itens' }, { id: 'v-roster', icon: 'ninjas', label: 'Ninjas' }];
+    const B = this.def.open ? [{ id: 'v-home', icon: 'home', label: 'Voltar à vila' }, ...menus, snd] : [...menus, snd];   // no Vale: os mesmos ícones das vilas + a volta para casa
+    const gap = vw < 520 ? 10 : 18, R = Math.min(vw < 520 ? 24 : 28, Math.floor((vw - 30 - (B.length - 1) * gap) / (2 * B.length))), cyB = vh - R - 26;
     B.forEach((b, i) => {
       const cx = vw - 22 - R - (B.length - 1 - i) * (R * 2 + gap);
       this.iconButton(c, b, cx, cyB, R);
@@ -5422,7 +5621,7 @@ class VillageScene {
     const pi = g.assets.composer.portrait(ch, 240); if (pi) c.drawImage(pi, cx - r * 1.05, cy - r * 1.0, r * 2.1, r * 2.1);
     c.restore();
     c.save(); c.beginPath(); c.arc(cx, cy, r - 7, 0, TAU); c.lineWidth = 2; c.strokeStyle = '#7a4a14'; c.stroke(); c.restore();
-    if (!this.def.open) hud.btn('v-bag', cx - r, cy - r, r * 2, r * 2);
+    hud.btn('v-status', cx - r, cy - r, r * 2, r * 2);   // avatar → janela de Status Base
   }
   /* pergaminho do local no layout padrão das janelas (HUD.menuPanel) */
   drawModal(c, vw, vh) {
@@ -5467,7 +5666,7 @@ class Game {
     this.bindInput();
   }
   /* janela DOM aberta por cima do jogo (bloqueia teclado e cliques do canvas) */
-  overlay() { return [this.bag, this.jutsus, this.items, this.missions, this.vpick].find(o => o && o.open && o.L) || null; }
+  overlay() { return [this.bag, this.jutsus, this.items, this.status, this.missions, this.vpick].find(o => o && o.open && o.L) || null; }
   openMissions() { if (this.missions) this.missions.show(); }
   selectCharacter(ch) {
     const look = ch && HairCatalog.normLook(ch);
@@ -5489,8 +5688,8 @@ class Game {
   }
   playerChar(T, x) {
     const s = this.selected || { name: 'Ninja', body: 'male', hairId: '17', eyeId: '01', xp: 0 };
-    const lv = MissionManager.levelInfo(s.xp || 0).level;
-    const ch = new Character(this, 0, Config.BODIES[s.body].theme, x, false, { name: s.name, look: s, level: lv, maxHp: Config.MAX_HP + 50 * (lv - 1), player: true });
+    const st = this.selected ? Stats.of(s) : Stats.base(1), lv = MissionManager.levelInfo(s.xp || 0).level;
+    const ch = new Character(this, 0, Config.BODIES[s.body].theme, x, false, { name: s.name, look: s, level: lv, maxHp: st.hp, player: true, stats: st, furyOpen: this.selected ? Progress.furyOpen(s) : true });
     ch.unlockedAtk = this.selected ? Progress.unlockedAttacks(s) : null;   // ataques da barra lateral liberados pelo progresso
     ch.equipped = Gear.weaponOf(s);   // arma equipada na Mochila
     ch.jutsu = this.selected ? { f: Jutsu.equipped(s, 'f'), r: Jutsu.equipped(s, 'r') } : {};   // Jutsus nas teclas F e R (menu de Jutsus)
@@ -5597,8 +5796,20 @@ class Game {
       { label: 'Chamando o adversário', weight: 1, run: () => this.setupTutorial(S, imgs, 3) }
     ]);
   }
+  /* 4º treino: A Fúria (missão 'tutorial4'): último encontro com o Ebasu */
+  startTutorial4() {
+    if (!this.selected || this.busy) return;
+    this.sound.init(); this.sound.click();
+    const S = Config.STAGES.training; let imgs = {};
+    return this.transition('Treino · A Fúria', [
+      { label: 'Carregando o cenário', weight: 3, run: r => Promise.all([this.assets.loadStage('training', r), this.assets.loadEbasu()]).then(([v]) => { imgs = v || {}; }) },
+      { label: 'Ebasu concentra o chakra', weight: 1, run: () => Loader.wait(120) },
+      { label: 'Montando o terreno', weight: 2, run: () => { this.leaveVillage(); this.terrain = new Terrain(5171, { world: S.world, image: imgs.terrain, style: 'training' }); } },
+      { label: 'Chamando o adversário', weight: 1, run: () => this.setupTutorial(S, imgs, 4) }
+    ]);
+  }
   setupTutorial(S, imgs, n = 1) {
-    this.match = { kind: 'tutorial', id: ['tutorial', 'tutorial', 'tutorial2', 'tutorial3'][n], hub: n >= 2 ? 'vale' : null }; this.stageLabel = n >= 2 ? 'Vale Verdejante · Treino' : S.name;
+    this.match = { kind: 'tutorial', id: ['tutorial', 'tutorial', 'tutorial2', 'tutorial3', 'tutorial4'][n], hub: n >= 2 ? 'vale' : null }; this.stageLabel = n >= 2 ? 'Vale Verdejante · Treino' : S.name;
     this.stageBg = imgs.bg || null;
     const T = this.terrain;
     this.beginMatch();
@@ -5607,8 +5818,8 @@ class Game {
     for (const c of this.targets()) { c.y = T.surfaceTop(c.x); c.grounded = true; }
     this.player.facing = 1; this.markX = Math.round(T.W * (n >= 2 ? S.mark2 : S.mark));
     this.timed = false; this.wind = 0; this.windShown = 0; this.windPrev = null;
-    this.tutorial = n === 3 ? new Tutorial3Controller(this) : n === 2 ? new Tutorial2Controller(this) : new TutorialController(this);
-    this.player.unlockedAtk = n === 3 ? new Set(['a1', 'a2', 'a3']) : n === 2 ? new Set(['a2']) : new Set();   // 1º treino começa sem ataques (Tiro Triplo no passo 4); no 2º o Tiro Triplo já vem
+    this.tutorial = n === 4 ? new Tutorial4Controller(this) : n === 3 ? new Tutorial3Controller(this) : n === 2 ? new Tutorial2Controller(this) : new TutorialController(this);
+    this.player.unlockedAtk = n === 4 ? new Set(['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9']) : n === 3 ? new Set(['a1', 'a2', 'a3']) : n === 2 ? new Set(['a2']) : new Set();   // 1º treino começa sem ataques (Tiro Triplo no passo 4); no 2º o Tiro Triplo já vem
     this.startTurn(true); this.tutorial.begin(); this.updateCamera(10);
   }
   /* ---------- missão contra a IA ---------- */
@@ -5626,7 +5837,7 @@ class Game {
     const T = this.terrain;
     this.beginMatch();
     const E = M.enemy;
-    const foe = new Character(this, 1, Config.BODIES[E.body].theme, T.spawns[1], true, { name: E.name, look: E, level: 1, maxHp: E.maxHp });
+    const foe = new Character(this, 1, Config.BODIES[E.body].theme, T.spawns[1], true, { name: E.name, look: E, level: 1, maxHp: E.maxHp, stats: { ...Stats.base(1), ...(E.stats || {}) } });
     this.chars = [this.playerChar(T, T.spawns[0]), foe]; this.dummies = [];
     for (const c of this.chars) { c.y = T.surfaceTop(c.x); c.grounded = true; }
     this.chars[0].facing = 1; this.chars[1].facing = -1;
@@ -5656,7 +5867,7 @@ class Game {
     this.match = { kind: 'arena', village: this.selected ? this.selected.villageId : null, hub: this.hubId === 'vale' ? 'vale' : null }; this.stageLabel = `Arena de Treino${V ? ' · ' + V.name : ''}`; this.stageBg = null; this.tutorial = null;
     const T = this.terrain;
     this.beginMatch();
-    const foe = new Character(this, 1, Config.BODIES[E.body].theme, T.spawns[1], true, { name: E.name, look: E, level: 1, maxHp: E.maxHp });
+    const foe = new Character(this, 1, Config.BODIES[E.body].theme, T.spawns[1], true, { name: E.name, look: E, level: 1, maxHp: E.maxHp, stats: Stats.base(1) });
     this.chars = [this.playerChar(T, T.spawns[0]), foe]; this.dummies = [];
     for (const c of this.chars) { c.y = T.surfaceTop(c.x); c.grounded = true; }
     this.chars[0].facing = 1; this.chars[1].facing = -1;
@@ -5680,8 +5891,8 @@ class Game {
     this.match = { kind: 'vale', hub: 'vale', bot: b }; this.stageLabel = `Vale Verdejante · ${R.name}`; this.stageBg = null; this.tutorial = null;
     const T = this.terrain;
     this.beginMatch();
-    const foe = new Character(this, 1, Config.BODIES[b.body].theme, T.spawns[1], true, { name: b.name, look: { ...b }, level: b.level, maxHp: D.hp });
-    foe.rank = b.rank; foe.dmgK = D.dmg; foe.equipped = 'shuriken';
+    const foe = new Character(this, 1, Config.BODIES[b.body].theme, T.spawns[1], true, { name: b.name, look: { ...b }, level: b.level, maxHp: D.hp, stats: Stats.rank(b.rank) });
+    foe.rank = b.rank; foe.equipped = 'shuriken';   // dificuldade pelos status do ranking (ATK × DEF, VEL, CHK)
     this.chars = [this.playerChar(T, T.spawns[0]), foe]; this.dummies = [];
     for (const c of this.chars) { c.y = T.surfaceTop(c.x); c.grounded = true; }
     this.chars[0].facing = 1; this.chars[1].facing = -1;
@@ -5690,25 +5901,33 @@ class Game {
     this.log(`${b.name} (${R.name}, ${V ? V.name : 'viajante'}) aceitou o desafio!`, '#4a2a12');
     this.startTurn(true); this.updateCamera(10);
   }
-  restartMatch() { if (!this.match) return; if (this.match.kind === 'tutorial') return this.match.id === 'tutorial3' ? this.startTutorial3() : this.match.id === 'tutorial2' ? this.startTutorial2() : this.startTutorial(); else if (this.match.kind === 'vale') return this.leaveTo('map'); else if (this.match.kind === 'arena') this.startArena(); else this.startMission(this.match.id); }
+  restartMatch() { if (!this.match) return; if (this.match.kind === 'tutorial') return this.match.id === 'tutorial4' ? this.startTutorial4() : this.match.id === 'tutorial3' ? this.startTutorial3() : this.match.id === 'tutorial2' ? this.startTutorial2() : this.startTutorial(); else if (this.match.kind === 'vale') return this.leaveTo('map'); else if (this.match.kind === 'arena') this.startArena(); else this.startMission(this.match.id); }
+  /* VEL: ordem dos turnos fora dos treinos (o mais rápido começa; vale para 2 ou mais bonecos) */
+  setTurnOrder() { this.order = Stats.order(this.chars); this.turnIndex = this.chars.indexOf(this.order[0]); this.extraBy = null; }
+  nextTurnIndex() {
+    const cur = this.chars[this.turnIndex], O = this.order && this.order.length === this.chars.length ? this.order : this.chars, i = O.indexOf(cur);
+    for (let k = 1; k <= O.length; k++) { const c = O[(i + k) % O.length]; if (c.alive) return this.chars.indexOf(c); }
+    return this.turnIndex;
+  }
   startTurn(first = false) {
+    if (first && !this.tutorial) this.setTurnOrder();
     this.turnNo++;
     const c = this._cur = this.chars[this.turnIndex]; this.other = this.chars[1 - this.turnIndex] || null;
     if (!c.alive) { this.finish(this.other && this.other.alive ? this.other : null); return; }
     if (c.veil && !first && --c.veil.turns <= 0) { c.veil = null; this.log(`A fumaça em volta de ${c.name} se dissipou.`, '#6b4a2a'); }
-    c.energy = Config.VIGOR; c.power = 0; c.weapon = 'simple'; c.angleAcc = c.angle;
+    c.energy = c.maxEnergy || Config.VIGOR; c.power = 0; c.weapon = 'simple'; c.angleAcc = c.angle;
     c.mods.clear(); c.special = null; c.powOn = false; c.reserved = 0; c.shield = false; c.paid = {}; c.maxPick = null; c.stack = {}; this.seals = null;
     this.volleysLeft = 0; this.camFree = null;
     if (!first) {
       this.windPrev = this.wind;   // histórico: vento da rodada anterior
-      c.fury = Math.min(100, c.fury + 8);
+      if (c.furyOpen) c.fury = Math.min(100, c.fury + 8);
       if (this.match && (this.match.kind === 'mission' || this.match.kind === 'arena' || this.match.kind === 'vale')) this.wind = clamp(Math.round((this.wind * 0.35 + rand(-8, 8) * 0.8) * 10) / 10, -10, 10);
     }
     this.timer = Config.TURN_TIME; this.lastTick = 6; this.charging = false; this.mouseCharging = false; this.angleHold = 0;
     this.phase = 'banner'; this.bannerT = first ? 0 : 0.5; this.ai.state = 'idle'; this.lastBoom = null; this.lastShot = null;
     this.sound.turn();
     if (this.chars.length > 1) this.log(c.isPlayer ? `Sua vez! Vento ${this.windText()}.` : `Vez de ${c.name}.`, c.isPlayer ? '#1f5f8a' : '#8a1a14');
-    if (c.fury >= 100 && !c.isAI) { this.particles.text(c.x, c.y - 112, 'FÚRIA CHEIA!', { color: '#ffd45a', size: 20 }); this.sound.pow(); }
+    if (c.fury >= 100 && !c.isAI && c.furyOpen) { this.particles.text(c.x, c.y - 112, 'FÚRIA CHEIA!', { color: '#ffd45a', size: 20 }); this.sound.pow(); }
   }
   windText() { return Math.abs(this.wind) < 0.05 ? 'calmo' : `${this.wind < 0 ? '←' : '→'} ${Math.abs(this.wind).toFixed(1)}`; }
   afterResolve() {
@@ -5719,7 +5938,15 @@ class Game {
     }
     const alive = this.chars.filter(c => c.alive);
     if (alive.length < 2) { this.finish(alive[0] || null); return; }
-    this.turnIndex = 1 - this.turnIndex; this.startTurn();
+    const cur = this.chars[this.turnIndex];
+    if (cur && cur.alive && this.extraBy !== cur) {   // VEL: chance de rodada extra antes dos adversários (nunca duas seguidas)
+      const foes = alive.filter(c => c !== cur && !(c.team && c.team === cur.team)), ch = Stats.extraChance(cur, foes);
+      if (ch > 0 && Math.random() < ch) {
+        this.extraBy = cur; this.particles.text(cur.x, cur.y - 130, 'RODADA EXTRA!', { color: '#9ee8ff', size: 24 });
+        this.log(`${cur.isPlayer ? 'Você foi' : cur.name + ' foi'} mais rápido: rodada extra! (VEL ${cur.vel})`, '#1f5f8a'); this.startTurn(); return;
+      }
+    }
+    this.extraBy = null; this.turnIndex = this.nextTurnIndex(); this.startTurn();
   }
   /* fim de partida: vitória do jogador concede XP/ouro e libera progresso */
   finish(w, o = {}) {
@@ -5730,7 +5957,7 @@ class Game {
     const won = !!w && w.isPlayer, M = this.match && MissionManager.get(this.match.id);
     this.reward = null;
     if (won && M && this.selected) {
-      const before = MissionManager.levelInfo(this.selected.xp || 0).level, R = M.reward || { xp: 0, gold: 0 }, openBefore = Progress.unlockedAttacks(this.selected);
+      const before = MissionManager.levelInfo(this.selected.xp || 0).level, R = M.reward || { xp: 0, gold: 0 }, openBefore = Progress.unlockedAttacks(this.selected), furyBefore = Progress.furyOpen(this.selected);
       const firstClear = M.id === 'tutorial' ? !this.selected.tutorialCompleted : !(this.selected.missions || []).includes(M.id);
       let items = [];
       const xp = firstClear ? R.xp : Math.round(R.xp * 0.3), gold = firstClear ? R.gold : Math.round(R.gold * 0.3);
@@ -5755,6 +5982,7 @@ class Game {
       this.selected = { ...this.selected, ...(saved || patch) };
       const after = MissionManager.levelInfo(this.selected.xp).level;
       const unlocks = [...Progress.unlockedAttacks(this.selected)].filter(id => !openBefore.has(id)).map(id => this.attack(id).name);
+      if (!furyBefore && Progress.furyOpen(this.selected)) unlocks.unshift('FÚRIA');
       items = items.map(x => typeof x === 'string' ? { id: x, qty: 1 } : x);
       this.reward = { xp, gold, levelUp: after > before ? after : 0, tutorial: MissionManager.isTraining(M.id), unlocks, items };
       for (const x of items) this.log(`${Jutsu.get(x.id) ? 'Aprendido' : 'Item recebido'}: ${Gear.item(x.id).name}${x.qty > 1 ? ' x' + x.qty : ''}`, '#6b4a2a');
@@ -5885,7 +6113,7 @@ class Game {
     if (c.special) return { ok: false, why: 'Shunshin já escolhido' };
     const has = c.mods.has(id);
     if (has && !a.boost) return { ok: false, why: 'Já escolhido neste turno' };
-    if (a.triple && c.powOn) return { ok: false, why: 'Indisponível na FÚRIA' };
+    if ((a.triple || a.extra) && c.powOn) return { ok: false, why: 'Não combina com a FÚRIA (só 4 a 9)' };
     if (a.group === 'count') { const o = Config.ATTACKS.find(x => x.group === 'count' && x.id !== id && c.mods.has(x.id)); if (o) return { ok: false, why: `${o.name} já escolhido` }; }
     let cost = a.cost || 0, pick = null;
     if (a.max) { pick = this.bestBoost(c.energy, c); cost = pick.cost; if (pick.boost <= 0) return { ok: false, why: 'Chakra insuficiente', pick }; }
@@ -5928,9 +6156,11 @@ class Game {
   togglePow() {
     const c = this._cur; if (this.charging) return;
     if (c.powOn) { c.powOn = false; this.sound.select(); return; }
+    if (!c.furyOpen) return this.deny(c, 'FÚRIA bloqueada · treino A Fúria');
     if (c.fury < 100) return this.deny(c, 'Fúria insuficiente');
     if (c.special) return this.deny(c, 'Shunshin já escolhido');
-    if (c.mods.has('a2')) return this.deny(c, 'Tiro Triplo já escolhido');
+    const combo = ['a1', 'a2', 'a3'].find(id => c.mods.has(id));   // a FÚRIA só soma com as infusões 4–9
+    if (combo) return this.deny(c, `${this.attack(combo).name} não combina com a FÚRIA`);
     c.powOn = true; c.special = null; this.sound.pow();
   }
   /* F / R: Jutsu equipado no slot (Shunshin) → o próximo disparo é a pedra do teleporte.
@@ -6097,10 +6327,11 @@ class Game {
         this.log(`A fumaça escondeu ${ch.name}: ${owner.name} errou (0 de dano).`, '#1f5f8a');
         if (this.lastShot) this.lastShot.evaded = true; continue;
       }
+      if (ch !== owner) dmg *= Stats.factor(owner.atk, ch.def);   // ATK de quem ataca × DEF do alvo
       if (ch.shield) dmg *= 0.5;   // Pergaminho de Escudo
       dmg = Math.round(dmg * rand(0.95, 1.05)); if (dmg <= 0) continue;
       ch.damage(dmg);
-      if (ch !== owner) { owner.fury = Math.min(100, owner.fury + dmg * 0.08); owner.stats.dmg += dmg; owner.stats.hits++; }
+      if (ch !== owner) { if (owner.furyOpen) owner.fury = Math.min(100, owner.fury + dmg * 0.08); owner.stats.dmg += dmg; owner.stats.hits++; }
       this.particles.text(ch.x + rand(-8, 8), ch.y - ch.headTop - 16, '-' + dmg, { color: crit ? '#ffc531' : '#ff6464', size: crit ? 42 : 30, crit });
       this.log(`${ch === owner ? owner.name + ' se atingiu' : owner.name + ' acertou ' + ch.name}: -${dmg}${crit ? ' (crítico!)' : ''}`, ch.isPlayer ? '#8a1a14' : '#3b2412');
       if (!ch.isDummy) this.sound.hurt();
@@ -6136,7 +6367,7 @@ class Game {
         c.fillStyle = gp; c.beginPath(); c.arc(px, py, pr, 0, TAU); c.fill();
       }
       c.restore();
-      this.hud.txt(c, `${V.turns}`, cx + R * 0.95, cy - R * 0.72, 13, '#ffffff', { align: 'center', weight: 900, sw: 3, stroke: '#3a4a56' });
+      // sem contador de turnos sobre a cortina (a duração aparece só no registro)
     }
   }
   smokeCloud(x, y, r = 62) {
@@ -6268,15 +6499,16 @@ class Game {
   onKey(k) {
     if (this.mode === 'village') {
       const V = this.village; if (!V) return;
+      if (!V.modal && k === 'KeyJ') return this.onButton('v-jutsus');
+      if (!V.modal && k === 'KeyO') return this.onButton('v-items');
+      if (!V.modal && k === 'KeyI') return this.onButton('v-bag');
+      if (!V.modal && k === 'KeyU') return this.onButton('v-status');
+      if (!V.modal && k === 'KeyN') return this.onButton('v-missions');
       if (V.def.open) {   // Vale: volta para casa e conversa com os NPCs
         if (k === 'Escape' || k === 'KeyH') return this.onButton('v-home');
         const n = V.npcs()[0]; if (n && (k === 'Enter' || k === 'KeyE' || k === 'Space')) return this.onButton('npc:' + n.id);
         return;
       }
-      if (!V.modal && k === 'KeyJ') return this.onButton('v-jutsus');
-      if (!V.modal && k === 'KeyO') return this.onButton('v-items');
-      if (!V.modal && k === 'KeyI') return this.onButton('v-bag');
-      if (!V.modal && k === 'KeyN') return this.onButton('v-missions');
       if (!V.modal && k === 'Escape') return this.onButton('v-roster');
       return V.onKey(k);
     }
@@ -6302,7 +6534,7 @@ class Game {
     if (id === 'mute') { this.sound.toggle(); return; }
     if (this.mode === 'village') {
       if (id.startsWith('npc:')) id = id.replace(/:mark$/, '');
-      if (this.village && this.village.def.open && !['v-home', 'v-close', 'v-duel'].includes(id) && !/^(npc|vbot):/.test(id)) return;   // no Vale não há menus de vila (só NPCs e ninjas de passagem)
+      if (id === 'v-status') { if (this.status) this.status.show(); return; }
       if (id === 'v-bag') { if (this.bag) this.bag.show(); return; }
       if (id === 'v-jutsus') { if (this.jutsus) this.jutsus.show(); return; }
       if (id === 'v-items') { if (this.items) this.items.show(); return; }
@@ -6517,8 +6749,8 @@ class Game {
     const w = this.winner, won = !!w && w.isPlayer, R = this.reward, tut = this.match && this.match.kind === 'tutorial', arena = this.match && this.match.kind === 'arena';
     const title = tut && won ? 'TREINO CONCLUÍDO!' : !w ? 'EMPATE' : won ? 'VITÓRIA!' : 'DERROTA';
     const needVillage = tut && won && this.selected && !VillageCatalog.valid(this.selected.villageId), home = this.selected && VillageCatalog.get(this.selected.villageId);
-    const t2 = tut && this.match.id === 'tutorial2', t3 = tut && this.match.id === 'tutorial3', vale = this.match && this.match.kind === 'vale';
-    const sub = t2 && won ? 'O Shunshin está no seu slot F. Troque no menu de Jutsus da vila.' : t3 && won ? 'Equipe itens nos slots Z, X e C pelo menu de Itens. Ninjas vão aparecer no Vale!' : vale && won ? `Você venceu ${this.match.bot.name} (${ValeBots.rankOf(this.match.bot.rank).name})!` : vale ? `${this.match.bot.name} venceu. Treine e volte ao Vale!` : needVillage ? 'Agora escolha a vila onde seu ninja vai viver!' : tut && won && home ? `Hora de voltar para a ${home.name}. Vista a Roupa Ninja na Mochila!` : tut && won ? 'A Missão 1 te espera no painel de Missões da vila!' : won ? `${w.name} venceu o duelo!` : w ? `${w.name} venceu. Treine e tente de novo!` : 'Os dois caíram ao mesmo tempo!';
+    const t2 = tut && this.match.id === 'tutorial2', t3 = tut && this.match.id === 'tutorial3', t4 = tut && this.match.id === 'tutorial4', vale = this.match && this.match.kind === 'vale';
+    const sub = t2 && won ? 'O Shunshin está no seu slot F. Troque no menu de Jutsus da vila.' : t3 && won ? 'Equipe itens nos slots Z, X e C pelo menu de Itens. Ninjas vão aparecer no Vale!' : t4 && won ? 'FÚRIA liberada! O Ebasu partiu: continue treinando contra os ninjas do Vale.' : vale && won ? `Você venceu ${this.match.bot.name} (${ValeBots.rankOf(this.match.bot.rank).name})!` : vale ? `${this.match.bot.name} venceu. Treine e volte ao Vale!` : needVillage ? 'Agora escolha a vila onde seu ninja vai viver!' : tut && won && home ? `Hora de voltar para a ${home.name}. Vista a Roupa Ninja na Mochila!` : tut && won ? 'A Missão 1 te espera no painel de Missões da vila!' : won ? `${w.name} venceu o duelo!` : w ? `${w.name} venceu. Treine e tente de novo!` : 'Os dois caíram ao mesmo tempo!';
     // bloco de resumo simétrico: recompensa (XP | ouro) ou desempenho (dano | acertos)
     const p = this.player;
     const summary = R ? { head: 'RECOMPENSA', cols: [{ label: 'EXPERIÊNCIA', value: `+${R.xp} XP`, color: '#2e7d32' }, { label: 'OURO', value: `+${R.gold}`, color: '#a8741c' }], foot: R.levelUp ? `Subiu para o nível ${R.levelUp}!` : null,
@@ -6743,7 +6975,7 @@ class MissionsUI {
   close() { if (!this.open) return; this.open = false; this.g.sound.click(); if (this.L) this.L.remove(); this.L = null; if (this.g.cv) this.g.cv.focus(); }
   play(m) {
     this.close();
-    if (m.id === 'tutorial') this.g.startTutorial(); else if (m.id === 'tutorial2') this.g.startTutorial2(); else if (m.id === 'tutorial3') this.g.startTutorial3(); else this.g.startMission(m.id);
+    if (m.id === 'tutorial') this.g.startTutorial(); else if (m.id === 'tutorial2') this.g.startTutorial2(); else if (m.id === 'tutorial3') this.g.startTutorial3(); else if (m.id === 'tutorial4') this.g.startTutorial4(); else this.g.startMission(m.id);
   }
   /* missão "atual": a primeira liberada e ainda não concluída (o 1º treino fica só na lista) */
   current() { const ch = this.ch; return MissionManager.LIST.find(m => MissionManager.status(ch, m.id) === 'open' && m.id !== 'tutorial') || null; }
@@ -6920,7 +7152,7 @@ class EquipUI {
   get text() { return { ribbon: 'Equipamentos', aria: 'Equipamentos e Mochila', left: 'Equipamentos', right: 'Mochila' }; }
   slotList() { return Config.EQUIP_SLOTS; }
   filters() { return Config.BAG.filters; }
-  shows() { return true; }
+  shows(id) { return Gear.isEquipment(id); }   // Mochila: só equipamentos (consumíveis → menu de Itens)
   emptyText(ch) { return ch.inventory.length ? 'Selecione um item. Duplo clique equipa ou desequipa.' : 'A Mochila está vazia. Complete o treino para ganhar seus primeiros itens.'; }
   render() { this.renderDoll(); this.renderBag(); this.renderInfo(); }
   renderDoll() {
@@ -6944,8 +7176,8 @@ class EquipUI {
     }
   }
   list() {
-    const ch = this.ch, F = this.filter, main = ['weapon', 'outfit', 'hat'];
-    return ch.inventory.filter(x => { const sl = Gear.slotOf(x.id); return this.shows(x.id) && (F === 'all' || (F === 'other' ? !main.includes(sl) && sl !== 'item' : sl === F)); })
+    const ch = this.ch, F = this.filters().find(f => f.id === this.filter) || { id: 'all' };
+    return ch.inventory.filter(x => { const sl = Gear.slotOf(x.id); return this.shows(x.id) && (F.id === 'all' || (F.slots ? F.slots.includes(sl) : sl === F.id)); })
       .sort((a, b) => Rarity.rank(Gear.item(b.id).rarity) - Rarity.rank(Gear.item(a.id).rarity) || a.uid.localeCompare(b.uid));
   }
   renderBag() {
@@ -6991,7 +7223,8 @@ class EquipUI {
       <div><b></b><p></p></div><button type="button" class="btn sm ${on ? 'wood' : 'gold'}"></button>`;
     box.querySelector('b').textContent = it.name;
     box.querySelector('b').insertAdjacentHTML('beforeend', `<span class="tag" style="background:${R.color};border:1px solid ${R.dark}">${R.name.toUpperCase()}</span>`);
-    box.querySelector('p').textContent = `${S ? S.name : it.use ? `Item consumível · ${x.qty || 1} na pilha` : it.slot === 'item' ? 'Item' : ''} · ${it.desc || ''}`;
+    const gst = Gear.isEquipment(x.id) ? Stats.gear(x.id) : null, gtx = gst ? Stats.KEYS.filter(k => gst[k]).map(k => `${Stats.INFO[k].name} +${gst[k]}`).join(' · ') : '';
+    box.querySelector('p').textContent = `${S ? S.name : it.use ? `Item consumível · ${x.qty || 1} na pilha` : it.slot === 'item' ? 'Item' : ''}${gtx ? ' · ' + gtx : ''} · ${it.desc || ''}`;   // status do equipamento (tabela por raridade)
     if (it.stack) box.querySelector('.eq-cell').insertAdjacentHTML('beforeend', `<em class="qty">${x.qty || 1}</em>`);
     const btn = box.querySelector('button');
     if (!S && it.use) { btn.textContent = 'Menu de Itens'; btn.disabled = false; btn.className = 'btn sm gold'; btn.title = 'Equipe nos slots Z, X e C pelo menu de Itens'; btn.onclick = () => { this.close(); if (this.g.items) this.g.items.show(); }; }
@@ -7008,6 +7241,98 @@ class EquipUI {
     this.g.sound[on ? 'click' : 'select']();
     const now = this.ch; if (this.fig) { this.fig.look.outfit = Gear.outfitOf(now); this.fig.celebrate = !on; setTimeout(() => { if (this.fig) this.fig.celebrate = false; }, 650); }
     this.render();
+  }
+}
+
+/* ============================== Status Base ==============================
+   Clique no avatar da vila (ou tecla U): moldura status_menu_frame.png. À esquerda o ninja e a arma
+   equipada; à direita HP, ATK, DEF, CHK, VEL e o Poder total, com o bônus dos equipamentos em verde;
+   embaixo nível, ranking, EXP e ouro. Clicar num status explica como ele funciona.               */
+class StatusUI extends EquipUI {
+  static BOX = {
+    title: [340, 28, 320, 66], close: [942, 54, 52, 52], hl: [130, 157, 270, 40], hr: [570, 157, 280, 40], fig: [160, 224, 210, 340],
+    wslot: [220, 607, 90, 90], wl: [64, 600, 152, 104], wr: [316, 600, 152, 104],
+    rows: [221, 281, 341, 401, 461, 521], ic: [515, 50, 48], bar: [568, 334, 28],
+    pills: [[522, 599, 36, 36, 560, 604, 138, 26], [720, 600, 34, 34, 757, 604, 136, 26], [522, 668, 36, 36, 560, 673, 138, 26], [720, 669, 34, 34, 757, 673, 136, 26]],
+    info: [68, 762, 860, 96]
+  };
+  static ICONS = {
+    hp: '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3A5.4 5.4 0 0 1 12 5.6a5.4 5.4 0 0 1 9.6 6.1C19.5 16.4 12 21 12 21z" fill="#e0453a" stroke="#4a0e0a" stroke-width="1.4"/></svg>',
+    atk: '<svg viewBox="0 0 24 24"><path d="M14 3h7v7L10.5 20.5l-2-2L5 22l-3-3 3.5-3.5-2-2z" fill="#dfe5ea" stroke="#2a2f36" stroke-width="1.3" stroke-linejoin="round"/><path d="M4 14l6 6" stroke="#a8741c" stroke-width="2.4"/></svg>',
+    def: '<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5.2-3.4 9-8 11-4.6-2-8-5.8-8-11V5z" fill="#3b82f6" stroke="#0f2a5a" stroke-width="1.4"/><path d="M12 5v14" stroke="#93c5fd" stroke-width="1.6"/></svg>',
+    chk: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#123a5a" stroke="#36c6f0" stroke-width="1.6"/><path d="M12 12c0-2 2.8-2 2.8 0s-2 4-4.8 4-4.6-2.6-4.6-4.8S8 5.6 12 5.6s6.6 2.8 6.6 6.6" fill="none" stroke="#9ee8ff" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    vel: '<svg viewBox="0 0 24 24"><path d="M13.5 2L4 14h6.5L9 22l10-12.5h-6.5z" fill="#facc15" stroke="#5a3a06" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+    pow: '<svg viewBox="0 0 24 24"><path d="M12 2l3 6.8 7.3.7-5.5 4.9 1.7 7.2L12 17.8l-6.5 3.8 1.7-7.2L1.7 9.5 9 8.8z" fill="#f97316" stroke="#5a2306" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+    lv: '<svg viewBox="0 0 24 24"><path d="M12 3l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L12 15.4 7 18.2l1.2-5.6L4 8.8l5.6-.6z" fill="#ffd45a"/></svg>',
+    xp: '<svg viewBox="0 0 24 24"><path d="M5 19L12 4l7 15z" fill="#22a6d8" stroke="#0b3a52" stroke-width="1.3"/></svg>',
+    gold: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#f2c14e" stroke="#7a4e0a" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="#7a4e0a"/></svg>',
+    rank: '<svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6z" fill="#c8312a" stroke="#3a0a08" stroke-width="1.3"/><path d="M8 11h8M12 7v10" stroke="#fff3d0" stroke-width="1.8"/></svg>'
+  };
+  /* referência para o preenchimento das barras (um Kage bem equipado fica perto do cheio) */
+  static REF = { hp: 5000, atk: 400, def: 400, chk: 400, vel: 220, pow: 2400 };
+  get text() { return { ribbon: 'Status', aria: 'Status Base', left: 'Ninja', right: 'Status Base' }; }
+  filters() { return []; }
+  shows() { return false; }
+  show() {
+    const ch = this.ch; if (!ch || this.open) return;
+    this.open = true; this.sel = null; this.fresh = new Set();
+    const B = StatusUI.BOX, P = ItemsUI.pos, T = this.text, L = document.createElement('div'), I = StatusUI.ICONS;
+    const rows = [...Stats.KEYS, 'pow'];
+    L.className = 'fwin-layer st-layer'; L.setAttribute('role', 'dialog'); L.setAttribute('aria-modal', 'true'); L.setAttribute('aria-label', T.aria);
+    L.innerHTML = `<div class="st-win">
+      <p class="im-title" style="${P(B.title)}">${T.ribbon}</p>
+      <button type="button" class="im-x" style="${P(B.close)}" aria-label="Fechar">×</button>
+      <h3 class="im-h" style="${P(B.hl)}">${T.left}</h3>
+      <div class="im-fig" style="${P(B.fig)}"><canvas aria-hidden="true"></canvas><p></p></div>
+      <div class="st-side l" style="${P(B.wl)}"></div><div class="st-wslot" style="${P(B.wslot)}"></div><div class="st-side r" style="${P(B.wr)}"></div>
+      <h3 class="im-h" style="${P(B.hr)}">${T.right}</h3>
+      ${rows.map((k, i) => `<button type="button" class="st-ic" data-k="${k}" style="${P([B.ic[0], B.rows[i], B.ic[1], B.ic[2]])}" aria-hidden="true" tabindex="-1">${I[k]}</button>
+        <button type="button" class="st-bar" data-k="${k}" style="${P([B.bar[0], B.rows[i] + 10, B.bar[1], B.bar[2]])}"><i class="fill"></i><b></b><span></span><em></em></button>`).join('')}
+      ${B.pills.map((q, i) => `<span class="st-pic" style="${P(q.slice(0, 4))}">${I[['lv', 'rank', 'xp', 'gold'][i]]}</span><span class="st-pill" data-p="${i}" style="${P(q.slice(4))}"></span>`).join('')}
+      <div class="st-info" style="${P(B.info)}" aria-live="polite"></div></div>`;
+    L.querySelector('.im-x').onclick = () => this.close();
+    L.addEventListener('mousedown', e => { if (e.target === L) this.close(); });
+    L.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); this.close(); } });
+    L.querySelectorAll('.st-bar,.st-ic').forEach(b => { b.onclick = () => { this.g.sound.click(); this.sel = this.sel === b.dataset.k ? null : b.dataset.k; this.render(); }; });
+    document.body.appendChild(L); this.L = L;
+    this.g.keys.clear(); this.g.sound.click();
+    const cv = L.querySelector('.im-fig canvas');
+    this.fig = new Character(this.g, 0, Config.BODIES[ch.body].theme, 0, false, { rs: Config.RS * 2, look: ch });
+    this.fig.facing = 1; this.fig.angle = 32; this.fig.grounded = true; this.fig.equipped = null; this.fig.look.outfit = Gear.outfitOf(ch);
+    let last = performance.now();
+    const loop = now => { if (!this.open) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; this.drawFig(cv, dt); this.raf = requestAnimationFrame(loop); };
+    this.raf = requestAnimationFrame(loop);
+    this.render();
+    setTimeout(() => { const f = L.querySelector('.st-bar'); if (f) f.focus(); }, 0);
+  }
+  render() {
+    const ch = this.ch, L = this.L; if (!ch || !L) return;
+    const st = Stats.of(ch), pow = Stats.power(st), powBase = Stats.power(st.base), R = MissionManager.rank(ch.xp || 0), LI = MissionManager.levelInfo(ch.xp || 0);
+    L.querySelector('.im-fig p').textContent = ch.name;
+    // arma equipada
+    const wid = Gear.weaponOf(ch), w = Gear.item(wid), Rw = w && Rarity.get(w.rarity), url = w && Gear.iconURL(wid, ch.body);
+    const ws = L.querySelector('.st-wslot'); ws.innerHTML = url ? `<img src="${url}" alt="">` : ''; ws.style.boxShadow = Rw ? `inset 0 0 0 .3cqw ${Rw.color}` : '';
+    L.querySelector('.st-side.l').innerHTML = '<span>Arma</span><b></b>'; L.querySelector('.st-side.l b').textContent = w ? w.name : '—';
+    const wst = w ? Stats.gear(wid) : Stats.zero(), wtxt = Stats.KEYS.filter(k => wst[k]).map(k => `${Stats.INFO[k].name} +${wst[k]}`).join(' · ');
+    L.querySelector('.st-side.r').innerHTML = `<span class="st-rank" style="background:${Rw ? Rw.dark : '#555'}">${Rw ? Rw.name : ''}</span><span></span>`; L.querySelector('.st-side.r span:last-child').textContent = wtxt;
+    // barras
+    L.querySelectorAll('.st-bar').forEach(b => {
+      const k = b.dataset.k, val = k === 'pow' ? pow : st[k], bon = k === 'pow' ? pow - powBase : st.bonus[k], name = k === 'pow' ? 'PODER' : Stats.INFO[k].name;
+      b.querySelector('b').textContent = name; b.querySelector('span').textContent = String(val); b.querySelector('em').textContent = bon ? `+${bon}` : '';
+      const f = b.querySelector('.fill'); f.style.width = `calc(${clamp(val / StatusUI.REF[k], 0.04, 1) * 100}% - 2.2cqw)`; f.style.background = { hp: '#e0453a', atk: '#dfe5ea', def: '#3b82f6', chk: '#36c6f0', vel: '#facc15', pow: '#f97316' }[k];
+      b.classList.toggle('sel', this.sel === k); b.setAttribute('aria-label', `${name}: ${val}${bon ? `, +${bon} dos equipamentos` : ''}`);
+    });
+    L.querySelectorAll('.st-ic').forEach(b => b.classList.toggle('sel', this.sel === b.dataset.k));
+    const pills = [`Nível ${LI.level}`, `<span class="st-rank" style="background:${R.color}">${R.name}</span>`, `EXP ${LI.into}/${LI.need}`, `${ch.gold || 0} ouro`];
+    L.querySelectorAll('.st-pill').forEach((p, i) => { p.innerHTML = pills[i]; });
+    // informação
+    const box = L.querySelector('.st-info'), k = this.sel;
+    if (!k) { box.innerHTML = `<div class="ic">${StatusUI.ICONS.pow}</div><div><b>Status Base</b><p></p></div>`; box.querySelector('p').textContent = 'Os status vêm do nível e dos equipamentos vestidos (o bônus aparece em verde). Clique num status para ver como ele funciona na batalha.'; return; }
+    const info = k === 'pow' ? { name: 'PODER', full: 'Poder total', desc: 'Resumo dos cinco status (HP ÷ 10 + ATK + DEF + CHK ÷ 2 + VEL). Serve para comparar ninjas e equipamentos.' } : Stats.INFO[k];
+    box.innerHTML = `<div class="ic">${StatusUI.ICONS[k]}</div><div><b></b><p></p></div>`;
+    box.querySelector('b').textContent = `${info.name} · ${info.full}`;
+    const extra = k === 'pow' ? '' : ` Base ${st.base[k]}${st.bonus[k] ? ` + ${st.bonus[k]} dos equipamentos` : ''}.`;
+    box.querySelector('p').textContent = info.desc + extra;
   }
 }
 
@@ -7036,7 +7361,8 @@ class ItemsUI extends EquipUI {
   }
   show() {
     const ch = this.ch; if (!ch || this.open) return;
-    this.open = true; this.filter = 'all'; this.page = 0; this.sel = null; this.fresh = new Set();
+    this.open = true; this.filter = 'all'; this.page = 0; this.sel = null;
+    this.fresh = new Set(ch.inventory.filter(x => !x.seen && this.shows(x.id)).map(x => x.uid));   // itens novos: vistos ao fechar
     const B = ItemsUI.BOX, P = ItemsUI.pos, T = this.text, L = document.createElement('div');
     L.className = 'fwin-layer im-layer'; L.setAttribute('role', 'dialog'); L.setAttribute('aria-modal', 'true'); L.setAttribute('aria-label', T.aria);
     L.innerHTML = `<div class="im-win">
@@ -7897,7 +8223,7 @@ const boot = async () => {
     { label: 'Campo de Treinamento', weight: 2, run: r => Loader.cap(Promise.all([game.assets.loadStage('training', r), game.assets.loadEbasu()]), 8000) },
     { label: 'Arte da batalha', weight: 1, run: r => Loader.cap(game.assets.loadBattleArt(r), 8000) },
     { label: 'Afinando os sons', weight: 1, run: () => game.sound.prepare() },
-    { label: 'Abrindo a vila oculta', weight: 1, run: () => { game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.jutsus = new JutsusUI(game, auth, roster); game.items = new ItemsUI(game, auth, roster); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
+    { label: 'Abrindo a vila oculta', weight: 1, run: () => { game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.jutsus = new JutsusUI(game, auth, roster); game.items = new ItemsUI(game, auth, roster); game.status = new StatusUI(game, auth, roster); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
   ], { minTime: 1100 });
   LoadingCatalog.preload();   // as 20 telas de carregamento chegam em segundo plano
   const A = game.assets, bodiesOk = Object.keys(Config.BODIES).every(b => A.bodyImg[b]);
