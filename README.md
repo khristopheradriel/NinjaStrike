@@ -70,7 +70,9 @@ Personagens criados em versões anteriores são convertidos ao abrir: ganham olh
 | `P` | Passar (encerra o turno sem disparar) |
 | `Esc` | sair da batalha (pede confirmação) |
 
-**Fora do seu turno** (vez do adversário, tiro voando, resolução) `A`/`D` viram o seu ninja e `W`/`S` ajustam o ângulo, com a seta de mira mais apagada. É só a mira local: não dispara, não anda e não gasta chakra nem ações, e o lado e o ângulo continuam iguais quando o seu turno começa (`Game.canAimIdle`).
+**Guia de mira e anel de carregamento** (`Game.drawAimGuide` / `drawAimFor`): aparecem em quem está com o turno, seja o jogador, um bot ou outro jogador. O guia tem o arco tracejado, as marcas, o ângulo anterior, a seta e a leitura do ângulo na ponta horizontal do arco, à frente do ninja, longe da placa. O anel só aparece enquanto esse combatente carrega a força e mostra a força real dele. A troca de turno zera a força de todos (`startTurn`), então nada fica de um turno para o outro; o último tiro continua no marcador do ângulo/força anterior.
+
+**Fora do seu turno** (vez do adversário, tiro voando, resolução) `A`/`D` viram o seu ninja e `W`/`S` ajustam o ângulo, com a seta de mira mais apagada (sem anel de carregamento nem leitura). É só a mira local: não dispara, não anda e não gasta chakra nem ações, e o lado e o ângulo continuam iguais quando o seu turno começa (`Game.canAimIdle`).
 
 Tudo também funciona com clique, só durante o seu turno. Os botões e menus não mostram letras de atalho, mas todas as teclas acima continuam valendo. Câmera: arraste o minimapa, clique na sua foto para voltar ao seu ninja ou no HP do adversário para ir até ele.
 

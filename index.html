@@ -6518,6 +6518,7 @@ class Game {
     const c = this._cur = this.chars[this.turnIndex]; this.other = this.chars[1 - this.turnIndex] || null;
     if (!c.alive) { this.finish(this.other && this.other.alive ? this.other : null); return; }
     if (c.veil && !first && --c.veil.turns <= 0) { c.veil = null; this.log(`A fumaça em volta de ${c.name} se dissipou.`, '#6b4a2a'); }
+    for (const o of this.chars) o.power = 0;   // força de carregamento é só do turno: troca de turno não deixa barra/anel residual (o último tiro fica no marcador lastPower)
     c.energy = c.maxEnergy || Config.VIGOR; c.power = 0; c.weapon = 'simple'; c.angleAcc = c.angle;
     c.mods.clear(); c.special = null; c.powOn = false; c.reserved = 0; c.shield = false; c.paid = {}; c.maxPick = null; c.stack = {}; this.seals = null;
     this.volleysLeft = 0; this.camFree = null;
@@ -7244,11 +7245,18 @@ class Game {
       if (this.confirmExit) this.drawConfirm(c);
     }
   }
+  /* Guias de mira em combate:
+     • combatente ativo (jogador, bot ou outro jogador): arco tracejado, marcas, ângulo anterior, seta e
+       leitura do ângulo; o anel de carregamento aparece só nele e só enquanto ele carrega a força
+     • jogador fora do turno (mira local, canAimIdle): o mesmo guia mais apagado, sem anel nem leitura  */
   drawAimGuide(c) {
-    let ch = this._cur, idle = false;
-    if (ch.isAI || !ch.alive) { if (!this.canAimIdle()) return; ch = this.player; idle = true; }   // vez do adversário: mira local, mais apagada
+    const cur = this._cur, aiming = this.phase === 'aim' || this.phase === 'banner';
+    if (this.canAimIdle() && this.player !== cur) this.drawAimFor(c, this.player, { dim: true });
+    if (aiming && cur && cur.alive && !cur.fellOut && !cur.isDummy) this.drawAimFor(c, cur, { ring: this.charging && this.phase === 'aim', label: true });
+  }
+  drawAimFor(c, ch, o = {}) {
     const sh = ch.shoulder(), f = ch.facing, R = 58;
-    c.save(); c.lineCap = 'round'; if (idle) c.globalAlpha = 0.55;
+    c.save(); c.lineCap = 'round'; if (o.dim) c.globalAlpha = 0.55;
     c.setLineDash([3, 5]); c.strokeStyle = 'rgba(255,255,255,0.38)'; c.lineWidth = 1.5;
     c.beginPath(); c.arc(sh.x, sh.y, R, f > 0 ? -Math.PI / 2 : Math.PI, f > 0 ? 0 : Math.PI * 1.5); c.stroke(); c.setLineDash([]);
     for (const a of [0, 30, 60, 90]) { const r = a * DEG, ux = f * Math.cos(r), uy = -Math.sin(r); c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(sh.x + ux * (R - 4), sh.y + uy * (R - 4)); c.lineTo(sh.x + ux * (R + 4), sh.y + uy * (R + 4)); c.stroke(); }
@@ -7259,8 +7267,10 @@ class Game {
     const tx = sh.x + ux * (R + 20), ty = sh.y + uy * (R + 20), nx = -uy, ny = ux;
     c.fillStyle = '#ffd45a'; c.beginPath(); c.moveTo(tx, ty); c.lineTo(tx - ux * 9 + nx * 5, ty - uy * 9 + ny * 5); c.lineTo(tx - ux * 9 - nx * 5, ty - uy * 9 - ny * 5); c.closePath(); c.fill();
     c.shadowBlur = 0;
-    if (this.charging) {
-      const p = ch.power / 100;
+    // leitura do ângulo na ponta horizontal do arco (à frente do ninja: não cruza a placa nem o anel)
+    if (o.label) this.hud.txt(c, `${Math.round(ch.angle)}°`, sh.x + f * (R + 8), sh.y + 4, 11, o.dim ? '#e8e0c8' : '#ffe7a8', { align: f > 0 ? 'left' : 'right', base: 'middle', sw: 3 });
+    if (o.ring) {   // anel de carregamento: força real do turno de quem está carregando
+      const p = clamp(ch.power / 100, 0, 1);
       c.globalCompositeOperation = 'lighter'; const gs = this.particles.glowSprite('#ffb040'), gr = 40 + p * 30;
       c.globalAlpha = 0.25 + 0.35 * p; c.drawImage(gs, ch.x - gr, ch.y - 34 - gr, gr * 2, gr * 2); c.globalAlpha = 1;
       c.globalCompositeOperation = 'source-over';
