@@ -815,15 +815,35 @@ const Config = {
     shuriken: { name: 'Shuriken', rarity: 'common', throw: 'flick', desc: 'Lâmina giratória leve e precisa.', fury: 'Shuriken gigante de chakra', passive: [], active: null }
   },
   /* Equipamentos (roupa, chapéu e futuros). art = imagens por gênero no MESMO quadro de base_<g>.png
-     (1728 × 2304, corpo inteiro): src = original, small = cópia leve (metade), walk = folha de
-     caminhada no mesmo formato de walk_<g>.png (a metade serve: o recorte é escalado sozinho).
-     Sem a folha `walk`, o ninja anda com a pose parada balançando.                            */
+     (1728 × 2304, corpo inteiro): src = original, small = cópia leve (metade).
+     Caminhada da roupa (assets/animations/walk_<g>_<roupa>.png, 4 colunas × 1 linha, fundo transparente):
+     walk = cópia leve (metade), walkSrc = original de reserva, sheet = fatiamento medido na folha original
+     (w = largura da folha; rect / headX / top / feetY por quadro; scale = px da base por px da folha, pela
+     largura da cabeça). Pivô bottom_center: os pés de cada quadro ficam na linha de base (feetY) e o centro
+     da cabeça na mesma coluna (headX), então os 4 quadros não saltam e olhos, boca, cabelo e acessórios
+     acompanham. Sem `walk`, a caminhada usa a folha da base sem roupa (walk_<g>.png).                   */
   GEAR_ITEMS: {
     roupa_ninja: {
       name: 'Roupa Ninja', slot: 'outfit', rarity: 'common', passive: [], active: null, desc: 'Conjunto de treino: blusa de gola alta, calça presa e sandálias.',
       art: {
-        male:   { src: './assets/items/roupa_ninja_male.png',   small: './assets/items/small/roupa_ninja_male.png',   walk: './assets/items/walk/roupa_ninja_walk_male.png' },
-        female: { src: './assets/items/roupa_ninja_female.png', small: './assets/items/small/roupa_ninja_female.png', walk: './assets/items/walk/roupa_ninja_walk_female.png' }
+        male:   { src: './assets/items/roupa_ninja_male.png',   small: './assets/items/small/roupa_ninja_male.png',
+          walk: './assets/animations/small/walk_male_roupa_ninja.png', walkSrc: './assets/animations/walk_male_roupa_ninja.png',
+          sheet: { cols: 4, fps: 11, loop: true, pivot: 'bottom_center', w: 2688, scale: 1.654,
+          frames: [
+            { rect: [50, 187, 615, 1223], headX: 338, top: 187, feetY: 1409 },
+            { rect: [732, 196, 536, 1222], headX: 1006, top: 196, feetY: 1417 },
+            { rect: [1408, 192, 604, 1218], headX: 1682, top: 192, feetY: 1409 },
+            { rect: [2078, 169, 535, 1245], headX: 2351, top: 169, feetY: 1413 }
+          ] } },
+        female: { src: './assets/items/roupa_ninja_female.png', small: './assets/items/small/roupa_ninja_female.png',
+          walk: './assets/animations/small/walk_female_roupa_ninja.png', walkSrc: './assets/animations/walk_female_roupa_ninja.png',
+          sheet: { cols: 4, fps: 11, loop: true, pivot: 'bottom_center', w: 2688, scale: 1.545,
+          frames: [
+            { rect: [19, 120, 653, 1311], headX: 340, top: 120, feetY: 1430 },
+            { rect: [718, 120, 575, 1333], headX: 1012, top: 120, feetY: 1452 },
+            { rect: [1392, 120, 574, 1313], headX: 1686, top: 120, feetY: 1432 },
+            { rect: [2065, 116, 574, 1326], headX: 2358, top: 116, feetY: 1441 }
+          ] } }
       },
       icon: [270, 1120, 1130, 1180]   // recorte da miniatura (px da base): da gola aos pés
     },
@@ -834,13 +854,29 @@ const Config = {
     neruto_outfit_male: {
       name: 'Roupa do Neruto', slot: 'outfit', rarity: 'rare', body: 'male', passive: [], active: null,
       desc: 'Macacão laranja de treino com gola e sandálias azul-escuras. Feito para quem não desiste nunca.',
-      art: { male: { src: './assets/items/neruto_outfit_male.png', small: './assets/items/small/neruto_outfit_male.png', walk: './assets/items/walk/neruto_outfit_walk_male.png' } },
+      art: { male: { src: './assets/items/neruto_outfit_male.png', small: './assets/items/small/neruto_outfit_male.png',
+        walk: './assets/animations/small/walk_male_neruto_outfit.png', walkSrc: './assets/animations/walk_male_neruto_outfit.png',
+        sheet: { cols: 4, fps: 11, loop: true, pivot: 'bottom_center', w: 2688, scale: 1.655,
+          frames: [
+            { rect: [49, 187, 616, 1225], headX: 338, top: 187, feetY: 1411 },
+            { rect: [732, 196, 536, 1224], headX: 1006, top: 196, feetY: 1419 },
+            { rect: [1408, 192, 604, 1218], headX: 1682, top: 192, feetY: 1409 },
+            { rect: [2078, 169, 535, 1248], headX: 2351, top: 169, feetY: 1416 }
+          ] } } },
       icon: [270, 1120, 1130, 1180]
     },
     neruto_outfit_female: {
       name: 'Roupa do Neruto', slot: 'outfit', rarity: 'rare', body: 'female', passive: [], active: null,
       desc: 'Conjunto laranja de treino com gola e sandálias azul-escuras. Feito para quem não desiste nunca.',
-      art: { female: { src: './assets/items/neruto_outfit_female.png', small: './assets/items/small/neruto_outfit_female.png', walk: './assets/items/walk/neruto_outfit_walk_female.png' } },
+      art: { female: { src: './assets/items/neruto_outfit_female.png', small: './assets/items/small/neruto_outfit_female.png',
+        walk: './assets/animations/small/walk_female_neruto_outfit.png', walkSrc: './assets/animations/walk_female_neruto_outfit.png',
+        sheet: { cols: 4, fps: 11, loop: true, pivot: 'bottom_center', w: 2688, scale: 1.545,
+          frames: [
+            { rect: [19, 120, 653, 1314], headX: 340, top: 120, feetY: 1433 },
+            { rect: [718, 121, 575, 1328], headX: 1012, top: 121, feetY: 1448 },
+            { rect: [1392, 120, 574, 1311], headX: 1686, top: 120, feetY: 1430 },
+            { rect: [2065, 116, 574, 1321], headX: 2358, top: 116, feetY: 1436 }
+          ] } } },
       icon: [270, 1120, 1130, 1180]
     },
     neruto_goggles_male: {
@@ -1865,7 +1901,7 @@ class AssetManager {
     // roupas: cópia leve primeiro (original de reserva) + folha de caminhada da roupa
     for (const [id, it] of Object.entries(Config.GEAR_ITEMS)) for (const [b, a] of Object.entries(it.art || {})) {
       jobs.push([a.small || a.src, img => { this.outfitImg[id + ':' + b] = img; }, a.small ? a.src : null]);
-      if (a.walk) jobs.push([a.walk, img => { this.outfitWalk[id + ':' + b] = img; }]);
+      if (a.walk) jobs.push([a.walk, img => { this.outfitWalk[id + ':' + b] = img; }, a.walkSrc || null]);
     }
     for (const [id, it] of [...Object.entries(Config.GEAR_ITEMS), ...Object.entries(Config.JUTSUS)]) if (it.img) jobs.push([it.img.small || it.img.src, img => { (this.itemImg ||= {})[id] = img; }, it.img.small ? it.img.src : null]);
     for (const [b, list] of Object.entries(MouthCatalog.SHEETS))
@@ -2327,10 +2363,14 @@ class CharacterComposer {
   }
   /* aparência + roupa equipada (o Gear lê o equipamento do personagem salvo, ou look.outfit) */
   lookOf(look) { const L = HairCatalog.normLook(look); if (L) { L.outfit = Gear.outfitOf(look); L.acc = Gear.accOf({ ...look, body: L.body }); } return L; }
-  /* folha de caminhada da roupa (null = a roupa não tem folha → o sprite anda com a pose parada) */
+  /* folha de caminhada: a da roupa equipada (gênero + roupa) ou, sem folha dedicada, a da base sem roupa */
   walkSheet(body, outfit) {
-    if (!outfit) return this.A.walkImg[body] || null;
-    return this.A.outfitWalk[outfit + ':' + body] || null;
+    return (outfit && this.A.outfitWalk[outfit + ':' + body]) || this.A.walkImg[body] || null;
+  }
+  /* fatiamento da folha em uso: o `sheet` medido da roupa (se a folha dela carregou) ou Config.WALK[body] */
+  walkMeta(body, outfit) {
+    const W = Config.WALK[body], a = outfit && this.A.outfitWalk[outfit + ':' + body] && ((Gear.item(outfit) || {}).art || {})[body];
+    return a && a.sheet ? { ...W, ...a.sheet, own: true } : W;
   }
   drawFace(g, L, R, x0, y0, dx, dy) {
     const e = EyeCatalog.place(L.body, L.eyeId, this.A);
@@ -2345,26 +2385,27 @@ class CharacterComposer {
   }
   /* ---------------- caminhada quadro a quadro ---------------- */
   hasWalk(body) { return !!(this.A.walkImg[body] && Config.WALK[body]); }
-  walkRect(body, f) {
-    const W = Config.WALK[body], M = Config.BODIES[body], fr = W.frames[f], [sx, sy, sw, sh] = fr.rect, k = W.scale;
+  walkRect(body, f, outfit) {
+    const W = this.walkMeta(body, outfit), M = Config.BODIES[body], fr = W.frames[f], [sx, sy, sw, sh] = fr.rect, k = W.scale;
     return { x: M.headX + (sx - fr.headX) * k + W.offsetX, y: M.feetY + (sy - fr.feetY) * k + W.offsetY, w: sw * k, h: sh * k };
   }
   /* sobe-e-desce da cabeça no quadro f (px da base): olhos e cabelo acompanham */
-  walkBob(body, f) {
-    const W = Config.WALK[body], M = Config.BODIES[body], fr = W.frames[f];
+  walkBob(body, f, outfit) {
+    const W = this.walkMeta(body, outfit), M = Config.BODIES[body], fr = W.frames[f];
     const headTop = M.feetY - (fr.feetY - fr.top) * W.scale + W.offsetY;
     return { x: W.offsetX, y: headTop - M.headTop + (W.walkBobY[f] || 0) };
   }
   walkCut(body, f, R, outfit) {
     const key = 'w:' + body + ':' + (outfit || '') + ':' + f + ':' + R.toFixed(3); if (this.bases.has(key)) return this.bases.get(key);
-    const sheet = this.walkSheet(body, outfit), ref = this.A.walkImg[body], q = ref ? sheet.width / ref.width : 1;   // folha da roupa pode ter outra resolução
-    const [sx, sy, sw, sh] = Config.WALK[body].frames[f].rect, k = Config.WALK[body].scale;
+    const sheet = this.walkSheet(body, outfit), W = this.walkMeta(body, outfit), ref = this.A.walkImg[body];
+    const q = sheet.width / (W.own ? W.w : ref ? ref.width : sheet.width);   // cópia leve (metade) ou original: o recorte se ajusta
+    const [sx, sy, sw, sh] = W.frames[f].rect, k = W.scale;
     const cut = makeCanvas(sw, sh); cut.getContext('2d').drawImage(sheet, sx * q, sy * q, sw * q, sh * q, 0, 0, sw, sh);
     return this.remember(this.bases, key, this.A.downscale(cut, sw * k * R, sh * k * R), 32);
   }
   drawWalkLayers(g, L, f, R, x0, y0) {
     g.imageSmoothingQuality = 'high';
-    const r = this.walkRect(L.body, f), b = this.walkBob(L.body, f);
+    const r = this.walkRect(L.body, f, L.outfit), b = this.walkBob(L.body, f, L.outfit);
     g.drawImage(this.walkCut(L.body, f, R, L.outfit), (r.x - x0) * R, (r.y - y0) * R, r.w * R, r.h * R);
     this.drawFace(g, L, R, x0, y0, b.x, b.y);
   }
@@ -3013,7 +3054,7 @@ class Character {
     b.setTransform(RS, 0, 0, RS, BUF.ox * RS, BUF.oy * RS);
     b.rotate(this.tilt);
     let sy = 1 + br * 0.018, sx = 1 - br * 0.008, lift = 0, rot = this.leanFor(this.angle), push = 0, jx = 0, img = null, img2 = null, mix2 = 0, walkA = 0;
-    const W = Config.WALK[this.look && this.look.body], mixW = this.walkMix;
+    const W = this.look && Config.WALK[this.look.body] ? this.g.assets.composer.walkMeta(this.look.body, this.look.outfit) : null, mixW = this.walkMix;   // fps da folha da roupa
     if (mixW > 0.01) {
       // andando: quadros da folha de caminhada (fps × velocidade, no relógio do passo). Entre um quadro
       // e o próximo, o seguinte entra em fusão suave (WALK_BLEND) → parece ter o dobro de quadros.
