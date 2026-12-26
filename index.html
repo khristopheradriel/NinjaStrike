@@ -774,7 +774,9 @@ function segDist(ax, ay, bx, by, px, py) {
 
 /* ------------------------------- Config ------------------------------- */
 const Config = {
-  WORLD_W: 2800, WORLD_H: 1400,  // tamanho padrão do mundo (missões procedurais)
+  WORLD_W: 2800, WORLD_H: 1400,
+  LABEL: { row: 14, nameFont: 12, badgeFont: 9, badgePad: 5, gap: 5, barGap: 6, maxW: 190 },   // placa acima do ninja em combate
+  SPAWN: { minDist: 0.3, margin: 130, slope: 18 },   // spawn aleatório a cada partida (fração da largura, px)  // tamanho padrão do mundo (missões procedurais)
   GRAVITY: 560,            // px/s²
   MAX_SPEED: 1120,         // velocidade com força 100
   WIND_ACCEL: 13,          // aceleração por unidade de vento
@@ -795,7 +797,7 @@ const Config = {
   WEAPON_ART: {
     shuriken: {
       normal: { src: './assets/projectiles/shuriken_sheet.png', small: './assets/projectiles/small/shuriken_sheet.png', cols: 4, rows: 2, fps: 20, held: 20 },
-      fury:   { src: './assets/projectiles/shuriken_fury.png', small: './assets/projectiles/small/shuriken_fury.png', spin: 16, held: 28, furyScale: 0.75 }
+      fury:   { src: './assets/projectiles/shuriken_fury.png', small: './assets/projectiles/small/shuriken_fury.png', spin: 16, held: 36, furyScale: 1.15 }   // furyScale × raio da explosão = diâmetro em voo (≈ 99 px)
     }
   },
   DEFAULT_WEAPON: 'shuriken',
@@ -985,6 +987,43 @@ const Config = {
   BAG: { cols: 4, rows: 4, filters: [{ id: 'all', name: 'Todos' }, { id: 'weapon', name: 'Armas' }, { id: 'outfit', name: 'Roupas', slots: ['outfit', 'hat'] }, { id: 'acc', name: 'Acessórios', slots: ['acc', 'ring', 'bracelet'] }] },
   /* Aparência (moldura appearance_menu_frame): esquerda Cabelo, Olhos, Bocas; direita Asas, Auras, Pets.
      part = peça do PartCatalog (troca hairId / eyeId / mouthId); soon = categoria prevista, ainda sem peças */
+  /* ============ Compositor universal do avatar ============
+     Toda tela que mostra um ninja (batalha, Vale, Mochila, Jutsus, Itens, Aparência, Mercado, prévias)
+     monta o boneco pelas mesmas camadas, de trás para a frente (zOrder):
+       aura → asas → corpo/base → roupa → braceletes → anéis → olhos → boca → cabelo → chapéu → acessório → arma na mão → pet
+     Itens visuais novos só precisam de art[gênero] = { src, small?, box: [x, y, w, h] } no quadro de base_<g>.png
+     (1728 × 2304); a camada vem do tipo do item (slotLayer) ou de art[gênero].layer. Âncoras:
+       head_anchor   acompanha a cabeça (sobe-e-desce da caminhada): chapéu, acessório
+       body_anchor   acompanha o corpo; anéis e braceletes só aparecem parado (as mãos mudam na caminhada)
+       aura_layer    atrás do corpo, acompanha o corpo
+       pet_layer     no chão, ao lado dos pés (não balança com a cabeça)
+       weapon_anchor mão do braço estendido (muzzle de BODIES): a arma equipada (HeldWeapon)
+     Asas, auras e pets são itens de GEAR_ITEMS com slot 'wings' | 'aura' | 'pet', vestidos por
+     personagem.cosmetics = { wings, aura, pet } (Aparência) ou por look.wear (bots e prévias).   */
+  AVATAR: {
+    zOrder: ['aura', 'wings', 'body', 'outfit', 'bracelet', 'ring', 'eyes', 'mouth', 'hair', 'hat', 'acc', 'weapon', 'pet'],
+    slotLayer: { aura: 'aura', wings: 'wings', bracelet: 'bracelet', ring: 'ring', hat: 'hat', acc: 'acc', pet: 'pet' },
+    layerAnchor: { aura: 'aura_layer', wings: 'body_anchor', bracelet: 'body_anchor', ring: 'body_anchor', hat: 'head_anchor', acc: 'head_anchor', weapon: 'weapon_anchor', pet: 'pet_layer' },
+    anchors: {
+      head_anchor:   { follow: true,  walk: true },
+      body_anchor:   { follow: true,  walk: false },
+      aura_layer:    { follow: true,  walk: true },
+      pet_layer:     { follow: false, walk: true },
+      weapon_anchor: { muzzle: true }
+    },
+    cosmetics: ['wings', 'aura', 'pet']
+  },
+  /* ============ Bots aleatórios (Arena de Treino e ninjas do Vale) ============
+     BotFactory lê os registros centrais (WEAPON_ITEMS, GEAR_ITEMS por slot, PartCatalog, JUTSUS), então
+     qualquer item novo entra no sorteio sozinho (bot: false tira um item). Filtros: corpo (item.body),
+     slot válido e raridade até o teto do ranking do bot (RANK_DIFF.gear). chance = chance de usar algo no
+     slot · budget = preço total (Mercado) que o equipamento do bot pode somar. Os status do bot continuam
+     os do ranking: o equipamento fica dentro desse orçamento e não soma por cima (luta equilibrada).    */
+  BOTS: {
+    chance: { outfit: 0.9, hat: 0.5, acc: 0.45, ring: 0.35, bracelet: 0.35, wings: 0.15, aura: 0.2, pet: 0.2, item: 0.6, jutsu: 0.5 },
+    budget: { common: 500, uncommon: 1400, rare: 3600, mythic: 8500, legendary: 19000, divine: 42000 },
+    itemQty: [1, 2]
+  },
   LOOK_SLOTS: [
     { id: 'hair',  name: 'Cabelo', side: 'L', part: 'hair',  key: 'hairId',  glyph: '髪' },
     { id: 'eyes',  name: 'Olhos',  side: 'L', part: 'eyes',  key: 'eyeId',   glyph: '目' },
@@ -1026,7 +1065,7 @@ const Config = {
     simple: { name: 'Shuriken', desc: 'Disparo equilibrado e preciso', radius: 40, crater: 0.8, dmg: 250, grav: 1, size: 6, throw: 'flick' },
     triple: { name: 'Tiro Triplo', desc: 'Três projéteis em leque', radius: 30, crater: 0.8, dmg: 130, grav: 1, size: 5, throw: 'flick' },
     heavy:  { name: 'Bomba Pesada', desc: 'Cratera enorme · arco mais pesado', radius: 72, dmg: 370, grav: 1.1, size: 10, throw: 'heavy' },
-    pow:    { name: 'Fúria Ninja', desc: 'Golpe crítico com a Fúria cheia', radius: 86, dmg: 430, grav: 1, size: 12, crit: true, throw: 'heavy' },
+    pow:    { name: 'Fúria Ninja', desc: 'Golpe crítico com a Fúria cheia', radius: 86, dmg: 430, grav: 1, size: 15, crit: true, throw: 'heavy' },
     /* Bomba de Fumaça (Poder F): a pedra não fere nem abre cratera; marca onde o ninja reaparece */
     rock:   { name: 'Pedra (Shunshin)', desc: 'Marca o ponto do teleporte', radius: 0, dmg: 0, grav: 1, size: 5, throw: 'flick', teleport: true },
   },
@@ -1096,6 +1135,8 @@ const Config = {
      [9] Jutsus (F R): os equipados no menu de Jutsus */
   ITEMS: [{ id: 'z', key: 'Z', name: 'Slot Z' }, { id: 'x', key: 'X', name: 'Slot X' }, { id: 'c', key: 'C', name: 'Slot C' }],
   POWERS: [{ id: 'f', key: 'F' }, { id: 'r', key: 'R' }],
+  HELD_FALLBACK: 24,   // tamanho na mão de uma arma nova sem WEAPON_ART (usa a miniatura do item)
+  TURN_IN_PLACE: 0.16,   // s: um toque em A/D para o outro lado só vira o ninja; segurando mais que isso ele anda
   KEYMAP: { KeyB: 'pow', KeyP: 'pass', KeyF: 'jutsu:f', KeyR: 'jutsu:r', KeyZ: 'item:z', KeyX: 'item:x', KeyC: 'item:c' },
   /* Arte da interface (./assets/ui; cópias leves em ./assets/ui/small):
      hudIcons  = hud_icons_clean.png, 9 ícones sem círculo na ordem `order` (tira leve de 9 × 160 px; o último é a Aparência; a folha é o emblema da trilha do Vale)
@@ -1903,7 +1944,7 @@ class AssetManager {
       jobs.push([a.small || a.src, img => { this.outfitImg[id + ':' + b] = img; }, a.small ? a.src : null]);
       if (a.walk) jobs.push([a.walk, img => { this.outfitWalk[id + ':' + b] = img; }, a.walkSrc || null]);
     }
-    for (const [id, it] of [...Object.entries(Config.GEAR_ITEMS), ...Object.entries(Config.JUTSUS)]) if (it.img) jobs.push([it.img.small || it.img.src, img => { (this.itemImg ||= {})[id] = img; }, it.img.small ? it.img.src : null]);
+    for (const [id, it] of [...Object.entries(Config.WEAPON_ITEMS), ...Object.entries(Config.GEAR_ITEMS), ...Object.entries(Config.JUTSUS)]) if (it.img) jobs.push([it.img.small || it.img.src, img => { (this.itemImg ||= {})[id] = img; }, it.img.small ? it.img.src : null]);
     for (const [b, list] of Object.entries(MouthCatalog.SHEETS))
       list.forEach((src, i) => jobs.push([src, img => { (this.mouthRaw ||= {}, this.mouthRaw[b] ||= [])[i] = img; const t = this.whiteToAlpha(img); if (t) (this.mouthSheets[b] ||= [])[i] = t; }, src.replace(/\.jpe?g$/, '.png')]));
     return jobs;
@@ -2358,11 +2399,30 @@ class CharacterComposer {
   drawLayers(g, L, R, x0, y0) {
     const img = this.A.bodyImg[L.body]; if (!img) return;
     g.imageSmoothingQuality = 'high';
+    this.drawGear(g, L, R, x0, y0, 0, 0, ['aura', 'wings']);
     g.drawImage(this.baseAt(L.body, R, L.outfit), -x0 * R, -y0 * R, img.width * R, img.height * R);
+    this.drawGear(g, L, R, x0, y0, 0, 0, ['bracelet', 'ring']);
     this.drawFace(g, L, R, x0, y0, 0, 0);
+    this.drawGear(g, L, R, x0, y0, 0, 0, ['pet']);
   }
-  /* aparência + roupa equipada (o Gear lê o equipamento do personagem salvo, ou look.outfit) */
-  lookOf(look) { const L = HairCatalog.normLook(look); if (L) { L.outfit = Gear.outfitOf(look); L.acc = Gear.accOf({ ...look, body: L.body }); } return L; }
+  /* itens visuais das camadas pedidas (Config.AVATAR): art[gênero].box no quadro da base; (dx, dy) =
+     deslocamento da cabeça no quadro da caminhada (pet_layer não acompanha; anéis/braceletes não andam) */
+  drawGear(g, L, R, x0, y0, dx, dy, layers, walking = false) {
+    const AV = Config.AVATAR;
+    for (const id of L.wear || []) {
+      const ly = Gear.layerOf(id, L.body); if (!layers.includes(ly)) continue;
+      const an = AV.anchors[AV.layerAnchor[ly]] || AV.anchors.head_anchor; if (walking && !an.walk) continue;
+      const a = Gear.overlay(id, L.body), img = a && this.A.outfitImg[id + ':' + L.body]; if (!img) continue;
+      const [bx, by, bw, bh] = a.box, ox = an.follow ? dx : 0, oy = an.follow ? dy : 0;
+      g.drawImage(img, (bx + ox - x0) * R, (by + oy - y0) * R, bw * R, bh * R);
+    }
+  }
+  /* aparência + tudo o que está equipado (o Gear lê o personagem salvo, ou o look explícito de bots e prévias) */
+  lookOf(look) {
+    const L = HairCatalog.normLook(look);
+    if (L) { L.outfit = Gear.outfitOf(look); L.acc = Gear.accOf({ ...look, body: L.body }); L.wear = Gear.wearOf({ ...look, body: L.body }); L.weaponId = Gear.weaponLook(look); }
+    return L;
+  }
   /* folha de caminhada: a da roupa equipada (gênero + roupa) ou, sem folha dedicada, a da base sem roupa */
   walkSheet(body, outfit) {
     return (outfit && this.A.outfitWalk[outfit + ':' + body]) || this.A.walkImg[body] || null;
@@ -2379,9 +2439,8 @@ class CharacterComposer {
     if (m) g.drawImage(m.img, m.sx, m.sy, m.sw, m.sh, (m.x + dx - x0) * R, (m.y + dy - y0) * R, m.w * R, m.h * R);
     const p = HairCatalog.place(L.body, L.hairId, this.A);
     if (p) g.drawImage(p.img, p.sx, p.sy, p.sw, p.sh, (p.x + dx - x0) * R, (p.y + dy - y0) * R, p.w * R, p.h * R);
-    // 5) acessório sobreposto (óculos na testa…): por cima do cabelo, com o mesmo deslocamento da cabeça
-    const o = L.acc && Gear.overlay(L.acc, L.body), oi = o && this.A.outfitImg[L.acc + ':' + L.body];
-    if (oi) { const [bx, by, bw, bh] = o.box; g.drawImage(oi, (bx + dx - x0) * R, (by + dy - y0) * R, bw * R, bh * R); }
+    // chapéu e acessório (óculos na testa…): por cima do cabelo, com o mesmo deslocamento da cabeça
+    this.drawGear(g, L, R, x0, y0, dx, dy, ['hat', 'acc']);
   }
   /* ---------------- caminhada quadro a quadro ---------------- */
   hasWalk(body) { return !!(this.A.walkImg[body] && Config.WALK[body]); }
@@ -2406,14 +2465,16 @@ class CharacterComposer {
   drawWalkLayers(g, L, f, R, x0, y0) {
     g.imageSmoothingQuality = 'high';
     const r = this.walkRect(L.body, f, L.outfit), b = this.walkBob(L.body, f, L.outfit);
+    this.drawGear(g, L, R, x0, y0, b.x, b.y, ['aura', 'wings'], true);
     g.drawImage(this.walkCut(L.body, f, R, L.outfit), (r.x - x0) * R, (r.y - y0) * R, r.w * R, r.h * R);
     this.drawFace(g, L, R, x0, y0, b.x, b.y);
+    this.drawGear(g, L, R, x0, y0, b.x, b.y, ['pet'], true);
   }
   /* descritor do sprite: coordenadas locais (pés na origem, olhando à direita) */
   sprite(look) {
     this.sync();
     const L = this.lookOf(look); if (!L || !this.A.bodyImg[L.body]) return null;
-    const key = L.body + ':' + L.hairId + ':' + L.eyeId + ':' + L.mouthId + ':' + (L.outfit || '') + ':' + (L.acc || ''), hit = this.cache.get(key); if (hit) return hit;
+    const key = L.body + ':' + L.hairId + ':' + L.eyeId + ':' + L.mouthId + ':' + (L.outfit || '') + ':' + L.wear.join(','), hit = this.cache.get(key); if (hit) return hit;
     const M = Config.BODIES[L.body], s = M.scale, [ax, ay] = M.anchor, [x0, y0, w, h] = Config.COMPOSE;
     const local = (px, py) => [(px - ax) * s, (py - ay) * s];
     const pivot = local(...M.pivot), muzzle = local(...M.muzzle);
@@ -2443,7 +2504,7 @@ class CharacterComposer {
   portrait(look, size = 240) {
     this.sync();
     const L = this.lookOf(look); if (!L || !this.A.bodyImg[L.body]) return null;
-    const key = L.body + ':' + L.hairId + ':' + L.eyeId + ':' + L.mouthId + ':' + (L.outfit || '') + ':' + (L.acc || '') + ':' + size, hit = this.ports.get(key); if (hit) return hit;
+    const key = L.body + ':' + L.hairId + ':' + L.eyeId + ':' + L.mouthId + ':' + (L.outfit || '') + ':' + L.wear.join(',') + ':' + size, hit = this.ports.get(key); if (hit) return hit;
     const [hx, hy, side] = Config.BODIES[L.body].head, c = makeCanvas(size, size);
     this.drawLayers(c.getContext('2d'), L, size / side, hx - side / 2, hy - side / 2);
     return this.remember(this.ports, key, c, 32);
@@ -2667,6 +2728,26 @@ class Terrain {
     this.dirty = true;
   }
   solid(x, y) { x |= 0; y |= 0; if (x < 0 || x >= this.W || y < 0 || y >= this.H) return false; return this.mask[y * this.W + x] === 1; }
+  /* Spawn aleatório: n posições em chão firme (dentro da margem, sem buraco embaixo, pouco
+     inclinado e com chão de pelo menos `thick` px), afastadas no mínimo `minDist` umas das outras.
+     Sem lugar que sirva (mapa muito acidentado), cai nas posições fixas do terreno.              */
+  randomSpawns(n, { minDist = this.W * Config.SPAWN.minDist, margin = Config.SPAWN.margin, slope = Config.SPAWN.slope, thick = 24 } = {}) {
+    const ok = x => {
+      const y = this.surfaceTop(x); if (y >= this.H - 40) return false;
+      for (let k = 1; k <= thick; k++) if (!this.solid(x, y + k)) return false;
+      return Math.abs(this.surfaceTop(x - 22) - y) <= slope && Math.abs(this.surfaceTop(x + 22) - y) <= slope;
+    };
+    for (let tries = 0; tries < 40; tries++) {
+      const xs = [];
+      for (let a = 0; a < 300 && xs.length < n; a++) {
+        const x = Math.round(margin + Math.random() * (this.W - 2 * margin));
+        if (xs.every(o => Math.abs(o - x) >= minDist) && ok(x)) xs.push(x);
+      }
+      if (xs.length === n) return xs;
+      minDist *= 0.9;   // mapa apertado: relaxa um pouco a distância
+    }
+    return this.spawns.slice(0, n);
+  }
   surfaceTop(x) { for (let y = 0; y < this.H; y++) if (this.solid(x, y)) return y; return this.H + 200; }
   standY(x, near, range = 16) { const y0 = Math.floor(near); for (let y = y0 - range; y <= y0 + range; y++) if (this.solid(x, y) && !this.solid(x, y - 1)) return y; return near; }
   trace(x0, y0, x1, y1) {
@@ -3322,6 +3403,8 @@ class AIController {
       }
       return g.shotPlan(me).wKey;
     }
+    // item usável sorteado (Bomba de Fumaça…): com menos de 60% do HP, usa antes de atirar (ação livre)
+    if (me.items && !me.veil && me.hp < me.maxHp * 0.6) { const S = Config.ITEMS.find(S => g.itemQuote(me, S.id).ok); if (S) g.useItem(S.id); }
     if (me.fury >= 100 && me.furyOpen) g.togglePow();
     else if (Math.random() < 0.4) g.toggleAttack('a2');
     const r2 = Math.random();
@@ -3618,8 +3701,33 @@ const Gear = {
     const id = Object.prototype.hasOwnProperty.call(c, 'acc') ? c.acc : this.equippedId(c, 'acc');
     return typeof id === 'string' && this.overlay(id, c.body) ? id : null;
   },
-  /* roupa + acessório para um look (prévias e boneco das janelas) */
-  dress(look, src) { if (look) { look.outfit = this.outfitOf(src); look.acc = this.accOf(src); } return look; },
+  /* tipo do item (ring1/ring2 → ring) */
+  typeOf(id) { return this.slotOf(id); },
+  /* camada do compositor (Config.AVATAR) de um item visual */
+  layerOf(id, body) { const a = this.overlay(id, body); return (a && a.layer) || Config.AVATAR.slotLayer[this.typeOf(id)] || 'acc'; },
+  /* tudo o que aparece no boneco além da roupa e da arma, na ordem das camadas:
+     look.wear explícito (bots, prévias) ou o equipamento salvo (slots da Mochila + cosmetics da Aparência).
+     look.acc explícito (prévias antigas; null = nenhum) troca o acessório.                             */
+  wearOf(c) {
+    if (!c) return [];
+    let ids = Array.isArray(c.wear) ? c.wear.slice()
+      : [...Config.EQUIP_SLOTS.map(S => this.equippedId(c, S.id)), ...Config.AVATAR.cosmetics.map(k => (c.cosmetics || {})[k])];
+    if (!Array.isArray(c.wear) && !Array.isArray(c.inventory) && Object.prototype.hasOwnProperty.call(c, 'acc')) { ids = ids.filter(id => this.typeOf(id) !== 'acc'); if (c.acc) ids.push(c.acc); }
+    const Z = Config.AVATAR.zOrder, out = [];
+    for (const id of ids) if (typeof id === 'string' && !out.includes(id) && !['outfit', 'weapon'].includes(this.typeOf(id)) && this.overlay(id, c.body)) out.push(id);
+    return out.sort((a, b) => Z.indexOf(this.layerOf(a, c.body)) - Z.indexOf(this.layerOf(b, c.body)));
+  },
+  /* arma na mão: look.weaponId explícito (bots, prévias) ou a equipada no personagem salvo */
+  weaponLook(c) {
+    if (!c) return null;
+    if (typeof c.weaponId === 'string') return Config.WEAPON_ITEMS[c.weaponId] ? c.weaponId : null;
+    return Array.isArray(c.inventory) ? this.weaponOf(c) : null;
+  },
+  /* tudo o que está equipado num look (prévias, boneco das janelas e bots): roupa, acessório, visuais e arma */
+  dress(look, src) {
+    if (look) { look.outfit = this.outfitOf(src); look.acc = this.accOf(src); look.wear = this.wearOf({ ...src, body: look.body || (src && src.body) }); look.weaponId = this.weaponLook(src); }
+    return look;
+  },
   newUid(id, inv) { let n = 1; while (inv.some(x => x.uid === id + '#' + n)) n++; return id + '#' + n; },
   /* adiciona itens (ids) ao personagem → patch { inventory, equip }. o.equip = equipa se o slot estiver vazio */
   give(c, ids, o = {}) {
@@ -3657,7 +3765,7 @@ const Gear = {
   icons: new Map(),
   icon(id, body = 'male') {
     const it = this.item(id); if (!it) return null;
-    if (it.slot === 'weapon') { const F = Projectile.sheet; return id === 'shuriken' ? (F && F[0]) || Projectile.single || null : null; }
+    if (it.slot === 'weapon') { const F = Projectile.sheet, A = window.ninjaStrike && ninjaStrike.assets; return id === 'shuriken' ? (F && F[0]) || Projectile.single || null : (A && A.itemImg && A.itemImg[id]) || null; }
     const A = window.ninjaStrike && ninjaStrike.assets, k = id + ':' + body; if (this.icons.has(k)) return this.icons.get(k);
     if (it.img) return (A && A.itemImg && A.itemImg[id]) || null;   // poderes/itens com miniatura própria
     const img = A && (A.outfitImg[k] || A.outfitImg[id + ':' + Object.keys(it.art || { male: 1 })[0]]), ref = A && A.bodyImg[body]; if (!img || !it.icon) return null;
@@ -3675,6 +3783,94 @@ const Gear = {
     try { const cv = makeCanvas(128, 128), g = cv.getContext('2d'), s = Math.min(128 / img.width, 128 / img.height); g.drawImage(img, 64 - img.width * s / 2, 64 - img.height * s / 2, img.width * s, img.height * s); url = cv.toDataURL('image/png'); }
     catch (e) { url = ''; }   // file:// pode bloquear a leitura do canvas: mostra o glifo
     if (url) this.urls.set(k, url); return url;
+  }
+};
+
+/* ============================ Arma na mão (weapon_anchor) ============================
+   Mesma arte em todo lugar: batalha (Game.drawHeldWeapon, com fúria/carga/arremesso), Vale e as prévias
+   das janelas (drawIdle). WEAPON_ART[id] dá sheet / imagem única e o tamanho `held`; arma nova sem arte
+   de mão usa a miniatura do item (img), no tamanho Config.HELD_FALLBACK.                              */
+const HeldWeapon = {
+  /* desenha na origem (já transladado para a mão e espelhado para o lado do ninja) */
+  paint(c, id, D, t, o = {}) {
+    if (o.fury && Projectile.fury) {
+      const gl = o.glow; if (gl) { c.save(); c.globalCompositeOperation = 'lighter'; c.drawImage(gl, -D, -D, D * 2, D * 2); c.restore(); }
+      c.rotate(t * (o.busy ? Config.WEAPON_ART.shuriken.fury.spin : 3)); c.drawImage(Projectile.fury, -D / 2, -D / 2, D, D); return true;
+    }
+    const art = Config.WEAPON_ART[id];
+    if (art && id === 'shuriken') {
+      const F = Projectile.sheet;
+      if (F && F.length) { const f = F[Math.floor(t * (o.busy ? art.normal.fps : 4)) % F.length], h = D * f.height / f.width; c.drawImage(f, -D / 2, -h / 2, D, h); return true; }
+      if (Projectile.single) { c.rotate(t * 2); c.drawImage(Projectile.single, -D / 2, -D / 2, D, D); return true; }
+      return false;
+    }
+    const img = Gear.icon(id); if (!img) return false;
+    const h = D * img.height / img.width; c.drawImage(img, -D / 2, -h / 2, D, h); return true;
+  },
+  size(id) { const a = Config.WEAPON_ART[id]; return a ? a.normal.held : Config.HELD_FALLBACK; },
+  /* boneco parado (janelas, Vale): na mão do braço estendido, no ângulo de mira do boneco */
+  drawIdle(c, ch, t) {
+    const id = ch.equipped; if (!id || !ch.sprite) return;
+    const m = ch.muzzle(ch.angle);
+    c.save(); c.translate(m.x, m.y); if (ch.facing < 0) c.scale(-1, 1); this.paint(c, id, this.size(id), t); c.restore();
+  }
+};
+
+/* ============================ Bots aleatórios: pool dinâmico ============================
+   Lê os registros centrais a cada sorteio (conteúdo futuro entra sozinho): armas, equipamentos de cada
+   slot (chapéu, roupa, acessório, anéis, braceletes), visuais (asas, auras, pets), cabelos, olhos, bocas,
+   itens usáveis e jutsus. Filtra pelo corpo, pelo slot e pela raridade até o teto do ranking; o preço
+   total do equipamento cabe no orçamento do ranking (Config.BOTS).                                    */
+const BotFactory = {
+  NAMES: { male: ['Ryo', 'Kenji', 'Taro', 'Daichi', 'Haru', 'Shin', 'Takumi', 'Ren'], female: ['Hana', 'Aiko', 'Mei', 'Yuki', 'Rin', 'Sora', 'Kaede', 'Nami'] },
+  pick(a) { return a.length ? a[(Math.random() * a.length) | 0] : null; },
+  /* sorteio com peso: raridades mais altas (até o teto) aparecem um pouco mais */
+  weighted(list, w) { const tot = list.reduce((s, x) => s + w(x), 0); let r = Math.random() * tot; for (const x of list) if ((r -= w(x)) < 0) return x; return list.at(-1) || null; },
+  cap(rank) { return (Config.RANK_DIFF[rank] || Config.RANK_DIFF.gakusei).gear; },
+  /* ranking pela faixa de nível (Arena de Treino: o bot acompanha o nível do jogador) */
+  rankForLevel(lv) { const E = Object.entries(Config.RANK_DIFF); return (E.find(([, D]) => lv >= D.lv[0] && lv <= D.lv[1]) || (lv < E[0][1].lv[0] ? E[0] : E.at(-1)))[0]; },
+  fits(it, body, cap) { return !!it && it.bot !== false && Gear.fits(it.id, body) && Rarity.rank(it.rarity) <= Rarity.rank(cap); },
+  /* itens de um tipo de slot (weapon, outfit, hat, acc, ring, bracelet, wings, aura, pet, item) */
+  pool(type, body, cap) { return Shop.gearIds().map(id => Gear.item(id)).filter(it => it && it.slot === type && this.fits(it, body, cap)); },
+  price(it) { return Shop.priceOf(it.rarity, it.slot, it.price); },
+  /* cabelos, olhos e bocas até o teto (ranking do cosmético pelo número do estilo) */
+  part(body, cap) { return this.pick(PartCatalog.ids().filter(id => Rarity.rank(Shop.cosmeticRarity(id)) <= Rarity.rank(cap))) || PartCatalog.ids()[0]; },
+  jutsus(cap) { return Object.keys(Config.JUTSUS).filter(id => Config.JUTSUS[id].bot !== false && Rarity.rank(Jutsu.rarity(Config.JUTSUS[id].rank)) <= Rarity.rank(cap)); },
+  /* equipamento completo para um corpo e um ranking → { outfit, wear, weaponId, items, jutsuEquip, gear: true } */
+  gear(body, rank) {
+    const cap = this.cap(rank), B = Config.BOTS, wgt = it => 1 + Rarity.rank(it.rarity);
+    let left = B.budget[cap] ?? B.budget.common;
+    const take = (type, chance = 1) => {
+      if (Math.random() >= chance) return null;
+      const it = this.weighted(this.pool(type, body, cap).filter(x => this.price(x) <= left), wgt); if (!it) return null;
+      left -= this.price(it); return it.id;
+    };
+    const weaponId = take('weapon') || Config.DEFAULT_WEAPON, outfit = take('outfit', B.chance.outfit), wear = [];
+    for (const S of Config.EQUIP_SLOTS) {
+      const type = S.type || S.id; if (type === 'weapon' || type === 'outfit' || S.soon) continue;
+      const id = take(type, B.chance[type] ?? 0.3); if (id && !wear.includes(id)) wear.push(id);
+    }
+    for (const k of Config.AVATAR.cosmetics) { const id = take(k, B.chance[k] ?? 0.15); if (id) wear.push(id); }
+    const items = [];
+    for (const S of Config.ITEMS) {
+      if (Math.random() >= B.chance.item) continue;
+      const it = this.pick(this.pool('item', body, cap).filter(x => x.use && !items.some(y => y.id === x.id))); if (!it) continue;
+      items.push({ id: it.id, qty: B.itemQty[0] + ((Math.random() * (B.itemQty[1] - B.itemQty[0] + 1)) | 0) });
+    }
+    const J = this.jutsus(cap).sort(() => Math.random() - 0.5), jutsuEquip = {};
+    for (const S of Config.JUTSU_SLOTS) if (J.length && Math.random() < B.chance.jutsu) jutsuEquip[S.id] = J.shift();
+    return { outfit: outfit || null, wear: Gear.wearOf({ body, wear }), weaponId, items, jutsuEquip, gear: true };
+  },
+  /* bot completo: aparência (gênero, cabelo, olhos, boca) + equipamento */
+  roll(rank, o = {}) {
+    const body = o.body || (Math.random() < 0.5 ? 'male' : 'female'), cap = this.cap(rank);
+    return { name: this.pick(this.NAMES[body]), body, hairId: this.part(body, cap), eyeId: this.part(body, cap), mouthId: this.part(body, cap), rank, ...this.gear(body, rank) };
+  },
+  /* aplica o equipamento do bot no boneco da batalha (arma na mão, itens Z X C e jutsus F R) */
+  arm(ch, b) {
+    ch.equipped = (b && b.weaponId) || Config.DEFAULT_WEAPON;
+    ch.items = Config.ITEMS.map((S, i) => { const x = b && b.items && b.items[i]; return x ? { ...x } : null; });
+    ch.jutsu = { f: (b && b.jutsuEquip && b.jutsuEquip.f) || null, r: (b && b.jutsuEquip && b.jutsuEquip.r) || null };
   }
 };
 
@@ -4028,17 +4224,31 @@ class HUD {
     if (!ch.alive && (ch.fellOut || ch.isDummy)) return;
     const g = this.g, x = ch.x, y = ch.y - ch.headTop - 4 + (ch.celebrate ? -6 : 0), w = 50, f = ch.shownHp / ch.maxHp;
     const rk = ch.rank ? ValeBots.rankOf(ch.rank) : ch.isPlayer && g.selected ? MissionManager.rank(g.selected.xp || 0) : null;
-    const nm = ch.isDummy ? ch.name : `${ch.name} · Nv.${ch.level}`;
-    let nx = x;
-    if (rk && !ch.isDummy && (ch.rank || (g.match && g.match.kind === 'vale'))) {   // selo do ranking à esquerda do nome (duelos do Vale)
-      c.save(); c.font = `900 9px ${Config.FONT}`; const t = rk.name.toUpperCase(), tw = c.measureText(t).width + 10;
-      c.font = `900 12px ${Config.FONT}`; const nw = c.measureText(nm).width, tot = tw + 5 + nw, px = x - tot / 2;
-      rr(c, px, y - 13, tw, 13, 6.5); c.fillStyle = rk.color; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,240,200,.8)'; c.stroke();
-      c.fillStyle = '#fff'; c.font = `900 9px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, px + tw / 2, y - 6.2); c.restore();
-      nx = px + tw + 5 + nw / 2;
+    /* placa acima do ninja: [selo do ranking] [Nome · Nv.N] numa linha só, centrada em x, com a mesma
+       linha média (badge e texto alinhados ao centro, espaço fixo entre eles) e a barra de HP centrada
+       logo abaixo. Nome longo é encurtado com reticências para a placa não passar de LABEL.maxW.    */
+    const LB = Config.LABEL, rowY = y - LB.barGap - LB.row / 2;
+    const showRk = rk && !ch.isDummy && (ch.rank || (g.match && g.match.kind === 'vale'));
+    c.save();
+    c.font = `900 ${LB.badgeFont}px ${Config.FONT}`; const t = showRk ? rk.name.toUpperCase() : '', tw = showRk ? Math.ceil(c.measureText(t).width) + 2 * LB.badgePad : 0;
+    c.font = `800 ${LB.nameFont}px ${Config.FONT}`;
+    let nm = ch.isDummy ? ch.name : `${ch.name} · Nv.${ch.level}`;
+    const room = LB.maxW - (showRk ? tw + LB.gap : 0);
+    if (c.measureText(nm).width > room) {   // encurta só o nome; o nível continua visível
+      const tail = ch.isDummy ? '' : ` · Nv.${ch.level}`; let base = ch.name;
+      while (base.length > 1 && c.measureText(base + '…' + tail).width > room) base = base.slice(0, -1);
+      nm = base + '…' + tail;
     }
-    this.txt(c, nm, nx, y - 6, 12, ch.isPlayer ? '#ffe7a8' : ch.isDummy ? '#f3dcb0' : '#ffb4a4', { align: 'center', sw: 3.5 });
-    const [c1, c2] = this.hpCol(f); this.bar(c, x - w / 2, y - 2, w, 7, f, c1, c2, ch.lagHp / ch.maxHp);
+    const nw = Math.ceil(c.measureText(nm).width), tot = (showRk ? tw + LB.gap : 0) + nw, px = Math.round(x - tot / 2);
+    c.restore();
+    if (showRk) {
+      c.save(); const bh = LB.row, by = Math.round(rowY - bh / 2);
+      rr(c, px, by, tw, bh, bh / 2); c.fillStyle = rk.color; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,240,200,.8)'; c.stroke();
+      c.fillStyle = '#fff'; c.font = `900 ${LB.badgeFont}px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, px + tw / 2, rowY + 0.5); c.restore();
+    }
+    const nx = showRk ? px + tw + LB.gap + nw / 2 : x;
+    this.txt(c, nm, nx, rowY + 0.5, LB.nameFont, ch.isPlayer ? '#ffe7a8' : ch.isDummy ? '#f3dcb0' : '#ffb4a4', { align: 'center', base: 'middle', sw: 3.5 });
+    const [c1, c2] = this.hpCol(f); this.bar(c, x - w / 2, y - LB.barGap + 2, w, 7, f, c1, c2, ch.lagHp / ch.maxHp);
     if (ch.shield && ch.alive) {   // Pergaminho de Escudo ativo
       c.save(); c.globalAlpha = 0.45 + 0.2 * Math.sin(g.time * 5); c.strokeStyle = '#ffd98a'; c.lineWidth = 2.5;
       c.beginPath(); c.ellipse(ch.x, ch.y - 36, 30, 44, 0, 0, TAU); c.stroke(); c.restore();
@@ -5615,10 +5825,12 @@ const ValeBots = {
     for (const [id, D] of E) { if ((r -= D.weight) < 0) return id; } return E[0][0];
   },
   roll(game) {
-    const look = game.rollBot(), rank = this.pickRank(), D = Config.RANK_DIFF[rank], vs = VillageCatalog.ids();
-    return { id: Math.random().toString(36).slice(2, 10), name: look.name, body: look.body, hairId: look.hairId, eyeId: look.eyeId, mouthId: look.mouthId,
-      outfit: 'roupa_ninja', village: vs[(Math.random() * vs.length) | 0], rank, level: D.lv[0] + Math.floor(Math.random() * (D.lv[1] - D.lv[0] + 1)), facing: Math.random() < 0.5 ? 1 : -1 };
+    const rank = this.pickRank(), D = Config.RANK_DIFF[rank], vs = VillageCatalog.ids(), b = BotFactory.roll(rank);
+    return { id: Math.random().toString(36).slice(2, 10), ...b, outfit: b.outfit || 'roupa_ninja',
+      village: vs[(Math.random() * vs.length) | 0], rank, level: D.lv[0] + Math.floor(Math.random() * (D.lv[1] - D.lv[0] + 1)), facing: Math.random() < 0.5 ? 1 : -1 };
   },
+  /* ninjas salvos antes do pool dinâmico: ganham o equipamento do ranking, mantendo nome e aparência */
+  upgrade(b) { if (!b || b.gear) return b; const G = BotFactory.gear(b.body, b.rank); return { ...b, ...G, outfit: b.outfit || G.outfit || 'roupa_ninja' }; },
   /* uma renovação: vazio / troca / mantém */
   step(game, b) { const V = Config.VALE_BOTS, r = Math.random(); return r < V.empty ? null : r < V.empty + V.change ? this.roll(game) : b; },
   state(game, now = Date.now()) {
@@ -5628,6 +5840,7 @@ const ValeBots = {
       S = { w, slots: Array.from({ length: V.slots }, () => (Math.random() < V.empty ? null : this.roll(game))) }; Store.set(k, S); return S;
     }
     if (S.w < w) { for (let i = 0, n = Math.min(w - S.w, 3); i < n; i++) S.slots = S.slots.map(b => this.step(game, b)); S.w = w; Store.set(k, S); }
+    if (S.slots.some(b => b && !b.gear)) { S.slots = S.slots.map(b => this.upgrade(b)); Store.set(k, S); }
     return S;
   },
   nextIn(now = Date.now()) { const P = Config.VALE_BOTS.period; return P - (now % P); },
@@ -5779,14 +5992,15 @@ class VillageScene {
     const order = this.def.bots.map((P, i) => ({ P, i, b: list[i] })).filter(o => o.b).sort((a, b) => a.P.fy - b.P.fy);
     for (const { P, i, b } of order) {
       let F = this.botFigs.get(b.id);
-      if (!F) { F = new Character(g, 1, Config.BODIES[b.body].theme, 0, false, { rs: Config.RS * 2, look: { ...b } }); F.facing = b.facing; F.angle = 30; F.grounded = true; F.equipped = 'shuriken'; this.botFigs.set(b.id, F); }
+      if (!F) { F = new Character(g, 1, Config.BODIES[b.body].theme, 0, false, { rs: Config.RS * 2, look: { ...b } }); F.facing = b.facing; F.angle = 30; F.grounded = true; F.equipped = b.weaponId || Config.DEFAULT_WEAPON; this.botFigs.set(b.id, F); }
       const x = P.fx * this.W - this.cam.x, y = P.fy * this.H - this.cam.y, H = Math.max(70, P.h * this.H), id = 'vbot:' + i, hov = g.hoverId === id && !this.modal;
       if (x < -80 || x > this.vw + 80) continue;
       c.save(); c.fillStyle = 'rgba(10,30,5,.38)'; c.beginPath(); c.ellipse(x, y + 2, H * 0.2, H * 0.045, 0, 0, TAU); c.fill(); c.restore();
       F.animate(dt); F.render();
       const k = H / 92;
       c.save(); if (hov) { c.shadowColor = 'rgba(255,214,110,.95)'; c.shadowBlur = 18; }
-      c.drawImage(F.buf, x - BUF.ox * k, y - BUF.oy * k, BUF.w * k, BUF.h * k); c.restore();
+      c.drawImage(F.buf, x - BUF.ox * k, y - BUF.oy * k, BUF.w * k, BUF.h * k);
+      c.translate(x, y); c.scale(k, k); c.translate(-F.x, -F.y); HeldWeapon.drawIdle(c, F, this.t); c.restore();   // arma equipada na mão
       const top = y - H * 0.98, R = ValeBots.rankOf(b.rank), V = VillageCatalog.get(b.village);
       // placa: nome + selo do ranking (como no cartão do jogador)
       c.save(); c.font = `900 ${hov ? 13.5 : 12.5}px ${Config.FONT}`;
@@ -6066,6 +6280,17 @@ class Game {
     this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
     this.dpr = dpr; this.scale = Math.min(w / 960, h / 720); this.viewW = w / this.scale; this.viewH = h / this.scale;
   }
+  /* sorteia o lugar de todos os combatentes (vale para revanche: cada partida gera um terreno novo) e
+     vira cada um para o adversário mais próximo */
+  placeCombatants(T, chars) {
+    const xs = T.randomSpawns(chars.length);
+    for (let i = xs.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [xs[i], xs[j]] = [xs[j], xs[i]]; }
+    chars.forEach((c, i) => { c.x = xs[i]; c.homeX = xs[i]; c.y = T.surfaceTop(c.x); c.vy = 0; c.grounded = true; });
+    for (const c of chars) {
+      let best = null; for (const o of chars) if (o !== c && (!best || Math.abs(o.x - c.x) < Math.abs(best.x - c.x))) best = o;
+      c.facing = best && best.x < c.x ? -1 : 1;
+    }
+  }
   playerChar(T, x) {
     const s = this.selected || { name: 'Ninja', body: 'male', hairId: '17', eyeId: '01', xp: 0 };
     const st = this.selected ? Stats.of(s) : Stats.base(1), lv = MissionManager.levelInfo(s.xp || 0).level;
@@ -6219,8 +6444,7 @@ class Game {
     const E = M.enemy;
     const foe = new Character(this, 1, Config.BODIES[E.body].theme, T.spawns[1], true, { name: E.name, look: E, level: 1, maxHp: E.maxHp, stats: { ...Stats.base(1), ...(E.stats || {}) } });
     this.chars = [this.playerChar(T, T.spawns[0]), foe]; this.dummies = [];
-    for (const c of this.chars) { c.y = T.surfaceTop(c.x); c.grounded = true; }
-    this.chars[0].facing = 1; this.chars[1].facing = -1;
+    this.placeCombatants(T, this.chars);
     this.ai.aimError = E.aim || 1;
     this.timed = true; this.wind = Math.round(rand(-M.wind, M.wind) * 10) / 10; this.windShown = this.wind; this.windPrev = null;
     this.log(`${M.name}: ${M.desc}`, '#4a2a12');
@@ -6236,21 +6460,21 @@ class Game {
       { label: `Convocando ${bot.name}`, weight: 1, run: () => this.setupArena(bot, V) }
     ]);
   }
-  /* bot com gênero, cabelo, olhos e boca sorteados entre todas as peças dos catálogos */
+  /* bot da Arena: aparência e equipamento do pool dinâmico (BotFactory), com o teto de raridade do
+     ranking da faixa de nível do jogador; HP e mira como antes */
   rollBot() {
-    const body = Math.random() < 0.5 ? 'male' : 'female', ids = PartCatalog.ids(), pick = a => a[(Math.random() * a.length) | 0];
-    const names = body === 'male' ? ['Ryo', 'Kenji', 'Taro', 'Daichi', 'Haru', 'Shin', 'Takumi', 'Ren'] : ['Hana', 'Aiko', 'Mei', 'Yuki', 'Rin', 'Sora', 'Kaede', 'Nami'];
     const lvl = (this.selected && MissionManager.levelInfo(this.selected.xp || 0).level) || 1;
-    return { name: pick(names), body, hairId: pick(ids), eyeId: pick(ids), mouthId: pick(ids), maxHp: 800 + lvl * 50, aim: rand(1.2, 1.9) };
+    return { ...BotFactory.roll(BotFactory.rankForLevel(lvl)), maxHp: 800 + lvl * 50, aim: rand(1.2, 1.9) };
   }
   setupArena(E, V) {
-    this.match = { kind: 'arena', village: this.selected ? this.selected.villageId : null, hub: VillageCatalog.SHARED.includes(this.hubId) ? this.hubId : null };   // Vale ou Academia: volta para o mesmo espaço this.stageLabel = `Arena de Treino${V ? ' · ' + V.name : ''}`; this.stageBg = null; this.tutorial = null;
+    this.match = { kind: 'arena', village: this.selected ? this.selected.villageId : null, hub: VillageCatalog.SHARED.includes(this.hubId) ? this.hubId : null };
+    this.stageLabel = `Arena de Treino${V ? ' · ' + V.name : ''}`; this.stageBg = null; this.tutorial = null;   // match.hub: Vale ou Academia → volta para o mesmo espaço
     const T = this.terrain;
     this.beginMatch();
     const foe = new Character(this, 1, Config.BODIES[E.body].theme, T.spawns[1], true, { name: E.name, look: E, level: 1, maxHp: E.maxHp, stats: Stats.base(1) });
+    BotFactory.arm(foe, E);   // arma, itens e jutsus sorteados
     this.chars = [this.playerChar(T, T.spawns[0]), foe]; this.dummies = [];
-    for (const c of this.chars) { c.y = T.surfaceTop(c.x); c.grounded = true; }
-    this.chars[0].facing = 1; this.chars[1].facing = -1;
+    this.placeCombatants(T, this.chars);
     this.ai.aimError = E.aim;
     this.timed = true; this.wind = Math.round(rand(-5, 5) * 10) / 10; this.windShown = this.wind; this.windPrev = null;
     this.log(`Arena de Treino: ${E.name} aceitou o desafio!`, '#4a2a12');
@@ -6272,10 +6496,9 @@ class Game {
     const T = this.terrain;
     this.beginMatch();
     const foe = new Character(this, 1, Config.BODIES[b.body].theme, T.spawns[1], true, { name: b.name, look: { ...b }, level: b.level, maxHp: D.hp, stats: Stats.rank(b.rank) });
-    foe.rank = b.rank; foe.equipped = 'shuriken';   // dificuldade pelos status do ranking (ATK × DEF, VEL, CHK)
+    foe.rank = b.rank; BotFactory.arm(foe, b);   // dificuldade pelos status do ranking (ATK × DEF, VEL, CHK); arma, itens e jutsus do sorteio
     this.chars = [this.playerChar(T, T.spawns[0]), foe]; this.dummies = [];
-    for (const c of this.chars) { c.y = T.surfaceTop(c.x); c.grounded = true; }
-    this.chars[0].facing = 1; this.chars[1].facing = -1;
+    this.placeCombatants(T, this.chars);
     this.ai.aimError = D.aim;
     this.timed = true; this.wind = Math.round(rand(-5, 5) * 10) / 10; this.windShown = this.wind; this.windPrev = null;
     this.log(`${b.name} (${R.name}, ${V ? V.name : 'viajante'}) aceitou o desafio!`, '#4a2a12');
@@ -6303,7 +6526,7 @@ class Game {
       if (c.furyOpen) c.fury = Math.min(100, c.fury + 8);
       if (this.match && (this.match.kind === 'mission' || this.match.kind === 'arena' || this.match.kind === 'vale')) this.wind = clamp(Math.round((this.wind * 0.35 + rand(-8, 8) * 0.8) * 10) / 10, -10, 10);
     }
-    this.timer = Config.TURN_TIME; this.lastTick = 6; this.charging = false; this.mouseCharging = false; this.angleHold = 0;
+    this.timer = Config.TURN_TIME; this.lastTick = 6; this.charging = false; this.mouseCharging = false; this.angleHold = 0; this.walkKey = 0;
     this.phase = 'banner'; this.bannerT = 0; this.ai.state = 'idle'; this.lastBoom = null; this.lastShot = null;
     this.sound.turn();
     if (this.chars.length > 1) this.log(c.isPlayer ? `Sua vez! Vento ${this.windText()}.` : `Vez de ${c.name}.`, c.isPlayer ? '#1f5f8a' : '#8a1a14');
@@ -6411,6 +6634,7 @@ class Game {
     for (const c of this.chars) c.update(dt);
     for (const d of this.dummies) d.update(dt);
     this.updateTeleport(dt);
+    if (this.canAimIdle()) this.idleInput(dt);
     this.particles.update(dt, this.terrain);
     if (this.tutorial && this.phase !== 'over') this.tutorial.update(dt);
     switch (this.phase) {
@@ -6453,15 +6677,36 @@ class Game {
     const c = this._cur, k = this.keys;
     if (!this.charging) {
       const L = k.has('KeyA') || k.has('ArrowLeft'), R = k.has('KeyD') || k.has('ArrowRight');
-      if (L !== R) { c.walk(L ? -1 : 1, dt); this.camFree = null; }
+      if (L !== R) {
+        const d = L ? -1 : 1;
+        // virar não custa vigor: um toque para o outro lado só vira o ninja; segurar começa a andar
+        if (this.walkKey !== d) { this.walkKey = d; this.walkWait = c.facing !== d ? Config.TURN_IN_PLACE : 0; c.facing = d; }
+        if ((this.walkWait -= dt) <= 0) { c.walk(d, dt); this.camFree = null; }
+      } else this.walkKey = 0;
     }
-    const U = k.has('KeyW') || k.has('ArrowUp'), D = k.has('KeyS') || k.has('ArrowDown');
+    this.holdAngle(c, dt);
+  }
+  holdAngle(c, dt) {
+    const k = this.keys, U = k.has('KeyW') || k.has('ArrowUp'), D = k.has('KeyS') || k.has('ArrowDown');
     if (U !== D) {
       this.angleHold += dt;
       if (this.angleHold > 0.22) { c.angleAcc = clamp(c.angleAcc + (U ? 1 : -1) * 34 * dt, 0, 90); c.angle = Math.round(c.angleAcc); }
     } else this.angleHold = 0;
   }
-  stepAngle(d) { const c = this._cur; c.angleAcc = clamp(Math.round(c.angleAcc) + d, 0, 90); c.angle = c.angleAcc; this.angleHold = 0; this.sound.click(); }
+  /* Fora do próprio turno (vez do adversário, tiro voando, resolução) o jogador ainda pode virar
+     para os lados (A/D, sem andar) e ajustar o ângulo (W/S). É só a mira local: não dispara, não
+     gasta vigor nem ações, e o ângulo e o lado continuam iguais quando o turno dele começa.     */
+  canAimIdle() {
+    const p = this.player;
+    return this.mode === 'play' && !!p && p.alive && !p.fellOut && this._cur !== p && !this.confirmExit
+      && ['banner', 'aim', 'flying', 'resolve'].includes(this.phase) && !(this.tutorial && this.tutorial.locked());
+  }
+  idleInput(dt) {
+    const p = this.player, k = this.keys, L = k.has('KeyA') || k.has('ArrowLeft'), R = k.has('KeyD') || k.has('ArrowRight');
+    if (L !== R) p.facing = L ? -1 : 1;
+    this.holdAngle(p, dt); p.angleAcc = clamp(p.angleAcc, 0, 90);
+  }
+  stepAngle(d, c = this._cur) { c.angleAcc = clamp(Math.round(c.angleAcc) + d, 0, 90); c.angle = c.angleAcc; this.angleHold = 0; this.sound.click(); }
   canAct() { return this.mode === 'play' && this.phase === 'aim' && !this._cur.isAI && !this.confirmExit && !(this.tutorial && this.tutorial.locked()); }
   startCharge() { if (this.mode !== 'play' || this.phase !== 'aim' || this.charging) return; this.charging = true; this._cur.power = 0; this.sound.startCharge(); }
   release() { if (!this.charging) return; this.charging = false; this.mouseCharging = false; this.sound.stopCharge(); this.fire(); }
@@ -6906,6 +7151,13 @@ class Game {
     }
     if (k === 'Escape') { this.onButton('exit'); return; }
     if (this.tutorial && this.tutorial.onKey(k)) return;   // falas do Ebasu: ESPAÇO / Enter avançam
+    if (this.canAimIdle()) {   // vez do adversário: só vira e mira
+      if (k === 'KeyW' || k === 'ArrowUp') this.stepAngle(1, this.player);
+      else if (k === 'KeyS' || k === 'ArrowDown') this.stepAngle(-1, this.player);
+      else if (k === 'KeyA' || k === 'ArrowLeft') this.player.facing = -1;
+      else if (k === 'KeyD' || k === 'ArrowRight') this.player.facing = 1;
+      return;
+    }
     if (!this.canAct()) return;
     if (k === 'Space') this.startCharge();
     else if (k === 'KeyW' || k === 'ArrowUp') { if (!this.charging) this.stepAngle(1); }
@@ -6966,7 +7218,7 @@ class Game {
     if (this.mode === 'play' && over > 0) { const pw = Math.min(T.W, Math.ceil(over) + 2); c.save(); c.translate(2 * T.W, 0); c.scale(-1, 1); c.drawImage(T.canvas, T.W - pw, 0, pw, T.H, T.W - pw, 0, pw, T.H); c.restore(); }
     if (this.mode === 'play') {
       if (this.tutorial) this.tutorial.drawWorld(c);
-      if (this.phase === 'aim' || this.phase === 'banner') this.drawAimGuide(c);
+      if (this.phase === 'aim' || this.phase === 'banner' || this.canAimIdle()) this.drawAimGuide(c);
       for (const d of this.dummies) d.draw(c);
       for (const ch of this.chars) { if ((ch.hideK ?? 1) <= 0) continue; c.save(); c.globalAlpha = ch.hideK ?? 1; ch.draw(c); this.drawHeldWeapon(c, ch); c.restore(); }
       this.drawTeleportBomb(c);
@@ -6993,9 +7245,10 @@ class Game {
     }
   }
   drawAimGuide(c) {
-    const ch = this._cur; if (!ch.alive || ch.isAI) return;
+    let ch = this._cur, idle = false;
+    if (ch.isAI || !ch.alive) { if (!this.canAimIdle()) return; ch = this.player; idle = true; }   // vez do adversário: mira local, mais apagada
     const sh = ch.shoulder(), f = ch.facing, R = 58;
-    c.save(); c.lineCap = 'round';
+    c.save(); c.lineCap = 'round'; if (idle) c.globalAlpha = 0.55;
     c.setLineDash([3, 5]); c.strokeStyle = 'rgba(255,255,255,0.38)'; c.lineWidth = 1.5;
     c.beginPath(); c.arc(sh.x, sh.y, R, f > 0 ? -Math.PI / 2 : Math.PI, f > 0 ? 0 : Math.PI * 1.5); c.stroke(); c.setLineDash([]);
     for (const a of [0, 30, 60, 90]) { const r = a * DEG, ux = f * Math.cos(r), uy = -Math.sin(r); c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(sh.x + ux * (R - 4), sh.y + uy * (R - 4)); c.lineTo(sh.x + ux * (R + 4), sh.y + uy * (R + 4)); c.stroke(); }
@@ -7035,7 +7288,7 @@ class Game {
   drawHeldWeapon(c, ch) {
     if (!ch.alive || ch.fellOut || ch.isDummy) return;
     if (!ch.equipped) return;   // mãos vazias (tutorial, antes de o Ebasu entregar a Shuriken)
-    const art = Config.WEAPON_ART[ch.equipped]; if (!art) return;
+    const art = Config.WEAPON_ART[ch.equipped] || { normal: { held: Config.HELD_FALLBACK }, fury: Config.WEAPON_ART.shuriken.fury };
     // some ao caminhar (ou no ar) e reaparece suave em idle / mirando / carregando
     const TP = ch.throwPose(), thrown = TP && TP.phase !== 'windup';   // depois do lançamento a mão fica vazia
     const show = (ch.walking <= 0 || !!TP) && ch.grounded !== false && this.phase !== 'over' && !thrown;
@@ -7051,12 +7304,7 @@ class Game {
     }
     const busy = this.charging && this.current === ch, D = A.held * (busy ? 1.12 : 1);
     c.save(); c.globalAlpha = ch.heldA; c.translate(m.x, m.y); if (ch.facing < 0) c.scale(-1, 1);
-    if (fury) {
-      c.save(); c.globalCompositeOperation = 'lighter'; const gl = this.particles.glowSprite('#6fe0ff'); c.drawImage(gl, -D, -D, D * 2, D * 2); c.restore();
-      c.rotate(this.time * (busy ? A.spin : 3)); c.drawImage(Projectile.fury, -D / 2, -D / 2, D, D);
-    } else if (Projectile.sheet && Projectile.sheet.length) {
-      const F = Projectile.sheet, f = F[Math.floor(this.time * (busy ? A.fps : 4)) % F.length], h = D * f.height / f.width; c.drawImage(f, -D / 2, -h / 2, D, h);
-    } else if (Projectile.single) { c.rotate(this.time * 2); c.drawImage(Projectile.single, -D / 2, -D / 2, D, D); }
+    HeldWeapon.paint(c, ch.equipped, D, this.time, { fury: !!fury, busy, glow: fury ? this.particles.glowSprite('#6fe0ff') : null });
     c.restore();
   }
   /* rastro do arremesso: arco claro de trás da cabeça até a mão, no instante do lançamento */
@@ -7495,7 +7743,7 @@ class EquipUI {
     document.body.appendChild(L); this.L = L;
     this.g.keys.clear(); this.g.sound.click();
     const cv = L.querySelector('.im-fig canvas');
-    this.fig = new Character(this.g, 0, Config.BODIES[ch.body].theme, 0, false, { rs: Config.RS * 2, look: ch });
+    this.fig = new Character(this.g, 0, Config.BODIES[ch.body].theme, 0, false, { rs: Config.RS * 2, look: Gear.dress({ ...HairCatalog.normLook(ch) }, ch) });   // cópia vestida (o personagem salvo não é alterado)
     this.fig.facing = 1; this.fig.angle = 32; this.fig.grounded = true; this.fig.equipped = null;
     let last = performance.now();
     const loop = now => {
@@ -7522,6 +7770,9 @@ class EquipUI {
     const s = Math.min(h / 104, w / 72), fx = w / 2, fy = h - 26 * dpr;
     c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(fx, fy, 22 * s, 4.5 * s, 0, 0, TAU); c.fill();
     c.drawImage(ch.buf, fx - BUF.ox * s, fy - BUF.oy * s, BUF.w * s, BUF.h * s);
+    // arma equipada na mão (weapon_anchor): a do look (prévia do Mercado) ou a do personagem
+    ch.equipped = (ch.look && ch.look.weaponId) || (this.ch && Gear.weaponLook(this.ch)) || null;
+    c.save(); c.translate(fx, fy); c.scale(s, s); c.translate(-ch.x, -ch.y); HeldWeapon.drawIdle(c, ch, performance.now() / 1000); c.restore();
   }
   /* estilo da borda pela raridade (mesmas cores de Config.RARITY) */
   rarStyle(id) {
@@ -7692,7 +7943,7 @@ class StatusUI extends EquipUI {
     document.body.appendChild(L); this.L = L;
     this.g.keys.clear(); this.g.sound.click();
     const cv = L.querySelector('.im-fig canvas');
-    this.fig = new Character(this.g, 0, Config.BODIES[ch.body].theme, 0, false, { rs: Config.RS * 2, look: ch });
+    this.fig = new Character(this.g, 0, Config.BODIES[ch.body].theme, 0, false, { rs: Config.RS * 2, look: Gear.dress({ ...HairCatalog.normLook(ch) }, ch) });   // cópia vestida (o personagem salvo não é alterado)
     this.fig.facing = 1; this.fig.angle = 32; this.fig.grounded = true; this.fig.equipped = null; Gear.dress(this.fig.look, ch);
     let last = performance.now();
     const loop = now => { if (!this.open) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; this.drawFig(cv, dt); this.raf = requestAnimationFrame(loop); };
@@ -7782,7 +8033,7 @@ class ItemsUI extends EquipUI {
     document.body.appendChild(L); this.L = L;
     this.g.keys.clear(); this.g.sound.click();
     const cv = L.querySelector('.im-fig canvas');
-    this.fig = new Character(this.g, 0, Config.BODIES[ch.body].theme, 0, false, { rs: Config.RS * 2, look: ch });
+    this.fig = new Character(this.g, 0, Config.BODIES[ch.body].theme, 0, false, { rs: Config.RS * 2, look: Gear.dress({ ...HairCatalog.normLook(ch) }, ch) });   // cópia vestida (o personagem salvo não é alterado)
     this.fig.facing = 1; this.fig.angle = 32; this.fig.grounded = true; this.fig.equipped = null; Gear.dress(this.fig.look, ch);
     let last = performance.now();
     const loop = now => { if (!this.open) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; this.drawFig(cv, dt); this.raf = requestAnimationFrame(loop); };
@@ -8097,7 +8348,8 @@ class ShopUI extends EquipUI {
     const look = Gear.dress({ ...HairCatalog.normLook(ch) }, ch);
     if (e && e.type === 'part') look[Config.LOOK_SLOTS.find(x => x.part === e.part).key] = e.id;
     else if (e && e.slot === 'outfit') look.outfit = e.id;
-    else if (e && e.slot === 'acc' && Gear.overlay(e.id, ch.body)) look.acc = e.id;
+    else if (e && e.slot === 'weapon') look.weaponId = e.id;
+    else if (e && Gear.overlay(e.id, ch.body)) { look.wear = Gear.wearOf({ body: ch.body, wear: [...look.wear.filter(id => Gear.typeOf(id) !== e.slot), e.id] }); if (e.slot === 'acc') look.acc = e.id; }
     this.fig.look = look; this.preview = e ? e.key : null;
   }
   renderDoll() {
@@ -8395,6 +8647,8 @@ class AccountUI {
       const s = Math.min(h / (p.zoom || 112), w / 92), fx = w / 2, fy = h - 6 * dpr;
       c.fillStyle = 'rgba(30,14,6,0.4)'; c.beginPath(); c.ellipse(fx, fy, 22 * s, 4.5 * s, 0, 0, TAU); c.fill();
       c.drawImage(ch.buf, fx - BUF.ox * s, fy - BUF.oy * s, BUF.w * s, BUF.h * s);
+      ch.equipped = (ch.look && ch.look.weaponId) || null;   // arma equipada na mão (parado; andando ela some, como na batalha)
+      if (!p.walk && ch.equipped) { c.save(); c.translate(fx, fy); c.scale(s, s); c.translate(-ch.x, -ch.y); HeldWeapon.drawIdle(c, ch, performance.now() / 1000); c.restore(); }
     }
   }
 
