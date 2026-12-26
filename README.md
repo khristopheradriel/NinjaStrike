@@ -375,7 +375,7 @@ Encaixe: `EyeCatalog.BODY` (`eyeX`, `eyeY`, `eyeWidth`, `eyeOffsetX`, `eyeOffset
 - **fundo fixo** `assets/bg_campo_treinamento.jpeg` (não destrutível, parallax leve)
 - **plataforma destrutível** `assets/terrain_campo_treinamento.png` — o alfa vira a máscara de colisão; as crateras abrem buracos com borda queimada.
 
-Sem essas imagens, o tutorial usa um Campo de Treinamento procedural no mesmo estilo. As missões usam terreno procedural ao entardecer.
+Sem essas imagens, o tutorial usa um Campo de Treinamento procedural no mesmo estilo. O treino e os duelos do Vale usam o mesmo mapa (ver *Mapas de batalha do Vale Verdejante*). As missões usam terreno procedural ao entardecer.
 
 ## Vilas (1 Jogador)
 Depois do tutorial (`tutorialCompleted`), um personagem sem vila abre a tela **Escolha sua Vila**: ilustração e miniaturas das 5 vilas. A escolha salva `{ villageId, villageSelectedAt }` no personagem (localStorage), e o botão **Jogar** passa a levar direto para a vila.
@@ -445,6 +445,50 @@ Campo aberto entre as 5 vilas, só para treinos e de acesso compartilhado pelos 
   Os demais adversários (Arena) usam o Status Base do próprio nível.
 
 - O arquivo de colisões de caminhada (`villageCollisions.js`) não é mais usado.
+
+### Mapas de batalha do Vale Verdejante
+**Mapa único (treino + duelos).** `src/maps/valeVerdejanteMap.js` (`NSMaps.vale`) é a fonte única do mapa do Vale. Ele reúne:
+- o cenário e o terreno: `bg_campo_treinamento.jpeg` + `terrain_campo_treinamento.png`, a paralaxe, a seed fixa do mapa base e o perfil procedural de reserva para quando o PNG falta;
+- os limites da arena;
+- os spawns: jogador, bonecos, marcas, Ebasu e ninja inimigo, além das faixas de spawn do duelo;
+- a névoa e a luz, a paleta e os props.
+
+O Treinamento (os 4 treinos com o Ebasu) e o duelo contra os ninjas do Vale montam o terreno com `game.makeValeTerrain()`, a partir desse mesmo objeto. Cada modo muda só as entidades (`modes.training` / `modes.duel`). `Config.STAGES.training` vem de `NSMaps.vale.stageConfig()`.
+
+**Mapas procedurais.** `src/maps/proceduralMapGenerator.js` (`NSMaps.procedural.generate(seed)`) gera mapas sempre com o tema do Vale: o mesmo mundo (2400 × 1200), o mesmo tileset (textura tirada do PNG do treino), o mesmo fundo, a névoa e os limites. É determinístico: a mesma seed gera o mesmo mapa, byte a byte. A seed pode ser:
+- um número inteiro;
+- um texto curto;
+- `seedFor({ battle, mission, wave })`, para gerar seeds por batalha, missão ou wave.
+
+Há quatro arquétipos:
+- **Escadaria de Troncos:** platô alto alcançado por escadarias de troncos suspensas.
+- **Arena em Camadas:** três terraços com rampas e uma passarela no alto.
+- **Ponte Suspensa:** duas torres com escada de troncos e pontes de corda até um mirante.
+- **Duelos em Colunas:** os duelistas começam no alto das colunas, ligadas por escadas e às vezes por uma ponte.
+
+Além das plataformas fixas, há **passarelas one-way**: o personagem pisa nelas vindo de cima e elas não contam como teto; tiro subindo atravessa e tiro descendo colide. Plataformas móveis não existem, porque o terreno é um bitmap destrutível.
+
+**Validação de jogabilidade.** O jogo não tem pulo nem dash. `validate()` simula as regras de `Character.stepX`/`update`: degrau de até `MAX_STEP` px, teto mínimo de 46 px e queda das bordas. Com elas, verifica que:
+- toda plataforma é alcançável **a partir dos dois spawns**;
+- os spawns se alcançam;
+- nenhuma plataforma se sobrepõe a outra geometria, e todas têm folga ≥ 50 px embaixo e espaço em cima;
+- tudo fica dentro dos limites;
+- os spawns ficam em chão firme e plano, sem nada sobre o personagem e a pelo menos 30% da largura um do outro.
+
+Plataformas inalcançáveis são removidas. Se o mapa ainda não servir, o gerador tenta sub-seeds derivadas da seed. Se nenhuma servir, ou se a seed for inválida, o duelo usa o **mapa base estático** e registra o motivo no console.
+
+**No jogo.** No desafio a um ninja do Vale, o botão **MAPA: TREINO / MAPA: PROCEDURAL** escolhe o mapa do duelo. A escolha fica salva em `localStorage['ns.valeMap']`, e o padrão é o mapa de treino. No procedural, cada batalha tem seed nova, e o HUD mostra o arquétipo e a seed abaixo do minimapa (ex.: *Vale · Genin · Ponte Suspensa #123456*). `game.mapInfo` traz o mapa atual (tipo, arquétipo, seed e hash). Para depurar com uma seed fixa, use `?mapSeed=123` na URL ou `ninjaStrike.setValeMap({ mode: 'procedural', seed: 123 })`.
+
+**Testes.**
+- `npm test` (Node, sem dependências) roda `tests/maps.test.js`, que cobre:
+  - a paridade da geometria e dos spawns entre treino e duelo;
+  - o alcance e as colisões em 65 seeds;
+  - a reprodutibilidade;
+  - a reserva para seed inválida.
+- `node tests/browser/vale_maps.e2e.js` (Playwright, com a pasta servida em `:8765`) faz a mesma checagem no jogo:
+  - a máscara do treino é idêntica à do duelo;
+  - em cada arquétipo, o personagem anda pela física real até todas as plataformas;
+  - a passarela one-way se comporta como esperado com os tiros.
 
 ## Títulos (fonte Oswald)
 Todos os títulos usam uma fonte pronta e livre, a **Oswald** 700 (Google Fonts, licença OFL, `assets/fonts/oswald.woff2`). É uma sans-serif condensada e pesada, no estilo da letra do banner de créditos, em dourado com contorno escuro e sombra. As fontes geradas das folhas Ninja Story foram removidas do jogo.
