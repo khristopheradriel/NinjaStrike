@@ -271,6 +271,38 @@ Personagens que concluíram o 2º treino na versão anterior (Bomba de Fumaça c
 
 Para a caminhada, `assets/items/walk/roupa_ninja_walk_<gênero>.png` são as folhas de `walk_<gênero>.png` repintadas com a roupa (blusa e calça escuras, faixas nas canelas, sandálias). Uma roupa nova sem folha de caminhada anda com a pose parada balançando. Roupas e chapéus novos entram em `GEAR_ITEMS` com `slot`, `rarity`, `art` e o recorte `icon` da miniatura.
 
+### Conjunto do Neruto (Raro, masculino e feminino)
+Cada gênero tem o seu item (`body: 'male' | 'female'`): o item só aparece na loja e só se equipa no corpo certo.
+- **Roupa do Neruto** (`neruto_outfit_male`, `neruto_outfit_female`), slot Roupa: macacão laranja com gola e sandálias azul-escuras, em `assets/items/neruto_outfit_<gênero>.png` (mesmo quadro da base, cópias em `small/`) e `assets/items/walk/neruto_outfit_walk_<gênero>.png` (caminhada). Miniatura pelo recorte `icon`, como a Roupa Ninja.
+- **Óculos do Neruto** (`neruto_goggles_male`, `neruto_goggles_female`), slot Acessório: óculos de proteção usados na testa (masculino com lentes retangulares azuis e tira azul-marinho; feminino com lentes redondas e tira rosada). A arte `assets/items/neruto_goggles_<gênero>.png` é um **overlay**: recorte desenhado sobre o rosto em `art[gênero].box = [x, y, w, h]` (px da base), por cima do cabelo, acompanhando o sobe-e-desce da cabeça na caminhada. Miniatura dedicada em `assets/items/icons/neruto_goggles_<gênero>.png` (`img`).
+- Status pela tabela de raridade (Raro × 3): Roupa HP +180 · DEF +30; Óculos DEF +12 · CHK +18 · VEL +12.
+
+Acessórios novos com visual no rosto (máscaras, faixas…) seguem o mesmo padrão: `slot: 'acc'`, `art[gênero].box` e `img` para a miniatura. `Gear.accOf` / `Gear.dress` levam o acessório equipado ao `CharacterComposer` (batalha, vila, Mochila, Aparência, Mercado e retratos).
+
+## Mercado da Vila (loja)
+O local **Mercado** de qualquer vila abre a loja (`ShopUI`, tecla de fechar: `Esc`). A janela usa a moldura da Mochila (`backpack_menu_frame_v2`): à esquerda a **prévia** do ninja com o que está equipado, que veste o item ou estilo escolhido na grade antes da compra (sem salvar); à direita a loja com o **saldo de ouro** no cabeçalho, a grade 4 × 4 com páginas e o preço em cada célula, e embaixo o cartão do item com raridade, status, descrição e o botão **Comprar**. Duplo clique também compra. Os slots laterais mostram o equipamento atual e levam à aba do tipo.
+
+- **Abas:** Todos, Armas, Roupas, Acessórios, Itens e Cosméticos (`Config.SHOP.tabs`).
+- **Catálogo** (`Shop.catalog`): todos os itens de `WEAPON_ITEMS` e `GEAR_ITEMS` que servem no corpo do personagem (Shuriken, Roupa Ninja, Roupa e Óculos do Neruto, Bomba de Fumaça…) e os cosméticos do gênero: **30 cabelos, 30 olhos e 30 bocas** (`PartCatalog`), menos os estilos iniciais, que já vêm liberados. Itens novos entram sozinhos; `shop: false` tira um item da venda e `price` fixa um preço.
+- **Miniaturas:** equipamentos e itens pelo `Gear.iconURL` (1º quadro da arma, recorte da roupa ou `img` dedicada); cosméticos pela `PartThumb` (só a peça, como na Aparência). Novos itens e estilos ganham miniatura pelo mesmo caminho.
+- **Compra** (`Shop.buy`): desconta o ouro; equipamentos e itens vão para a Mochila / menu de Itens (pilhas acumulam), cosméticos entram em `unlocks` e aparecem na Aparência. Equipamento já comprado aparece como **Adquirido** (✓).
+
+### Ranking → Status → Preço
+Uma só progressão para tudo: a raridade define o multiplicador de status (`GEAR_STATS.mult`, só equipamentos) e o preço (`Config.SHOP.price × weight`, de 10 em 10).
+
+| Raridade | Status (× perfil Comum) | Preço base | Arma (×1,25) | Roupa (×1) | Acessório (×0,85) | Item (×0,5) | Cosmético (×0,6) |
+|---|---|---|---|---|---|---|---|
+| Comum | ×1 | 120 | 150 | 120 | 100 | 60 | 70 |
+| Incomum | ×1,8 | 350 | 440 | 350 | 300 | 180 | 210 |
+| Raro | ×3 | 900 | 1130 | 900 | 770 | 450 | 540 |
+| Mítico | ×4,5 | 2200 | 2750 | 2200 | 1870 | 1100 | 1320 |
+| Lendário | ×6,5 | 5200 | 6500 | 5200 | 4420 | 2600 | 3120 |
+| Divina | ×9 | 12000 | 15000 | 12000 | 10200 | 6000 | 7200 |
+
+Perfis Comum por tipo (`GEAR_STATS.slots`): Arma ATK 12 · VEL 2; Roupa HP 60 · DEF 10; Chapéu DEF 6 · CHK 10; **Acessório DEF 4 · VEL 4 · CHK 6**; Anel ATK 6 · CHK 10; **Bracelete ATK 4 · DEF 4 · VEL 2**. Chapéu ×0,8 e Anel/Bracelete ×0,9 no preço.
+
+**Cosméticos não dão status de combate.** O ranking deles vem do número do estilo (`cosmeticTiers`): 01–12 Comum, 13–22 Incomum, 23–30 Raro.
+
 ## Janelas flutuantes
 Moldura padrão para menus e janelas flutuantes: `assets/ui/floating_window.png` (madeira + pergaminho), desenhada em 9 fatias para esticar sem deformar os cantos. O jogo usa a cópia simétrica `assets/ui/small/floating_window_sym.png` (metade direita espelhada, sem a fita do canto) e desenha a **faixa do título centralizada e fixa no topo**. Medidas em `Config.WINDOW`.
 
@@ -323,7 +355,7 @@ Sem essas imagens, o tutorial usa um Campo de Treinamento procedural no mesmo es
 Depois do tutorial (`tutorialCompleted`), um personagem sem vila abre a tela **Escolha sua Vila**: ilustração e miniaturas das 5 vilas. A escolha salva `{ villageId, villageSelectedAt }` no personagem (localStorage), e o botão **Jogar** passa a levar direto para a vila.
 
 - **Hub clicável (sem caminhada):** cada vila é uma ilustração isométrica 16:9 em `assets/villages/vila_{folha,nuvem,nevoa,pedra,areia}_hub.jpeg` (também aceita `_hub.jpg`). O jogo carrega a cópia leve de 1920 px em `assets/villages/small/`, e só usa o arquivo enviado ou o panorama antigo `_map.jpeg` se ela faltar. Miniaturas (960 px) em `assets/villages/thumbs/*.jpg`, geradas a partir dos hubs.
-- **Locais** (`VillageCatalog.LIST[id].hub`): Sede do Líder, **Academia Ninja**, **Arena de Treino**, Forja, Mercado e Quadro de Missões, cada um com uma elipse clicável `[cx, cy, rx, ry]` medida sobre a ilustração (referência 1200 × 675). O local em foco (mouse ou teclado) ganha um **contorno dourado que acompanha a caixa da estrutura**, com cantos arredondados, cantoneiras e brilho suave pulsando, e a própria estrutura fica um pouco mais clara; o rótulo (placa pequena) também fica mais forte. Um clique abre o pergaminho do local; na Arena, **LUTAR** começa o duelo contra um bot. Pelo teclado: Tab/W/S passam pelos locais e Enter/E/Espaço abre.
+- **Locais** (`VillageCatalog.LIST[id].hub`): Sede do Líder, **Academia Ninja**, **Arena de Treino**, Forja, **Mercado** (abre a loja) e Quadro de Missões, cada um com uma elipse clicável `[cx, cy, rx, ry]` medida sobre a ilustração (referência 1200 × 675). O local em foco (mouse ou teclado) ganha um **contorno dourado que acompanha a caixa da estrutura**, com cantos arredondados, cantoneiras e brilho suave pulsando, e a própria estrutura fica um pouco mais clara; o rótulo (placa pequena) também fica mais forte. Um clique abre o pergaminho do local; na Arena, **LUTAR** começa o duelo contra um bot. Pelo teclado: Tab/W/S passam pelos locais e Enter/E/Espaço abre.
 - **Tela:** a ilustração cobre a tela inteira. Em telas estreitas (celular em pé), dá para deslizar com A/D, setas ou tocando perto da borda, e uma barrinha na base mostra a posição.
 - **HUD da vila:**
   - **Cartão do personagem** (canto superior direito, para não cobrir as trilhas do lado esquerdo das ilustrações): retrato no anel dourado, nome, selo de nível **Nv** (pílula de madeira compacta, com "Nv" e o número centralizados juntos), ouro, ranking ninja e vila natal, e a barra de **EXP**. Clicar no retrato abre a janela de **Status Base**.
@@ -417,7 +449,7 @@ Quando ligada, os títulos e avisos grandes usam a **Ninja Story**: letras retas
 - **Fonte vetorial (.ttf/.woff2), opcional:** `tools/ninja-story-font/vectorize.sh` (potrace + FontForge + fontTools). Passo a passo, inclusive pelo Inkscape, em `tools/ninja-story-font/VETORIZACAO.md`.
 
 ## Arquitetura (módulos dentro do arquivo)
-`Config` · `Loader` · `LoadingScreen` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `Rarity` · `Gear` · `Progress` · `LoadingCatalog` · `Mentor` (Ebasu) · `TutorialController` · `Tutorial2Controller` (2º treino: Shunshin, vento e combinações contra o BOT) · `Tutorial3Controller` (3º treino: Bomba de Fumaça e Infusão de Chakra) · `Tutorial4Controller` (4º treino: A Fúria) · `Stats` (Status Base) · `StatusUI` (janela de Status) · `ValeBots` (ninjas de passagem no Vale) · `ItemSlots` (slots Z X C) · `ItemsUI` (menu de Itens) · `Dummy` (espantalho) · `VillageCatalog` · `VillageScene` · `Game` · `AuthManager` · `CharacterRoster` · `EquipUI` (Equipamentos + Mochila) · `Jutsu` (jutsus e rankings) · `JutsusUI` (menu de Jutsus) · `UIIcons` (ícones da HUD) · `MissionsUI` (painel de Missões) · `VillagePickUI` (Vila Natal no tutorial) · `AccountUI`.
+`Config` · `Loader` · `LoadingScreen` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `Rarity` · `Gear` · `Shop` (catálogo e preços do Mercado) · `ShopUI` (janela do Mercado) · `Progress` · `LoadingCatalog` · `Mentor` (Ebasu) · `TutorialController` · `Tutorial2Controller` (2º treino: Shunshin, vento e combinações contra o BOT) · `Tutorial3Controller` (3º treino: Bomba de Fumaça e Infusão de Chakra) · `Tutorial4Controller` (4º treino: A Fúria) · `Stats` (Status Base) · `StatusUI` (janela de Status) · `ValeBots` (ninjas de passagem no Vale) · `ItemSlots` (slots Z X C) · `ItemsUI` (menu de Itens) · `Dummy` (espantalho) · `VillageCatalog` · `VillageScene` · `Game` · `AuthManager` · `CharacterRoster` · `EquipUI` (Equipamentos + Mochila) · `Jutsu` (jutsus e rankings) · `JutsusUI` (menu de Jutsus) · `UIIcons` (ícones da HUD) · `MissionsUI` (painel de Missões) · `VillagePickUI` (Vila Natal no tutorial) · `AccountUI`.
 
 Personagem salvo: `{ id, name, body, hairId, eyeId, mouthId, tutorialCompleted, xp, gold, missions, unlocks, inventory, equip, villageId, villageSelectedAt }`.
 

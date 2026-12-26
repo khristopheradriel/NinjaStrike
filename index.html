@@ -435,6 +435,17 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
    menu de Itens (.im-win, medidas em EquipUI.box / JutsusUI.box). A grade 4 × 4 ocupa a área das células */
 .im-win.eqf-bag{background-image:url("./assets/ui/small/backpack_menu_frame_v2.png")}
 .im-win.eqf-look{background-image:url("./assets/ui/small/appearance_menu_frame.png")}
+/* Mercado (ShopUI): moldura da Mochila; faixa própria com 6 abas sobre as 4 desenhadas; preço em cada célula */
+.eqf-shop .shop-strip{border-radius:1.4cqw;background:#2b2236;box-shadow:inset 0 0 0 .2cqw #5b4630}
+.eqf-shop .im-tab{font-size:max(7.5px,1.04cqw);letter-spacing:-.01em;border:.18cqw solid #8a6a3a;background:rgba(20,14,28,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqf-shop .im-tab[aria-selected=true]{border-color:#ffd45a}
+.eqf-shop .eqf-hr small.gold{color:#ffd45a;opacity:1}
+.eqf-shop .eq-cell .price{position:absolute;left:50%;bottom:-.2cqw;transform:translateX(-50%);padding:.15cqw .7cqw;border-radius:99px;background:#2a170a;border:.15cqw solid #c99a3c;
+  font:900 max(8px,1.1cqw)/1.2 var(--font-ui);font-style:normal;color:#ffd45a;white-space:nowrap}
+.eqf-shop .eq-cell .price.low{color:#e39a8a;border-color:#7a3a2a}
+.eqf-shop .eq-cell .on,.eqf-shop .eq-cell b.on{position:absolute;right:4%;top:3%;color:#7ee08a;font:900 max(10px,1.5cqw)/1 var(--font-ui);text-shadow:0 0 2px #10300f}
+.eqf-shop .eq-cell img.pt-img{width:84%;height:84%}
+.eqf-shop .eq-cell img{width:72%;height:72%}
 .eqf-slot.full{background:#2a1d33}   /* slot com item cobre o ícone desenhado na moldura */
 .eqf-slot.soon{cursor:default}
 /* miniaturas isoladas da Aparência (PartThumb): peça centrada com margem, nítida, sem avatar */
@@ -816,6 +827,34 @@ const Config = {
       },
       icon: [270, 1120, 1130, 1180]   // recorte da miniatura (px da base): da gola aos pés
     },
+    /* Conjunto do Neruto (Raro). body = só para aquele corpo: cada gênero tem o seu item, com arte própria.
+       Roupa: mesmo quadro da base (parada + folha de caminhada). Acessório com overlay: imagem recortada
+       desenhada sobre o rosto em box = [x, y, w, h] (px da base), acompanhando a cabeça ao andar.
+       img = miniatura dedicada (inventário e loja).                                                      */
+    neruto_outfit_male: {
+      name: 'Roupa do Neruto', slot: 'outfit', rarity: 'rare', body: 'male', passive: [], active: null,
+      desc: 'Macacão laranja de treino com gola e sandálias azul-escuras. Feito para quem não desiste nunca.',
+      art: { male: { src: './assets/items/neruto_outfit_male.png', small: './assets/items/small/neruto_outfit_male.png', walk: './assets/items/walk/neruto_outfit_walk_male.png' } },
+      icon: [270, 1120, 1130, 1180]
+    },
+    neruto_outfit_female: {
+      name: 'Roupa do Neruto', slot: 'outfit', rarity: 'rare', body: 'female', passive: [], active: null,
+      desc: 'Conjunto laranja de treino com gola e sandálias azul-escuras. Feito para quem não desiste nunca.',
+      art: { female: { src: './assets/items/neruto_outfit_female.png', small: './assets/items/small/neruto_outfit_female.png', walk: './assets/items/walk/neruto_outfit_walk_female.png' } },
+      icon: [270, 1120, 1130, 1180]
+    },
+    neruto_goggles_male: {
+      name: 'Óculos do Neruto', slot: 'acc', rarity: 'rare', body: 'male', passive: [], active: null,
+      desc: 'Óculos de proteção com lentes azuis e tira azul-marinho, usados na testa.',
+      art: { male: { src: './assets/items/neruto_goggles_male.png', small: './assets/items/small/neruto_goggles_male.png', box: [220, 520, 920, 260] } },
+      img: { src: './assets/items/icons/neruto_goggles_male.png' }
+    },
+    neruto_goggles_female: {
+      name: 'Óculos do Neruto', slot: 'acc', rarity: 'rare', body: 'female', passive: [], active: null,
+      desc: 'Óculos de proteção com lentes redondas e tira rosada, usados na testa.',
+      art: { female: { src: './assets/items/neruto_goggles_female.png', small: './assets/items/small/neruto_goggles_female.png', box: [220, 520, 920, 260] } },
+      img: { src: './assets/items/icons/neruto_goggles_female.png' }
+    },
     /* Itens (slot 'item'): ficam na Mochila e não se equipam; img = miniatura própria (fundo transparente).
        stack = acumulam num só espaço com contador (qty) · use = efeito ao usar na batalha (teclas Z X C)
        veil: cortina de fumaça aos pés por turns [mín, máx] turnos do dono; cada ataque inimigo tem
@@ -863,9 +902,29 @@ const Config = {
   GEAR_STATS: {
     slots: {
       weapon: { atk: 12, vel: 2 },   outfit: { hp: 60, def: 10 }, hat: { def: 6, chk: 10 },
-      face:   { def: 4, vel: 4 },    neck:   { hp: 40, chk: 20 }, ring: { atk: 6, chk: 10 }
+      acc:    { def: 4, vel: 4, chk: 6 }, ring: { atk: 6, chk: 10 }, bracelet: { atk: 4, def: 4, vel: 2 },
+      face:   { def: 4, vel: 4 },    neck:   { hp: 40, chk: 20 }
     },
     mult: { common: 1, uncommon: 1.8, rare: 3, mythic: 4.5, legendary: 6.5, divine: 9 }
+  },
+  /* ================= Mercado da Vila (loja) =================
+     Progressão única: Ranking (raridade) → Status (GEAR_STATS.mult, só equipamentos) → Preço.
+     preço = price[raridade] × weight[tipo], arredondado de 10 em 10 (o item pode fixar `price`).
+     Cosméticos (cabelos, olhos e bocas, 30 de cada por gênero) não dão status: o ranking deles vem
+     de cosmeticTiers pelo número do estilo; os estilos iniciais já vêm liberados e não aparecem à venda.
+     Itens novos de GEAR_ITEMS / WEAPON_ITEMS entram na loja sozinhos (shop: false tira um item da venda). */
+  SHOP: {
+    price:  { common: 120, uncommon: 350, rare: 900, mythic: 2200, legendary: 5200, divine: 12000 },
+    weight: { weapon: 1.25, outfit: 1, hat: 0.8, acc: 0.85, ring: 0.9, bracelet: 0.9, item: 0.5, cosmetic: 0.6 },
+    cosmeticTiers: [{ upTo: 12, rarity: 'common' }, { upTo: 22, rarity: 'uncommon' }, { upTo: 30, rarity: 'rare' }],
+    tabs: [
+      { id: 'all',      name: 'Todos' },
+      { id: 'weapon',   name: 'Armas',      slots: ['weapon'] },
+      { id: 'outfit',   name: 'Roupas',     slots: ['outfit', 'hat'] },
+      { id: 'acc',      name: 'Acessórios', slots: ['acc', 'ring', 'bracelet'] },
+      { id: 'item',     name: 'Itens',      slots: ['item'] },
+      { id: 'cosmetic', name: 'Cosméticos' }
+    ]
   },
   /* Estrutura reservada para habilidades de equipamentos e itens (nenhum tem ainda):
        passive: [{ id, name, desc, stat?: { atk: +10 }, when?: 'always' | 'lowHp' | 'veil' … }]
@@ -2267,7 +2326,7 @@ class CharacterComposer {
     this.drawFace(g, L, R, x0, y0, 0, 0);
   }
   /* aparência + roupa equipada (o Gear lê o equipamento do personagem salvo, ou look.outfit) */
-  lookOf(look) { const L = HairCatalog.normLook(look); if (L) L.outfit = Gear.outfitOf(look); return L; }
+  lookOf(look) { const L = HairCatalog.normLook(look); if (L) { L.outfit = Gear.outfitOf(look); L.acc = Gear.accOf({ ...look, body: L.body }); } return L; }
   /* folha de caminhada da roupa (null = a roupa não tem folha → o sprite anda com a pose parada) */
   walkSheet(body, outfit) {
     if (!outfit) return this.A.walkImg[body] || null;
@@ -2280,6 +2339,9 @@ class CharacterComposer {
     if (m) g.drawImage(m.img, m.sx, m.sy, m.sw, m.sh, (m.x + dx - x0) * R, (m.y + dy - y0) * R, m.w * R, m.h * R);
     const p = HairCatalog.place(L.body, L.hairId, this.A);
     if (p) g.drawImage(p.img, p.sx, p.sy, p.sw, p.sh, (p.x + dx - x0) * R, (p.y + dy - y0) * R, p.w * R, p.h * R);
+    // 5) acessório sobreposto (óculos na testa…): por cima do cabelo, com o mesmo deslocamento da cabeça
+    const o = L.acc && Gear.overlay(L.acc, L.body), oi = o && this.A.outfitImg[L.acc + ':' + L.body];
+    if (oi) { const [bx, by, bw, bh] = o.box; g.drawImage(oi, (bx + dx - x0) * R, (by + dy - y0) * R, bw * R, bh * R); }
   }
   /* ---------------- caminhada quadro a quadro ---------------- */
   hasWalk(body) { return !!(this.A.walkImg[body] && Config.WALK[body]); }
@@ -2310,7 +2372,7 @@ class CharacterComposer {
   sprite(look) {
     this.sync();
     const L = this.lookOf(look); if (!L || !this.A.bodyImg[L.body]) return null;
-    const key = L.body + ':' + L.hairId + ':' + L.eyeId + ':' + L.mouthId + ':' + (L.outfit || ''), hit = this.cache.get(key); if (hit) return hit;
+    const key = L.body + ':' + L.hairId + ':' + L.eyeId + ':' + L.mouthId + ':' + (L.outfit || '') + ':' + (L.acc || ''), hit = this.cache.get(key); if (hit) return hit;
     const M = Config.BODIES[L.body], s = M.scale, [ax, ay] = M.anchor, [x0, y0, w, h] = Config.COMPOSE;
     const local = (px, py) => [(px - ax) * s, (py - ay) * s];
     const pivot = local(...M.pivot), muzzle = local(...M.muzzle);
@@ -2340,7 +2402,7 @@ class CharacterComposer {
   portrait(look, size = 240) {
     this.sync();
     const L = this.lookOf(look); if (!L || !this.A.bodyImg[L.body]) return null;
-    const key = L.body + ':' + L.hairId + ':' + L.eyeId + ':' + L.mouthId + ':' + (L.outfit || '') + ':' + size, hit = this.ports.get(key); if (hit) return hit;
+    const key = L.body + ':' + L.hairId + ':' + L.eyeId + ':' + L.mouthId + ':' + (L.outfit || '') + ':' + (L.acc || '') + ':' + size, hit = this.ports.get(key); if (hit) return hit;
     const [hx, hy, side] = Config.BODIES[L.body].head, c = makeCanvas(size, size);
     this.drawLayers(c.getContext('2d'), L, size / side, hx - side / 2, hy - side / 2);
     return this.remember(this.ports, key, c, 32);
@@ -2800,7 +2862,7 @@ class Character {
   constructor(game, idx, skinKey, x, isAI, opts = {}) {
     this.g = game; this.idx = idx; this.skinKey = skinKey; this.skin = SKINS[skinKey]; this.name = opts.name || this.skin.name; this.isAI = isAI; this.rs = opts.rs || Config.RS;
     this.look = HairCatalog.normLook(opts.look);   // { body: 'male' | 'female', hairId: '01'..'30' | 'none', outfit }
-    if (this.look) this.look.outfit = Gear.outfitOf(opts.look);   // roupa equipada (CharacterComposer troca o corpo)
+    if (this.look) Gear.dress(this.look, opts.look && { ...opts.look, body: this.look.body });   // roupa e acessório equipados (CharacterComposer)
     this.x = x; this.y = 0; this.vy = 0; this.grounded = false; this.facing = idx === 0 ? 1 : -1;
     this.angle = 45; this.angleAcc = 45; this.lastAngle = null; this.lastPower = null; this.power = 0;
     this.maxHp = opts.maxHp || Config.MAX_HP; this.level = opts.level || 1; this.isPlayer = !!opts.player;
@@ -3505,6 +3567,18 @@ const Gear = {
     if (typeof c.outfit === 'string') return Config.GEAR_ITEMS[c.outfit] ? c.outfit : null;
     const id = this.equippedId(c, 'outfit'); return id && Config.GEAR_ITEMS[id] ? id : null;
   },
+  /* item feito para um corpo só (body: 'male' | 'female') */
+  fits(id, body) { const it = this.item(id); return !!it && (!it.body || !body || it.body === body); },
+  /* arte sobreposta ao rosto (óculos, máscaras…): { box } do gênero, ou null */
+  overlay(id, body) { const it = this.item(id), a = it && it.art && it.art[body]; return a && a.box ? a : null; },
+  /* acessório visível: look.acc explícito (prévias; null = nenhum) ou o equipado no slot Acessório */
+  accOf(c) {
+    if (!c) return null;
+    const id = Object.prototype.hasOwnProperty.call(c, 'acc') ? c.acc : this.equippedId(c, 'acc');
+    return typeof id === 'string' && this.overlay(id, c.body) ? id : null;
+  },
+  /* roupa + acessório para um look (prévias e boneco das janelas) */
+  dress(look, src) { if (look) { look.outfit = this.outfitOf(src); look.acc = this.accOf(src); } return look; },
   newUid(id, inv) { let n = 1; while (inv.some(x => x.uid === id + '#' + n)) n++; return id + '#' + n; },
   /* adiciona itens (ids) ao personagem → patch { inventory, equip }. o.equip = equipa se o slot estiver vazio */
   give(c, ids, o = {}) {
@@ -3523,7 +3597,7 @@ const Gear = {
   },
   /* equipa um exemplar num slot do seu tipo (o pedido em `slot`, senão o 1º livre, senão o 1º; troca o que estava lá) → patch */
   equip(c, uid, slot) {
-    const it = (c.inventory || []).find(x => x.uid === uid); if (!it) return null;
+    const it = (c.inventory || []).find(x => x.uid === uid); if (!it || !this.fits(it.id, c.body)) return null;   // item de outro corpo não veste
     const list = this.slotsFor(this.slotOf(it.id)).filter(S => !S.soon); if (!list.length) return null;
     const S = list.find(x => x.id === slot) || list.find(x => !(c.equip || {})[x.id]) || list[0], equip = { ...(c.equip || {}) };
     for (const k of Object.keys(equip)) if (equip[k] === uid) delete equip[k];   // um exemplar fica num slot só
@@ -3545,7 +3619,7 @@ const Gear = {
     if (it.slot === 'weapon') { const F = Projectile.sheet; return id === 'shuriken' ? (F && F[0]) || Projectile.single || null : null; }
     const A = window.ninjaStrike && ninjaStrike.assets, k = id + ':' + body; if (this.icons.has(k)) return this.icons.get(k);
     if (it.img) return (A && A.itemImg && A.itemImg[id]) || null;   // poderes/itens com miniatura própria
-    const img = A && (A.outfitImg[k] || A.outfitImg[id + ':male']), ref = A && A.bodyImg[body]; if (!img || !it.icon) return null;
+    const img = A && (A.outfitImg[k] || A.outfitImg[id + ':' + Object.keys(it.art || { male: 1 })[0]]), ref = A && A.bodyImg[body]; if (!img || !it.icon) return null;
     const q = img.width / (ref ? ref.width : 1728), [x, y, w, h] = it.icon, S = 192, cv = makeCanvas(S, S), g = cv.getContext('2d');
     const k2 = Math.min(S / w, S / h); g.imageSmoothingQuality = 'high';
     g.drawImage(img, x * q, y * q, w * q, h * q, S / 2 - w * k2 / 2, S / 2 - h * k2 / 2, w * k2, h * k2);
@@ -3560,6 +3634,52 @@ const Gear = {
     try { const cv = makeCanvas(128, 128), g = cv.getContext('2d'), s = Math.min(128 / img.width, 128 / img.height); g.drawImage(img, 64 - img.width * s / 2, 64 - img.height * s / 2, img.width * s, img.height * s); url = cv.toDataURL('image/png'); }
     catch (e) { url = ''; }   // file:// pode bloquear a leitura do canvas: mostra o glifo
     if (url) this.urls.set(k, url); return url;
+  }
+};
+
+/* ============================ Mercado: catálogo e preços ============================
+   Entradas da loja para um personagem (só o que serve no corpo dele):
+     equipamento/item → { key: id, type: 'gear', id, slot, rarity, price, tab }
+     cosmético        → { key: 'part:hair:05', type: 'part', part, id, rarity, price, tab: 'cosmetic' }
+   Preço e ranking seguem Config.SHOP; itens futuros de GEAR_ITEMS / WEAPON_ITEMS entram sozinhos.   */
+const Shop = {
+  PART_NAMES: { hair: 'Cabelo', eyes: 'Olhos', mouth: 'Boca' },
+  round(v) { return Math.max(10, Math.round(v / 10) * 10); },
+  cosmeticRarity(id) { const n = +id || 0; return (Config.SHOP.cosmeticTiers.find(t => n <= t.upTo) || Config.SHOP.cosmeticTiers.at(-1)).rarity; },
+  /* Ranking → Preço (o Status segue o mesmo ranking em Stats.gear) */
+  priceOf(rarity, kind, fixed) { if (fixed != null) return fixed; const S = Config.SHOP; return this.round((S.price[rarity] || S.price.common) * (S.weight[kind] ?? 1)); },
+  tabOf(slot) { const T = Config.SHOP.tabs.find(t => t.slots && t.slots.includes(slot)); return T ? T.id : 'item'; },
+  gearIds() { return [...Object.keys(Config.WEAPON_ITEMS), ...Object.keys(Config.GEAR_ITEMS)]; },
+  catalog(ch) {
+    const body = ch && ch.body, out = [];
+    for (const id of this.gearIds()) {
+      const it = Gear.item(id); if (!it || it.shop === false || !Gear.fits(id, body)) continue;
+      out.push({ key: id, type: 'gear', id, slot: it.slot, rarity: it.rarity, name: it.name, tab: this.tabOf(it.slot), price: this.priceOf(it.rarity, it.slot, it.price) });
+    }
+    for (const part of ['hair', 'eyes', 'mouth']) for (const p of PartCatalog.list(part, body)) {
+      if (p.unlocked) continue;   // estilos iniciais: já liberados para todos
+      const r = this.cosmeticRarity(p.id);
+      out.push({ key: `part:${part}:${p.id}`, type: 'part', part, id: p.id, rarity: r, name: `${this.PART_NAMES[part]} ${p.id}`, tab: 'cosmetic', price: this.priceOf(r, 'cosmetic') });
+    }
+    const T = Config.SHOP.tabs.map(t => t.id);
+    const P = ['hair', 'eyes', 'mouth'];
+    return out.sort((a, b) => T.indexOf(a.tab) - T.indexOf(b.tab) || P.indexOf(a.part) - P.indexOf(b.part) || Rarity.rank(a.rarity) - Rarity.rank(b.rarity) || a.price - b.price || a.key.localeCompare(b.key));
+  },
+  entry(ch, key) { return this.catalog(ch).find(e => e.key === key) || null; },
+  /* já é do personagem? (pilhas nunca: dá para comprar mais) */
+  owned(ch, e) {
+    if (!ch || !e) return false;
+    if (e.type === 'part') return PartCatalog.unlockedFor(ch, e.part).some(p => p.id === e.id);
+    return !Gear.stacks(e.id) && (ch.inventory || []).some(x => x.id === e.id);
+  },
+  /* compra → { patch } ou { error } */
+  buy(ch, key) {
+    const e = this.entry(ch, key), gold = (ch && ch.gold) || 0;
+    if (!e) return { error: 'Item indisponível.' };
+    if (this.owned(ch, e)) return { error: 'Você já tem este item.' };
+    if (gold < e.price) return { error: `Ouro insuficiente: faltam ${e.price - gold}.` };
+    if (e.type === 'part') { const u = { hair: [], eyes: [], mouth: [], ...(ch.unlocks || {}) }; u[e.part] = [...new Set([...(u[e.part] || []), e.id])]; return { e, patch: { gold: gold - e.price, unlocks: u } }; }
+    return { e, patch: { gold: gold - e.price, ...Gear.give(ch, [e.id]) } };
   }
 };
 
@@ -5283,7 +5403,7 @@ const VillageCatalog = {
     leader:   { name: 'Sede do Líder', short: 'Sede', soon: 'Fale com o líder da vila: capítulos da história, promoções de rank e recompensas de progresso.' },
     dojo:     { name: 'Arena de Treino', short: 'Arena', arena: true, soon: 'Duelos de treino contra ninjas bots com aparência sorteada. Sem recompensa: treine a mira, o vento e os ataques à vontade.' },
     forge:    { name: 'Forja', short: 'Forja', soon: 'Forje e aprimore kunais, shurikens e bombas com os materiais trazidos das missões.' },
-    market:   { name: 'Mercado', short: 'Mercado', soon: 'Compre poções, pergaminhos e suprimentos com o ouro ganho nas batalhas.' },
+    market:   { name: 'Mercado', short: 'Mercado', shop: true, soon: 'Armas, roupas, acessórios, itens e cosméticos à venda pelo ouro ganho nas batalhas.' },
     missions: { name: 'Quadro de Missões', short: 'Missões', board: true, soon: 'Pedidos dos moradores e missões diárias, com recompensas extras de XP e ouro.' },
     // ponta da trilha desenhada na ilustração: leva ao mapa aberto do Vale Verdejante
     vale:     { name: 'Vale Verdejante', short: 'Vale', trail: true, soon: 'Trilha até o Vale Verdejante, o campo aberto entre as cinco vilas.' },
@@ -5524,6 +5644,7 @@ class VillageScene {
   spotScreen(s) { return { x: s.cx * this.W - this.cam.x, y: s.cy * this.H - this.cam.y, rx: s.rx * this.W, ry: s.ry * this.H }; }
   open(s) {
     if (s.board) { this.near = s; return this.g.openMissions(); }   // Quadro de Missões → painel flutuante de missões
+    if (s.shop) { this.near = s; return this.g.openShop(); }        // Mercado → loja (ShopUI)
     if (s.trail) { this.near = s; this.g.sound.click(); return this.g.enterVillage('vale'); }   // ponta da trilha → Vale Verdejante
     if (s.gate) { this.near = s; this.g.sound.click(); return this.g.enterVillage(s.gate); }    // portão → Academia Ninja (a mesma para as 5 vilas)
     this.modal = s; this.modalT = 0; this.near = s; this.g.sound.click();
@@ -5883,8 +6004,9 @@ class Game {
     this.bindInput();
   }
   /* janela DOM aberta por cima do jogo (bloqueia teclado e cliques do canvas) */
-  overlay() { return [this.bag, this.appearance, this.jutsus, this.items, this.status, this.missions, this.vpick].find(o => o && o.open && o.L) || null; }
+  overlay() { return [this.bag, this.appearance, this.jutsus, this.items, this.status, this.shop, this.missions, this.vpick].find(o => o && o.open && o.L) || null; }
   openMissions() { if (this.missions) this.missions.show(); }
+  openShop() { if (this.shop) this.shop.show(); }
   selectCharacter(ch) {
     const look = ch && HairCatalog.normLook(ch);
     this.selected = look ? { ...ch, ...look } : null;
@@ -7471,7 +7593,7 @@ class EquipUI {
     const patch = on ? Gear.unequip(ch, S.id) : Gear.equip(ch, uid, slot); if (!patch) return;
     this.save(patch); this.sel = { uid };
     this.g.sound[on ? 'click' : 'select']();
-    const now = this.ch; if (this.fig) { this.fig.look.outfit = Gear.outfitOf(now); this.fig.celebrate = !on; setTimeout(() => { if (this.fig) this.fig.celebrate = false; }, 650); }
+    const now = this.ch; if (this.fig) { Gear.dress(this.fig.look, now); this.fig.celebrate = !on; setTimeout(() => { if (this.fig) this.fig.celebrate = false; }, 650); }
     this.render();
   }
 }
@@ -7530,7 +7652,7 @@ class StatusUI extends EquipUI {
     this.g.keys.clear(); this.g.sound.click();
     const cv = L.querySelector('.im-fig canvas');
     this.fig = new Character(this.g, 0, Config.BODIES[ch.body].theme, 0, false, { rs: Config.RS * 2, look: ch });
-    this.fig.facing = 1; this.fig.angle = 32; this.fig.grounded = true; this.fig.equipped = null; this.fig.look.outfit = Gear.outfitOf(ch);
+    this.fig.facing = 1; this.fig.angle = 32; this.fig.grounded = true; this.fig.equipped = null; Gear.dress(this.fig.look, ch);
     let last = performance.now();
     const loop = now => { if (!this.open) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; this.drawFig(cv, dt); this.raf = requestAnimationFrame(loop); };
     this.raf = requestAnimationFrame(loop);
@@ -7620,7 +7742,7 @@ class ItemsUI extends EquipUI {
     this.g.keys.clear(); this.g.sound.click();
     const cv = L.querySelector('.im-fig canvas');
     this.fig = new Character(this.g, 0, Config.BODIES[ch.body].theme, 0, false, { rs: Config.RS * 2, look: ch });
-    this.fig.facing = 1; this.fig.angle = 32; this.fig.grounded = true; this.fig.equipped = null; this.fig.look.outfit = Gear.outfitOf(ch);
+    this.fig.facing = 1; this.fig.angle = 32; this.fig.grounded = true; this.fig.equipped = null; Gear.dress(this.fig.look, ch);
     let last = performance.now();
     const loop = now => { if (!this.open) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; this.drawFig(cv, dt); this.raf = requestAnimationFrame(loop); };
     this.raf = requestAnimationFrame(loop);
@@ -7838,7 +7960,7 @@ class AppearanceUI extends EquipUI {
   pick(S, id) {
     const ch = this.ch; if (!ch || !S || !S.part || ch[S.key] === id) return;
     this.save({ [S.key]: id }); this.sel = { slot: S.id, id };
-    const now = this.ch; if (this.fig) { this.fig.look = { ...HairCatalog.normLook(now), outfit: Gear.outfitOf(now) }; this.fig.celebrate = true; setTimeout(() => { if (this.fig) this.fig.celebrate = false; }, 650); }
+    const now = this.ch; if (this.fig) { this.fig.look = Gear.dress({ ...HairCatalog.normLook(now) }, now); this.fig.celebrate = true; setTimeout(() => { if (this.fig) this.fig.celebrate = false; }, 650); }
     this.g.sound.select(); this.render();
   }
   renderDoll() {
@@ -7896,6 +8018,115 @@ class AppearanceUI extends EquipUI {
     box.querySelector('p').textContent = on ? 'Este é o visual atual do seu ninja.' : PartCatalog.isStarter(S.part, ch.body, id) ? 'Estilo inicial, disponível para todos os ninjas.' : 'Estilo conquistado em recompensas.';
     const btn = box.querySelector('button');
     if (on) { btn.textContent = 'Em uso'; btn.disabled = true; } else { btn.textContent = 'Aplicar'; btn.onclick = () => this.pick(S, id); }
+  }
+  toggle() {}
+}
+
+/* ============================== Mercado da Vila ==============================
+   Abre no local "Mercado" de qualquer vila. Mesma moldura da Mochila (backpack_menu_frame_v2): à esquerda
+   o ninja com o que está equipado (o item escolhido na grade aparece vestido na prévia); à direita a loja
+   por abas (Todos, Armas, Roupas, Acessórios, Itens, Cosméticos), o saldo de ouro e o botão Comprar.
+   Miniaturas: equipamentos/itens pelo Gear.iconURL, cosméticos pela PartThumb (peça isolada).          */
+class ShopUI extends EquipUI {
+  get text() { return { ribbon: 'Mercado', aria: 'Mercado da Vila', left: 'Prévia', right: 'Loja', cls: 'shop-layer', frame: 'eqf-bag eqf-shop' }; }
+  get box() {
+    const b = super.box, x0 = 508, w = 400, n = Config.SHOP.tabs.length, gap = 3, tw = (w - gap * (n - 1)) / n;
+    return { ...b, tabs: Config.SHOP.tabs.map((t, i) => [x0 + i * (tw + gap), 219, tw, 36]), strip: [x0 - 6, 213, w + 12, 48] };
+  }
+  filters() { return Config.SHOP.tabs; }
+  shows() { return false; }
+  show() {
+    super.show(); if (!this.L) return;
+    const strip = document.createElement('div'); strip.className = 'shop-strip'; strip.setAttribute('style', ItemsUI.pos(this.box.strip)); strip.setAttribute('aria-hidden', 'true');
+    this.L.querySelector('.im-tab').before(strip);   // cobre as 4 abas desenhadas na moldura: a loja tem 6
+    this.L.querySelector('.eqf-hr small').classList.add('gold');
+    this.msg = '';
+  }
+  close() { this.preview = null; super.close(); }
+  emptyText() { return 'Escolha um item na loja para ver o preço, os status e experimentar na prévia.'; }
+  list() { const ch = this.ch; return ch ? Shop.catalog(ch).filter(e => this.filter === 'all' || e.tab === this.filter) : []; }
+  thumb(e, body) {
+    if (e.type === 'part') { const S = Config.LOOK_SLOTS.find(x => x.part === e.part); return AppearanceUI.prototype.thumb.call(this, S, e.id); }
+    return this.iconHTML(e.id, body);
+  }
+  rarCss(r) { const R = Rarity.get(r); return `--rc:${R.color};--rl:${R.light};${R.glow ? `box-shadow:inset 0 0 0 1px ${R.light},0 0 12px ${R.color};` : ''}`; }
+  /* prévia: veste no boneco o item/estilo escolhido (sem salvar) */
+  tryOn(e) {
+    const ch = this.ch; if (!ch || !this.fig) return;
+    const look = Gear.dress({ ...HairCatalog.normLook(ch) }, ch);
+    if (e && e.type === 'part') look[Config.LOOK_SLOTS.find(x => x.part === e.part).key] = e.id;
+    else if (e && e.slot === 'outfit') look.outfit = e.id;
+    else if (e && e.slot === 'acc' && Gear.overlay(e.id, ch.body)) look.acc = e.id;
+    this.fig.look = look; this.preview = e ? e.key : null;
+  }
+  renderDoll() {
+    const ch = this.ch, L = this.L; if (!ch || !L) return;
+    this.setName(ch);
+    L.querySelectorAll('.eqf-slot').forEach(b => {
+      const S = Gear.slot(b.dataset.slot), uid = ch.equip[S.id], it = uid && ch.inventory.find(x => x.uid === uid);
+      b.className = 'im-slot eqf-slot' + (it ? ' full' : '');
+      b.setAttribute('style', ItemsUI.pos(this.box.slots[S.id]) + (it ? ';' + this.rarStyle(it.id) : ''));
+      b.innerHTML = it ? this.iconHTML(it.id, ch.body) : '';
+      b.setAttribute('aria-label', it ? `${S.name}: ${Gear.item(it.id).name}` : `${S.name}: vazio`);
+      b.title = it ? `${Gear.item(it.id).name} (equipado)` : `${S.name} · vazio`;
+      b.onclick = () => { this.g.sound.click(); this.filter = Shop.tabOf(S.type || S.id); this.page = 0; this.render(); };   // atalho para a aba do tipo
+      b.ondblclick = null;
+    });
+  }
+  renderBag() {
+    const ch = this.ch, L = this.L; if (!ch || !L) return;
+    const B = Config.BAG, per = B.cols * B.rows, items = this.list(), pages = Math.max(1, Math.ceil(items.length / per));
+    this.page = clamp(this.page, 0, pages - 1);
+    L.querySelector('.eqf-hr small').textContent = `${ch.gold || 0} ouro`;
+    L.querySelectorAll('.im-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.f === this.filter)));
+    const box = L.querySelector('.eq-cells'); box.innerHTML = '';
+    for (let i = 0; i < per; i++) {
+      const e = items[this.page * per + i], b = document.createElement('button'); b.type = 'button'; b.className = 'eq-cell';
+      if (!e) { b.disabled = true; b.setAttribute('aria-hidden', 'true'); b.tabIndex = -1; box.appendChild(b); continue; }
+      const own = Shop.owned(ch, e), R = Rarity.get(e.rarity);
+      b.setAttribute('style', this.rarCss(e.rarity)); b.innerHTML = this.thumb(e, ch.body); b.dataset.key = e.key;
+      if (e.type === 'part') b.classList.add('pt-cell');
+      b.insertAdjacentHTML('beforeend', own ? '<b class="on" title="Adquirido">✓</b>' : `<em class="price${(ch.gold || 0) < e.price ? ' low' : ''}">${e.price}</em>`);
+      if (this.sel && this.sel.key === e.key) b.classList.add('sel');
+      b.title = `${e.name} · ${R.name} · ${own ? 'adquirido' : e.price + ' ouro'}`; b.setAttribute('aria-label', b.title);
+      b.onclick = () => { this.g.sound.click(); this.sel = { key: e.key }; this.msg = ''; this.tryOn(e); this.render(); };
+      b.ondblclick = () => this.purchase(e.key);
+      box.appendChild(b);
+    }
+    L.querySelector('.im-page').textContent = `${this.page + 1} / ${pages}`;
+    L.querySelector('.prev').disabled = this.page <= 0; L.querySelector('.next').disabled = this.page >= pages - 1;
+  }
+  renderInfo() {
+    const ch = this.ch, box = this.L && this.L.querySelector('.eq-info'); if (!ch || !box) return;
+    const e = this.sel && this.sel.key && Shop.entry(ch, this.sel.key);
+    if (!e) { box.className = 'eq-info empty'; box.textContent = this.msg || this.emptyText(); return; }
+    const R = Rarity.get(e.rarity), own = Shop.owned(ch, e), poor = (ch.gold || 0) < e.price;
+    box.className = 'eq-info';
+    box.innerHTML = `<div class="eq-cell${e.type === 'part' ? ' pt-cell' : ''}" style="${this.rarCss(e.rarity)}">${this.thumb(e, ch.body)}</div>
+      <div><b></b><p></p></div><button type="button" class="btn sm ${own || poor ? 'wood' : 'gold'}"></button>`;
+    box.querySelector('b').textContent = e.name;
+    box.querySelector('b').insertAdjacentHTML('beforeend', `<span class="tag" style="background:${R.color};border:1px solid ${R.dark}">${R.name.toUpperCase()}</span>`);
+    let kind, extra = '';
+    if (e.type === 'part') { kind = 'Cosmético · sem status de combate'; extra = 'Aplique na Aparência.'; }
+    else {
+      const it = Gear.item(e.id), S = Gear.slotsFor(it.slot)[0], st = Stats.gear(e.id), tx = Stats.KEYS.filter(k => st[k]).map(k => `${Stats.INFO[k].name} +${st[k]}`).join(' · ');
+      kind = (S ? S.name : it.use ? 'Item consumível' : 'Item') + (tx ? ' · ' + tx : ''); extra = it.desc || '';
+      if (it.stack) { const q = Gear.qty(ch, e.id); if (q) extra += ` Você tem ${q}.`; }
+    }
+    box.querySelector('p').textContent = `${this.msg ? this.msg + ' · ' : ''}${kind} · ${extra}`;
+    const btn = box.querySelector('button');
+    if (own) { btn.textContent = 'Adquirido'; btn.disabled = true; }
+    else if (poor) { btn.textContent = `${e.price} ouro`; btn.disabled = true; btn.title = `Ouro insuficiente: faltam ${e.price - (ch.gold || 0)}`; }
+    else { btn.textContent = `Comprar · ${e.price}`; btn.onclick = () => this.purchase(e.key); }
+  }
+  purchase(key) {
+    const ch = this.ch; if (!ch) return;
+    const r = Shop.buy(ch, key);
+    if (r.error) { this.msg = r.error; this.g.sound.click(); return this.render(); }
+    this.save(r.patch); this.g.sound.select();
+    this.msg = r.e.type === 'part' ? 'Comprado! Já disponível na Aparência' : Gear.isEquipment(r.e.id) ? 'Comprado! Equipe pela Mochila' : 'Comprado! Está no menu de Itens';
+    if (this.fig) { this.fig.celebrate = true; setTimeout(() => { if (this.fig) this.fig.celebrate = false; }, 650); }
+    this.render();
   }
   toggle() {}
 }
@@ -8096,13 +8327,13 @@ class AccountUI {
   /* ------------------------------ previews animados ------------------------------ */
   addPreview(cv, look, rs = Config.RS * 2, o = {}) {
     const L = HairCatalog.normLook(look) || { body: 'male', hairId: 'none', eyeId: 'none', mouthId: 'none' };
-    const ch = new Character(this.g, 0, Config.BODIES[L.body].theme, 0, false, { rs, look: { ...L, outfit: Gear.outfitOf(look) } });   // com a roupa equipada
+    const ch = new Character(this.g, 0, Config.BODIES[L.body].theme, 0, false, { rs, look: Gear.dress({ ...L }, look) });   // com a roupa equipada
     ch.facing = 1; ch.angle = 32; ch.grounded = true; ch.t = Math.random() * 3;
     const entry = { cv, ch, ...o }; this.previews.push(entry); return entry;
   }
   setPreviewLook(entry, look) {
     const L = HairCatalog.normLook(look); if (!L) return;
-    L.outfit = Gear.outfitOf(look); entry.ch.look = L; entry.ch.skinKey = Config.BODIES[L.body].theme; entry.ch.skin = SKINS[entry.ch.skinKey];
+    Gear.dress(L, look); entry.ch.look = L; entry.ch.skinKey = Config.BODIES[L.body].theme; entry.ch.skin = SKINS[entry.ch.skinKey];
   }
   animatePreviews(dt) {
     if (!this.previews.length || !this.root.classList.contains('on')) return;
@@ -8653,7 +8884,7 @@ const boot = async () => {
     { label: 'Campo de Treinamento', weight: 2, run: r => Loader.cap(Promise.all([game.assets.loadStage('training', r), game.assets.loadEbasu()]), 8000) },
     { label: 'Arte da batalha', weight: 1, run: r => Loader.cap(game.assets.loadBattleArt(r), 8000) },
     { label: 'Afinando os sons', weight: 1, run: () => game.sound.prepare() },
-    { label: 'Abrindo a vila oculta', weight: 1, run: () => { game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.appearance = new AppearanceUI(game, auth, roster); game.jutsus = new JutsusUI(game, auth, roster); game.items = new ItemsUI(game, auth, roster); game.status = new StatusUI(game, auth, roster); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
+    { label: 'Abrindo a vila oculta', weight: 1, run: () => { game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.appearance = new AppearanceUI(game, auth, roster); game.jutsus = new JutsusUI(game, auth, roster); game.items = new ItemsUI(game, auth, roster); game.shop = new ShopUI(game, auth, roster); game.status = new StatusUI(game, auth, roster); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
   ], { minTime: 1100 });
   LoadingCatalog.preload();   // as 20 telas de carregamento chegam em segundo plano
   const A = game.assets, bodiesOk = Object.keys(Config.BODIES).every(b => A.bodyImg[b]);
