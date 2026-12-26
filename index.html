@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Jogo 2D de artilharia por turnos no estilo anime/chibi, inspirado em DDTank, 100% single-player com modo história. Entre com e-mail e senha, crie até 3 ninjas (masculino ou feminino, cabelo e olhos sorteados), complete o tutorial no Campo de Treinamento e avance pelas missões do painel de Missões da vila, ajustando ângulo, força e vento sobre terreno destrutível.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="./assets/ui/small/login_splash_logo.jpg" as="image">
+<link rel="preload" href="./assets/login_scroll.png" as="image">
 <!-- fallback das fontes locais (./assets/fonts/): só é usado se um arquivo .woff2 faltar -->
 <link href="https://fonts.googleapis.com/css2?family=Shojumaru&family=Bangers&family=Fredoka:wght@400..700&family=Nunito:wght@600..900&display=swap" rel="stylesheet">
 <link rel="preload" href="./assets/fonts/ninja-title.woff2" as="font" type="font/woff2" crossorigin>
@@ -619,60 +619,65 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 @media(max-width:520px){.head h2{font-size:clamp(18px,3dvh,24px)}}
 /* telas baixas (notebooks 720–800px, celular deitado): esconde o texto longo das missões */
 @media(max-height:820px){.node .desc,.node .st .hint{display:none}.node{min-height:0}}
-/* ---------- login/cadastro: arte login_splash_logo (logo já pintada no centro) ----------
-   A arte (16:9) é o fundo da tela inteira (--login-bg, posta pelo script de boot com o 1º caminho que
-   carregar: cópia leve, .jpeg enviado, .jpg, outras pastas). Nenhuma logo é desenhada por cima.
-   • html.login-wide (telas largas): a arte cobre a tela (cover) e o formulário fica num cartão de
-     pergaminho à direita, numa largura que nunca alcança a logo (a logo vai até x = 71% da arte:
-     sobra 50vw − 37,3dvh à direita do centro).
-   • demais telas (retrato, 4:3, notebooks baixos): a arte inteira aparece no alto (contain, logo
-     sem corte), sobre um fundo da mesma arte desfocado, e o cartão fica embaixo.             */
-:root{--login-bg:url("./assets/ui/small/login_splash_logo.jpg")}
-#ui:has(> .scroll-login){padding:2dvh 3vw;grid-template-rows:minmax(26dvh,1fr) auto;place-items:center;gap:1.5dvh;
-  background:var(--login-bg) center/cover no-repeat,#1e1230}
-#ui:has(> .scroll-login)::after{content:"";position:absolute;inset:-40px;z-index:-1;background:inherit;filter:blur(22px) brightness(.5) saturate(1.1)}
-#ui:has(> .scroll-login)::before{content:"";grid-row:1;align-self:stretch;justify-self:stretch;background:var(--login-bg) center/contain no-repeat;filter:drop-shadow(0 10px 20px rgba(0,0,0,.45))}
-.login-wide #ui:has(> .scroll-login){grid-template-rows:1fr;place-items:center end;padding:2dvh 2.5vw}
-.login-wide #ui:has(> .scroll-login)::before,.login-wide #ui:has(> .scroll-login)::after{display:none}
-@media(min-aspect-ratio:23/10){.login-wide #ui:has(> .scroll-login){background-size:auto 100%}   /* ultralarga: altura inteira, logo sem corte, laterais desfocadas */
-  .login-wide #ui:has(> .scroll-login)::before{display:block;position:absolute;inset:-40px;z-index:-1;background:var(--login-bg) center/cover;filter:blur(22px) brightness(.5)}
-  .login-wide #ui:has(> .scroll-login)::after{display:block;inset:0;background:var(--login-bg) center/auto 100% no-repeat;filter:none}}
-/* paisagem estreita (4:3, celular deitado): arte inteira à esquerda, cartão à direita */
-@media(min-aspect-ratio:5/4){html:not(.login-wide) #ui:has(> .scroll-login){grid-template-rows:1fr;grid-template-columns:minmax(0,1fr) auto;padding:2dvh 2.5vw}
-  html:not(.login-wide) #ui:has(> .scroll-login)::before{grid-row:1;grid-column:1}
-  html:not(.login-wide) .scroll-login{grid-row:1;grid-column:2;width:min(400px,48vw)}
-  html:not(.login-wide) .auth-credits{right:auto;left:clamp(8px,1.4vw,18px)}}
-/* retrato: créditos no alto, longe do botão Entrar */
-@media(max-aspect-ratio:5/4){html:not(.login-wide) .auth-credits{top:clamp(8px,1.4dvh,16px);bottom:auto}}
-.scroll-login{grid-row:2;position:relative;margin:0;width:min(420px,94vw)}
-.login-wide .scroll-login{grid-row:1;width:min(400px,calc(47.5vw - 37.3dvh - 16px))}
-.scroll-sheet{display:none}
-.scroll-body{position:relative;padding:22px 22px 16px;border-radius:14px;container-type:inline-size;
-  background:linear-gradient(180deg,rgba(250,238,208,.96),rgba(234,214,170,.96));border:3px solid #6b3f1c;
-  box-shadow:inset 0 0 0 2px rgba(242,199,92,.8),0 14px 34px rgba(10,4,20,.6)}
-.scroll-login .brand{display:none}   /* a logo já está na arte do fundo */
-.scroll-login .tabs{margin-bottom:12px;padding:4px}
-.scroll-login .tabs button{min-height:38px;padding:0 4px;white-space:nowrap;font-size:14px}
-.scroll-login label{font-size:14px;margin-bottom:3px}
-.scroll-login .field{margin-bottom:10px}
-.scroll-login input{min-height:40px;padding-top:6px;padding-bottom:6px;font-size:15px}
-.scroll-login .inp input{padding-right:78px}
-.scroll-login .eye{min-height:30px;font-size:12px}
-.scroll-login .hint{margin-top:2px;font-size:12px}
-.scroll-login .err{min-height:18px;margin:0 0 6px;font-size:13px;line-height:1.3}
-.scroll-login .btn.full{min-height:44px;font-size:17px}
+/* ---------- login/cadastro: pergaminho desenhado (./assets/login_scroll.png) ----------
+   A imagem (1728×2304) é aplicada como border-image em 9 fatias: o tronco, as hastes
+   enroladas e a faixa de grama/pedras mantêm a proporção original, e só a área bege do
+   meio estica se o conteúdo for mais alto (celulares). --u = 1px da imagem na tela.
+   Fatias = área útil bege segura, em px da imagem (longe do tronco, das trepadeiras,
+   das bordas enroladas e da grama): x 330..1390, y 820..1680.
+   Margens negativas descontam a parte transparente da imagem (x 57..1670, y 357..2031),
+   e o resto fica transparente para o céu e o terreno do jogo aparecerem atrás. */
+#ui:has(> .scroll-login){padding:1.5dvh 2vw;
+  background:url("./assets/login_bg_night.jpeg") center/cover no-repeat,#1e1230}
+.scroll-login{
+  --u:max(.2px,min(.48px,calc((100vw - 24px) / 1613),calc((100dvh - 24px) / 1674)));
+  position:relative;margin:auto 0;overflow:clip;overflow-clip-margin:12px;
+  /* a caixa ocupa só a parte visível do pergaminho (1613×1674 px da imagem) */
+  padding:calc(var(--u) * 463) calc(var(--u) * 280) calc(var(--u) * 351) calc(var(--u) * 273)}
+.scroll-sheet{
+  position:absolute;inset:calc(var(--u) * -357) calc(var(--u) * -58) calc(var(--u) * -273) calc(var(--u) * -57);
+  border-style:solid;border-color:transparent;
+  border-width:calc(var(--u) * 820) calc(var(--u) * 338) calc(var(--u) * 624) calc(var(--u) * 330);
+  border-image:url("./assets/login_scroll.png") 820 338 624 330 fill / 1 / 0 stretch;
+  pointer-events:none;filter:drop-shadow(0 10px 18px rgba(20,8,30,.45))}
+.scroll-body{position:relative;width:calc(var(--u) * 1060);min-height:calc(var(--u) * 860);display:flex;flex-direction:column;justify-content:center;
+  padding:calc(var(--u) * 14) 0;container-type:inline-size}
+.scroll-login .brand{margin:0 0 max(10px,calc(var(--u) * 34))}
+.scroll-login .logo{font-size:max(26px,calc(var(--u) * 100));white-space:nowrap;-webkit-text-stroke-width:max(1.5px,calc(var(--u) * 4))}
+/* logo gráfica do login: ocupa a área do tronco/trepadeiras no alto do pergaminho, acima do formulário.
+   No fluxo fica só um espaçador baixo (.brand); a imagem sobe por cima do tronco sem empurrar os campos. */
+.logo-img{background:none;-webkit-text-stroke:0;filter:none;font-size:0;line-height:0}
+.logo-img img{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 10px rgba(20,8,0,.5)) drop-shadow(0 0 18px rgba(255,170,74,.3));pointer-events:none;-webkit-user-drag:none}
+.scroll-login .brand{position:relative;height:calc(var(--u) * 70);margin:0 0 max(8px,calc(var(--u) * 24))}
+.scroll-login .logo-img{position:absolute;left:50%;bottom:0;width:calc(var(--u) * 560);transform:translateX(-50%)}
 .scroll-login .remember input{min-height:22px;height:22px;padding:0}
 /* créditos: botão discreto no canto do login + janela com o banner HD inteiro (sem cortes) */
 .auth-credits{position:fixed;right:clamp(8px,1.4vw,18px);bottom:clamp(8px,1.4dvh,16px);z-index:4;min-height:36px;padding:0 14px;border-radius:999px;border:2px solid rgba(242,199,92,.75);
   background:rgba(28,14,6,.62);color:#fff3d0;font:600 13px var(--font-ui);letter-spacing:.03em;cursor:pointer}
 .auth-credits:hover,.auth-credits:focus-visible{background:rgba(60,30,10,.8);outline:none;box-shadow:0 0 0 3px rgba(242,199,92,.35)}
-.credits-win{width:min(960px,94vw)}
+.credits-win{width:min(calc(var(--u) * 2000),94vw)}
 .credits-title{margin:0 0 .3em;font-size:clamp(24px,3.4vw,38px);line-height:1.1}
 .credits-banner{display:block;width:100%;height:auto;max-height:min(52dvh,calc((94vw - 60px) * .5625));aspect-ratio:16/9;object-fit:contain;margin:.4em auto;border-radius:10px;border:3px solid var(--line);background:#1c2a22;box-shadow:0 6px 16px rgba(42,23,10,.35)}
 /* telas da conta (Seus Ninjas, Novo Ninja, vilas): logo discreta no canto superior direito */
 #ui.on:not(:has(> .scroll-login))::after{content:"";position:fixed;right:clamp(8px,1.2vw,16px);top:clamp(4px,.8dvh,10px);width:clamp(52px,8.5dvh,92px);aspect-ratio:1;z-index:5;pointer-events:none;
   background:url("./assets/ui/small/ninja_story_logo.png") center/contain no-repeat;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));opacity:.95}
+.scroll-login .tabs{margin-bottom:max(8px,calc(var(--u) * 24));padding:4px}
+.scroll-login .tabs button{min-height:max(34px,calc(var(--u) * 80));padding:0 4px;white-space:nowrap;font-size:max(12.5px,calc(var(--u) * 33))}
+.scroll-login label{font-size:max(13px,calc(var(--u) * 29));margin-bottom:max(2px,calc(var(--u) * 6))}
+.scroll-login .field{margin-bottom:max(8px,calc(var(--u) * 20))}
+.scroll-login input{min-height:max(38px,calc(var(--u) * 88));padding-top:6px;padding-bottom:6px;font-size:max(15px,calc(var(--u) * 33))}
+.scroll-login .inp input{padding-right:78px}
+.scroll-login .eye{min-height:max(28px,calc(var(--u) * 64));font-size:max(11px,calc(var(--u) * 24))}
+.scroll-login .hint{margin-top:2px;font-size:max(11.5px,calc(var(--u) * 26))}
+.scroll-login .err{min-height:max(18px,calc(var(--u) * 40));margin:0 0 max(4px,calc(var(--u) * 12));font-size:max(12.5px,calc(var(--u) * 28));line-height:1.3}
+.scroll-login .btn.full{min-height:max(40px,calc(var(--u) * 96));font-size:max(16px,calc(var(--u) * 38))}
+/* cadastro: com espaço, "Senha" e "Confirmar senha" lado a lado para caber na área bege */
 @container (min-width:340px){.scroll-login .pw-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+/* fallback discreto se login_scroll.png não carregar (classe posta pelo script de boot) */
+.no-scroll-img .scroll-login{padding:0;margin:auto 0;width:min(440px,100%);overflow:visible}
+.no-scroll-img .scroll-sheet{display:none}
+.no-scroll-img .scroll-body{width:auto;min-height:0;padding:24px 22px 18px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(250,238,208,.97),rgba(234,214,170,.97));border:2px solid rgba(90,56,24,.55);box-shadow:0 12px 30px rgba(20,8,30,.4)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -688,30 +693,27 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 </div>
 <script>
 'use strict';
-// Pergaminho dos menus (./assets/menu_scroll.png) e moldura das janelas flutuantes: sem a imagem, cai no card CSS.
-[['./assets/menu_scroll.png', 'no-menu-scroll'], ['./assets/ui/small/floating_window_sym.png', 'no-fwin']].forEach(([src, cls]) => {
+// Pergaminho do login: se ./assets/login_scroll.png não carregar, usa o card CSS discreto.
+// Idem para o pergaminho dos menus (./assets/menu_scroll.png).
+// Idem para a moldura das janelas flutuantes (./assets/ui/small/floating_window_sym.png).
+[['./assets/login_scroll.png', 'no-scroll-img'], ['./assets/menu_scroll.png', 'no-menu-scroll'], ['./assets/ui/small/floating_window_sym.png', 'no-fwin']].forEach(([src, cls]) => {
   const i = new Image(); i.onerror = () => document.documentElement.classList.add(cls); i.src = src;
 });
-// Arte de login/abertura (login_splash_logo, com a logo pintada no centro): o 1º caminho que carregar vira --login-bg
-// e o fundo da abertura. Aceita .jpg/.jpeg em assets/ui/, assets/ e na raiz. Sem ela, a abertura volta à arte antiga
+// Arte da abertura (login_splash_logo, com a logo pintada no centro): o 1º caminho que carregar vira o fundo da abertura. Aceita .jpg/.jpeg em assets/ui/, assets/ e na raiz. Sem ela, a abertura volta à arte antiga
 // (loading_splash_v2) com a logo desenhada por cima.
 {
-  const el = document.getElementById('load'), root = document.documentElement;
+  const el = document.getElementById('load');
   const login = ['./assets/ui/small/login_splash_logo.jpg', './assets/ui/login_splash_logo.jpg', './assets/ui/login_splash_logo.jpeg', './assets/login_splash_logo.jpg', './assets/login_splash_logo.jpeg', './login_splash_logo.jpg', './login_splash_logo.jpeg'];
   const old = ['./assets/ui/small/loading_splash_v2.jpg', './assets/ui/loading_splash_v2.jpg', './assets/ui/loading_splash_v2.jpeg', './assets/ui/small/loading_splash_bg.jpg'];
   const list = [...login.map(u => [u, true]), ...old.map(u => [u, false])];
   const next = i => {
     if (i >= list.length) return; const [u, art] = list[i], im = new Image();
     im.onload = () => {
-      if (art) root.style.setProperty('--login-bg', `url("${u}")`);
       if (el && !el.classList.contains('bg-ok')) { el.style.setProperty('--splash', `url("${u}")`); el.classList.add('bg-ok'); el.classList.toggle('logo-art', art); }
     };
     im.onerror = () => next(i + 1); im.src = u;
   };
   next(0);
-  // tela larga o bastante para o cartão de login ficar à direita sem alcançar a logo
-  const wide = () => root.classList.toggle('login-wide', innerWidth * 0.475 - innerHeight * 0.373 - 16 >= 300 && innerHeight >= 520);
-  wide(); addEventListener('resize', wide);
 }
 {
 /* =====================================================================
@@ -7940,8 +7942,7 @@ class AccountUI {
     const cs = getComputedStyle(this.root);
     const aw = Math.min(innerWidth * 0.96, this.root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
     const ah = Math.min(innerHeight * 0.94, this.root.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
-    const art = p.classList.contains('scroll-login') && !document.documentElement.classList.contains('login-wide') && innerWidth < innerHeight * 1.25 ? innerHeight * 0.28 : 0;   // login: reserva a arte no alto
-    const r = p.getBoundingClientRect(), k = Math.min(1, aw / r.width, (ah - art) / r.height);
+    const r = p.getBoundingClientRect(), k = Math.min(1, aw / r.width, ah / r.height);
     if (k < 0.995) p.style.zoom = (Math.floor(k * 1000) / 1000).toString();
   }
   /* título talhado na madeira; chave → Config.TITLE_IMG */
