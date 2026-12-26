@@ -883,15 +883,17 @@ const Config = {
     },
     neruto_goggles_male: {
       name: 'Óculos do Neruto', slot: 'acc', rarity: 'rare', body: 'male', passive: [], active: null,
-      desc: 'Óculos de proteção com lentes azuis e tira azul-marinho, usados na testa.',
-      art: { male: { src: './assets/items/neruto_goggles_male.png', small: './assets/items/small/neruto_goggles_male.png', box: [220, 520, 920, 260] } },
-      img: { src: './assets/items/icons/neruto_goggles_male.png' }
+      desc: 'Óculos de proteção verde-petróleo com lentes redondas e aro metálico, usados na testa.',
+      art: { male: { src: './assets/items/neruto_goggles_male_layer.png', small: './assets/items/small/neruto_goggles_male_layer.png', box: [0, 0, 1728, 2304],
+        fallback: { src: './assets/items/neruto_goggles_male.png', small: './assets/items/small/neruto_goggles_male.png', box: [220, 520, 920, 260] } } },
+      img: { src: './assets/items/thumbs/neruto_goggles_thumb.png', small: './assets/items/thumbs/small/neruto_goggles_thumb.png', fallback: './assets/items/icons/neruto_goggles_male.png' }
     },
     neruto_goggles_female: {
       name: 'Óculos do Neruto', slot: 'acc', rarity: 'rare', body: 'female', passive: [], active: null,
-      desc: 'Óculos de proteção com lentes redondas e tira rosada, usados na testa.',
-      art: { female: { src: './assets/items/neruto_goggles_female.png', small: './assets/items/small/neruto_goggles_female.png', box: [220, 520, 920, 260] } },
-      img: { src: './assets/items/icons/neruto_goggles_female.png' }
+      desc: 'Óculos de proteção verde-petróleo com lentes redondas esverdeadas e aro metálico, usados na testa.',
+      art: { female: { src: './assets/items/neruto_goggles_female_layer.png', small: './assets/items/small/neruto_goggles_female_layer.png', box: [0, 0, 1728, 2304],
+        fallback: { src: './assets/items/neruto_goggles_female.png', small: './assets/items/small/neruto_goggles_female.png', box: [220, 520, 920, 260] } } },
+      img: { src: './assets/items/thumbs/neruto_goggles_thumb.png', small: './assets/items/thumbs/small/neruto_goggles_thumb.png', fallback: './assets/items/icons/neruto_goggles_female.png' }
     },
     /* Itens (slot 'item'): ficam na Mochila e não se equipam; img = miniatura própria (fundo transparente).
        stack = acumulam num só espaço com contador (qty) · use = efeito ao usar na batalha (teclas Z X C)
@@ -1796,7 +1798,7 @@ const AR = AssetRenderer;
    cabelo, 4 sheets de olhos) e as imagens dos cenários (fundo + plataforma).  */
 class AssetManager {
   constructor() {
-    this.parts = new Map(); this.rs = Config.RS; this.bodyImg = {}; this.outfitImg = {}; this.outfitWalk = {}; this.hairSheets = {}; this.hairFiles = {}; this.eyeSheets = {}; this.mouthSheets = {};
+    this.parts = new Map(); this.rs = Config.RS; this.bodyImg = {}; this.outfitImg = {}; this.outfitBox = {}; this.outfitWalk = {}; this.hairSheets = {}; this.hairFiles = {}; this.eyeSheets = {}; this.mouthSheets = {};
     this.eyeTrim = new Map(); this.walkImg = {}; this.stageImg = {}; this.thumbs = new Map(); this.missing = []; this.composer = new CharacterComposer(this);
   }
   build() {
@@ -1941,17 +1943,20 @@ class AssetManager {
     for (const [b, w] of Object.entries(Config.WALK)) jobs.push([w.src, img => { this.walkImg[b] = img; }]);
     // roupas: cópia leve primeiro (original de reserva) + folha de caminhada da roupa
     for (const [id, it] of Object.entries(Config.GEAR_ITEMS)) for (const [b, a] of Object.entries(it.art || {})) {
-      jobs.push([a.small || a.src, img => { this.outfitImg[id + ':' + b] = img; }, a.small ? a.src : null]);
+      // camada isolada (quadro inteiro da base) com reserva: original e, se faltar, a arte antiga com o seu `box`
+      const fb = a.fallback, fbUrls = fb ? [fb.small, fb.src].filter(Boolean) : [];
+      jobs.push([a.small || a.src, img => { const k = id + ':' + b, u = decodeURI(img.src); this.outfitImg[k] = img; this.outfitBox[k] = fbUrls.some(f => u.endsWith(f.replace(/^\.\//, ''))) ? fb.box : null; },
+        [...(a.small ? [a.src] : []), ...fbUrls]]);
       if (a.walk) jobs.push([a.walk, img => { this.outfitWalk[id + ':' + b] = img; }, a.walkSrc || null]);
     }
-    for (const [id, it] of [...Object.entries(Config.WEAPON_ITEMS), ...Object.entries(Config.GEAR_ITEMS), ...Object.entries(Config.JUTSUS)]) if (it.img) jobs.push([it.img.small || it.img.src, img => { (this.itemImg ||= {})[id] = img; }, it.img.small ? it.img.src : null]);
+    for (const [id, it] of [...Object.entries(Config.WEAPON_ITEMS), ...Object.entries(Config.GEAR_ITEMS), ...Object.entries(Config.JUTSUS)]) if (it.img) jobs.push([it.img.small || it.img.src, img => { (this.itemImg ||= {})[id] = img; }, [it.img.small ? it.img.src : null, it.img.fallback].filter(Boolean)]);
     for (const [b, list] of Object.entries(MouthCatalog.SHEETS))
       list.forEach((src, i) => jobs.push([src, img => { (this.mouthRaw ||= {}, this.mouthRaw[b] ||= [])[i] = img; const t = this.whiteToAlpha(img); if (t) (this.mouthSheets[b] ||= [])[i] = t; }, src.replace(/\.jpe?g$/, '.png')]));
     return jobs;
   }
   loadCharacterArt(onProgress) {
     const jobs = this.characterJobs(); let done = 0;
-    return Promise.all(jobs.map(([src, ok, alt]) => this.loadImageAny(alt ? [src, alt] : [src, src + '.png'])
+    return Promise.all(jobs.map(([src, ok, alt]) => this.loadImageAny(Array.isArray(alt) ? (alt.length ? [src, ...alt] : [src, src + '.png']) : alt ? [src, alt] : [src, src + '.png'])
       .then(ok)
       .catch(() => { this.missing.push(src); console.warn(`[Ninja Strike] imagem não encontrada: ${src}`); })
       .finally(() => onProgress && onProgress(++done, jobs.length))))
@@ -2413,7 +2418,7 @@ class CharacterComposer {
       const ly = Gear.layerOf(id, L.body); if (!layers.includes(ly)) continue;
       const an = AV.anchors[AV.layerAnchor[ly]] || AV.anchors.head_anchor; if (walking && !an.walk) continue;
       const a = Gear.overlay(id, L.body), img = a && this.A.outfitImg[id + ':' + L.body]; if (!img) continue;
-      const [bx, by, bw, bh] = a.box, ox = an.follow ? dx : 0, oy = an.follow ? dy : 0;
+      const [bx, by, bw, bh] = this.A.outfitBox[id + ':' + L.body] || a.box, ox = an.follow ? dx : 0, oy = an.follow ? dy : 0;
       g.drawImage(img, (bx + ox - x0) * R, (by + oy - y0) * R, bw * R, bh * R);
     }
   }
