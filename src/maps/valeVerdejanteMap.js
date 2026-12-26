@@ -10,11 +10,11 @@
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
-  else { root.NSMaps = root.NSMaps || {}; root.NSMaps.vale = api; root.NSMaps.util = api.util; }
+  else { root.NSMaps = root.NSMaps || {}; root.NSMaps.vale = api; }
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  /* ---------------- utilitários determinísticos (compartilhados com o gerador) ---------------- */
+  /* ---------------- utilitários determinísticos ---------------- */
   function mulberry32(a) {
     a >>>= 0;
     return function () {
@@ -22,11 +22,6 @@
       t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
-  }
-  function hashStr(s) {   // FNV-1a 32 bits
-    let h = 0x811c9dc5; s = String(s);
-    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
-    return h >>> 0;
   }
   function hashBytes(...arrs) {
     let h = 0x811c9dc5;
@@ -45,7 +40,7 @@
     id: 'vale-verdejante',
     name: 'Vale Verdejante',
     version: 1,
-    world: [2400, 1200],                 // mesmo tamanho de mundo para treino, duelo e mapas procedurais
+    world: [2400, 1200],                 // o mesmo tamanho de mundo em todos os modos
     baseSeed: 4242,                      // seed fixa do mapa base (a mesma em todos os modos)
 
     /* cenário e paralaxe: a mesma arte em todos os modos */
@@ -64,7 +59,6 @@
     bounds: {
       margin: 130,       // spawns e estruturas ficam a pelo menos isto das bordas
       walk: 16,          // o passo do personagem é limitado a [16, W - 16]
-      top: 150,          // nenhuma plataforma acima disto (HUD / câmera)
       floorMin: 0.35, floorMax: 0.9
     },
 
@@ -82,24 +76,13 @@
     /* iluminação e névoa (aplicadas por cima do fundo em todos os modos do Vale) */
     lighting: {
       haze: [214, 236, 224, 0.1],   // névoa clara na parte de baixo do fundo
-      hazeFrom: 0.45,               // começa nesta fração da altura da tela
-      sun: [-0.6, -1],
-      shadow: 'rgba(24,36,20,0.35)',
-      glow: '#ffd27a'
+      hazeFrom: 0.45                // começa nesta fração da altura da tela
     },
 
-    /* paleta: o pintor procedural (reserva sem o PNG) e os props usam as mesmas cores */
+    /* paleta: o pintor procedural (reserva quando falta o PNG) usa estas cores */
     palette: {
       edge: [34, 70, 48], top: [172, 230, 110], gr: [98, 178, 74], grd: [48, 116, 64], moss: [58, 112, 70],
-      dirt: [128, 86, 56], dirt2: [168, 116, 68], dirtd: [82, 54, 46], rock: [98, 86, 108], rockd: [58, 50, 74],
-      wood: [150, 98, 56], woodLight: [196, 140, 84], woodDark: [86, 52, 30], rope: '#d8c08a',
-      stone: '#8f8a96', stoneLight: '#c9c4cc', leaf: ['#3f8a3c', '#57a645', '#77c254'], trunk: '#6b4428'
-    },
-
-    /* props decorativos (sem colisão): árvores, lanternas, troncos, pedras e arbustos */
-    props: {
-      kinds: { tree: { h: 96, w: 0.12 }, lantern: { h: 54, w: 0.14 }, log: { h: 16, w: 0.16 }, stone: { h: 14, w: 0.3 }, bush: { h: 22, w: 0.28 } },
-      spacing: 80, clearSpawn: 100, per1000: 4.5
+      dirt: [128, 86, 56], dirt2: [168, 116, 68], dirtd: [82, 54, 46], rock: [98, 86, 108], rockd: [58, 50, 74]
     },
 
     /* entidades por modo (o layout é o mesmo) */
@@ -116,7 +99,7 @@
     return {
       map: MAP, mode, entities: m,
       world: MAP.world, baseSeed: MAP.baseSeed, stage: MAP.stage, scenery: MAP.scenery, geometry: MAP.geometry,
-      bounds: MAP.bounds, spawns: MAP.spawns, lighting: MAP.lighting, palette: MAP.palette, props: MAP.props
+      bounds: MAP.bounds, spawns: MAP.spawns, lighting: MAP.lighting, palette: MAP.palette
     };
   };
 
@@ -148,6 +131,6 @@
     return { W, H, mask, heights: h, spawns: [Math.round(W * MAP.spawns.player), Math.round(W * MAP.spawns.enemy)] };
   };
 
-  MAP.util = { mulberry32, hashStr, hashBytes, noise1, clamp };
+  MAP.util = { mulberry32, hashBytes, noise1, clamp };
   return MAP;
 });
