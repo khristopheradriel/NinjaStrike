@@ -1,0 +1,8 @@
+{
+  "name": "ninjastrike",
+  "private": true,
+  "description": "Ninja Strike: jogo em index.html; os testes dos mapas rodam no Node sem dependências.",
+  "scripts": {
+    "test": "node --test tests/maps.test.js"
+  }
+}
