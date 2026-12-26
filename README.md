@@ -60,7 +60,7 @@ Personagens criados em versões anteriores são convertidos ao abrir: ganham olh
 ## Controles
 | Tecla | Ação |
 |---|---|
-| `A`/`D` ou `←`/`→` | andar (gasta chakra) |
+| `A`/`D` ou `←`/`→` | andar (gasta chakra). Um toque rápido para o outro lado só **vira** o ninja, sem andar e sem gastar chakra (`Config.TURN_IN_PLACE`); segurando, ele anda |
 | `W`/`S` ou `↑`/`↓` | ajustar ângulo (toque = 1°, segurar = contínuo) |
 | `Espaço` (segurar/soltar) | carregar força e disparar (ou segure a barra de força com o mouse) |
 | `1` … `9` | slots de ataque da barra lateral (liga/desliga) |
@@ -69,6 +69,8 @@ Personagens criados em versões anteriores são convertidos ao abrir: ganham olh
 | `B` | FÚRIA (com a Fúria em 100%) |
 | `P` | Passar (encerra o turno sem disparar) |
 | `Esc` | sair da batalha (pede confirmação) |
+
+**Fora do seu turno** (vez do adversário, tiro voando, resolução) `A`/`D` viram o seu ninja e `W`/`S` ajustam o ângulo, com a seta de mira mais apagada. É só a mira local: não dispara, não anda e não gasta chakra nem ações, e o lado e o ângulo continuam iguais quando o seu turno começa (`Game.canAimIdle`).
 
 Tudo também funciona com clique, só durante o seu turno. Os botões e menus não mostram letras de atalho, mas todas as teclas acima continuam valendo. Câmera: arraste o minimapa, clique na sua foto para voltar ao seu ninja ou no HP do adversário para ir até ele.
 
@@ -89,6 +91,10 @@ Mesmos gráficos (pergaminho, madeira, metal dourado), posições numeradas em `
 | 10 | canto inferior esquerdo | medidor de ângulo atual/anterior |
 
 O log de batalha fica à esquerda, acima do ângulo.
+
+**Placa acima do ninja** (`HUD.drawCharLabel`, medidas em `Config.LABEL`): selo do ranking e `Nome · Nv.N` numa linha só, centrados no ninja, com a mesma linha média e espaço fixo entre eles; a barra de HP fica centrada logo abaixo. Nome longo é encurtado com reticências (o nível continua visível), então a placa nunca passa de `LABEL.maxW`.
+
+**Spawn aleatório:** em toda partida (missões, Arena de Treino, duelos do Vale e revanches) cada combatente nasce num lugar sorteado em chão firme (`Terrain.randomSpawns` + `Game.placeCombatants`): dentro da margem do mapa, com chão de verdade embaixo, pouco inclinado e a pelo menos 30% da largura do mapa dos outros (`Config.SPAWN`). Cada um começa virado para o adversário mais próximo. Os treinos do Ebasu mantêm as posições fixas.
 
 ### Chakra e ataques (barra lateral)
 **Bloqueio progressivo:** todos os ataques começam **bloqueados** (o slot mostra só o cadeado, `assets/ui/jutsu_slot_locked.png`; a dica ao passar o mouse diz como liberar) e vão sendo liberados pelo progresso do personagem (`Config.ATTACK_UNLOCK`):
@@ -133,7 +139,7 @@ O ninja segura a arma equipada (`equipped`, padrão `Config.DEFAULT_WEAPON = 'sh
 
 | Arma | Padrão | FÚRIA |
 |---|---|---|
-| Shuriken | `assets/projectiles/shuriken_sheet.png` (sheet 4 × 2, 20 FPS) | `assets/projectiles/shuriken_fury.png` (imagem única girando; no voo, diâmetro = 0,75 × raio da explosão) |
+| Shuriken | `assets/projectiles/shuriken_sheet.png` (sheet 4 × 2, 20 FPS) | `assets/projectiles/shuriken_fury.png` (imagem única girando; no voo, diâmetro = 1,15 × raio da explosão ≈ 99 px, com raio de colisão 15; na mão, 36 px) |
 
 Com a FÚRIA ligada, a arma na mão já troca para a arte da Fúria (com brilho azul). Enquanto o ninja caminha (ou está no ar) a arma some; ela reaparece suave parado, mirando ou carregando a força.
 
@@ -319,7 +325,25 @@ faixa centralizada no topo → título e subtítulo centralizados → etiqueta/t
 As telas cheias de menu (Seus Ninjas, Mapa da História, escolha de vila) continuam no pergaminho `menu_scroll.png`.
 
 ## Arena de Treino (nas 5 vilas)
-O antigo "Dojo de Treino" de cada vila (Folha, Névoa, Nuvem, Pedra e Areia) virou a **Arena de Treino**: clique na construção e em **LUTAR**. Cada luta sorteia um bot 1 Jogador com gênero, cabelo, olhos e boca escolhidos entre todas as 30 peças de cada catálogo, nome aleatório, HP de 800 + 50 × o seu nível e mira variável. Treino não dá XP nem ouro. No fim: **VOLTAR À VILA** ou **NOVO OPONENTE**. Sair da batalha também volta para a vila.
+O antigo "Dojo de Treino" de cada vila (Folha, Névoa, Nuvem, Pedra e Areia) virou a **Arena de Treino**: clique na construção e em **LUTAR**. Cada luta sorteia um bot 1 Jogador pelo pool dinâmico (`BotFactory`, veja abaixo), com o teto de raridade do ranking da sua faixa de nível, nome aleatório, HP de 800 + 50 × o seu nível e mira variável. Treino não dá XP nem ouro. No fim: **VOLTAR À VILA** ou **NOVO OPONENTE**. Sair da batalha também volta para a vila.
+
+## Bots aleatórios (pool dinâmico)
+`BotFactory` monta os bots da Arena de Treino e os ninjas do Vale a partir dos registros centrais, lidos a cada sorteio, então **qualquer conteúdo novo entra sozinho**: armas (`WEAPON_ITEMS`), equipamentos por slot (`GEAR_ITEMS`: chapéu, roupa, acessório, anéis, braceletes e, quando existirem, asas, auras e pets), cabelos, olhos e bocas (`PartCatalog`), itens usáveis e jutsus (`JUTSUS`). Para tirar um item do sorteio, use `bot: false` nele.
+
+- **Coesão:** só itens do corpo do bot (`body`), no slot certo e com raridade até o teto do ranking (`RANK_DIFF[rank].gear`; Gakusei = Comum … Kage = Divina). Cosméticos seguem o ranking do estilo (`SHOP.cosmeticTiers`).
+- **Custo:** o preço do equipamento (o mesmo do Mercado) soma no máximo `Config.BOTS.budget[teto]`; `Config.BOTS.chance` diz a chance de cada slot ter algo.
+- **Balanceamento:** os status do bot continuam os do ranking (Vale) ou os da Arena; o equipamento fica dentro desse orçamento e não soma por cima.
+- **Na batalha:** o bot segura a arma sorteada e leva os itens (Z X C) e jutsus (F R) sorteados. A IA usa a Bomba de Fumaça quando cai abaixo de 60% do HP; ela ainda não usa jutsus (só o BOT do 2º treino usa o Shunshin).
+
+## Compositor universal do avatar
+Batalha, Vale, Mochila, Jutsus, Itens, Aparência, Mercado e as prévias montam o ninja com as mesmas camadas (`Config.AVATAR`, `CharacterComposer`), de trás para a frente:
+
+aura → asas → corpo/base → roupa → braceletes → anéis → olhos → boca → cabelo → chapéu → acessório → **arma na mão** → pet
+
+- O que aparece vem de `Gear.wearOf` (slots da Mochila + `cosmetics = { wings, aura, pet }` da Aparência, ou `look.wear` explícito em bots e prévias) e de `Gear.weaponLook` (arma equipada). As janelas usam uma cópia vestida: o personagem salvo não é alterado.
+- **Âncoras:** `head_anchor` (chapéu e acessório acompanham a cabeça na caminhada), `body_anchor` (asas; anéis e braceletes só aparecem parado), `aura_layer` (atrás do corpo), `pet_layer` (no chão, não balança) e `weapon_anchor` (mão do braço estendido, `BODIES[…].muzzle`).
+- **Item visual novo:** basta `art[gênero] = { src, small?, box: [x, y, w, h] }` no quadro de `base_<gênero>.png`; a camada vem do slot (ou de `art[gênero].layer`).
+- **Arma na mão:** `HeldWeapon` desenha a mesma arte na batalha (com Fúria, carga e arremesso), no Vale e nas janelas. Arma nova sem `WEAPON_ART` usa a miniatura do item (`img`) no tamanho `Config.HELD_FALLBACK`.
 
 ## Câmera nas bordas da fase
 Em batalha a câmera não desce abaixo da fase, então a faixa de fundo da frente não aparece. À direita ela passa um pouco da borda para a frente da fase ficar ao lado da barra de ataques; nessa folga o chão continua espelhado, só como desenho.
@@ -404,7 +428,7 @@ Campo aberto entre as 5 vilas, só para treinos e de acesso compartilhado pelos 
 - **Ilustração:** `assets/villages/vale_verdejante_open.jpeg`, com a cópia leve em `assets/villages/small/vale_verdejante_open.jpg`. Se ela faltar, o vale é desenhado na hora (céu, colinas e trilha).
 - **Ações:** o ícone **Voltar à vila** (ou Esc) leva de volta para a vila natal do jogador (`villageId`). O vale tem os **mesmos ícones das vilas** (Missões, Mochila, Jutsus, Itens, Ninjas e Som), mais o **Voltar à vila**, e todos os menus abrem normalmente, inclusive o Status Base pelo avatar.
 - **NPCs:** `VALE.npcs` lista os personagens do mapa (posição dos pés e altura como fração da ilustração, e `need`, o treino que libera o NPC). O primeiro é o **Ebasu**, que aparece depois do 1º treino e sai do Vale depois do 4º (`until`). Um **"!"** dourado pulsa sobre a cabeça de qualquer NPC enquanto houver missão disponível ligada a ele (`npc` em `MissionManager.LIST`). O mesmo aviso aparece no ícone Missões da vila e ao lado do nome no painel.
-- **Ninjas de passagem** (`ValeBots`, depois do 3º treino): 6 lugares no mapa (`VALE.bots`), salvos por personagem. A cada **5 minutos** (`Config.VALE_BOTS`) cada lugar é renovado: **30%** fica vazio, **60%** troca de ninja e **10%** mantém o mesmo. Cada ninja tem visual sorteado, Roupa Ninja, uma das 5 vilas, ranking e nível; acima dele, uma placa com o nome e o selo do ranking (na cor do ranking, como no cartão do jogador) e, embaixo, a vila. Um aviso no topo diz quando chegam os próximos (*Novos ninjas em m:ss*). Clicar abre o pergaminho de desafio (ranking, nível, vila, dificuldade e recompensa) e **LUTAR** começa o duelo. Quem é derrotado deixa o lugar vazio até a próxima renovação.
+- **Ninjas de passagem** (`ValeBots`, depois do 3º treino): 6 lugares no mapa (`VALE.bots`), salvos por personagem. A cada **5 minutos** (`Config.VALE_BOTS`) cada lugar é renovado: **30%** fica vazio, **60%** troca de ninja e **10%** mantém o mesmo. Cada ninja tem visual e equipamento sorteados pelo `BotFactory` (com o teto de raridade do ranking dele), uma das 5 vilas, ranking e nível, e aparece com **tudo o que está equipado**: roupa, cabelo, olhos, boca, chapéu, acessório, anéis/braceletes visuais, asas, aura, pet e a arma na mão. Ninjas salvos antes disso ganham o equipamento do ranking na primeira visita, mantendo nome e visual; acima dele, uma placa com o nome e o selo do ranking (na cor do ranking, como no cartão do jogador) e, embaixo, a vila. Um aviso no topo diz quando chegam os próximos (*Novos ninjas em m:ss*). Clicar abre o pergaminho de desafio (ranking, nível, vila, dificuldade e recompensa) e **LUTAR** começa o duelo. Quem é derrotado deixa o lugar vazio até a próxima renovação.
 - **Dificuldade por ranking** (`Config.RANK_DIFF`; `weight` = chance de aparecer): cada ranking tem Status Base próprios, pensados como um ninja daquele ranking com equipamentos da raridade correspondente (Gakusei = Comum … Kage = Divino). No duelo, o selo do ranking aparece ao lado do nome e no cartão do adversário:
 
 | Ranking | Níveis | HP | ATK | DEF | CHK | VEL | Equip. | Erro de mira | Vitória | Chance |
@@ -449,7 +473,7 @@ Quando ligada, os títulos e avisos grandes usam a **Ninja Story**: letras retas
 - **Fonte vetorial (.ttf/.woff2), opcional:** `tools/ninja-story-font/vectorize.sh` (potrace + FontForge + fontTools). Passo a passo, inclusive pelo Inkscape, em `tools/ninja-story-font/VETORIZACAO.md`.
 
 ## Arquitetura (módulos dentro do arquivo)
-`Config` · `Loader` · `LoadingScreen` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `Rarity` · `Gear` · `Shop` (catálogo e preços do Mercado) · `ShopUI` (janela do Mercado) · `Progress` · `LoadingCatalog` · `Mentor` (Ebasu) · `TutorialController` · `Tutorial2Controller` (2º treino: Shunshin, vento e combinações contra o BOT) · `Tutorial3Controller` (3º treino: Bomba de Fumaça e Infusão de Chakra) · `Tutorial4Controller` (4º treino: A Fúria) · `Stats` (Status Base) · `StatusUI` (janela de Status) · `ValeBots` (ninjas de passagem no Vale) · `ItemSlots` (slots Z X C) · `ItemsUI` (menu de Itens) · `Dummy` (espantalho) · `VillageCatalog` · `VillageScene` · `Game` · `AuthManager` · `CharacterRoster` · `EquipUI` (Equipamentos + Mochila) · `Jutsu` (jutsus e rankings) · `JutsusUI` (menu de Jutsus) · `UIIcons` (ícones da HUD) · `MissionsUI` (painel de Missões) · `VillagePickUI` (Vila Natal no tutorial) · `AccountUI`.
+`Config` · `Loader` · `LoadingScreen` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `Rarity` · `Gear` · `Shop` (catálogo e preços do Mercado) · `ShopUI` (janela do Mercado) · `Progress` · `LoadingCatalog` · `Mentor` (Ebasu) · `TutorialController` · `Tutorial2Controller` (2º treino: Shunshin, vento e combinações contra o BOT) · `Tutorial3Controller` (3º treino: Bomba de Fumaça e Infusão de Chakra) · `Tutorial4Controller` (4º treino: A Fúria) · `Stats` (Status Base) · `StatusUI` (janela de Status) · `ValeBots` (ninjas de passagem no Vale) · `BotFactory` (pool dinâmico dos bots) · `HeldWeapon` (arma na mão) · `ItemSlots` (slots Z X C) · `ItemsUI` (menu de Itens) · `Dummy` (espantalho) · `VillageCatalog` · `VillageScene` · `Game` · `AuthManager` · `CharacterRoster` · `EquipUI` (Equipamentos + Mochila) · `Jutsu` (jutsus e rankings) · `JutsusUI` (menu de Jutsus) · `UIIcons` (ícones da HUD) · `MissionsUI` (painel de Missões) · `VillagePickUI` (Vila Natal no tutorial) · `AccountUI`.
 
 Personagem salvo: `{ id, name, body, hairId, eyeId, mouthId, tutorialCompleted, xp, gold, missions, unlocks, inventory, equip, villageId, villageSelectedAt }`.
 
