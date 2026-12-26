@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Jogo 2D de artilharia por turnos no estilo anime/chibi, inspirado em DDTank, 100% single-player com modo história. Entre com e-mail e senha, crie até 3 ninjas (masculino ou feminino, cabelo e olhos sorteados), complete o tutorial no Campo de Treinamento e avance pelas missões do painel de Missões da vila, ajustando ângulo, força e vento sobre terreno destrutível.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="./assets/login_scroll.png" as="image">
+<link rel="preload" href="./assets/ui/small/login_splash_logo.jpg" as="image">
 <!-- fallback das fontes locais (./assets/fonts/): só é usado se um arquivo .woff2 faltar -->
 <link href="https://fonts.googleapis.com/css2?family=Shojumaru&family=Bangers&family=Fredoka:wght@400..700&family=Nunito:wght@600..900&display=swap" rel="stylesheet">
 <link rel="preload" href="./assets/fonts/ninja-title.woff2" as="font" type="font/woff2" crossorigin>
@@ -147,6 +147,9 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:
   mask:radial-gradient(ellipse 38% 50% at 51% 43%,#000 70%,transparent 100%),radial-gradient(ellipse 42% 10% at 50% 90.8%,#000 72%,transparent 100%)}
 #load.splash .ld-splash::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(20,10,32,0) 40%,rgba(20,10,32,.5) 100%)}
 #load.splash.bg-ok .ld-splash{opacity:1}
+/* arte com a logo já pintada (login_splash_logo): sem logo por cima e sem o desfoque; no retrato a arte inteira cabe (logo sem corte) */
+#load.splash.logo-art .ld-logo,#load.splash.logo-art .ld-splash i::before{display:none}
+@media(max-aspect-ratio:1/1){#load.splash.logo-art{--sw:min(177.78dvh,100vw);--sh:calc(var(--sw) * .5625)}#load.splash.logo-art .ld-splash{background:var(--splash) center/cover;}#load.splash.logo-art .ld-splash::before{content:"";position:absolute;inset:-40px;background:inherit;filter:blur(22px) brightness(.5)}#load.splash.logo-art .ld-bottom{top:auto;bottom:6dvh;transform:translateX(-50%)}}
 @keyframes ldken{from{transform:translate(-50%,-50%) scale(1.02)}to{transform:translate(-50%,-50%) scale(1.06)}}
 #load.splash .ld{position:static;width:auto}
 #load.splash .ld-title,#load.splash .ld-tip{display:none}
@@ -434,6 +437,10 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .im-win.eqf-look{background-image:url("./assets/ui/small/appearance_menu_frame.png")}
 .eqf-slot.full{background:#2a1d33}   /* slot com item cobre o ícone desenhado na moldura */
 .eqf-slot.soon{cursor:default}
+/* miniaturas isoladas da Aparência (PartThumb): peça centrada com margem, nítida, sem avatar */
+.eqf-look .eqf-slot img.pt-img,.eqf-look .eq-cell img.pt-img{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+.eqf-look .pt-ico{position:absolute;inset:0;display:grid;place-items:center;opacity:.8}.eqf-look .pt-ico svg{width:62%;height:62%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.eqf-look .eqf-slot.soon{background:#2a1d33}
 .im-win.eqf-ju{background-image:url("./assets/ui/small/jutsus_menu_frame.png")}
 .eqf-win .eq-cells{display:grid;grid-template-columns:repeat(4,22.08%);grid-template-rows:repeat(4,22.03%);justify-content:space-between;align-content:space-between;gap:0}
 .eqf-win .eq-cells .eq-cell{width:100%;height:100%;max-height:none;aspect-ratio:auto;border:0;border-radius:1cqw;background:transparent;box-shadow:inset 0 0 0 .25cqw var(--rc);color:#fff}
@@ -612,65 +619,60 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 @media(max-width:520px){.head h2{font-size:clamp(18px,3dvh,24px)}}
 /* telas baixas (notebooks 720–800px, celular deitado): esconde o texto longo das missões */
 @media(max-height:820px){.node .desc,.node .st .hint{display:none}.node{min-height:0}}
-/* ---------- login/cadastro: pergaminho desenhado (./assets/login_scroll.png) ----------
-   A imagem (1728×2304) é aplicada como border-image em 9 fatias: o tronco, as hastes
-   enroladas e a faixa de grama/pedras mantêm a proporção original, e só a área bege do
-   meio estica se o conteúdo for mais alto (celulares). --u = 1px da imagem na tela.
-   Fatias = área útil bege segura, em px da imagem (longe do tronco, das trepadeiras,
-   das bordas enroladas e da grama): x 330..1390, y 820..1680.
-   Margens negativas descontam a parte transparente da imagem (x 57..1670, y 357..2031),
-   e o resto fica transparente para o céu e o terreno do jogo aparecerem atrás. */
-#ui:has(> .scroll-login){padding:1.5dvh 2vw;
-  background:url("./assets/login_bg_night.jpeg") center/cover no-repeat,#1e1230}
-.scroll-login{
-  --u:max(.2px,min(.48px,calc((100vw - 24px) / 1613),calc((100dvh - 24px) / 1674)));
-  position:relative;margin:auto 0;overflow:clip;overflow-clip-margin:12px;
-  /* a caixa ocupa só a parte visível do pergaminho (1613×1674 px da imagem) */
-  padding:calc(var(--u) * 463) calc(var(--u) * 280) calc(var(--u) * 351) calc(var(--u) * 273)}
-.scroll-sheet{
-  position:absolute;inset:calc(var(--u) * -357) calc(var(--u) * -58) calc(var(--u) * -273) calc(var(--u) * -57);
-  border-style:solid;border-color:transparent;
-  border-width:calc(var(--u) * 820) calc(var(--u) * 338) calc(var(--u) * 624) calc(var(--u) * 330);
-  border-image:url("./assets/login_scroll.png") 820 338 624 330 fill / 1 / 0 stretch;
-  pointer-events:none;filter:drop-shadow(0 10px 18px rgba(20,8,30,.45))}
-.scroll-body{position:relative;width:calc(var(--u) * 1060);min-height:calc(var(--u) * 860);display:flex;flex-direction:column;justify-content:center;
-  padding:calc(var(--u) * 14) 0;container-type:inline-size}
-.scroll-login .brand{margin:0 0 max(10px,calc(var(--u) * 34))}
-.scroll-login .logo{font-size:max(26px,calc(var(--u) * 100));white-space:nowrap;-webkit-text-stroke-width:max(1.5px,calc(var(--u) * 4))}
-/* logo gráfica do login: ocupa a área do tronco/trepadeiras no alto do pergaminho, acima do formulário.
-   No fluxo fica só um espaçador baixo (.brand); a imagem sobe por cima do tronco sem empurrar os campos. */
-.logo-img{background:none;-webkit-text-stroke:0;filter:none;font-size:0;line-height:0}
-.logo-img img{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 10px rgba(20,8,0,.5)) drop-shadow(0 0 18px rgba(255,170,74,.3));pointer-events:none;-webkit-user-drag:none}
-.scroll-login .brand{position:relative;height:calc(var(--u) * 70);margin:0 0 max(8px,calc(var(--u) * 24))}
-.scroll-login .logo-img{position:absolute;left:50%;bottom:0;width:calc(var(--u) * 560);transform:translateX(-50%)}
+/* ---------- login/cadastro: arte login_splash_logo (logo já pintada no centro) ----------
+   A arte (16:9) é o fundo da tela inteira (--login-bg, posta pelo script de boot com o 1º caminho que
+   carregar: cópia leve, .jpeg enviado, .jpg, outras pastas). Nenhuma logo é desenhada por cima.
+   • html.login-wide (telas largas): a arte cobre a tela (cover) e o formulário fica num cartão de
+     pergaminho à direita, numa largura que nunca alcança a logo (a logo vai até x = 71% da arte:
+     sobra 50vw − 37,3dvh à direita do centro).
+   • demais telas (retrato, 4:3, notebooks baixos): a arte inteira aparece no alto (contain, logo
+     sem corte), sobre um fundo da mesma arte desfocado, e o cartão fica embaixo.             */
+:root{--login-bg:url("./assets/ui/small/login_splash_logo.jpg")}
+#ui:has(> .scroll-login){padding:2dvh 3vw;grid-template-rows:minmax(26dvh,1fr) auto;place-items:center;gap:1.5dvh;
+  background:var(--login-bg) center/cover no-repeat,#1e1230}
+#ui:has(> .scroll-login)::after{content:"";position:absolute;inset:-40px;z-index:-1;background:inherit;filter:blur(22px) brightness(.5) saturate(1.1)}
+#ui:has(> .scroll-login)::before{content:"";grid-row:1;align-self:stretch;justify-self:stretch;background:var(--login-bg) center/contain no-repeat;filter:drop-shadow(0 10px 20px rgba(0,0,0,.45))}
+.login-wide #ui:has(> .scroll-login){grid-template-rows:1fr;place-items:center end;padding:2dvh 2.5vw}
+.login-wide #ui:has(> .scroll-login)::before,.login-wide #ui:has(> .scroll-login)::after{display:none}
+@media(min-aspect-ratio:23/10){.login-wide #ui:has(> .scroll-login){background-size:auto 100%}   /* ultralarga: altura inteira, logo sem corte, laterais desfocadas */
+  .login-wide #ui:has(> .scroll-login)::before{display:block;position:absolute;inset:-40px;z-index:-1;background:var(--login-bg) center/cover;filter:blur(22px) brightness(.5)}
+  .login-wide #ui:has(> .scroll-login)::after{display:block;inset:0;background:var(--login-bg) center/auto 100% no-repeat;filter:none}}
+/* paisagem estreita (4:3, celular deitado): arte inteira à esquerda, cartão à direita */
+@media(min-aspect-ratio:5/4){html:not(.login-wide) #ui:has(> .scroll-login){grid-template-rows:1fr;grid-template-columns:minmax(0,1fr) auto;padding:2dvh 2.5vw}
+  html:not(.login-wide) #ui:has(> .scroll-login)::before{grid-row:1;grid-column:1}
+  html:not(.login-wide) .scroll-login{grid-row:1;grid-column:2;width:min(400px,48vw)}
+  html:not(.login-wide) .auth-credits{right:auto;left:clamp(8px,1.4vw,18px)}}
+/* retrato: créditos no alto, longe do botão Entrar */
+@media(max-aspect-ratio:5/4){html:not(.login-wide) .auth-credits{top:clamp(8px,1.4dvh,16px);bottom:auto}}
+.scroll-login{grid-row:2;position:relative;margin:0;width:min(420px,94vw)}
+.login-wide .scroll-login{grid-row:1;width:min(400px,calc(47.5vw - 37.3dvh - 16px))}
+.scroll-sheet{display:none}
+.scroll-body{position:relative;padding:22px 22px 16px;border-radius:14px;container-type:inline-size;
+  background:linear-gradient(180deg,rgba(250,238,208,.96),rgba(234,214,170,.96));border:3px solid #6b3f1c;
+  box-shadow:inset 0 0 0 2px rgba(242,199,92,.8),0 14px 34px rgba(10,4,20,.6)}
+.scroll-login .brand{display:none}   /* a logo já está na arte do fundo */
+.scroll-login .tabs{margin-bottom:12px;padding:4px}
+.scroll-login .tabs button{min-height:38px;padding:0 4px;white-space:nowrap;font-size:14px}
+.scroll-login label{font-size:14px;margin-bottom:3px}
+.scroll-login .field{margin-bottom:10px}
+.scroll-login input{min-height:40px;padding-top:6px;padding-bottom:6px;font-size:15px}
+.scroll-login .inp input{padding-right:78px}
+.scroll-login .eye{min-height:30px;font-size:12px}
+.scroll-login .hint{margin-top:2px;font-size:12px}
+.scroll-login .err{min-height:18px;margin:0 0 6px;font-size:13px;line-height:1.3}
+.scroll-login .btn.full{min-height:44px;font-size:17px}
 .scroll-login .remember input{min-height:22px;height:22px;padding:0}
 /* créditos: botão discreto no canto do login + janela com o banner HD inteiro (sem cortes) */
 .auth-credits{position:fixed;right:clamp(8px,1.4vw,18px);bottom:clamp(8px,1.4dvh,16px);z-index:4;min-height:36px;padding:0 14px;border-radius:999px;border:2px solid rgba(242,199,92,.75);
   background:rgba(28,14,6,.62);color:#fff3d0;font:600 13px var(--font-ui);letter-spacing:.03em;cursor:pointer}
 .auth-credits:hover,.auth-credits:focus-visible{background:rgba(60,30,10,.8);outline:none;box-shadow:0 0 0 3px rgba(242,199,92,.35)}
-.credits-win{width:min(calc(var(--u) * 2000),94vw)}
+.credits-win{width:min(960px,94vw)}
 .credits-title{margin:0 0 .3em;font-size:clamp(24px,3.4vw,38px);line-height:1.1}
 .credits-banner{display:block;width:100%;height:auto;max-height:min(52dvh,calc((94vw - 60px) * .5625));aspect-ratio:16/9;object-fit:contain;margin:.4em auto;border-radius:10px;border:3px solid var(--line);background:#1c2a22;box-shadow:0 6px 16px rgba(42,23,10,.35)}
 /* telas da conta (Seus Ninjas, Novo Ninja, vilas): logo discreta no canto superior direito */
 #ui.on:not(:has(> .scroll-login))::after{content:"";position:fixed;right:clamp(8px,1.2vw,16px);top:clamp(4px,.8dvh,10px);width:clamp(52px,8.5dvh,92px);aspect-ratio:1;z-index:5;pointer-events:none;
   background:url("./assets/ui/small/ninja_story_logo.png") center/contain no-repeat;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));opacity:.95}
-.scroll-login .tabs{margin-bottom:max(8px,calc(var(--u) * 24));padding:4px}
-.scroll-login .tabs button{min-height:max(34px,calc(var(--u) * 80));padding:0 4px;white-space:nowrap;font-size:max(12.5px,calc(var(--u) * 33))}
-.scroll-login label{font-size:max(13px,calc(var(--u) * 29));margin-bottom:max(2px,calc(var(--u) * 6))}
-.scroll-login .field{margin-bottom:max(8px,calc(var(--u) * 20))}
-.scroll-login input{min-height:max(38px,calc(var(--u) * 88));padding-top:6px;padding-bottom:6px;font-size:max(15px,calc(var(--u) * 33))}
-.scroll-login .inp input{padding-right:78px}
-.scroll-login .eye{min-height:max(28px,calc(var(--u) * 64));font-size:max(11px,calc(var(--u) * 24))}
-.scroll-login .hint{margin-top:2px;font-size:max(11.5px,calc(var(--u) * 26))}
-.scroll-login .err{min-height:max(18px,calc(var(--u) * 40));margin:0 0 max(4px,calc(var(--u) * 12));font-size:max(12.5px,calc(var(--u) * 28));line-height:1.3}
-.scroll-login .btn.full{min-height:max(40px,calc(var(--u) * 96));font-size:max(16px,calc(var(--u) * 38))}
-/* cadastro: com espaço, "Senha" e "Confirmar senha" lado a lado para caber na área bege */
 @container (min-width:340px){.scroll-login .pw-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
-/* fallback discreto se login_scroll.png não carregar (classe posta pelo script de boot) */
-.no-scroll-img .scroll-login{padding:0;margin:auto 0;width:min(440px,100%);overflow:visible}
-.no-scroll-img .scroll-sheet{display:none}
-.no-scroll-img .scroll-body{width:auto;min-height:0;padding:24px 22px 18px;border-radius:12px;
-  background:linear-gradient(180deg,rgba(250,238,208,.97),rgba(234,214,170,.97));border:2px solid rgba(90,56,24,.55);box-shadow:0 12px 30px rgba(20,8,30,.4)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -686,17 +688,30 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 </div>
 <script>
 'use strict';
-// Pergaminho do login: se ./assets/login_scroll.png não carregar, usa o card CSS discreto.
-// Idem para o pergaminho dos menus (./assets/menu_scroll.png).
-// Idem para a moldura das janelas flutuantes (./assets/ui/small/floating_window_sym.png).
-[['./assets/login_scroll.png', 'no-scroll-img'], ['./assets/menu_scroll.png', 'no-menu-scroll'], ['./assets/ui/small/floating_window_sym.png', 'no-fwin']].forEach(([src, cls]) => {
+// Pergaminho dos menus (./assets/menu_scroll.png) e moldura das janelas flutuantes: sem a imagem, cai no card CSS.
+[['./assets/menu_scroll.png', 'no-menu-scroll'], ['./assets/ui/small/floating_window_sym.png', 'no-fwin']].forEach(([src, cls]) => {
   const i = new Image(); i.onerror = () => document.documentElement.classList.add(cls); i.src = src;
 });
-// Fundo da abertura: cópia leve primeiro; depois o original (.jpg pedido / .jpeg enviado) e, por último, a arte antiga.
+// Arte de login/abertura (login_splash_logo, com a logo pintada no centro): o 1º caminho que carregar vira --login-bg
+// e o fundo da abertura. Aceita .jpg/.jpeg em assets/ui/, assets/ e na raiz. Sem ela, a abertura volta à arte antiga
+// (loading_splash_v2) com a logo desenhada por cima.
 {
-  const el = document.getElementById('load'), list = ['./assets/ui/small/loading_splash_v2.jpg', './assets/ui/loading_splash_v2.jpg', './assets/ui/loading_splash_v2.jpeg', './assets/ui/small/loading_splash_bg.jpg'];
-  const next = i => { if (!el || i >= list.length) return; const im = new Image(); im.onload = () => { el.style.setProperty('--splash', `url("${list[i]}")`); el.classList.add('bg-ok'); }; im.onerror = () => next(i + 1); im.src = list[i]; };
+  const el = document.getElementById('load'), root = document.documentElement;
+  const login = ['./assets/ui/small/login_splash_logo.jpg', './assets/ui/login_splash_logo.jpg', './assets/ui/login_splash_logo.jpeg', './assets/login_splash_logo.jpg', './assets/login_splash_logo.jpeg', './login_splash_logo.jpg', './login_splash_logo.jpeg'];
+  const old = ['./assets/ui/small/loading_splash_v2.jpg', './assets/ui/loading_splash_v2.jpg', './assets/ui/loading_splash_v2.jpeg', './assets/ui/small/loading_splash_bg.jpg'];
+  const list = [...login.map(u => [u, true]), ...old.map(u => [u, false])];
+  const next = i => {
+    if (i >= list.length) return; const [u, art] = list[i], im = new Image();
+    im.onload = () => {
+      if (art) root.style.setProperty('--login-bg', `url("${u}")`);
+      if (el && !el.classList.contains('bg-ok')) { el.style.setProperty('--splash', `url("${u}")`); el.classList.add('bg-ok'); el.classList.toggle('logo-art', art); }
+    };
+    im.onerror = () => next(i + 1); im.src = u;
+  };
   next(0);
+  // tela larga o bastante para o cartão de login ficar à direita sem alcançar a logo
+  const wide = () => root.classList.toggle('login-wide', innerWidth * 0.475 - innerHeight * 0.373 - 16 >= 300 && innerHeight >= 520);
+  wide(); addEventListener('resize', wide);
 }
 {
 /* =====================================================================
@@ -1793,7 +1808,7 @@ class AssetManager {
     }
     for (const [id, it] of [...Object.entries(Config.GEAR_ITEMS), ...Object.entries(Config.JUTSUS)]) if (it.img) jobs.push([it.img.small || it.img.src, img => { (this.itemImg ||= {})[id] = img; }, it.img.small ? it.img.src : null]);
     for (const [b, list] of Object.entries(MouthCatalog.SHEETS))
-      list.forEach((src, i) => jobs.push([src, img => { const t = this.whiteToAlpha(img); if (t) (this.mouthSheets[b] ||= [])[i] = t; }, src.replace(/\.jpe?g$/, '.png')]));
+      list.forEach((src, i) => jobs.push([src, img => { (this.mouthRaw ||= {}, this.mouthRaw[b] ||= [])[i] = img; const t = this.whiteToAlpha(img); if (t) (this.mouthSheets[b] ||= [])[i] = t; }, src.replace(/\.jpe?g$/, '.png')]));
     return jobs;
   }
   loadCharacterArt(onProgress) {
@@ -1830,6 +1845,7 @@ class AssetManager {
   hairFile(body, id) { return this.hairFiles[body + ':' + id] || null; }
   eyeSheet(body, i) { return (this.eyeSheets[body] || [])[i] || null; }
   mouthSheet(body, i) { return (this.mouthSheets[body] || [])[i] || null; }
+  mouthRawSheet(body, i) { return ((this.mouthRaw || {})[body] || [])[i] || null; }   // arte original da sheet (miniaturas)
   /* Sheet sem transparência (JPEG de fundo branco) → canvas com o branco transparente.
      Branco puro some, tons claros (sombra do queixo) ficam translúcidos, e o traço e a
      boca ficam opacos com a cor original. Já transparente → devolve a imagem como está.
@@ -1867,6 +1883,17 @@ class AssetManager {
     } catch (e) { /* file:// sem CORS → usa a célula inteira */ }
     this.eyeTrim.set(key, out); return out;
   }
+  /* miniatura ISOLADA de uma peça de aparência (só a peça, sem o avatar): recorte da origem registrada em
+     PartThumb.SOURCES → fundo branco ligado à borda vira transparente → caixa justa pelo alfa → centralizada
+     num quadrado com a margem da categoria. Cache por (tipo, corpo, id, tamanho). null se a origem faltar.   */
+  partThumb(kind, body, id, size = 160) {
+    const key = 'pt:' + kind + ':' + body + ':' + id + ':' + size + ':' + HairCatalog.version + ':' + (kind === 'hair' && this.hairFile(body, id) ? 'f' : '');
+    if (this.thumbs.has(key)) return this.thumbs.get(key);
+    const S = PartThumb.SOURCES[kind], src = S && S(body, id, this); if (!src || !src.img) return null;
+    const out = PartThumb.isolate(src.img, src.rect, size, src.pad != null ? src.pad : PartThumb.PAD[kind] ?? 0.1, PartThumb.BG[kind], PartThumb.MIN[kind] || 0);
+    if (out) this.thumbs.set(key, out);
+    return out;
+  }
   /* miniatura real do cabelo (recortada da sheet, centrada, com cache) */
   hairThumb(body, id, size = 88) {
     const key = body + ':' + id + ':' + size + (this.hairFile(body, id) ? ':f' : ''); if (this.thumbs.has(key)) return this.thumbs.get(key);
@@ -1885,6 +1912,60 @@ class AssetManager {
     else c.drawImage(p.img, x - p.ox * sc, y - p.oy * sc, p.w * sc, p.h * sc);
   }
 }
+
+/* ============================== PartThumb ==============================
+   Renderizador único das miniaturas de Aparência (slots e grade): mostra SÓ a peça, recortada da sua
+   sheet/arquivo, nunca o avatar inteiro (o compositor completo fica só no preview central).
+   • SOURCES[tipo](corpo, id, A) → { img, rect: [sx, sy, sw, sh], pad? }: de onde recortar. Cabelo, olhos e
+     bocas usam os mesmos catálogos do personagem (HairCatalog / EyeCatalog / MouthCatalog). Uma categoria
+     nova (asas, auras, pets…) só precisa registrar a sua origem aqui (PartThumb.register) para ganhar a
+     mesma miniatura isolada nos slots e na grade.
+   • isolate(): branco opaco ligado à borda do recorte vira transparente (sheets JPEG/fundo branco; o branco
+     dos olhos, cercado pelo traço, fica), caixa justa pelo alfa e centralização num quadrado com margem.
+   • ICONS[tipo]: ícone isolado da categoria enquanto ela não tem peças (Asas, Auras, Pets).            */
+const PartThumb = {
+  PAD: { hair: 0.07, eyes: 0.08, mouth: 0.14 },   // margem por categoria (fração do quadrado)
+  MIN: { mouth: 0.62 },                          // peça miúda não estoura: a caixa vale no mínimo esta fração do recorte de origem
+  BG: { mouth: [196, 72] },                       // fundo a remover [canal mínimo ≥, variação ≤]: bocas levam junto o brilho de pele em volta
+  SOURCES: {
+    hair:  (body, id, A) => { const s = HairCatalog.source(body, id, A); return s && { img: s.img, rect: s.rect }; },
+    eyes:  (body, id, A) => { const p = EyeCatalog.place(body, id, A); return p && { img: p.img, rect: [p.sx, p.sy, p.sw, p.sh] }; },
+    mouth: (body, id, A) => { const p = MouthCatalog.place(body, id, A); return p && { img: A.mouthRawSheet(body, MouthCatalog.cell(id).sheet) || p.img, rect: [p.sx, p.sy, p.sw, p.sh] }; }   // sheet original (fundo branco): os dentes, cercados pelo traço, continuam brancos
+  },
+  register(kind, fn, pad) { this.SOURCES[kind] = fn; if (pad != null) this.PAD[kind] = pad; },
+  isolate(img, rect, size, pad, bg = [232, 24], min = 0) {
+    const [sx, sy, sw, sh] = rect.map(Math.round); if (!(sw > 0 && sh > 0)) return null;
+    const k0 = Math.min(1, 512 / Math.max(sw, sh)), w = Math.max(1, Math.round(sw * k0)), h = Math.max(1, Math.round(sh * k0));
+    const c = makeCanvas(w, h), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high';
+    g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    let box = [0, 0, w, h];
+    try {
+      const D = g.getImageData(0, 0, w, h), d = D.data, seen = new Uint8Array(w * h), st = [];
+      const white = i => { const r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2], lo = Math.min(r, gg, b); return d[i * 4 + 3] > 0 && lo >= bg[0] && Math.max(r, gg, b) - lo <= bg[1]; };
+      for (let x = 0; x < w; x++) st.push(x, (h - 1) * w + x); for (let y = 0; y < h; y++) st.push(y * w, y * w + w - 1);
+      while (st.length) {   // fundo branco ligado à borda → transparente
+        const i = st.pop(); if (seen[i]) continue; seen[i] = 1;
+        if (d[i * 4 + 3] > 0 && !white(i)) continue;
+        d[i * 4 + 3] = 0; const x = i % w, y = (i / w) | 0;
+        if (x > 0) st.push(i - 1); if (x < w - 1) st.push(i + 1); if (y > 0) st.push(i - w); if (y < h - 1) st.push(i + w);
+      }
+      g.putImageData(D, 0, 0);
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 28) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 >= x0) box = [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
+    } catch (e) { /* file:// sem CORS: usa o recorte inteiro */ }
+    const m = min * Math.max(w, h), out = makeCanvas(size, size), o = out.getContext('2d'), room = size * (1 - pad * 2), k = Math.min(room / Math.max(box[2], m), room / Math.max(box[3], m * 0.5));
+    o.imageSmoothingQuality = 'high';
+    o.drawImage(c, box[0], box[1], box[2], box[3], (size - box[2] * k) / 2, (size - box[3] * k) / 2, box[2] * k, box[3] * k);
+    return out;
+  },
+  /* ícones isolados das categorias ainda sem peças (SVG, cor do ouro da moldura) */
+  ICONS: {
+    wings: '<svg viewBox="0 0 64 64"><path d="M32 40C26 26 14 16 3 14c3 6 4 12 9 17-3 0-6 1-8 3 6 1 11 4 15 8-2 1-4 3-5 6 7-1 13-2 18-8zM32 40c6-14 18-24 29-26-3 6-4 12-9 17 3 0 6 1 8 3-6 1-11 4-15 8 2 1 4 3 5 6-7-1-13-2-18-8z" fill="#e9c66a" stroke="#5a3a12" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    aura:  '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="#7fd8ff" stroke-width="4" opacity=".55"/><circle cx="32" cy="32" r="14" fill="none" stroke="#bff0ff" stroke-width="3"/><path d="M32 6c3 8 3 12 0 18-3-6-3-10 0-18zM32 58c-3-8-3-12 0-18 3 6 3 10 0 18zM6 32c8-3 12-3 18 0-6 3-10 3-18 0zM58 32c-8 3-12 3-18 0 6-3 10-3 18 0z" fill="#e9c66a" stroke="#5a3a12" stroke-width="1.2"/></svg>',
+    pet:   '<svg viewBox="0 0 64 64"><g fill="#e9c66a" stroke="#5a3a12" stroke-width="1.8"><ellipse cx="32" cy="42" rx="13" ry="11"/><ellipse cx="15" cy="27" rx="6" ry="8"/><ellipse cx="26" cy="16" rx="6" ry="8"/><ellipse cx="38" cy="16" rx="6" ry="8"/><ellipse cx="49" cy="27" rx="6" ry="8"/></g></svg>'
+  }
+};
 
 /* ============================== PartCatalog ==============================
    Catálogo único de peças de aparência (cabelos e olhos, 30 de cada por gênero).
@@ -7734,13 +7815,18 @@ class AppearanceUI extends EquipUI {
   slot(id) { return Config.LOOK_SLOTS.find(S => S.id === id) || null; }
   filters() { return Config.LOOK_SLOTS.filter(S => S.part).map(S => ({ id: S.id, name: S.name })).concat([{ id: 'extra', name: 'Extras' }]); }
   shows() { return false; }
-  /* miniatura de uma peça: o retrato do próprio ninja com a peça trocada */
+  /* miniatura de uma peça: SÓ a peça isolada (PartThumb), a mesma nos slots e na grade; o avatar
+     completo aparece apenas no preview central. Categoria sem peças → ícone isolado da categoria. */
   thumb(S, id) {
-    const ch = this.ch, A = this.g.assets, cp = A && A.composer; if (!ch || !cp) return '';
-    const look = { body: ch.body, hairId: ch.hairId, eyeId: ch.eyeId, mouthId: ch.mouthId, [S.key]: id };
-    this.thumbs ||= new Map(); const k = [look.body, look.hairId, look.eyeId, look.mouthId].join(':');
-    if (!this.thumbs.has(k)) { const cv = cp.portrait(look, 128); if (!cv) return ''; try { this.thumbs.set(k, cv.toDataURL()); } catch (e) { return ''; } }
-    return `<img src="${this.thumbs.get(k)}" alt="">`;
+    const ch = this.ch, A = this.g.assets; if (!ch || !S) return '';
+    if (!S.part || id == null) return PartThumb.ICONS[S.id] ? `<div class="pt-ico" aria-hidden="true">${PartThumb.ICONS[S.id]}</div>` : '';
+    if (id === 'none') return '<i class="pt-none" aria-hidden="true">—</i>';
+    this.thumbs ||= new Map(); const k = S.part + ':' + ch.body + ':' + id;
+    if (!this.thumbs.has(k)) {
+      const cv = A && A.partThumb(S.part, ch.body, id, 160); if (!cv) return `<i aria-hidden="true">${S.glyph}</i>`;
+      try { this.thumbs.set(k, cv.toDataURL()); } catch (e) { return `<i aria-hidden="true">${S.glyph}</i>`; }
+    }
+    return `<img class="pt-img pt-${S.part}" src="${this.thumbs.get(k)}" alt="">`;
   }
   cat() { return this.slot(this.filter) || null; }
   list() {
@@ -7758,8 +7844,8 @@ class AppearanceUI extends EquipUI {
     L.querySelectorAll('.eqf-slot').forEach(b => {
       this.setName(ch);
       const S = this.slot(b.dataset.slot), on = this.filter === S.id || (this.sel && this.sel.slot === S.id);
-      b.className = 'im-slot eqf-slot' + (S.part ? ' full' : ' soon') + (on ? ' sel' : '');
-      b.innerHTML = S.part ? this.thumb(S, ch[S.key]) : '';   // Asas/Auras/Pets: o quadro da moldura fica vazio
+      b.className = 'im-slot eqf-slot pt-slot' + (S.part ? ' full' : ' soon') + (on ? ' sel' : '');
+      b.innerHTML = this.thumb(S, S.part ? ch[S.key] : null);   // Asas/Auras/Pets: ícone isolado da categoria
       b.setAttribute('aria-label', S.part ? `${S.name}: estilo ${ch[S.key]}` : `${S.name}: em breve`);
       b.title = S.part ? `${S.name} · estilo ${ch[S.key]}` : `${S.name} · em breve`;
       b.onclick = () => { this.g.sound.click(); this.filter = S.part ? S.id : 'extra'; this.page = 0; this.sel = { slot: S.id }; this.render(); };
@@ -7854,7 +7940,8 @@ class AccountUI {
     const cs = getComputedStyle(this.root);
     const aw = Math.min(innerWidth * 0.96, this.root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
     const ah = Math.min(innerHeight * 0.94, this.root.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
-    const r = p.getBoundingClientRect(), k = Math.min(1, aw / r.width, ah / r.height);
+    const art = p.classList.contains('scroll-login') && !document.documentElement.classList.contains('login-wide') && innerWidth < innerHeight * 1.25 ? innerHeight * 0.28 : 0;   // login: reserva a arte no alto
+    const r = p.getBoundingClientRect(), k = Math.min(1, aw / r.width, (ah - art) / r.height);
     if (k < 0.995) p.style.zoom = (Math.floor(k * 1000) / 1000).toString();
   }
   /* título talhado na madeira; chave → Config.TITLE_IMG */
