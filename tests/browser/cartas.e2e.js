@@ -41,6 +41,14 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
   console.log(JSON.stringify(D)); const q = D.por; ok(D.size && q.D > q.C && q.C > q.B && q.B > q.A && q.A > q.S && q.S > q.SS && q.SS > 0.2, 'mais cartas de ranking baixo do que alto', q);
   ok(D.novo > 0 && !D.bad, 'item novo entra sozinho, só nas cartas do ranking dele para cima', D); ok(D.gold.D[1] < D.gold.C[0] && D.gold.C[1] < D.gold.B[0] && D.gold.B[1] < D.gold.A[0] && D.gold.A[1] < D.gold.S[0] && D.gold.S[1] < D.gold.SS[0], 'quanto maior o ranking, maior o prêmio', D.gold);
 
+  // ---- baralho conforme o adversário vencido ----
+  const F = await ev(() => { const C = _X.CardDraw, o = [], val = foe => { let v = 0; for (let i = 0; i < 1500; i++) for (const x of C.deal(foe)) if (x.kind === 'gold') v += x.qty; return +(v / 1500 / 27).toFixed(1); };
+    for (const [rank, D] of Object.entries(_X.Config.RANK_DIFF)) for (const level of D.lv) { const T = C.table({ rank, level }); o.push([rank, level, Object.values(T.deck), +T.ss.toFixed(2), +T.mult.toFixed(2), val({ rank, level })]); }
+    return { o, derrota: C.table({ rank: 'kage', level: 80, won: false }) }; });
+  for (const l of F.o) console.log(JSON.stringify(l));
+  ok(F.o.every((x, i) => x[2].reduce((a, b) => a + b, 0) === 26 && x[2].every((n, k) => !k || n >= x[2][k - 1]) && (!i || (x[5] > F.o[i - 1][5] * 0.99 && x[3] >= F.o[i - 1][3]))), 'quanto mais forte o adversário, melhor o baralho, ainda com mais cartas de ranking baixo', F.o);
+  ok(F.derrota.deck.D === 11 && F.derrota.ss === 0.4, 'na derrota vale o baralho básico', F.derrota);
+
   // ---- na partida ----
   const end = async (o) => { await arena(); await ev(o => { const g = ninjaStrike, c = g.player, f = g.chars[1]; Object.assign(c.stats, { shots: 10, hits: o.hits, dmg: f.maxHp * o.dmg, turns: o.turns }); c.hp = c.maxHp * o.hp; g.finish(o.win ? c : f); }, o); };
   const bag = () => ev(() => { const s = ninjaStrike.selected; return { gold: s.gold, bomb: _X.Gear.qty(s, 'bomba_fumaca') }; });
@@ -48,7 +56,7 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
   const click = async i => { const [x, y] = await card(i); await p.mouse.click(x, y); await p.waitForTimeout(120); };
   await end({ win: true, hits: 9, dmg: 1, turns: 3, hp: 1 }); ok(await ev(() => ninjaStrike.cards.grade.id === 'SS' && ninjaStrike.cards.left === 4), 'nota SS libera 4 cartas');
   await until(() => ninjaStrike.cards.t > 0.6); await shot('mesa'); const b0 = await bag();
-  if (SHOTS) await ev(() => { const g = ninjaStrike, D = g.cards.deck, put = (i, r) => { D[i] = { ..._X.CardDraw.prize(r, 'gakusei'), picked: false, at: null }; }; put(9, 'C'); put(11, 'B'); put(17, 'A'); put(19, 'SS'); });
+  if (SHOTS) await ev(() => { const g = ninjaStrike, D = g.cards.deck, put = (i, r) => { D[i] = { ..._X.CardDraw.prize(r), picked: false, at: null }; }; put(9, 'C'); put(11, 'B'); put(17, 'A'); put(19, 'SS'); });
   for (const i of [9, 11, 17, 19]) await click(i); await click(3); await click(9);
   const W = await ev(() => { const c = ninjaStrike.cards; return { left: c.left, won: c.won.map(x => [x.kind, x.qty]), pick: c.deck.filter(x => x.picked).length }; }), b1 = await bag();
   const sum = k => W.won.filter(x => x[0] === k).reduce((a, x) => a + x[1], 0); ok(W.left === 0 && W.pick === 4, 'só as 4 cartas viram, sem repetir', W); ok(b1.gold - b0.gold === sum('gold') && b1.bomb - b0.bomb === sum('item'), 'prêmios salvos na hora', [b0, b1, W]);

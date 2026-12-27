@@ -376,12 +376,37 @@ Quem perde fica no máximo com C.
 
 | Ranking | D | C | B | A | S | SS |
 |---|---|---|---|---|---|---|
-| Cartas na mesa | 11 | 7 | 4 | 3 | 1 ou 2 | 0 ou 1 (40%) |
 | Ouro | 5–10 | 12–20 | 25–40 | 60–90 | 150–200 | 400–500 |
 | Chance de ser item | 10% | 15% | 25% | 30% | 35% | 40% |
 | Bomba de Fumaça | x1 | x1 | x2 | x3 | x4 | x6 |
 
-O ouro é multiplicado pelo ranking do adversário (`mult`: Gakusei ×1 … Kage ×3,5). Todo item novo do slot `item` entra sozinho no sorteio, nas cartas do ranking dele para cima (`card: false` no item o deixa de fora).
+Quanto mais forte o adversário vencido, melhor o baralho (`deck`, `wild`, `mult`). Dentro da faixa de nível, os números caminham para os do ranking seguinte (`CardDraw.table`). Na derrota vale sempre a composição do Gakusei.
+
+| Adversário | D | C | B | A | S | 27ª carta ser SS (senão, S) | Ouro |
+|---|---|---|---|---|---|---|---|
+| Gakusei | 11 | 7 | 4 | 3 | 1 | 40% | ×1 |
+| Genin | 10 | 7 | 5 | 3 | 1 | 48% | ×1,3 |
+| Chuunin | 9 | 7 | 5 | 4 | 1 | 56% | ×1,7 |
+| Jounin | 8 | 7 | 5 | 4 | 2 | 66% | ×2,2 |
+| Anbu | 7 | 7 | 6 | 4 | 2 | 78% | ×2,8 |
+| Kage | 7 | 6 | 6 | 4 | 3 | 90% | ×3,5 |
+
+ Todo item novo do slot `item` entra sozinho no sorteio, nas cartas do ranking dele para cima (`card: false` no item o deixa de fora).
+
+## Lápides e vila de cada ninja
+- **Vila:** todo ninja em batalha tem uma (`Character.village`). A do jogador é a vila natal; cada bot do Vale, da Arena e das missões sorteia uma das cinco (`VillageCatalog.random`). Ela define o fundo do retrato e a lápide.
+- **Retrato na batalha** (`Character.faceImg`, `HUD.faceBack`, valores em `Config.FACE`): ninja mais afastado, com contorno claro, sobre o marco da vila dele (`assets/villages/thumbs/retrato_<vila>.jpg`). Vale no cartão grande, no pequeno, na faixa de turno e no marcador de fora da tela.
+- **Lápide** (`Tombstone`, `Game.updateGraves`): quem é derrotado some na fumaça e a lápide da vila dele cai no lugar. Quem cai do mapa ganha a lápide no chão firme mais próximo. As cartas só aparecem depois. Os treinos não têm derrota, então não têm lápide.
+
+| Vila | Pedra e topo | Símbolo | Em volta |
+|---|---|---|---|
+| Folha | calcário com topo em arco | folha | musgo, trepadeira e grama |
+| Névoa | pedra azulada com topo em ondas | ondas | água escorrendo, poça e neblina |
+| Nuvem | mármore branco com topo em nuvem | nuvem dourada | nuvens |
+| Pedra | rocha lascada | montanhas | pedregulhos e rebites |
+| Areia | arenito reto | ampulheta | dunas |
+
+As artes são desenhadas em código. Vila nova: uma entrada em `Tombstone.STYLE` (sem ela, usa a lápide neutra).
 
 ## Bots aleatórios (pool dinâmico)
 `BotFactory` monta os bots da Arena de Treino e os ninjas do Vale a partir dos registros centrais, lidos a cada sorteio, então **qualquer conteúdo novo entra sozinho**: armas (`WEAPON_ITEMS`), equipamentos por slot (`GEAR_ITEMS`: chapéu, roupa, acessório, anéis, braceletes e, quando existirem, asas, auras e pets), cabelos, olhos e bocas (`PartCatalog`), itens usáveis e jutsus (`JUTSUS`). Para tirar um item do sorteio, use `bot: false` nele.
@@ -562,7 +587,7 @@ Os 4 tutoriais e os duelos contra os ninjas do Vale usam sempre o **mesmo mapa, 
 
 O terreno é montado por `game.makeValeTerrain()`; cada modo muda só as entidades. `Config.STAGES.training` vem de `NSMaps.vale.stageConfig()`.
 
-**Testes:** `npm test` (Node, sem dependências) confere a fonte do mapa. `node tests/browser/vale_maps.e2e.js` (Playwright, com a pasta servida em `:8765`) confere no jogo que os 4 tutoriais e os duelos têm a mesma colisão, o mesmo desenho e o mesmo fundo. `node tests/browser/clone_jutsu.e2e.js` confere a missão do Iruke e a mecânica do Jutsu de Clone, e `node tests/browser/bots_missoes.e2e.js`, os bots, o painel e o fim das missões, os avisos nos locais e o pátio da Academia. `node tests/browser/turno_adversario.e2e.js` confere os cartões invertidos, os selos de mão do bot e o redemoinho da FÚRIA. `node tests/browser/cartas.e2e.js` confere a nota, as cartas e o ranking nos cartões (`SIM=24` simula partidas completas e mostra as notas).
+**Testes:** `npm test` (Node, sem dependências) confere a fonte do mapa. `node tests/browser/vale_maps.e2e.js` (Playwright, com a pasta servida em `:8765`) confere no jogo que os 4 tutoriais e os duelos têm a mesma colisão, o mesmo desenho e o mesmo fundo. `node tests/browser/clone_jutsu.e2e.js` confere a missão do Iruke e a mecânica do Jutsu de Clone, e `node tests/browser/bots_missoes.e2e.js`, os bots, o painel e o fim das missões, os avisos nos locais e o pátio da Academia. `node tests/browser/turno_adversario.e2e.js` confere os cartões invertidos, os selos de mão do bot e o redemoinho da FÚRIA. `node tests/browser/cartas.e2e.js` confere a nota, as cartas e o ranking nos cartões (`SIM=24` simula partidas completas e mostra as notas). `node tests/browser/lapides.e2e.js` confere a vila dos bots, os retratos e as lápides.
 
 ## Títulos (fonte Oswald)
 Todos os títulos usam uma fonte pronta e livre, a **Oswald** 700 (Google Fonts, licença OFL, `assets/fonts/oswald.woff2`). É uma sans-serif condensada e pesada, no estilo da letra do banner de créditos, em dourado com contorno escuro e sombra. As fontes geradas das folhas Ninja Story foram removidas do jogo.
