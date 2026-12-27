@@ -87,7 +87,7 @@ Mesmos gráficos (pergaminho, madeira, metal dourado), posições numeradas em `
 
 | # | Posição | Conteúdo |
 |---|---|---|
-| 1 | canto superior esquerdo | cartão grande de **quem está na vez** (avatar, nome, nível, arma) e, logo abaixo, o pequeno do outro ninja com o HP. Na vez do adversário (bot ou jogador) os dois se invertem (`HUD.cardOrder`); clicar em um deles leva a câmera até o ninja |
+| 1 | canto superior esquerdo | cartão grande de **quem está na vez** (avatar, nome, nível, ranking ninja, arma) e, logo abaixo, o pequeno do outro ninja com ranking, nível e HP. Na vez do adversário (bot ou jogador) os dois se invertem (`HUD.cardOrder`); clicar em um deles leva a câmera até o ninja |
 | 2 | topo central | tempo da jogada + **Passar** (vento atual e, abaixo, o da rodada anterior) |
 | 3 | canto superior direito | minimapa interativo (a fase inteira, na proporção certa): clique/arraste move a câmera até você andar ou disparar · Som e Sair ao lado |
 | 4 | lateral direita | barra vertical de ataques `1`–`9` (arte em `assets/hud/atk_*.png`) |
@@ -349,7 +349,39 @@ faixa centralizada no topo → título e subtítulo centralizados → etiqueta/t
 As telas cheias de menu (Seus Ninjas, Mapa da História, escolha de vila) continuam no pergaminho `menu_scroll.png`.
 
 ## Arena de Treino (nas 5 vilas)
-O antigo "Dojo de Treino" de cada vila (Folha, Névoa, Nuvem, Pedra e Areia) virou a **Arena de Treino**: clique na construção e em **LUTAR**. Cada luta sorteia um bot 1 Jogador pelo pool dinâmico (`BotFactory`, veja abaixo), com o teto de raridade do ranking da sua faixa de nível, nome aleatório, HP de 800 + 50 × o seu nível e mira variável. Treino não dá XP nem ouro. No fim: **VOLTAR À VILA** ou **NOVO OPONENTE**. Sair da batalha também volta para a vila.
+O antigo "Dojo de Treino" de cada vila (Folha, Névoa, Nuvem, Pedra e Areia) virou a **Arena de Treino**: clique na construção e em **LUTAR**. Cada luta sorteia um bot 1 Jogador pelo pool dinâmico (`BotFactory`, veja abaixo), com o teto de raridade do ranking da sua faixa de nível, nome aleatório, HP de 800 + 50 × o seu nível e mira variável. A luta não dá XP; o prêmio vem das cartas de recompensa. O bot aparece com o ranking e o nível da sua faixa. No fim: **VOLTAR À VILA** ou **NOVO OPONENTE**. Sair da batalha também volta para a vila.
+
+## Nota da partida e cartas de recompensa
+No fim de duelos do Vale, da Arena de Treino e das missões de batalha (com vitória ou derrota; os treinos com os professores não têm) aparece a **nota da partida** e a mesa de cartas. Depois dela vem a tela de resultado, com a nota e o que as cartas deram.
+
+**Nota** (`BattleGrade`, valores em `Config.GRADE`), até 100 pontos:
+
+| Critério | Pontos | Como conta |
+|---|---|---|
+| Resultado | 25 | vitória 25 · empate 10 |
+| Precisão | 25 | acertos ÷ disparos; 80% já vale tudo (a pedra do Shunshin não conta) |
+| Vida | 25 | HP que sobrou |
+| Dano | 5 | dano causado ÷ HP do adversário |
+| Rapidez | 15 | só na vitória: seus turnos comparados ao esperado para o HP do adversário |
+| Desafio | 15 | só na vitória: 5 contra o mesmo ranking ninja, +5 por ranking acima, 0 contra um ranking abaixo |
+
+| Nota | D | C | B | A | S | SS |
+|---|---|---|---|---|---|---|
+| Pontos | 0 | 18 | 48 | 65 | 78 | 90 |
+| Cartas que pode virar | 1 | 1 | 2 | 2 | 3 | 4 |
+
+Quem perde fica no máximo com C.
+
+**Cartas** (`CardDraw`, valores em `Config.CARDS`): 27 cartas viradas para baixo e um contador de **10 segundos**. Quando ele acaba, as que faltam viram sozinhas. O prêmio é salvo na hora em que a carta vira, e sair no meio também entrega as que faltam. A carta escolhida ganha uma aura da cor do ranking dela (as mesmas dos itens e jutsus); depois as outras se abrem, apagadas.
+
+| Ranking | D | C | B | A | S | SS |
+|---|---|---|---|---|---|---|
+| Cartas na mesa | 11 | 7 | 4 | 3 | 1 ou 2 | 0 ou 1 (40%) |
+| Ouro | 5–10 | 12–20 | 25–40 | 60–90 | 150–200 | 400–500 |
+| Chance de ser item | 10% | 15% | 25% | 30% | 35% | 40% |
+| Bomba de Fumaça | x1 | x1 | x2 | x3 | x4 | x6 |
+
+O ouro é multiplicado pelo ranking do adversário (`mult`: Gakusei ×1 … Kage ×3,5). Todo item novo do slot `item` entra sozinho no sorteio, nas cartas do ranking dele para cima (`card: false` no item o deixa de fora).
 
 ## Bots aleatórios (pool dinâmico)
 `BotFactory` monta os bots da Arena de Treino e os ninjas do Vale a partir dos registros centrais, lidos a cada sorteio, então **qualquer conteúdo novo entra sozinho**: armas (`WEAPON_ITEMS`), equipamentos por slot (`GEAR_ITEMS`: chapéu, roupa, acessório, anéis, braceletes e, quando existirem, asas, auras e pets), cabelos, olhos e bocas (`PartCatalog`), itens usáveis e jutsus (`JUTSUS`). Para tirar um item do sorteio, use `bot: false` nele.
@@ -530,7 +562,7 @@ Os 4 tutoriais e os duelos contra os ninjas do Vale usam sempre o **mesmo mapa, 
 
 O terreno é montado por `game.makeValeTerrain()`; cada modo muda só as entidades. `Config.STAGES.training` vem de `NSMaps.vale.stageConfig()`.
 
-**Testes:** `npm test` (Node, sem dependências) confere a fonte do mapa. `node tests/browser/vale_maps.e2e.js` (Playwright, com a pasta servida em `:8765`) confere no jogo que os 4 tutoriais e os duelos têm a mesma colisão, o mesmo desenho e o mesmo fundo. `node tests/browser/clone_jutsu.e2e.js` confere a missão do Iruke e a mecânica do Jutsu de Clone, e `node tests/browser/bots_missoes.e2e.js`, os bots, o painel e o fim das missões, os avisos nos locais e o pátio da Academia. `node tests/browser/turno_adversario.e2e.js` confere os cartões invertidos, os selos de mão do bot e o redemoinho da FÚRIA.
+**Testes:** `npm test` (Node, sem dependências) confere a fonte do mapa. `node tests/browser/vale_maps.e2e.js` (Playwright, com a pasta servida em `:8765`) confere no jogo que os 4 tutoriais e os duelos têm a mesma colisão, o mesmo desenho e o mesmo fundo. `node tests/browser/clone_jutsu.e2e.js` confere a missão do Iruke e a mecânica do Jutsu de Clone, e `node tests/browser/bots_missoes.e2e.js`, os bots, o painel e o fim das missões, os avisos nos locais e o pátio da Academia. `node tests/browser/turno_adversario.e2e.js` confere os cartões invertidos, os selos de mão do bot e o redemoinho da FÚRIA. `node tests/browser/cartas.e2e.js` confere a nota, as cartas e o ranking nos cartões (`SIM=24` simula partidas completas e mostra as notas).
 
 ## Títulos (fonte Oswald)
 Todos os títulos usam uma fonte pronta e livre, a **Oswald** 700 (Google Fonts, licença OFL, `assets/fonts/oswald.woff2`). É uma sans-serif condensada e pesada, no estilo da letra do banner de créditos, em dourado com contorno escuro e sombra. As fontes geradas das folhas Ninja Story foram removidas do jogo.
