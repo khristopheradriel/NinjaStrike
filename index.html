@@ -966,6 +966,29 @@ const Config = {
       power: { kind: 'clone', cost: 120 }
     }
   },
+  /* Nota da partida (BattleGrade): soma de pontos por critério, no máximo 100. `min` = pontos de cada nota;
+     derrota nunca passa de `lossMax`. picks = cartas que a nota deixa virar no fim da partida.             */
+  GRADE: {
+    points: { win: 25, draw: 10, aim: 25, hp: 25, dmg: 5, speed: 15, foe: 15 },
+    aimFull: 0.8,         // precisão que já vale os pontos cheios
+    foeBase: 5, foeStep: 5,   // desafio: adversário do mesmo ranking e cada ranking de diferença
+    lossMax: 'C',
+    min:   { D: 0, C: 18, B: 48, A: 65, S: 78, SS: 90 },
+    picks: { D: 1, C: 1,  B: 2,  A: 2,  S: 3,  SS: 4 }
+  },
+  /* Cartas de recompensa (CardDraw), no fim de duelos, Arena e missões de batalha.
+     deck = quantas cartas de cada ranking entram na mesa (27); wild = a última carta, sorteada por peso.
+     gold = ouro [mín, máx] por ranking × mult do ranking do adversário. item = chance de a carta ser um item
+     (qualquer um do slot 'item' com raridade até a do ranking da carta; um item novo entra sozinho).
+     qty = quantidade conforme a distância entre o ranking da carta e a raridade do item.                    */
+  CARDS: {
+    time: 10,
+    deck: { D: 11, C: 7, B: 4, A: 3, S: 1 }, wild: { S: 0.6, SS: 0.4 },
+    gold: { D: [5, 10], C: [12, 20], B: [25, 40], A: [60, 90], S: [150, 200], SS: [400, 500] },
+    mult: { gakusei: 1, genin: 1.3, chuunin: 1.7, jounin: 2.2, anbu: 2.8, kage: 3.5 },
+    item: { D: 0.10, C: 0.15, B: 0.25, A: 0.30, S: 0.35, SS: 0.40 },
+    qty: [1, 1, 2, 3, 4, 6]
+  },
   JUTSU_RANKS: [
     { id: 'D', rarity: 'common' }, { id: 'C', rarity: 'uncommon' }, { id: 'B', rarity: 'rare' },
     { id: 'A', rarity: 'mythic' }, { id: 'S', rarity: 'legendary' }, { id: 'SS', rarity: 'divine' }
@@ -3233,7 +3256,7 @@ class Character {
     this.speedK = 0; this.moved = false; this.lastDir = 0; this.dustT = 0; this.walkMul = opts.walkMul || 1;   // caminhada suave (aceleração / deslize)
     this.throwAnim = null; this.walkMix = 0;   // arremesso em andamento · mistura parado ↔ andando (0..1)
     this.tilt = 0; this.blinkT = rand(1.5, 4); this.celebrate = false; this.defeat = false; this.fellOut = false;
-    this.stats = { shots: 0, hits: 0, dmg: 0 };
+    this.stats = { shots: 0, hits: 0, dmg: 0, turns: 0 };
     this.buf = makeCanvas(BUF.w * this.rs, BUF.h * this.rs); this.bctx = this.buf.getContext('2d');
   }
   get alive() { return this.hp > 0; }
@@ -4498,15 +4521,17 @@ class HUD {
   btn(id, x, y, w, h) { this.g.buttons.push({ id, x, y, w, h }); }
   hovered(id) { return this.g.hoverId === id; }
 
+  /* ranking ninja de quem está na batalha: o do bot ou, no jogador, o do nível dele (null = sem ranking) */
+  rankOfChar(ch) { const s = this.g.selected; return ch.rank ? ValeBots.rankOf(ch.rank) : ch.isPlayer && s ? MissionManager.rank(s.xp || 0) : null; }
   drawCharLabel(c, ch) {
     if (!ch.alive && (ch.fellOut || ch.isDummy)) return;
     const g = this.g, x = ch.x, y = ch.y - ch.headTop - 4 + (ch.celebrate ? -6 : 0), w = 50, f = ch.shownHp / ch.maxHp;
-    const rk = ch.rank ? ValeBots.rankOf(ch.rank) : ch.isPlayer && g.selected ? MissionManager.rank(g.selected.xp || 0) : null;
+    const rk = this.rankOfChar(ch);
     /* placa acima do ninja: [selo do ranking] [Nome · Nv.N] numa linha só, centrada em x, com a mesma
        linha média (badge e texto alinhados ao centro, espaço fixo entre eles) e a barra de HP centrada
        logo abaixo. Nome longo é encurtado com reticências para a placa não passar de LABEL.maxW.    */
     const LB = Config.LABEL, rowY = y - LB.barGap - LB.row / 2;
-    const showRk = rk && !ch.isDummy && (ch.rank || (g.match && g.match.kind === 'vale'));
+    const showRk = rk && !ch.isDummy && (ch.rank || (g.match && g.match.kind !== 'tutorial'));
     c.save();
     c.font = `900 ${LB.badgeFont}px ${Config.FONT}`; const t = showRk ? rk.name.toUpperCase() : '', tw = showRk ? Math.ceil(c.measureText(t).width) + 2 * LB.badgePad : 0;
     c.font = `800 ${LB.nameFont}px ${Config.FONT}`;
@@ -4619,29 +4644,30 @@ class HUD {
     } else { this.slotFrame(c, wx, wy, ws, false); this.txt(c, '—', wx + ws / 2, wy + ws / 2 + 5, 14, '#8a7a9a', { align: 'center', weight: 900 }); }
     rr(c, tx, y + 38, 52, 18, 9); c.fillStyle = '#c8312a'; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 1.5; c.stroke();
     this.txt(c, `Nv. ${ch.level}`, tx + 26, y + 51, 11, '#fff3d8', { align: 'center' });
-    if (isFoe && ch.rank) this.rankPill(c, ch, ValeBots.rankOf(ch.rank).name.toUpperCase(), tx, y + 78, x + w - 8, 13);
+    const rk = this.rankOfChar(ch); if (rk) this.rankPill(c, rk, rk.name.toUpperCase(), tx, g.phase === 'over' ? y + 64 : y + 78, x + w - 8, 13);
     const mine = g.current === ch && !isFoe, st = g.phase === 'over' ? '' : mine ? 'SUA VEZ' : isFoe ? 'VEZ DO ADVERSÁRIO' : `VEZ DE ${(g.current && g.current.name || '').toUpperCase()}`;
     if (st) this.txt(c, st, tx, y + 74, 11, mine ? '#2e7d32' : '#8a1a14', { weight: 900, maxWidth: w - 106 });
     if (ch.shield) this.txt(c, 'ESCUDO ATIVO', tx, y + 88, 9.5, '#8a5a12', { weight: 900 });
   }
   /* etiqueta com a cor do ranking */
-  rankPill(c, ch, t, x, y, right, h) {
-    const R = ValeBots.rankOf(ch.rank); c.save(); c.font = `900 9px ${Config.FONT}`; const tw = c.measureText(t).width + 10, px = Math.min(x, right - tw);
+  rankPill(c, R, t, x, y, right, h) {
+    c.save(); c.font = `900 9px ${Config.FONT}`; const tw = c.measureText(t).width + 10, px = Math.min(x, right - tw);
     rr(c, px, y, tw, h, 6); c.fillStyle = R.color; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,240,200,.8)'; c.stroke();
     c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, px + tw / 2, y + h / 2 + 0.3); c.restore();
   }
   /* cartão compacto logo abaixo do grande */
   drawSmallCard(c, foe) {
     const x = 10, id = foe === this.g.player ? 'cam:me' : 'cam:foe';
-    const fy = 112, fw = 200, fhv = this.hovered(id);
+    const fy = 112, fw = 230, fhv = this.hovered(id);
     rr(c, x, fy, fw, 38, 8); c.fillStyle = fhv ? 'rgba(60,30,12,0.75)' : 'rgba(28,14,6,0.62)'; c.fill(); c.strokeStyle = fhv ? '#ffd45a' : 'rgba(242,199,92,0.55)'; c.lineWidth = 1.2; c.stroke();
     this.btn(id, x, fy, fw, 38);   // clicar no HP: câmera vai até o ninja
     this.portrait(c, foe, x + 20, fy + 19, 14);
-    this.txt(c, foe.name, x + 40, fy + 15, 12, '#fff1d0', { sw: 3 });
-    if (foe.rank && foe !== this.g.player) {   // ninja do Vale: ranking e nível no cartão do adversário
-      c.save(); c.font = `900 12px ${Config.FONT}`; const nw = c.measureText(foe.name).width; c.restore();
-      this.rankPill(c, foe, `${ValeBots.rankOf(foe.rank).name.toUpperCase()} · NV ${foe.level}`, x + 46 + nw, fy + 5, x + fw - 6, 12);
+    const rk = this.rankOfChar(foe), rt = rk && `${rk.name.toUpperCase()} · NV ${foe.level}`; let nameW = fw - 48;
+    if (rk) {   // ranking e nível também no cartão pequeno (jogador e adversário)
+      c.save(); c.font = `900 9px ${Config.FONT}`; const tw = c.measureText(rt).width + 10; c.font = `800 12px ${Config.FONT}`; const nw = c.measureText(foe.name).width; c.restore();
+      nameW = fw - 52 - tw; this.rankPill(c, rk, rt, x + 46 + Math.min(nw, nameW), fy + 5, x + fw - 6, 12);
     }
+    this.txt(c, foe.name, x + 40, fy + 15, 12, '#fff1d0', { sw: 3, maxWidth: nameW });
     const f = foe.shownHp / foe.maxHp; this.bar(c, x + 40, fy + 20, fw - 50, 11, f, '#ff6a5a', '#a8201a', foe.lagHp / foe.maxHp);
     this.txt(c, `${Math.ceil(foe.hp)} / ${foe.maxHp}`, x + 40 + (fw - 50) / 2, fy + 29, 8.5, '#fff', { align: 'center', sw: 2.5 });
   }
@@ -5836,7 +5862,7 @@ class Tutorial5Controller extends Tutorial3Controller {
     tell('Vamos praticar! Chamei um adversário para o treino.', { pose: 'talk', act: () => this.addBot(look) });
     tell(`Combinado com ${look.name}: o primeiro movimento é seu. Mostre o seu Jutsu de Clone!`, { pose: 'idle', act: () => { this.queueStart = true; } });
   }
-  addBot(look) { super.addBot(look); const b = this.bot; b.aimClone = true; b.aimErr = 0.2; }   // na demonstração ele escolhe o clone
+  addBot(look) { super.addBot(look); const b = this.bot; b.aimClone = true; b.aimErr = 0.05; }   // na demonstração ele escolhe o clone
   /* o jutsu entregue já fica aprendido e equipado no personagem (não espera o fim do treino) */
   onGiftCaught() {
     const g = this.g, p = g.player;
@@ -6751,6 +6777,232 @@ class VillageScene {
   }
 }
 
+/* ============================ BattleGrade ============================
+   Nota da partida, de D a SS (Config.GRADE): resultado, precisão, vida que sobrou, dano, rapidez e o
+   desafio (ranking do adversário comparado ao do jogador).                                       */
+const BattleGrade = {
+  RANKS: ['D', 'C', 'B', 'A', 'S', 'SS'],
+  of({ won, draw, shots = 0, hits = 0, hp = 0, maxHp = 1, dmg = 0, foeHp = 1, turns = 1, par = 4, diff = 0 }) {
+    const G = Config.GRADE, P = G.points, pt = (k, u) => Math.round(P[k] * clamp(u, 0, 1));
+    const parts = [
+      { id: 'win',   name: 'Resultado', got: won ? P.win : draw ? P.draw : 0, max: P.win },
+      { id: 'aim',   name: 'Precisão',  got: pt('aim', shots ? hits / shots / G.aimFull : 0), max: P.aim },
+      { id: 'hp',    name: 'Vida',      got: pt('hp', hp / maxHp), max: P.hp },
+      { id: 'dmg',   name: 'Dano',      got: pt('dmg', dmg / foeHp), max: P.dmg },
+      { id: 'speed', name: 'Rapidez',   got: won ? pt('speed', 1 - (turns - par + 2) / par) : 0, max: P.speed },   // só para quem venceu
+      { id: 'foe',   name: 'Desafio',   got: won ? clamp(G.foeBase + diff * G.foeStep, 0, P.foe) : 0, max: P.foe }
+    ];
+    const score = Math.min(100, parts.reduce((a, x) => a + x.got, 0));
+    let i = 0; this.RANKS.forEach((id, k) => { if (score >= G.min[id]) i = k; });
+    if (!won && !draw) i = Math.min(i, this.RANKS.indexOf(G.lossMax));
+    const id = this.RANKS[i]; return { id, score, parts, picks: G.picks[id] };
+  },
+  /* nota de uma partida terminada (w = vencedor) */
+  match(g, w) {
+    const p = g.player, foes = g.chars.filter(c => c !== p && !(c.team && c.team === p.team)), foe = foes[0], R = Config.RANKS, idx = r => Math.max(0, R.findIndex(x => x.id === (r && r.id)));
+    const foeHp = foes.reduce((a, f) => a + f.maxHp, 0) || 1, hit = 200 * (foe ? Stats.factor(p.atk, foe.def) : 1);   // golpe médio esperado → turnos de referência
+    const mine = g.hud.rankOfChar(p), his = foe && g.hud.rankOfChar(foe);
+    return this.of({ won: !!w && (w === p || (!!w.team && w.team === p.team)), draw: !w, shots: p.stats.shots, hits: p.stats.hits, hp: Math.max(0, p.hp), maxHp: p.maxHp, dmg: p.stats.dmg, foeHp, turns: p.stats.turns, par: Math.ceil(foeHp / hit) + 1, diff: his ? idx(his) - idx(mine) : 0 });
+  }
+};
+
+/* ============================== CardDraw ==============================
+   Cartas viradas para baixo no fim da partida. A nota diz quantas podem ser viradas; o contador dá
+   Config.CARDS.time segundos e, quando acaba, as que faltam viram sozinhas. O prêmio é salvo na hora em
+   que a carta é escolhida. A escolhida ganha uma aura da cor do ranking dela (cores de JUTSU_RANKS);
+   depois as outras se abrem, apagadas, só para mostrar o que havia nelas.                             */
+class CardDraw {
+  static open(g, w) {
+    if (!g.match || g.match.kind === 'tutorial' || !g.selected || !g.player) return null;
+    return new CardDraw(g, BattleGrade.match(g, w));
+  }
+  constructor(g, grade) {
+    this.g = g; this.grade = grade; this.left = grade.picks; this.t = -1.5; this.time = Config.CARDS.time; this.closed = false; this.doneT = null; this.won = [];
+    const foe = g.chars.find(c => c !== g.player), rk = foe && g.hud.rankOfChar(foe);
+    this.deck = CardDraw.deal((rk && rk.id) || 'gakusei').map(x => ({ ...x, picked: false, at: null }));
+    g.log(`Nota da partida: ${grade.id} (${grade.score} pontos).`, '#6b4a2a');
+  }
+  /* baralho de uma partida: [{ rank, kind: 'gold' | 'item', id, qty }] embaralhado */
+  static deal(foeRank = 'gakusei') {
+    const C = Config.CARDS, L = []; for (const [k, n] of Object.entries(C.deck)) for (let i = 0; i < n; i++) L.push(k);
+    let u = Math.random() * Object.values(C.wild).reduce((a, b) => a + b, 0), w = Object.keys(C.wild)[0]; for (const [k, p] of Object.entries(C.wild)) { if (u < p) { w = k; break; } u -= p; }
+    L.push(w);
+    for (let i = L.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [L[i], L[j]] = [L[j], L[i]]; }
+    return L.map(k => this.prize(k, foeRank));
+  }
+  static prize(rank, foeRank) {
+    const C = Config.CARDS, lv = Rarity.rank(Jutsu.rarity(rank));
+    const pool = Object.entries(Config.GEAR_ITEMS).filter(([, it]) => it.slot === 'item' && it.card !== false && Rarity.rank(it.rarity) <= lv);
+    if (pool.length && Math.random() < C.item[rank]) { const [id, it] = pool[(Math.random() * pool.length) | 0]; return { rank, kind: 'item', id, qty: C.qty[Math.min(C.qty.length - 1, lv - Rarity.rank(it.rarity))] }; }
+    const [a, b] = C.gold[rank]; return { rank, kind: 'gold', id: 'gold', qty: Math.round(rand(a, b) * (C.mult[foeRank] || 1)) };
+  }
+  static label(x) { return x.kind === 'gold' ? `${x.qty} de ouro` : `${Gear.item(x.id).name}${x.qty > 1 ? ' x' + x.qty : ''}`; }
+  color(x) { return Rarity.get(Jutsu.rarity(x.rank)); }
+  /* soma do que foi ganho */
+  total() {
+    const m = new Map(); for (const x of this.won) m.set(x.id, { ...x, qty: x.qty + (m.has(x.id) ? m.get(x.id).qty : 0) });
+    return [...m.values()].sort((a, b) => (a.kind === 'item') - (b.kind === 'item')).map(x => CardDraw.label(x)).join(' · ');
+  }
+  /* vira uma carta e salva o prêmio na hora */
+  pick(i, auto = false) {
+    const x = this.deck[i], g = this.g; if (!x || x.picked || !this.left || (!auto && this.t < 0)) return false;
+    x.picked = true; x.at = this.t; this.left--; this.won.push(x);
+    if (x.kind === 'gold') g.saveCharacter({ gold: (g.selected.gold || 0) + x.qty });
+    else g.saveCharacter(MissionManager.grant(g.selected, { reward: { items: [{ id: x.id, qty: x.qty }] } }).patch);
+    g.log(`Carta Ranking ${x.rank}: ${CardDraw.label(x)}.`, '#2e7d32');
+    g.sound.select(); if (Rarity.rank(this.color(x).id) >= 3) g.sound.pow();
+    if (!this.left) this.doneT = this.t;
+    return true;
+  }
+  auto() { const L = this.deck.map((x, i) => i).filter(i => !this.deck[i].picked); return this.pick(L[(Math.random() * L.length) | 0], true); }
+  takeAll() { while (this.left && this.auto()); }
+  close() { if (!this.ready) return; this.g.sound.click(); this.closed = true; this.g.overT = 0.6; }
+  /* todas escolhidas e as outras já reveladas */
+  get ready() { return this.doneT != null && this.t > this.doneT + 1.5; }
+  update(dt) {
+    const old = Math.ceil(this.time); this.t += dt; if (this.t < 0 || !this.left) return;
+    this.time = Math.max(0, this.time - dt); const now = Math.ceil(this.time);
+    if (now !== old && now > 0 && now <= 5) this.g.sound.tick();
+    if (this.time <= 0 && (this.nextAuto = (this.nextAuto || 0) - dt) <= 0) { this.auto(); this.nextAuto = 0.28; }
+  }
+  /* mesa 7 × 4: o contador fica no meio da 1ª fila, como uma carta a mais */
+  layout() {
+    const g = this.g, w = 104, h = 122, gx = 10, gy = 8, W = 7 * w + 6 * gx, x0 = g.viewW / 2 - W / 2, top = g.viewH / 2 - 336, y0 = top + 108;
+    const cell = n => ({ x: x0 + (n % 7) * (w + gx), y: y0 + Math.floor(n / 7) * (h + gy), w, h });
+    return { W, x0, top, foot: y0 + 4 * (h + gy), timer: cell(3), cards: this.deck.map((_, i) => cell(i < 3 ? i : i + 1)) };
+  }
+  draw(c) {
+    const g = this.g, hud = g.hud, a = clamp((this.t + 0.9) / 0.4, 0, 1); if (a <= 0) return;   // primeiro a comemoração (ou a derrota) na fase
+    const L = this.layout();
+    c.save(); c.globalAlpha = a; c.fillStyle = 'rgba(18,10,26,.8)'; c.fillRect(0, 0, g.viewW, g.viewH);
+    hud.btn('cards-bg', L.x0 - 10, L.top - 6, L.W + 20, L.foot - L.top + 6);   // a mesa cobre os botões que ficam atrás dela
+    this.drawHeader(c, L); this.drawTimer(c, L.timer);
+    const order = this.deck.map((x, i) => i).sort((p, q) => this.deck[p].picked - this.deck[q].picked);   // escolhidas por cima (aura)
+    for (const i of order) this.drawCard(c, i, L.cards[i], a);
+    const y = L.foot + 4;
+    if (this.ready) {
+      hud.txt(c, 'VOCÊ GANHOU', L.x0 + 4, y + 16, 11, '#ffd45a', { sw: 3, weight: 900 }); hud.txt(c, this.total(), L.x0 + 4, y + 36, 17, '#fff6dc', { sw: 3.5, weight: 900, maxWidth: L.W - 240 });
+      g.woodButton(c, 'cards-ok', L.x0 + L.W - 210, y, 210, 44, 'CONTINUAR', null, true);
+    } else hud.txt(c, this.left ? (this.time > 0 ? 'Clique nas cartas para virar. Quando o tempo acabar, as que faltarem viram sozinhas.' : 'Tempo esgotado!') : 'Veja o que havia nas outras cartas…', g.viewW / 2, y + 28, 14, '#fff1d0', { align: 'center', sw: 3.5, maxWidth: L.W });
+    c.restore();
+  }
+  letter(c, id, x, y, size) {   // letra da nota/ranking na cor dele
+    const R = Rarity.get(Jutsu.rarity(id));
+    if (NinjaType.on) NinjaType.draw(c, id, x, y + size * 0.36, { size, align: 'center', fill: [[0, R.light], [0.55, R.color], [1, R.dark]] });
+    else { c.save(); c.font = `900 ${size}px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = size * 0.16; c.lineJoin = 'round'; c.strokeStyle = '#1c1208'; c.strokeText(id, x, y); c.fillStyle = R.color; c.fillText(id, x, y); c.restore(); }
+  }
+  drawHeader(c, L) {
+    const g = this.g, hud = g.hud, G = this.grade, x = L.x0, y = L.top, h = 98, R = Rarity.get(Jutsu.rarity(G.id)), cy = y + h / 2;
+    hud.parchment(c, x, y, L.W, h, 9, 0.98);
+    // nota
+    rr(c, x + 9, y + 9, 118, h - 18, 8); c.fillStyle = '#2a1a22'; c.fill(); c.lineWidth = 2; c.strokeStyle = R.color; c.stroke();
+    const pop = easeOutBack(clamp((this.t + 0.7) / 0.45, 0, 1)); c.save(); c.translate(x + 68, cy - 6); c.scale(pop, pop);
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.55 + 0.15 * Math.sin(g.time * 3); c.drawImage(g.particles.glowSprite(R.color), -52, -42, 104, 84); c.restore();
+    this.letter(c, G.id, 0, 0, 52); c.restore();
+    hud.txt(c, `NOTA · ${G.score} PONTOS`, x + 68, y + h - 16, 10, '#fff1d0', { align: 'center', weight: 900 });
+    // critérios
+    const bx = x + 142, bw = 74;
+    G.parts.forEach((q, i) => {
+      const mx = bx + i * bw + bw / 2, k = clamp((this.t + 0.5 - i * 0.08) / 0.4, 0, 1);
+      hud.txt(c, q.name.toUpperCase(), mx, y + 30, 9.5, '#7a5a34', { align: 'center', weight: 900 });
+      hud.txt(c, `${Math.round(q.got * k)}`, mx, y + 56, 21, q.got >= q.max * 0.8 ? '#2e7d32' : q.got >= q.max * 0.4 ? '#8a5a12' : '#8a1a14', { align: 'center', title: true, weight: 700, ns: false });
+      hud.txt(c, `de ${q.max}`, mx, y + 72, 9.5, '#8a6a44', { align: 'center', weight: 800 });
+      if (i) { c.strokeStyle = 'rgba(138,85,40,.3)'; c.lineWidth = 1; c.beginPath(); c.moveTo(bx + i * bw, y + 22); c.lineTo(bx + i * bw, y + 76); c.stroke(); }
+    });
+    // cartas que ainda podem ser viradas
+    const rx = x + L.W - 100, n = G.picks, one = n === 1;
+    hud.txt(c, one ? 'VIRE 1 CARTA' : `VIRE ${n} CARTAS`, rx, y + 32, 14, '#4a2a12', { align: 'center', weight: 900 });
+    for (let i = 0; i < n; i++) {
+      const w = 24, px = rx - (n * w + (n - 1) * 8) / 2 + i * (w + 8), used = i < n - this.left;
+      c.save(); if (used) c.globalAlpha *= 0.35; c.drawImage(CardDraw.back(), px, y + 44, w, w * 1.17); c.restore();
+    }
+  }
+  drawTimer(c, q) {
+    const g = this.g, hud = g.hud, n = Math.ceil(this.time), hot = n <= 3 && this.left, col = !this.left ? '#9ff06a' : hot ? '#ff7a5a' : '#7ff4ff';
+    hud.wood(c, q.x, q.y, q.w, q.h, 9); rr(c, q.x + 9, q.y + 9, q.w - 18, q.h - 18, 6); c.fillStyle = '#2b2436'; c.fill();
+    const f = this.time % 1, k = this.left && this.time > 0 ? 1 + 0.18 * Math.max(0, f - 0.7) / 0.3 : 1;
+    c.save(); c.translate(q.x + q.w / 2, q.y + q.h / 2 - 4); c.scale(k, k); c.font = `900 ${this.left ? 58 : 40}px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 8; c.lineJoin = 'round'; c.strokeStyle = '#0c0a14';
+    const s = this.left ? String(n) : '✓'; c.strokeText(s, 0, 2); c.fillStyle = col; c.fillText(s, 0, 2); c.restore();
+    hud.txt(c, this.left ? 'SEGUNDOS' : 'PRONTO', q.x + q.w / 2, q.y + q.h - 18, 9.5, '#cfc4e0', { align: 'center', weight: 900 });
+  }
+  /* verso da carta (desenhado uma vez) */
+  static back() {
+    if (this._back) return this._back;
+    const k = 3, w = 104, h = 122, cv = makeCanvas(w * k, h * k), c = cv.getContext('2d'); c.scale(k, k);
+    rr(c, 1.5, 1.5, w - 3, h - 3, 9); let gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#8a2f26'); gr.addColorStop(0.5, '#6a1f1c'); gr.addColorStop(1, '#431212'); c.fillStyle = gr; c.fill(); c.lineWidth = 3; c.strokeStyle = '#1c0c08'; c.stroke();
+    rr(c, 6, 6, w - 12, h - 12, 6); c.lineWidth = 2; c.strokeStyle = '#d9a441'; c.stroke(); rr(c, 10, 10, w - 20, h - 20, 4); c.lineWidth = 1; c.strokeStyle = 'rgba(242,199,92,.5)'; c.stroke();
+    c.save(); rr(c, 10, 10, w - 20, h - 20, 4); c.clip(); c.strokeStyle = 'rgba(255,214,140,.10)'; c.lineWidth = 1.4;   // ondas
+    for (let y = 16; y < h + 12; y += 13) for (let x = (y / 13 | 0) % 2 ? 4 : 17; x < w + 14; x += 26) for (const r of [12, 8, 4]) { c.beginPath(); c.arc(x, y, r, Math.PI, TAU); c.stroke(); } c.restore();
+    c.translate(w / 2, h / 2); c.beginPath(); c.arc(0, 0, 27, 0, TAU); c.fillStyle = '#2a0f0d'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#d9a441'; c.stroke();
+    c.save(); c.shadowColor = 'rgba(255,190,80,.6)'; c.shadowBlur = 8 * k; c.fillStyle = '#f2c75c'; c.beginPath();   // shuriken de 4 pontas
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, r = i % 2 ? 7 : 21; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); c.restore();
+    c.lineWidth = 1.4; c.strokeStyle = '#6a3a10'; c.stroke(); c.beginPath(); c.arc(0, 0, 4, 0, TAU); c.fillStyle = '#2a0f0d'; c.fill();
+    return this._back = cv;
+  }
+  /* moedas: a pilha cresce com o ranking */
+  coins(c, x, y, s, n) {
+    const P = [[0, 0], [-0.26, 0.16], [0.26, 0.16], [0, 0.3], [-0.24, -0.16], [0.24, -0.16]].slice(0, n), r = s * (n > 1 ? 0.23 : 0.34);
+    for (const [dx, dy] of P.sort((a, b) => a[1] - b[1])) {
+      const px = x + dx * s, py = y + (dy - (n > 1 ? 0.05 : 0)) * s, gr = c.createRadialGradient(px - r * 0.35, py - r * 0.4, r * 0.1, px, py, r);
+      gr.addColorStop(0, '#fff6c4'); gr.addColorStop(0.55, '#f0b93a'); gr.addColorStop(1, '#a86a12'); c.beginPath(); c.arc(px, py, r, 0, TAU); c.fillStyle = gr; c.fill(); c.lineWidth = 1.8; c.strokeStyle = '#4a2a08'; c.stroke();
+      c.beginPath(); c.arc(px, py, r * 0.72, 0, TAU); c.lineWidth = 1; c.strokeStyle = 'rgba(110,64,10,.6)'; c.stroke(); rr(c, px - r * 0.2, py - r * 0.2, r * 0.4, r * 0.4, 1); c.fillStyle = '#6a3a0a'; c.fill();
+    }
+  }
+  /* a frente é desenhada uma vez por carta (assim que a miniatura carregar) */
+  front(c, x, w, h) {
+    if (!x.img) {
+      if (x.kind === 'item' && !Gear.icon(x.id)) return this.drawFront(c, x, w, h);
+      const k = Math.min(3, Math.max(1, this.g.scale * this.g.dpr * 1.12)), cv = makeCanvas(Math.ceil(w * k), Math.ceil(h * k)), q = cv.getContext('2d'); q.scale(k, k); this.drawFront(q, x, w, h); x.img = cv;
+    }
+    c.drawImage(x.img, 0, 0, w, h);
+  }
+  drawFront(c, x, w, h) {
+    const hud = this.g.hud, R = this.color(x), lv = Rarity.rank(R.id);
+    rr(c, 1.5, 1.5, w - 3, h - 3, 9); const bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#f8e6c0'); bg.addColorStop(1, '#d9a56c'); c.fillStyle = bg; c.fill(); c.lineWidth = 3; c.strokeStyle = '#1c1208'; c.stroke();
+    const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, R.light); gr.addColorStop(0.5, R.color); gr.addColorStop(1, R.dark); rr(c, 5, 5, w - 10, h - 10, 6); c.lineWidth = 3.5; c.strokeStyle = gr; c.stroke();
+    const s = 52, ix = w / 2 - s / 2, iy = 17; Rarity.frame(c, ix, iy, s, R.id, { t: this.g.time, bg0: '#5a4030', bg1: '#2a1a14' });
+    if (x.kind === 'gold') this.coins(c, w / 2, iy + s / 2, s, lv + 1);
+    else { const img = Gear.icon(x.id); if (img) { const b = s * 0.74, k = Math.min(b / img.width, b / img.height); c.drawImage(img, w / 2 - img.width * k / 2, iy + s / 2 - img.height * k / 2, img.width * k, img.height * k); } }
+    rr(c, 10, 76, w - 20, 32, 5); c.fillStyle = 'rgba(58,30,14,.82)'; c.fill();
+    hud.txt(c, x.kind === 'gold' ? 'Ouro' : Gear.item(x.id).name, w / 2, 89, 10.5, '#ffe9b8', { align: 'center', weight: 900, maxWidth: w - 26 });
+    hud.txt(c, x.kind === 'gold' ? `+${x.qty}` : `x${x.qty}`, w / 2, 104, 13, '#ffffff', { align: 'center', weight: 900 });
+    const bw = x.rank.length > 1 ? 34 : 26; rr(c, 3, 3, bw, 24, 7); c.fillStyle = 'rgba(20,12,26,.94)'; c.fill(); c.lineWidth = 1.8; c.strokeStyle = R.color; c.stroke(); this.letter(c, x.rank, 3 + bw / 2, 15, 17);
+  }
+  /* aura da carta escolhida, na cor do ranking: clarão, chamas subindo pelas bordas e faíscas (mais forte nos rankings altos) */
+  drawAura(c, x, w, h, k) {
+    const g = this.g, R = this.color(x), lv = Rarity.rank(R.id), t = g.time, a0 = c.globalAlpha, P = 0.85 + 0.15 * Math.sin(t * 4), cx = w / 2, cy = h / 2;
+    c.save(); c.globalAlpha = a0 * k;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    if (lv >= 4) for (let i = 0; i < 10; i++) {   // S e SS: raios girando
+      const a = t * 0.5 + i * TAU / 10; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, 108, a, a + 0.2); c.closePath(); const rg = c.createRadialGradient(cx, cy, 40, cx, cy, 108); rg.addColorStop(0, rgba(R.color, 0.5)); rg.addColorStop(1, rgba(R.color, 0)); c.fillStyle = rg; c.fill();
+    }
+    c.globalAlpha = a0 * k * (0.6 + lv * 0.07) * P; c.drawImage(g.particles.glowSprite(R.color), -w * 0.42, -h * 0.36, w * 1.84, h * 1.72); c.restore();
+    c.save(); c.shadowColor = R.color; c.shadowBlur = (16 + lv * 3) * P * g.scale * g.dpr; rr(c, 0, 0, w, h, 10); c.lineWidth = 5; c.strokeStyle = R.color; c.stroke(); c.stroke(); c.restore();
+    const N = 22, per = 2 * (w + h);   // chamas
+    for (let i = 0; i < N; i++) {
+      let d = ((i / N) * per + t * 26) % per, px, py; if (d < w) { px = d; py = 0; } else if (d < w + h) { px = w; py = d - w; } else if (d < 2 * w + h) { px = 2 * w + h - d; py = h; } else { px = 0; py = per - d; }
+      const out = px === 0 ? -1 : px === w ? 1 : 0, l = (9 + lv * 1.6) * (0.6 + 0.4 * Math.sin(t * 8 + i * 2.1)), tx = px + out * l * 0.7 + Math.sin(t * 5 + i) * 2, ty = py - l * (py === h ? 0.2 : 1.15), wd = 5;
+      c.fillStyle = i % 2 ? R.color : R.light; c.globalAlpha = a0 * k * 0.75; c.beginPath(); c.moveTo(px - wd, py); c.quadraticCurveTo(px - wd * 0.4, (py + ty) / 2, tx, ty); c.quadraticCurveTo(px + wd * 0.8, (py + ty) / 2, px + wd, py); c.closePath(); c.fill();
+    }
+    for (let i = 0; i < 6 + lv * 2; i++) { const u = (t * 0.7 + i * 0.37) % 1; c.globalAlpha = a0 * k * Math.sin(u * Math.PI); AR.dot(c, (i * 47 % (w + 20)) - 10 + Math.sin(t * 3 + i) * 4, h * 0.9 - u * (h + 24), 2.4 * (1 - u * 0.5), R.light); }
+    c.restore();
+  }
+  drawCard(c, i, q) {
+    const x = this.deck[i], g = this.g, n = this.deck.length;
+    const deal = easeOutCubic(clamp((this.t + 0.75 - i * 0.018) / 0.35, 0, 1)); if (deal <= 0) return;
+    const at = x.picked ? x.at : this.doneT != null ? this.doneT + 0.7 + (i / n) * 0.35 : Infinity, f = clamp((this.t - at) / 0.42, 0, 1);   // 0 = verso, 1 = frente
+    const open = !x.picked && this.left && this.t >= 0 && this.time > 0, id = 'card:' + i, hv = open && g.hud.hovered(id); if (open) g.hud.btn(id, q.x, q.y, q.w, q.h);
+    const cx = q.x + q.w / 2, cy = q.y + q.h / 2 + (1 - deal) * 60, sx = Math.max(0.02, Math.abs(Math.cos(f * Math.PI))), up = x.picked ? 1 + 0.12 * Math.sin(f * Math.PI) : hv ? 1.05 : 1;
+    c.save(); c.globalAlpha *= deal; c.translate(cx, cy - (hv ? 4 : 0)); c.scale(up, up); c.translate(-q.w / 2, -q.h / 2);
+    if (x.picked) this.drawAura(c, x, q.w, q.h, f);
+    else if (hv) { c.save(); c.shadowColor = '#ffd45a'; c.shadowBlur = 18 * g.scale * g.dpr; rr(c, 1, 1, q.w - 2, q.h - 2, 9); c.fillStyle = '#6a1f1c'; c.fill(); c.restore(); }
+    c.translate(q.w / 2, 0); c.scale(sx, 1); c.translate(-q.w / 2, 0);
+    if (f > 0.5) { this.front(c, x, q.w, q.h); if (!x.picked) { rr(c, 0, 0, q.w, q.h, 9); c.fillStyle = 'rgba(18,10,26,.55)'; c.fill(); } }
+    else c.drawImage(CardDraw.back(), 0, 0, q.w, q.h);
+    c.restore();
+  }
+}
+
 class Game {
   constructor(canvas) {
     this.cv = canvas; this.ctx = canvas.getContext('2d');
@@ -6870,7 +7122,7 @@ class Game {
     if (screen && this.ui) this.ui.show(screen);
   }
   beginMatch() {
-    this.mode = 'play'; this.turnNo = 0; this.winner = null; this.pendingRelease = false; this.logLines = []; this.confirmExit = false; this.reward = null;
+    this.mode = 'play'; this.turnNo = 0; this.winner = null; this.pendingRelease = false; this.logLines = []; this.confirmExit = false; this.reward = null; this.cards = null;
     this.craters = []; this.projectiles = []; this.clones = []; this.tp = null; this.smokes = []; this.camHold = null; this.particles.clear(); this.turnIndex = 0;
     if (this.ui) this.ui.show('play');
   }
@@ -6991,15 +7243,15 @@ class Game {
      ranking da faixa de nível do jogador; HP e mira como antes */
   rollBot() {
     const lvl = (this.selected && MissionManager.levelInfo(this.selected.xp || 0).level) || 1;
-    return { ...BotFactory.roll(BotFactory.rankForLevel(lvl)), maxHp: 800 + lvl * 50, aim: rand(1.2, 1.9) };
+    const rank = BotFactory.rankForLevel(lvl); return { ...BotFactory.roll(rank), rank, level: lvl, maxHp: 800 + lvl * 50, aim: rand(1.2, 1.9) };
   }
   setupArena(E, V, bg = null) {
     this.match = { kind: 'arena', village: this.selected ? this.selected.villageId : null, hub: VillageCatalog.SHARED.includes(this.hubId) ? this.hubId : null };
     this.stageLabel = `Arena de Treino${V ? ' · ' + V.name : ''}`; this.stageBg = bg; this.tutorial = null;   // match.hub: Vale ou Academia → volta para o mesmo espaço
     const T = this.terrain;
     this.beginMatch();
-    const foe = new Character(this, 1, Config.BODIES[E.body].theme, T.spawns[1], true, { name: E.name, look: E, level: 1, maxHp: E.maxHp, stats: Stats.base(1) });
-    BotFactory.arm(foe, E);   // arma, itens e jutsus sorteados
+    const foe = new Character(this, 1, Config.BODIES[E.body].theme, T.spawns[1], true, { name: E.name, look: E, level: E.level, maxHp: E.maxHp, stats: Stats.base(1) });
+    foe.rank = E.rank; BotFactory.arm(foe, E);   // arma, itens e jutsus sorteados
     this.chars = [this.playerChar(T, T.spawns[0]), foe]; this.dummies = [];
     this.placeCombatants(T, this.chars);
     this.ai.aimError = E.aim;
@@ -7054,6 +7306,7 @@ class Game {
     const c = this._cur = this.chars[this.turnIndex]; this.other = this.chars[1 - this.turnIndex] || null;
     if (!c.alive) { this.finish(this.other && this.other.alive ? this.other : null); return; }
     if (c.veil && !first && --c.veil.turns <= 0) { c.veil = null; this.log(`A fumaça em volta de ${c.name} se dissipou.`, '#6b4a2a'); }
+    c.stats.turns++;
     for (const o of this.chars) o.power = 0;   // força de carregamento é só do turno: troca de turno não deixa barra/anel residual (o último tiro fica no marcador lastPower)
     c.energy = c.maxEnergy || Config.VIGOR; c.power = 0; c.weapon = 'simple'; c.angleAcc = c.angle;
     c.mods.clear(); c.special = null; c.powOn = false; c.reserved = 0; c.shield = false; c.paid = {}; c.maxPick = null; c.stack = {}; this.seals = null;
@@ -7090,6 +7343,7 @@ class Game {
     }
     this.extraBy = null; this.turnIndex = this.nextTurnIndex(); this.startTurn();
   }
+  get cardsOn() { return !!this.cards && !this.cards.closed; }
   /* fim de partida: vitória do jogador concede XP/ouro e libera progresso */
   finish(w, o = {}) {
     if (this.phase === 'over') return;
@@ -7150,6 +7404,7 @@ class Game {
       }
       ValeBots.defeat(this, b.id);
     }
+    this.cards = CardDraw.open(this, w);   // nota da partida e cartas (treinos não têm)
     if (won) this.sound.victory(); else this.sound.defeat();
   }
   onFellOut(c) { if (c.isClone) { this.popClone(c); return; } this.particles.text(c.x, Math.min(c.y, this.terrain.H) - 60, 'CAIU!', { color: '#ff8a7a', size: 30 }); this.sound.hurt(); this.log(`${c.name} caiu do mapa!`, '#8a1a14'); }
@@ -7202,7 +7457,7 @@ class Game {
         if ((this.resolveT > 1.0 && settled) || this.resolveT > 6) this.afterResolve();
         break;
       }
-      case 'over': this.overT += dt; break;
+      case 'over': this.overT += dt; if (this.cardsOn) this.cards.update(dt); break;
     }
     this.updateCamera(dt);
   }
@@ -7425,7 +7680,7 @@ class Game {
     const sp = S.power / 100 * Config.MAX_SPEED, m = c.muzzle(S.ang), spr = Config.SPREAD;
     const angs = S.plan.triple ? [S.ang + spr, S.ang, S.ang - spr] : [S.ang];
     for (const a of angs) { const r = a * DEG, p = new Projectile(m.x, m.y, Math.cos(r) * sp * c.facing, -Math.sin(r) * sp, wk, c); p.dmgMul = S.plan.mul; this.projectiles.push(p); }
-    c.stats.shots += angs.length;
+    if (wk !== 'rock') c.stats.shots += angs.length;   // a pedra do Shunshin não conta na precisão
     if (wk === 'pow') this.particles.powCharge(m.x, m.y);
     c.recoil = 0.45; c.flash = Math.max(c.flash, 0.3);
     this.particles.muzzle(m.x, m.y, S.ang, c.facing, this.projectiles[this.projectiles.length - 1].color);
@@ -7765,6 +8020,7 @@ class Game {
       return;
     }
     if (this.phase === 'over') {
+      if (this.cardsOn) { if (k === 'Enter' || k === 'Escape') this.cards.close(); return; }
       if (this.overT > 0.8 && k === 'Enter') this.onButton(this.overPrimary || 'to-map');
       else if (this.overT > 0.8 && k === 'Escape') this.onButton('to-map');
       return;
@@ -7797,6 +8053,12 @@ class Game {
       if (id === 'v-missions') return this.openMissions();
       if (id === 'v-roster') { this.sound.click(); return this.leaveTo('roster'); }
       return this.village && this.village.onButton(id);
+    }
+    if (this.phase === 'over' && this.cardsOn) {
+      if (id.startsWith('card:')) return this.cards.pick(+id.slice(5));
+      if (id === 'cards-ok') return this.cards.close();
+      if (id !== 'exit') return;
+      this.cards.takeAll(); this.cards.closed = true;   // sair no meio não perde as cartas que faltam
     }
     if (id === 'to-villages') { this.sound.click(); return this.leaveTo('villages'); }
     if (id === 'cam:me' || id === 'cam:foe') return this.focusCam(id === 'cam:me' ? this.player : this.focusFoe());
@@ -7869,7 +8131,7 @@ class Game {
       this.hud.draw(c);
       if (this.tutorial) this.tutorial.draw(c);
       if ((this.phase === 'banner' || this.phase === 'aim') && this.bannerT < Config.TURN_BANNER.show && this.chars.length > 1) this.drawBanner(c);
-      if (this.phase === 'over') this.drawOver(c);
+      if (this.phase === 'over') { if (this.cardsOn) this.cards.draw(c); else this.drawOver(c); }
       if (this.confirmExit) this.drawConfirm(c);
     }
   }
@@ -8061,6 +8323,7 @@ class Game {
     const needVillage = tut && won && this.selected && !VillageCatalog.valid(this.selected.villageId), home = this.selected && VillageCatalog.get(this.selected.villageId);
     const t2 = tut && this.match.id === 'tutorial2', t3 = tut && this.match.id === 'tutorial3', t4 = tut && this.match.id === 'tutorial4', t5 = tut && this.match.id === 'tutorial5', vale = this.match && this.match.kind === 'vale';
     const sub = t2 && won ? 'O Shunshin está no seu slot F. Troque no menu de Jutsus da vila.' : t3 && won ? 'Equipe itens nos slots Z, X e C pelo menu de Itens. Ninjas vão aparecer no Vale!' : t4 && won ? 'FÚRIA liberada! Agora procure o professor Iruke na Academia Ninja.' : t5 && won ? 'O Jutsu de Clone é seu. Troque os slots no menu de Jutsus da vila.' : vale && won ? `Você venceu ${this.match.bot.name} (${ValeBots.rankOf(this.match.bot.rank).name})!` : vale ? `${this.match.bot.name} venceu. Treine e volte ao Vale!` : needVillage ? 'Agora escolha a vila onde seu ninja vai viver!' : tut && won && home ? `Hora de voltar para a ${home.name}. Vista a Roupa Ninja na Mochila!` : tut && won ? 'A Missão 1 te espera no painel de Missões da vila!' : won ? `${w.name} venceu o duelo!` : w ? `${w.name} venceu. Treine e tente de novo!` : 'Os dois caíram ao mesmo tempo!';
+    const G = this.cards && this.cards.grade;
     // bloco de resumo simétrico: recompensa (XP | ouro) ou desempenho (dano | acertos)
     const p = this.player;
     const gifts = R ? R.gifts || R.items || [] : [];   // as mesmas miniaturas do painel de Missões (MissionManager.gives), em qualquer missão
@@ -8078,7 +8341,8 @@ class Game {
     this.hud.menuPanel(c, {
       ribbon: tut ? 'Treinamento' : arena ? 'Arena de Treino' : vale ? 'Vale Verdejante' : 'Resultado', alpha: a, w: gifts.length ? (gifts.length > 1 ? 700 : 620) : 580,
       title, titleSize: tut ? 40 : 54, pulse: true, titleTint: won ? null : { color: '#8a7ab8', amount: 0.55 }, lose: !won,
-      subtitle: sub, summary, buttons, note: R && R.unlocks && R.unlocks.length ? `Novo ataque liberado: ${R.unlocks.join(', ')}` : null, noteColor: '#1f5f8a'
+      subtitle: sub, summary, buttons, tag: G ? { text: `NOTA DA PARTIDA: ${G.id} · ${G.score} PONTOS`, color: Rarity.get(Jutsu.rarity(G.id)).dark } : null,
+      note: [R && R.unlocks && R.unlocks.length ? `Novo ataque liberado: ${R.unlocks.join(', ')}` : '', this.cards ? `Cartas: ${this.cards.total()}` : ''].filter(Boolean).join('  ·  ') || null, noteColor: '#1f5f8a'
     });
   }
   drawConfirm(c) {
