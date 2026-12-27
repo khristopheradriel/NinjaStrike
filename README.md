@@ -419,7 +419,9 @@ Depois de carregar a arte, `ItemFactory.run()` passa **todos** os itens por essa
 | Ataque | 15% | ATK +20% até a próxima rodada dele |
 | Defesa | 15% | DEF +20% até a próxima rodada dele |
 
-Podem sair nenhum, um, dois ou os três, nunca o mesmo duas vezes. Ao ativar, o redemoinho de chakra cobre o ninja em **laranja** (`Game.SWIRL.orange`) e os ícones aparecem à direita do cartão dele (`HUD.buffIcon`). Vale para jogador, adversário e bots; nos treinos com os professores não há sorteio. Outros itens usam o mesmo sistema com `passive: [{ when: 'turnStart', procs: [{ buff, chance, value }] }]`.
+**Primeira rodada:** na abertura da luta os dois ninjas já sorteiam Ataque e Defesa, mesmo quem joga depois. O que sair vale até o fim da primeira vez dele, quando só a Cura ainda é sorteada.
+
+Podem sair nenhum, um, dois ou os três, nunca o mesmo duas vezes. Ao ativar, o redemoinho de chakra cobre o ninja em **laranja** (`Game.SWIRL.orange`) e fica até a ação da rodada dele terminar (`Game.passHold`; o Jutsu de Clone o apaga, para não entregar o verdadeiro), e os ícones aparecem à direita do cartão dele (`HUD.buffIcon`). Vale para jogador, adversário e bots; nos treinos com os professores não há sorteio. Outros itens usam o mesmo sistema com `passive: [{ when: 'turnStart', procs: [{ buff, chance, value }] }]`.
 
 ## Ângulo, pontaria e diferença de Ranking
 
@@ -492,6 +494,10 @@ Quanto mais forte o adversário vencido, melhor o baralho (`deck`, `wild`, `mult
 | Chance | 73,1% | 18% | 6% | 2% | 0,7% | 0,2% |
 
 A diferença de Ranking entre os ninjas multiplica as chances de cima por 0,5 a 1,5. Tipos (peso): Tomoe 45, 2 a 4 fragmentos 30, consumível 25. Só entram os que existem naquele Ranking; itens novos entram sozinhos (`card: false` deixa de fora).
+
+**Vale Verdejante** (`CARDS.valeKinds`): os itens das cartas são só **Tomoes**, com a mesma regra de Ranking. Nada de fragmentos nem consumíveis.
+
+**Fragmentos** se destacam sempre que a carta está aberta: fundo noturno, faixa FRAGMENTOS com o nome do item, borda de cores em movimento e brilhos (`CardDraw.fragGlow` e `fragShine`).
 
 **Apresentação** (`CARDS.intro`): as 27 cartas aparecem abertas, viram para baixo, vão para um monte e são embaralhadas de verdade; só então a escolha e o contador começam.
 
