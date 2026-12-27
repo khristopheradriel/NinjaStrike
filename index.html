@@ -480,6 +480,8 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .eqf-gold b{font:inherit;color:#ffd45a}.eqf-gold .ryo{margin:0;width:1.35em;height:1.35em}
 .eqf-shop .eq-cell .price{position:absolute;left:50%;bottom:-.2cqw;transform:translateX(-50%);padding:.15cqw .7cqw;border-radius:99px;background:#2a170a;border:.15cqw solid #c99a3c;
   font:900 max(8px,1.1cqw)/1.2 var(--font-ui);font-style:normal;color:#ffd45a;white-space:nowrap}
+.eqf-shop .eq-cells .eq-cell.off::after{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(20,12,28,.8);pointer-events:none}   /* já é seu ou falta ouro */
+.eqf-shop .eq-cells .eq-cell.off .price,.eqf-shop .eq-cells .eq-cell.off b.on{z-index:1;opacity:.75}
 .eqf-shop .eq-cell .price.low{color:#e39a8a;border-color:#7a3a2a}
 .eqf-shop .eq-cell .on,.eqf-shop .eq-cell b.on{position:absolute;right:4%;top:3%;color:#7ee08a;font:900 max(10px,1.5cqw)/1 var(--font-ui);text-shadow:0 0 2px #10300f}
 .eqf-shop .eq-cell img.pt-img{width:84%;height:84%}
@@ -1148,8 +1150,9 @@ const Config = {
       item: { veil: { chance: 0.06, hurt: 0.3, low: 1 }, other: { chance: 0.15, hurt: 0.35, low: 1 }, grow: 0.08 }
     }
   },
-  /* Jutsu de Clone: distância mínima entre ninja e clone (fração da largura) e dos outros combatentes (px) */
-  CLONE: { minDist: 0.14, clear: 130 },
+  /* Jutsu de Clone: distância mínima entre ninja e clone (fração da largura) e dos outros combatentes (px) ·
+     evade = parte da esquiva da Bomba de Fumaça que vale no clone (0 = a cortina aparece nele, mas não protege; 1 = igual à do ninja) */
+  CLONE: { minDist: 0.14, clear: 130, evade: 0 },
   LOOK_SLOTS: [
     { id: 'hair',  name: 'Cabelo', tab: 'Cabelos', side: 'L', part: 'hair',  key: 'hairId',  glyph: '髪' },
     { id: 'eyes',  name: 'Olhos',  side: 'L', part: 'eyes',  key: 'eyeId',   glyph: '目' },
@@ -1224,6 +1227,9 @@ const Config = {
      1 e 3 podem sair juntos (+3 disparos, os dois ajustes de dano), se o chakra der · os bônus 4–8 somam entre si e podem ser repetidos no mesmo
      turno enquanto houver chakra · 9 = melhor combinação de 4–8 (com repetição) para o chakra disponível.
      img = arte do slot em ./assets/hud/ (cópia leve em ./assets/hud/small/).                     */
+  /* FÚRIA ganha por quem recebe o dano: `hit` por ponto de dano. Nos ataques múltiplos, combo = quanto enche a combinação inteira
+     acertando tudo, em disparos simples (infusão máxima, +130% = 2,3): 1+2+3 > 1+2 > 2+3 > 1+3 > 2 > 1 > 3, sem grandes saltos */
+  FURY_GAIN: { hit: 0.12, combo: { '123': 2.95, '12': 2.8, '23': 2.7, '13': 2.6, '2': 2.5, '1': 2.45, '3': 2.4 } },
   ATTACKS: [
     { id: 'a1', key: '1', img: 'atk_1_plus2',  label: '2x',   name: 'Ataque 2x',   desc: '+2 disparos extras · -40% de dano · soma com o Ataque 1x · não combina com a FÚRIA', cost: 110, extra: 2, dmg: -0.40 },
     { id: 'a2', key: '2', img: 'atk_2_triple', icon: 'triple', name: 'Tiro Triplo', desc: '3 lançamentos espalhados · -50% de dano · não combina com a FÚRIA', cost: 0, triple: true, dmg: -0.50 },
@@ -1396,6 +1402,7 @@ const Config = {
       'Novos ataques da barra lateral são liberados conforme você sobe de nível.',
       'Armas têm raridade: Comum, Incomum, Raro, Mítico, Lendário e Divina.',
       'Clique na sua foto para a câmera voltar ao seu ninja.',
+      'Aperte TAB na batalha para passar a câmera por todos os ninjas.',
       'Os bônus de dano 4–8 somam entre si e podem ser repetidos no mesmo turno.',
       'Na Arena de Treino da sua vila você enfrenta bots com aparência sorteada.'
     ]
@@ -1415,19 +1422,31 @@ const Config = {
     poses: { talk: [0, 0], idle: [1, 0], walkA: [0, 1], walkB: [1, 1], seal: [0, 2], throw: [1, 2] },
     height: 92, brow: 0.26, face: [0.56, 0.05]
   },
-  /* Neruto (aluno da Academia, cena do 5º treino): sprite único parado + folha de caminhada 4 × 1 no mesmo ritmo dos
-     professores. cuts = onde cada quadro começa e termina (fração da largura): os braços passam da célula de 1/4 */
-  NERUTO: {
-    name: 'Neruto', role: 'Aluno da Academia Ninja', src: './assets/npcs/neruto.png', small: './assets/npcs/small/neruto.png', cols: 1, rows: 1,
-    poses: { idle: [0, 0], talk: [0, 0], seal: [0, 0] },
-    walk: { src: './assets/animations/walk_npc_neruto.png', small: './assets/animations/small/walk_npc_neruto.png', cuts: [0, 0.2695, 0.4955, 0.7574, 1] },
-    height: 90, brow: 0.2, face: [0.5, 0.02],
-    /* como lutador (assets.npcSprite), em px com os pés na origem: ombro, saída do disparo e a mão erguida que segura a arma
-       (gripRot = giro da arma nela). failClone = chance de o Jutsu de Clone dele sair falho */
-    fight: { pivot: [4, -41], muzzle: [25, -44], grip: [-11, -43], gripRot: -1.25, walkFps: 6, failClone: 0.7 }
+  /* Neruto (aluno da Academia). Duas artes prontas; NERUTO_ART escolhe a que vale no jogo inteiro (Academia, batalha,
+     retratos, diálogos, cena do 5º treino e clone falho):
+       oculos  = chibi com os óculos na testa, montado no quadro do corpo base (frame): escala, retrato, mão e dedos são os
+                 mesmos dos outros ninjas, então qualquer arma encaixa como neles · anchor = x dos pés (fração da largura)
+       bandana = a arte anterior, com a bandana da Folha: sprite único + folha 4 × 1 (cuts = onde cada quadro começa e termina)
+     fight = como lutador (assets.npcSprite): frame usa os pontos do corpo base; sem ele, px com os pés na origem (ombro, saída do
+     disparo e a mão erguida da arma, gripRot = giro dela). failClone = chance de o Jutsu de Clone dele sair falho.
+     clone = clone falho: imagem parada · width = largura na tela · pale = quanto as cores são lavadas (os traços ficam escuros) */
+  NERUTO_ART: 'oculos',
+  NERUTO_ARTS: {
+    oculos: {
+      src: './assets/npcs/neruto_goggles.png', small: './assets/npcs/small/neruto_goggles.webp', frame: 'male', anchor: 650 / 1728,
+      walk: { src: './assets/animations/walk_npc_neruto_goggles.png', small: './assets/animations/small/walk_npc_neruto_goggles.webp', cuts: [0, 0.25, 0.5, 0.75, 1] },
+      height: 92, fight: { headTop: 90, walkFps: 11, failClone: 0.7 },
+      clone: { src: './assets/npcs/neruto_goggles_clone.png', small: './assets/npcs/small/neruto_goggles_clone.webp', width: 104, pale: 0.5 }
+    },
+    bandana: {
+      src: './assets/npcs/neruto.png', small: './assets/npcs/small/neruto.png',
+      walk: { src: './assets/animations/walk_npc_neruto.png', small: './assets/animations/small/walk_npc_neruto.png', cuts: [0, 0.2695, 0.4955, 0.7574, 1] },
+      height: 90, brow: 0.2, face: [0.5, 0.02],
+      fight: { pivot: [4, -41], muzzle: [25, -44], grip: [-11, -43], gripRot: -1.25, walkFps: 6, failClone: 0.7 },
+      clone: { src: './assets/npcs/neruto_clone_failed.png', small: './assets/npcs/small/neruto_clone_failed.png', width: 104, pale: 0.5 }
+    }
   },
-  /* clone falho do Neruto: imagem estática; width = largura na tela (deitado, de braços abertos) · pale = quanto as cores são lavadas para o branco */
-  NERUTO_CLONE: { src: './assets/npcs/neruto_clone_failed.png', small: './assets/npcs/small/neruto_clone_failed.png', width: 104, pale: 0.3 },
+  get NERUTO() { return { name: 'Neruto', role: 'Aluno da Academia Ninja', cols: 1, rows: 1, poses: { idle: [0, 0], talk: [0, 0], seal: [0, 0] }, ...this.NERUTO_ARTS[this.NERUTO_ART] }; },
   get MENTORS() { return { ebasu: this.EBASU, iruke: this.IRUKE, neruto: this.NERUTO }; },
   STAGES: {
     /* pátio de treino da Academia Ninja: chão firme e plano com as cores da arte de cada vila (o fundo é a própria arte) */
@@ -2022,18 +2041,18 @@ class AssetManager {
     const sheet = this.loadImageAny([E.small, E.src]).then(img => ({ img, cols: E.cols, rows: E.rows, cells: E.poses }));
     return (P[id] = (E.sprite ? sheet.catch(() => this.loadImageAny([E.sprite]).then(img => ({ img, cols: 1, rows: 1, cells: { idle: [0, 0], talk: [0, 0] } }))) : sheet).then(({ img, cols, rows, cells }) => {
       const cw = img.width / cols, ch = img.height / rows, poses = {};
-      for (const [name, [col, row]] of Object.entries(cells)) poses[name] = this.cutPose(img, col * cw, row * ch, cw, ch, E.brow);
+      for (const [name, [col, row]] of Object.entries(cells)) poses[name] = this.cutPose(img, col * cw, row * ch, cw, ch, E.brow, E.anchor);
       const ref = poses.idle || Object.values(poses)[0];
       const M = (this.mentors ||= {})[id] = { poses, k: E.height / Math.max(1, ref.feet - ref.top) };
       if (!E.walk) return M;   // caminhada na própria sheet (walkA / walkB) ou numa folha horizontal própria (walk0, walk1…), na mesma escala
       return this.loadImageAny([E.walk.small, E.walk.src]).then(w => {
-        const C = E.walk.cuts, F = C.slice(1).map((b, i) => this.cutPose(w, C[i] * w.width, 0, (b - C[i]) * w.width, w.height, E.brow)), k = E.height / Math.max(...F.map(f => f.feet - f.top));
+        const C = E.walk.cuts, F = C.slice(1).map((b, i) => this.cutPose(w, C[i] * w.width, 0, (b - C[i]) * w.width, w.height, E.brow, E.anchor)), k = E.anchor ? M.k * ref.img.width / F[0].img.width : E.height / Math.max(...F.map(f => f.feet - f.top));
         F.forEach((f, i) => { poses['walk' + i] = { ...f, k }; }); M.walk = F.map((f, i) => 'walk' + i); return M;
       }).catch(() => { this.missing.push(E.walk.src); return M; });
     }).catch(() => { this.missing.push(E.src); console.warn('[Ninja Strike] sheet do professor não encontrada: ' + E.src); return null; }));
   }
   /* recorta uma pose e mede o topo da cabeça, o centro da testa e a sola dos pés */
-  cutPose(img, sx, sy, sw, sh, brow) {
+  cutPose(img, sx, sy, sw, sh, brow, anchor) {
     const cv = makeCanvas(Math.round(sw), Math.round(sh)), c = cv.getContext('2d');
     c.drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
     let top = 0, bot = cv.height - 1, hx = cv.width / 2;
@@ -2046,7 +2065,7 @@ class AssetManager {
       for (let x = 0; x < W; x++) if (on(x, yh)) { a = Math.min(a, x); b = Math.max(b, x); }
       if (b > a) hx = (a + b) / 2;
     } catch (e) { /* file:// → usa a célula inteira */ }
-    return { img: cv, top, feet: bot, hx };
+    return { img: cv, top, feet: bot, hx: anchor ? anchor * cv.width : hx };   // anchor: arte no quadro do corpo base, centrada nos pés
   }
   /* NPC como lutador: a arte dele no mesmo formato do CharacterComposer (parado, caminhada, ombro, mão e disparo) */
   npcSprite(id) {
@@ -2058,19 +2077,33 @@ class AssetManager {
       const P = M.poses[name], k = P.k || M.k, c = (cv = makeCanvas(w * rs, h * rs)).getContext('2d'); c.imageSmoothingQuality = 'high'; c.scale(rs, rs);
       c.drawImage(P.img, -left - P.hx * k, -top - P.feet * k, P.img.width * k, P.img.height * k); cache.set(key, cv); return cv;
     };
-    return (M.sprite = { key: 'npc:' + id, left, top, w, h, pivot: F.pivot, muzzle: F.muzzle, grip: F.grip, gripRot: F.gripRot, headTop: Config.MENTORS[id].height + 2,
-      base: Math.atan2(-(F.muzzle[1] - F.pivot[1]), F.muzzle[0] - F.pivot[0]) / DEG,
+    const E = Config.MENTORS[id], B = E.frame && Config.BODIES[E.frame], at = ([x, y]) => [(x - B.anchor[0]) * B.scale, (y - B.anchor[1]) * B.scale];
+    const P = B ? { pivot: at(B.pivot), muzzle: at(B.muzzle), palm: at(B.palm), fingers: Config.FINGERS.map(at) } : { pivot: F.pivot, muzzle: F.muzzle, grip: F.grip, gripRot: F.gripRot };
+    return (M.sprite = { key: 'npc:' + id, left, top, w, h, ...P, headTop: F.headTop || E.height + 2,
+      base: Math.atan2(-(P.muzzle[1] - P.pivot[1]), P.muzzle[0] - P.pivot[0]) / DEG,
       img: rs => pose('idle', rs), walkFps: F.walkFps, walkFrames: W.length, walk: (rs, f) => W.length ? pose(W[((f % W.length) + W.length) % W.length], rs) : null });
   }
   npcPortrait(id, size, zoom = 1) {
     const M = (this.mentors || {})[id]; if (!M) return null; const key = size + ':' + zoom, P = (M.ports ||= {}); if (P[key]) return P[key];
-    const cv = makeCanvas(size, size); new Mentor({ assets: this }, 0, id).portrait(cv.getContext('2d'), size / 2, size / 2, size * zoom); return (P[key] = cv);
+    const cv = makeCanvas(size, size); new Mentor({ assets: this }, 0, id).portrait(cv.getContext('2d'), size / 2, size / 2, size, zoom); return (P[key] = cv);
   }
   /* imagem estática do clone falho do Neruto, já sem a margem transparente (apoio = base, no centro) */
   loadNerutoClone() {
-    const E = Config.NERUTO_CLONE;
+    const E = Config.NERUTO.clone;
     return (this.nerutoCloneP ||= this.loadImageAny([E.small, E.src]).then(img => {
-      const o = this.nerutoClone = this.trimImage(img), c = o.getContext('2d'); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = E.pale; c.fillStyle = '#eef1f6'; c.fillRect(0, 0, o.width, o.height); return o;
+      const o = this.trimImage(img), c = o.getContext('2d'), w = o.width, h = o.height;
+      try {   // esbranquiçado e opaco: o claro vai para o branco, os contornos continuam escuros (não parece transparente)
+        const I = c.getImageData(0, 0, w, h), d = I.data;
+        for (let i = 0; i < d.length; i += 4) {
+          if (!d[i + 3]) continue; if (d[i + 3] > 150) d[i + 3] = 255;
+          const l = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11, u = clamp((l - 24) / 70, 0, 1), k = E.pale * u * u * (3 - 2 * u);
+          for (let q = 0; q < 3; q++) { const v = lerp(d[i + q], l, 0.3 * u); d[i + q] = v + ([244, 247, 252][q] - v) * k; }
+        }
+        c.putImageData(I, 0, 0);
+      } catch (e) { c.globalCompositeOperation = 'source-atop'; c.globalAlpha = E.pale * 0.6; c.fillStyle = '#eef1f6'; c.fillRect(0, 0, w, h); }
+      // sombra de contato: a própria silhueta, desfocada (reduz e amplia)
+      const m = makeCanvas(w / 16 + 6, h / 16 + 6), g = m.getContext('2d'); g.drawImage(o, 3, 3, w / 16, h / 16); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1c0e08'; g.fillRect(0, 0, m.width, m.height); o.shade = m;
+      return (this.nerutoClone = o);
     }).catch(() => { this.missing.push(E.src); return null; }));
   }
   trimImage(img) {
@@ -3348,7 +3381,7 @@ class Character {
     this.t = Math.random() * 10; this.walkPhase = 0; this.walkT = 0; this.walking = 0; this.recoil = 0; this.hurtT = 0; this.flash = 0;
     this.speedK = 0; this.moved = false; this.lastDir = 0; this.dustT = 0; this.walkMul = opts.walkMul || 1;   // caminhada suave (aceleração / deslize)
     this.throwAnim = null; this.walkMix = 0;   // arremesso em andamento · mistura parado ↔ andando (0..1)
-    this.tilt = 0; this.blinkT = rand(1.5, 4); this.celebrate = false; this.defeat = false; this.fellOut = false;
+    this.tilt = 0; this.blinkT = rand(1.5, 4); this.posed = false; this.stillK = 0; this.defeat = false; this.fellOut = false;
     this.stats = { shots: 0, hits: 0, dmg: 0, turns: 0 };
     this.buf = makeCanvas(BUF.w * this.rs, BUF.h * this.rs); this.bctx = this.buf.getContext('2d');
   }
@@ -3378,7 +3411,7 @@ class Character {
     const sh = this.toWorld(1, -27), r = a * DEG; return { x: sh.x + Math.cos(r) * 38 * this.facing, y: sh.y - Math.sin(r) * 38 };
   }
   /* respiração parado: o corpo estica e encolhe a partir dos pés */
-  breath() { const b = Math.sin(this.t * 2.6); return { sx: 1 - b * 0.008, sy: 1 + b * 0.018 }; }
+  breath() { const b = Math.sin(this.t * 2.6) * (1 - (this.stillK || 0)); return { sx: 1 - b * 0.008, sy: 1 + b * 0.018 }; }
   /* ponto local do sprite no mundo, já com a respiração: a arma desenhada nele sobe e desce com a mão (o disparo usa muzzle, fixo) */
   hand(p) { const b = this.breath(); return p && this.sprite ? this.toWorld(p[0] * b.sx, p[1] * b.sy, this.leanFor(this.angle)) : this.muzzle(this.angle); }
   /* mão que segura a arma parada (sem `grip` próprio é a mesma do disparo) */
@@ -3386,7 +3419,7 @@ class Character {
   get headTop() { const sp = this.sprite; return sp ? sp.headTop : 84; }
   solidAt(y) { const T = this.g.terrain; return T.solid(this.x - 4, y) || T.solid(this.x, y) || T.solid(this.x + 4, y); }
   animate(dt) {
-    this.t += dt;
+    this.t += dt; if (this.posed) this.stillK = Math.min(1, (this.stillK || 0) + dt * 3);   // fim de batalha: para de respirar aos poucos
     this.recoil = Math.max(0, this.recoil - dt * 3.2); this.hurtT = Math.max(0, this.hurtT - dt); this.flash = Math.max(0, this.flash - dt * 4);
     this.walking = Math.max(0, this.walking - dt);
     this.walkMix = clamp(this.walkMix + (this.walking > 0 ? dt * 10 : -dt * 7), 0, 1);   // entra e sai da caminhada sem salto
@@ -3477,14 +3510,13 @@ class Character {
     const u = clamp((t - w - r) / rc, 0, 1), e = u * u * (3 - 2 * u);
     return { phase: 'recover', rot: fwd * (1 - e), push: 3.2 * (1 - e), sy: 1 + squash * 0.6 * (1 - e), sx: 1, arm: 0, k: 1 - e };
   }
-  damage(n) {
+  damage(n, furyK = 1) {
     this.hp = Math.max(this.guard ? 1 : 0, this.hp - n); this.hurtT = 0.9; this.flash = 1; this.lagT = 0.55;   // guard: no treino ninguém é derrotado
-    this.fury = Math.min(100, this.fury + n * 0.12);   // fúria = Chakra no HUD
+    this.fury = Math.min(100, this.fury + n * Config.FURY_GAIN.hit * furyK);   // fúria = Chakra no HUD
     if (this.hp <= 0) this.defeat = true;
   }
   expr() {
     if (this.defeat) return 'sad';
-    if (this.celebrate) return 'happy';
     if (this.hurtT > 0.25) return 'hurt';
     if (this.g.charging && this.g.current === this) return 'focus';
     if (this.blinkT < 0) return 'blink';
@@ -3517,7 +3549,6 @@ class Character {
     if (TP) { rot += TP.rot; push += TP.push; sy *= TP.sy; sx *= TP.sx; }
     if (this.recoil > 0) { const r = this.recoil; push = -r * r * 5; rot -= r * 0.09; }
     if (this.hurtT > 0) { const h = this.hurtT; jx = Math.sin(t * 60) * 1.5 * h; rot += Math.sin(t * 45) * 0.05 * h; }
-    if (this.celebrate) { const h = Math.abs(Math.sin(t * 5)); lift = -h * 10; sy *= 1 + h * 0.04; rot = Math.sin(t * 10) * 0.05; }
     if (this.defeat) { rot = 0.2; sy = 0.95; sx = 1.02; lift = 1; }
     b.translate(jx, lift); b.scale(this.facing, 1); b.translate(push, 0); b.rotate(rot); b.scale(sx, sy);
     if (img && walkA < 0.99) { b.globalAlpha = 1 - walkA; b.drawImage(sp.img(RS), sp.left, sp.top, sp.w, sp.h); }   // começo/fim do passo: base parada por baixo
@@ -3542,7 +3573,6 @@ class Character {
     if (this.walking > 0) { const p = this.walkPhase; legB = Math.sin(p) * 0.6; legF = -Math.sin(p) * 0.6; bodyY = -Math.abs(Math.cos(p)) * 1.4; headRot += Math.sin(p) * 0.04; }
     if (this.recoil > 0) { const r = this.recoil; bodyRot = -r * 0.16; push = -r * r * 6; }
     if (this.hurtT > 0) { const h = this.hurtT; bodyRot += Math.sin(t * 45) * 0.06 * h; headX = Math.sin(t * 60) * 1.2 * h; headRot -= 0.12 * Math.min(1, h * 2); }
-    if (this.celebrate) { const h = Math.abs(Math.sin(t * 5)); lift = -h * 9; aimLocal = -(65 + Math.sin(t * 10) * 10) * DEG; legB = -0.3 * h; legF = 0.3 * h; headRot = -0.1; }
     if (this.defeat) { bodyY = 3.5; bodyRot = 0.18; headRot = 0.32; headY = 2.5; aimLocal = 0.45; legB = -1.0; legF = 0.5; squash = 1; }
     const wind = this.g.wind || 0;
     const cape = Math.sin(t * 3.1) * 0.07 - wind * 0.012 * this.facing + (this.walking > 0 ? 0.15 : 0) + this.recoil * 0.2;
@@ -4724,7 +4754,7 @@ class HUD {
   rankOfChar(ch) { const s = this.g.selected; return ch.rank ? ValeBots.rankOf(ch.rank) : ch.isPlayer && s ? MissionManager.rank(s.xp || 0) : null; }
   drawCharLabel(c, ch) {
     if (!ch.alive && (ch.fellOut || ch.isDummy || ch.grave)) return;
-    const g = this.g, x = ch.x, y = ch.y - ch.headTop - 4 + (ch.celebrate ? -6 : 0), w = 50, f = ch.shownHp / ch.maxHp;
+    const g = this.g, x = ch.x, y = ch.y - ch.headTop - 4, w = 50, f = ch.shownHp / ch.maxHp;
     const rk = this.rankOfChar(ch);
     /* placa acima do ninja: [selo do ranking] [Nome · Nv.N] numa linha só, centrada em x, com a mesma
        linha média (badge e texto alinhados ao centro, espaço fixo entre eles) e a barra de HP centrada
@@ -4925,18 +4955,23 @@ class HUD {
     const g = this.g, wind = g.windShown, calm = Math.abs(g.wind) < 0.05, mag = Math.min(1, Math.abs(wind) / 10), dir = wind >= 0 ? 1 : -1, L = 64 + mag * 22;
     if (NSFont.uiOn) NSFont.draw(c, 'Vento', cx - 78, ay + 7, { size: 21, align: 'center', outline: { color: '#2a170a', width: 1.2 }, shadow: { color: 'rgba(0,0,0,.45)', blur: 2, y: 2 } });
     else this.txt(c, 'Vento', cx - 78, ay + 6, 17, '#f2c75c', { align: 'center', sw: 4, title: true, weight: 400 });
+    // o ritmo segue a força: brisa balança devagar, ventania vibra depressa; em 0.0 a kunai fica parada (fase acumulada: sem saltos quando o vento muda)
+    const dt = clamp(g.time - (this.windT ?? g.time), 0, 0.1), sp = calm ? 0 : mag; this.windT = g.time; if (!calm) this.windDir = dir;
+    this.windPh = (this.windPh || 0) + dt * sp * 17; this.windRun = (this.windRun || 0) + dt * sp * 2.6; this.windAmp = lerp(this.windAmp || 0, calm ? 0 : 1.4 + mag * 3, ease(5, dt));
     c.save();
     if (!calm) {
       // riscos de vento passando pela kunai, na cor da força
       c.lineCap = 'round'; const col = mag < 0.35 ? '#bfe9ff' : mag < 0.7 ? '#f2c75c' : '#ff8a5a';
       for (let i = 0; i < 4; i++) {
-        const u = (g.time * (0.5 + mag * 1.3) + i * 0.27) % 1, len = 9 + mag * 9, px = cx + dir * (u - 0.5) * (L - 12), py = ay + [-12, 11, -9, 13][i];
+        const u = (this.windRun + i * 0.27) % 1, len = 9 + mag * 9, px = cx + dir * (u - 0.5) * (L - 12), py = ay + [-12, 11, -9, 13][i];
         c.globalAlpha = Math.sin(u * Math.PI) * 0.95; c.beginPath(); c.moveTo(px - dir * len / 2, py); c.lineTo(px + dir * len / 2, py); c.lineWidth = 3.6; c.strokeStyle = 'rgba(42,23,10,.7)'; c.stroke(); c.lineWidth = 1.8; c.strokeStyle = col; c.stroke();
       }
-      c.globalAlpha = 1; this.kunai(c, cx + dir * Math.sin(g.time * (3 + mag * 5)) * (0.8 + mag * 1.4), ay, L, dir);
-    } else { c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = 2; c.beginPath(); c.arc(cx, ay, 7, 0, TAU); c.stroke(); }
+      c.globalAlpha = 1;
+    }
+    const D = this.windDir || 1; this.kunai(c, cx + D * Math.sin(this.windPh) * this.windAmp, ay, L, D);
     c.restore();
     this.txt(c, calm ? '0.0' : Math.abs(g.wind).toFixed(1), cx + 72, ay + 6, 17, '#fff8e0', { align: 'center', sw: 4, weight: 900 });
+    this.windBot = ay + 34;
     // histórico: vento da rodada anterior, logo abaixo do atual
     if (g.windPrev != null) this.windLine(c, 'Rodada anterior:', g.windPrev, '', cx, ay + 29, 11.5, '#e6d8b8', { sw: 3 });
   }
@@ -5420,9 +5455,13 @@ class Mentor {
     c.drawImage(P.img, -P.hx * k, -P.feet * k, w, h); c.restore();
   }
   /* retrato (recorte da cabeça) para a caixa de diálogo */
-  portrait(c, cx, cy, size) {
+  portrait(c, cx, cy, size, zoom = 0) {   // zoom < 1: enquadramento mais aberto (0 = o da caixa de diálogo)
     const P = this.art('talk'); if (!P) return false;
-    const [k, dy] = this.cfg.face || [0.5, -0.04], side = (P.feet - P.top) * k, sx = P.hx - side / 2, sy = P.top + side * dy;   // face: lado do recorte e recuo do topo
+    const B = this.cfg.frame && Config.BODIES[this.cfg.frame];
+    if (B) {   // arte no quadro do corpo base: mesmo recorte do retrato dos outros ninjas
+      const q = P.img.height / 2304, s = B.head[2] / (zoom || 0.86) * q; c.drawImage(P.img, B.head[0] * q - s / 2, B.head[1] * q - s / 2, s, s, cx - size / 2, cy - size / 2, size, size); return true;
+    }
+    const [k, dy] = this.cfg.face || [0.5, -0.04], side = (P.feet - P.top) * k / (zoom || 1), sx = P.hx - side / 2, sy = P.top + side * dy;   // face: lado do recorte e recuo do topo
     c.drawImage(P.img, sx, sy, side, side, cx - size / 2, cy - size / 2, size, size); return true;
   }
 }
@@ -5664,7 +5703,7 @@ class TutorialController {
   drawStep(c) {
     const g = this.g, H = g.hud, vw = g.viewW;
     const s = this.step; if (!s) return;
-    const w = Math.min(520, vw - 40, vw - 470), h = 96, x = vw / 2 - w / 2, y = 124 + Math.sin(g.time * 2) * 1.5;
+    const w = Math.min(520, vw - 40, vw - 470), h = 96, x = vw / 2 - w / 2, y = Math.max(124, (H.windBot || 0) + 18) + Math.sin(g.time * 2) * 1.5;   // abaixo do vento e do histórico dele
     // varetas do pergaminho
     for (const yy of [y - 6, y + h - 6]) {
       rr(c, x - 14, yy, w + 28, 12, 6); const wg = c.createLinearGradient(0, yy, 0, yy + 12); wg.addColorStop(0, '#d39a5a'); wg.addColorStop(1, '#4a2a12');
@@ -5744,8 +5783,8 @@ class Tutorial2Controller extends TutorialController {
         say: 'Agora arremesse a pedra como uma Shuriken (segure e solte ESPAÇO). Mire perto da bandeira: onde ela cair, você reaparece.' },
       { title: 'Vento', text: 'Acerte o adversário levando o vento em conta (veja a kunai no topo).', keys: [['W', 'S'], '+', ['ESPAÇO']],
         say: 'Olhe a kunai do vento no topo da tela: ela aponta para onde ele sopra. Vento a favor leva a Shuriken mais longe; contra, ela cai antes. Acerte o adversário!' },
-      { title: 'Combinação 3 + 2', text: 'Ative o Ataque 1x [3] e o Tiro Triplo [2] no mesmo disparo.', keys: [['3'], '+', ['2']],
-        say: 'Ative o slot 3 (Ataque 1x, 110 de Chakra) e o slot 2 (Tiro Triplo) e dispare: são dois arremessos triplos!' },
+      { title: 'Combinação 2 + 3', text: 'Ative o Tiro Triplo [2] e o Ataque 1x [3] no mesmo disparo.', keys: [['2'], '+', ['3']],
+        say: 'Ative o slot 2 (Tiro Triplo) e o slot 3 (Ataque 1x, 110 de Chakra) e dispare: são dois arremessos triplos!' },
       { title: 'Combinação 1 + 2', text: 'Ative o Ataque 2x [1] e o Tiro Triplo [2] no mesmo disparo.', keys: [['1'], '+', ['2']],
         say: 'Agora o slot 1 (Ataque 2x, 110 de Chakra) com o slot 2 (Tiro Triplo): três arremessos triplos de uma vez! Quer mais um? Some o slot 3.' }
     ];
@@ -5786,9 +5825,9 @@ class Tutorial2Controller extends TutorialController {
     }
     if (i === 3) {
       tell('Muito bem! Agora vamos falar das combinações.', { pose: 'talk' });
-      tell('', { act: () => { this.unlock('a3'); } });
       tell('', { act: () => { this.unlock('a1'); } });
-      tell('O slot 3 (Ataque 1x) dá um arremesso extra e o slot 1 (Ataque 2x) dá dois. Cada um custa 110 de Chakra.');
+      tell('', { act: () => { this.unlock('a3'); } });
+      tell('O slot 1 (Ataque 2x) dá dois arremessos extras e o slot 3 (Ataque 1x) dá um. Cada um custa 110 de Chakra.');
       tell('Você tem 240 de Chakra por turno. Se o Chakra permitir, pode até usar os dois no mesmo disparo: são três arremessos extras por 220 de Chakra!', { pose: 'idle' });
       tell('E os dois combinam com o Tiro Triplo (slot 2), que não custa nada. Mas lembre: o Chakra que sobrar é o que você tem para andar.');
     }
@@ -5852,7 +5891,7 @@ class Tutorial2Controller extends TutorialController {
     }
     if (this.i === 3) {
       if (shot.triple && shot.mods.includes('a3')) { this.advance(); return; }
-      this.hint = 'Use os slots 3 e 2 juntos.'; this.say('Quase! Ative o slot 3 (Ataque 1x) e o slot 2 (Tiro Triplo) antes de disparar.'); return;
+      this.hint = 'Use os slots 2 e 3 juntos.'; this.say('Quase! Ative o slot 2 (Tiro Triplo) e o slot 3 (Ataque 1x) antes de disparar.'); return;
     }
     if (this.i === 4) {
       if (shot.triple && shot.mods.includes('a1')) { this.advance(); return; }
@@ -7542,7 +7581,7 @@ class Game {
   set current(v) { this._cur = v; }
   get player() { return this.chars[0] || null; }
   targets() { return this.dummies.length || this.clones.length ? this.chars.concat(this.dummies, this.clones) : this.chars; }
-  focusFoe() { return this.dummies.find(d => d.alive) || this.chars.find(c => c !== this.player && c.alive) || null; }
+  focusFoe() { return this.dummies.find(d => d.alive) || this.chars.find(c => c !== this.player && c.alive) || this.chars.find(c => c !== this.player) || null; }
   log(text, color) { this.logLines.push({ text, color, t: this.time }); if (this.logLines.length > 40) this.logLines.shift(); }
 
   /* ---------------------------- ciclo de vida ---------------------------- */
@@ -7873,7 +7912,7 @@ class Game {
     if (this.phase === 'over') return;
     this.phase = 'over'; this.overT = 0; this.winner = w; this.charging = false;
     this.sound.stopWhistle(); this.sound.stopCharge();
-    for (const c of this.chars) { const win = c === w || (!!w && !!c.team && c.team === w.team); c.celebrate = win; c.defeat = !win; }
+    for (const c of this.chars) { const win = c === w || (!!w && !!c.team && c.team === w.team); c.posed = win; c.defeat = !win; if (!c.alive) c.hp = c.shownHp = 0; }   // sem pulo: o vencedor fica parado, com a arma na mão
     const won = !!w && w.isPlayer, M = this.match && MissionManager.get(this.match.id);
     for (const k of this.clones) this.popClone(k);
     this.reward = null;
@@ -7933,9 +7972,12 @@ class Game {
     if (won) this.sound.victory(); else this.sound.defeat();
   }
   /* derrotado: depois de um instante caído, some na fumaça e a lápide da vila dele cai no lugar (treinos não têm derrota) */
+  /* batalha de missão não tem lápide (só com `graves: true` na missão): o derrotado fica caído, com o HP em zero */
+  get gravesOn() { return !(this.match && this.match.kind === 'mission') || !!(MissionManager.get(this.match.id) || {}).graves; }
   updateGraves(dt) {
     if (this.tutorial) return;
     for (const c of this.chars) {
+      if (!this.gravesOn) { if (c.alive) c.downT = 0; else { if (!c.downT) this.log(`${c.name} perdeu a luta.`, '#6b4a2a'); c.downT += dt; } continue; }
       if (c.alive) { c.downT = 0; if (c.grave) { c.grave = null; c.hideK = 1; } continue; }
       if (!c.grave) { if ((c.downT += dt) > 0.45 && (c.grounded || c.fellOut)) this.raiseGrave(c); continue; }
       const G = c.grave, old = G.t; G.t += dt; if (!c.fellOut) G.y = c.y;
@@ -8013,7 +8055,7 @@ class Game {
         this.resolveT += dt;
         if (this.lastShot && this.lastShot.smoke && !this.tp && !this._cur.grounded) this.lastBoom = { x: this._cur.x, y: this._cur.y - 34 };   // Shunshin no ar: a câmera acompanha a queda
         const settled = this.bodies().every(c => c.grounded || c.fellOut) && !this.tp;
-        const down = !this.tutorial && this.chars.some(c => !c.alive && !(c.grave && c.grave.t > 1.5));   // alguém caiu: espera a lápide cravar
+        const down = !this.tutorial && this.chars.some(c => !c.alive && !(this.gravesOn ? c.grave && c.grave.t > 1.5 : c.downT > 1.2));   // alguém caiu: espera a lápide cravar
         if ((this.resolveT > 1.0 && settled && !down) || (this.resolveT > 8 && !this.tp)) this.afterResolve();
         break;
       }
@@ -8123,7 +8165,8 @@ class Game {
     }
     const cost = Object.values(c.paid || {}).reduce((r, v) => r + v, 0);
     const F = (c.powOn && (Config.WEAPON_ART[c.equipped] || {}).fury) || {};   // Fúria em leque (Kunai): fan projéteis, cada um com fanDmg do dano
-    return { wKey, volleys: 1 + extra, triple, fan: F.shots || 1, fanDmg: F.dmg || 1, spread: F.spread || Config.SPREAD, mul: mul * (1 + boost) * (c.dmgK || 1), boost, cost, max: c.mods.has('a9') ? c.maxPick : null };
+    const V = ['a1', 'a2', 'a3'].filter(id => c.mods.has(id) && !(c.powOn)).map(id => id[1]).join(''), T = Config.FURY_GAIN.combo[V], furyK = T ? T / ((1 + extra) * (triple ? 3 : 1) * mul) : 1;   // Fúria do alvo por ponto de dano deste disparo
+    return { furyK, wKey, volleys: 1 + extra, triple, fan: F.shots || 1, fanDmg: F.dmg || 1, spread: F.spread || Config.SPREAD, mul: mul * (1 + boost) * (c.dmgK || 1), boost, cost, max: c.mods.has('a9') ? c.maxPick : null };
   }
   /* nome do disparo na tela: o normal leva o nome da arma equipada */
   shotName(plan, c) { const it = Config.WEAPON_ITEMS[c.equipped]; return plan.wKey === 'simple' && it ? it.name : Config.WEAPONS[plan.wKey].name + (plan.fan > 1 && it ? ` · ${plan.fan} ${it.name}s` : ''); }
@@ -8254,7 +8297,7 @@ class Game {
     if (!c.alive || c.fellOut) { this.volleysLeft = 0; return; }
     const sp = S.power / 100 * Config.MAX_SPEED, m = c.muzzle(S.ang), fan = wk === 'pow' && S.plan.fan > 1, spr = fan ? S.plan.spread : Config.SPREAD;
     const angs = S.plan.triple || fan ? [S.ang + spr, S.ang, S.ang - spr] : [S.ang];
-    for (const a of angs) { const r = a * DEG, p = new Projectile(m.x, m.y, Math.cos(r) * sp * c.facing, -Math.sin(r) * sp, wk, c); p.dmgMul = S.plan.mul * (fan ? S.plan.fanDmg : 1); this.projectiles.push(p); }
+    for (const a of angs) { const r = a * DEG, p = new Projectile(m.x, m.y, Math.cos(r) * sp * c.facing, -Math.sin(r) * sp, wk, c); p.dmgMul = S.plan.mul * (fan ? S.plan.fanDmg : 1); p.furyK = S.plan.furyK; this.projectiles.push(p); }
     if (wk !== 'rock') c.stats.shots += angs.length;   // a pedra do Shunshin não conta na precisão
     if (wk === 'pow') this.particles.powCharge(m.x, m.y);
     c.recoil = 0.45; c.flash = Math.max(c.flash, 0.3);
@@ -8330,7 +8373,7 @@ class Game {
       if (ch === direct && !crit && Math.random() < 0.3) crit = true;
       if (crit) dmg *= 1.25;
       if (ch === owner) dmg *= 0.5;
-      if (ch.veil && ch !== owner && Math.random() < ch.veil.evade) {   // cortina da Bomba de Fumaça: o ataque erra
+      if (ch.veil && ch !== owner && Math.random() < ch.veil.evade * (ch.evadeK ?? 1)) {   // cortina da Bomba de Fumaça: o ataque erra
         this.particles.text(ch.x + rand(-8, 8), ch.y - ch.headTop - 16, 'ERROU!', { color: '#e6ecf0', size: 28 });
         this.log(`A fumaça escondeu ${ch.name}: ${owner.name} errou (0 de dano).`, '#1f5f8a');
         if (this.lastShot) this.lastShot.evaded = true; continue;
@@ -8339,7 +8382,7 @@ class Game {
       if (ch.shield) dmg *= 0.5;   // Pergaminho de Escudo
       dmg = Math.round(dmg * rand(0.95, 1.05)); if (dmg <= 0) continue;
       if (ch.isClone) { this.popClone(ch, owner); if (this.lastShot) this.lastShot.cloneHit = true; continue; }   // qualquer dano (≥ 1) desfaz o clone
-      ch.damage(dmg); this.revealClone(ch);   // perdeu vida: é o verdadeiro
+      ch.damage(dmg, ch === owner ? 1 : p.furyK); this.revealClone(ch);   // perdeu vida: é o verdadeiro
       if (ch !== owner) { if (owner.furyOpen) owner.fury = Math.min(100, owner.fury + dmg * 0.08); owner.stats.dmg += dmg; owner.stats.hits++; }
       this.particles.text(ch.x + rand(-8, 8), ch.y - ch.headTop - 16, '-' + dmg, { color: crit ? '#ffc531' : '#ff6464', size: crit ? 42 : 30, crit });
       this.log(`${ch === owner ? owner.name + ' se atingiu' : owner.name + ' acertou ' + ch.name}: -${dmg}${crit ? ' (crítico!)' : ''}`, ch.isPlayer ? '#8a1a14' : '#3b2412');
@@ -8377,7 +8420,7 @@ class Game {
   drawVeils(c) {
     const t = this.time;
     for (const ch of this.bodies()) {
-      const V = ch.veil; if (!V || !ch.alive || (ch.hideK ?? 1) <= 0.3) continue;
+      const V = ch.veil; if (!V || !ch.alive || ch.failed || (ch.hideK ?? 1) <= 0.3) continue;
       const cx = ch.x, cy = ch.y - 34, R = 52, a = Math.min(1, (V.t = (V.t || 0) + 1 / 60) * 2);
       c.save(); c.globalAlpha = 0.55 * a;
       const halo = c.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.25); halo.addColorStop(0, 'rgba(230,236,240,0.05)'); halo.addColorStop(0.6, 'rgba(220,228,234,0.30)'); halo.addColorStop(1, 'rgba(210,220,228,0)');
@@ -8426,7 +8469,7 @@ class Game {
   /* alvo visto por quem não sabe qual é o verdadeiro: sorteia entre original e clone */
   guess(c) { const k = c && this.hiddenClone(c); return k && Math.random() < 0.5 ? k : c; }
   makeClone(c, x, y) {
-    return Object.assign(Object.create(c), { owner: c, isClone: true, hidden: true, x, y, vy: 0, grounded: true, fellOut: false, tilt: 0, hideK: 0, facing: c.facing, walking: 0, walkMix: 0, speedK: 0, moved: false, lastDir: 0, throwAnim: null, recoil: 0, flash: 0,
+    return Object.assign(Object.create(c), { owner: c, isClone: true, hidden: true, evadeK: Config.CLONE.evade, x, y, vy: 0, grounded: true, fellOut: false, tilt: 0, hideK: 0, facing: c.facing, walking: 0, walkMix: 0, speedK: 0, moved: false, lastDir: 0, throwAnim: null, recoil: 0, flash: 0,
       animate() {} });   // as animações já vêm do original
   }
   /* clone falho do Neruto (esbranquiçado, caído no chão): não engana ninguém, então nunca fica escondido */
@@ -8434,9 +8477,11 @@ class Game {
     const g = this, h = 30, seg = (o, px, py) => segDist(o.x - h, o.y - 12, o.x + h, o.y - 12, px, py);
     return Object.assign(this.makeClone(c, x, y), { hidden: false, failed: true, born: this.turnNo, seg(px, py) { return seg(this, px, py); }, distTo(px, py) { return seg(this, px, py); }, draw(ctx) { g.drawFailedClone(ctx, this.x, this.y); } });
   }
-  drawFailedClone(c, x, y) {   // imagem parada, apoiada no chão pela base
-    const img = this.assets.nerutoClone; if (!img) return; const w = Config.NERUTO_CLONE.width, h = w * img.height / img.width;
-    c.fillStyle = 'rgba(20,10,30,0.35)'; c.beginPath(); c.ellipse(x, y + 1, w * 0.42, 5, 0, 0, TAU); c.fill(); c.drawImage(img, x - w / 2, y - h + 3, w, h);
+  drawFailedClone(c, x, y) {   // imagem parada, deitada no chão
+    const img = this.assets.nerutoClone; if (!img) return; const w = Config.NERUTO.clone.width, h = w * img.height / img.width;
+    const S = img.shade, k = w / img.width * 16, a = c.globalAlpha, top = y - h + 11;   // deitado: a linha do chão passa pelo meio do corpo e a sombra é a silhueta dele, colada
+    if (S) for (const [dy, al] of [[3.2, 0.34], [1.4, 0.5]]) { c.globalAlpha = a * al; c.drawImage(S, x - w / 2 - 3 * k, top - 3 * k + dy, S.width * k, S.height * k); }
+    c.globalAlpha = a; c.drawImage(img, x - w / 2, top, w, h);
   }
   /* duas posições válidas, distintas e longe dos outros combatentes; quem fica com cada uma é sorteado */
   cloneSpots(c) {
@@ -8522,7 +8567,7 @@ class Game {
       tx = (both ? (w.x + G.x) / 2 : G.x) - vw / 2; ty = (both ? (w.y + G.y) / 2 : G.y) - vh * 0.56; k = 4;
     }
     else if (this.phase === 'over' && this.winner) { tx = this.winner.x - vw / 2; ty = this.winner.y - vh * 0.5; k = 2; }
-    else if (this.camFree && (this.phase === 'aim' || this.phase === 'banner' || this.phase === 'over')) { tx = this.camFree.x; ty = this.camFree.y; k = 9; }   // câmera movida pelo minimapa
+    else if (this.camFree && (this.phase === 'aim' || this.phase === 'banner' || this.phase === 'over')) { const F = this.camFree, o = F.ch; tx = o ? o.x - vw / 2 : F.x; ty = o ? o.y - vh * 0.56 : F.y; k = o ? 5 : 9; }   // câmera movida pelo minimapa ou pelo TAB (acompanha o ninja)
     else { const c = this._cur; tx = c.x - vw / 2 + c.facing * vw * 0.14; ty = c.y - vh * 0.56; }
     // em batalha a câmera passa um pouco da borda direita para a frente da fase não ficar sob a barra de ataques
     const padR = this.mode === 'play' && this.player ? this.hud.layout().atk.s + 26 : 0;
@@ -8582,6 +8627,16 @@ class Game {
     if (this.cloneOf(ch)) { this.sound.deny(); this.log(`Com o clone em campo, a câmera não vai até ${ch.isPlayer ? 'você' : ch.name}.`, '#6b4a2a'); return; }   // nem ao original nem ao clone, até ele ser desfeito
     this.sound.click(); this.camFree = { x: ch.x - this.viewW / 2, y: ch.y - this.viewH * 0.56 };
   }
+  /* TAB: passa a câmera pelos ninjas em campo (aliados e adversários) na ordem de quem joga a seguir, começando por quem está
+     na vez e voltando para ele. Quem tem clone em campo fica de fora, para não entregar o verdadeiro */
+  cycleCam() {
+    if (this.mode !== 'play' || !['aim', 'banner'].includes(this.phase) || this.charging) return;
+    const O = this.order && this.order.length === this.chars.length ? this.order : this.chars, i = Math.max(0, O.indexOf(this._cur));
+    const L = O.map((_, k) => O[(i + k) % O.length]).filter(c => c === this._cur || (c.alive && !c.fellOut && !this.cloneOf(c)));
+    if (L.length < 2) { const o = O.find(c => c !== this._cur && c.alive && this.cloneOf(c)); if (o) this.focusCam(o); return; }
+    const at = this.camFree ? L.indexOf(this.camFree.ch) : 0, n = L[(at + 1) % L.length];   // câmera solta pelo minimapa: volta para quem está na vez
+    this.sound.click(); this.camFree = n === this._cur ? null : { ch: n, x: n.x - this.viewW / 2, y: n.y - this.viewH * 0.56 };
+  }
   /* [3] minimapa interativo: clicar/arrastar centraliza a câmera no ponto (até o jogador andar ou disparar) */
   panToMini(p) {
     const M = this.hud.mini, T = this.terrain; if (!M || !T || this.mode !== 'play') return;
@@ -8620,6 +8675,7 @@ class Game {
     }
     if (k === 'Escape') { this.onButton('exit'); return; }
     if (this.tutorial && this.tutorial.onKey(k)) return;   // falas do Ebasu: Enter avança
+    if (k === 'Tab') return this.cycleCam();
     if (this.canAimIdle()) {   // vez do adversário: só vira e mira
       if (k === 'KeyW' || k === 'ArrowUp') this.stepAngle(1, this.player);
       else if (k === 'KeyS' || k === 'ArrowDown') this.stepAngle(-1, this.player);
@@ -8792,7 +8848,7 @@ class Game {
     const art = Config.WEAPON_ART[ch.equipped] || { normal: { held: Config.HELD_FALLBACK }, fury: Config.WEAPON_ART.shuriken.fury };
     // some ao caminhar (ou no ar) e reaparece suave em idle / mirando / carregando
     const TP = ch.throwPose(), thrown = TP && TP.phase !== 'windup';   // depois do lançamento a mão fica vazia
-    const show = (ch.walking <= 0 || !!TP) && ch.grounded !== false && this.phase !== 'over' && !thrown;
+    const show = (ch.walking <= 0 || !!TP) && ch.grounded !== false && !thrown;
     const now = this.time, dt = Math.min(0.1, now - (ch.heldT ?? now)); ch.heldT = now;
     if (thrown) ch.heldA = 0;
     if (TP && TP.phase !== 'recover') this.drawThrowArc(c, ch, TP);
@@ -9355,7 +9411,7 @@ class SwapSmoke {
   }
   constructor(cells, next, prev) {
     const D = SwapSmoke.CELL; this.next = next; this.t = 0; this.done = false;
-    this.puffs = cells.map(([x, y]) => ({ x, y, r: D * rand(1.05, 1.6), d: rand(0, 0.04), vx: rand(-9, 9), vy: rand(-16, -4) }));
+    this.puffs = cells.map(([x, y]) => ({ x, y, r: D * rand(1.3, 1.7), d: rand(0, 0.04), vx: rand(-9, 9), vy: rand(-16, -4) }));
     if (prev && prev.next) { this.puffs.push(...prev.puffs); this.t = prev.t; }   // trocou de novo antes de a fumaça fechar: continua a mesma nuvem
   }
   update(dt, apply) {
@@ -10062,6 +10118,7 @@ class ShopUI extends EquipUI {
       if (!e) { b.disabled = true; b.setAttribute('aria-hidden', 'true'); b.tabIndex = -1; box.appendChild(b); continue; }
       const own = Shop.owned(ch, e), R = Rarity.get(e.rarity);
       b.setAttribute('style', this.rarCss(e.rarity)); b.innerHTML = this.thumb(e, ch.body); b.dataset.key = e.key;
+      if (own || (ch.gold || 0) < e.price) b.classList.add('off');   // não dá para comprar agora: quase apagado
       if (e.type === 'part') b.classList.add('pt-cell');
       b.insertAdjacentHTML('beforeend', own ? '<b class="on">✓</b>' : `<em class="price${(ch.gold || 0) < e.price ? ' low' : ''}">${Coin.HTML}${e.price}</em>`);
       if (this.sel && this.sel.key === e.key) b.classList.add('sel');

@@ -41,7 +41,7 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
 
   // ---- começo da luta: falas e o jogo parado ----
   await p.keyboard.press('Enter'); await until(() => !nsLoading.active && ninjaStrike.mode === 'play' && ninjaStrike.match.id === 'neruto1');
-  const F = await ev(() => { const g = ninjaStrike, f = g.chars[1]; return { name: f.name, w: f.equipped, npc: f.npc, own: !!f.sprite.grip, items: f.items.filter(Boolean).map(x => x.id), j: f.jutsu, hub: g.match.hub, yard: !!g.terrain.scene, wear: f.look.outfit + ',' + f.look.wear, face: !!f.faceImg(), rank: f.rank, hp: f.maxHp }; });
+  const F = await ev(() => { const g = ninjaStrike, f = g.chars[1]; return { name: f.name, w: f.equipped, npc: f.npc, own: /^npc:/.test(f.sprite.key) && !!f.sprite.palm, items: f.items.filter(Boolean).map(x => x.id), j: f.jutsu, hub: g.match.hub, yard: !!g.terrain.scene, wear: f.look.outfit + ',' + f.look.wear, face: !!f.faceImg(), rank: f.rank, hp: f.maxHp }; });
   ok(F.name === 'Neruto' && F.w === 'kunai' && F.own && F.face && F.yard && F.hub === 'academia', 'Neruto luta no pátio da Academia com a própria arte e a Kunai', F);
   ok(/neruto_outfit/.test(F.wear) && /neruto_goggles/.test(F.wear) && F.j.f === 'shunshin' && F.j.r === 'clone_jutsu' && F.items.includes('bomba_fumaca'), 'roupa, óculos, Shunshin, Jutsu de Clone e Bomba de Fumaça', F);
   await until(() => ninjaStrike.talk && ninjaStrike.talk.line && ninjaStrike.talk.typed > 60); await p.waitForTimeout(900); await shot('antes');
