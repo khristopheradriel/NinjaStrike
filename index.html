@@ -966,6 +966,12 @@ const Config = {
       power: { kind: 'clone', cost: 120 }
     }
   },
+  /* Jutsus não têm limite de usos: além do `cost` do turno, cada uso corta o Chakra MÁXIMO do ninja até o fim da
+     partida (jogador e bots; nos treinos não). Corte = % do Chakra máximo inicial = rank × kind:
+     rank = força do Ranking · kind = vantagem do efeito na partida (teleporte = 1; o clone faz o inimigo errar metade
+     dos golpes, sem precisar mirar = 1,5). Um jutsu pode ter o seu próprio power.drain (0.1 = 10%).
+     floor = o máximo nunca cai abaixo desta parte do inicial, então sempre sobra Chakra para lutar.           */
+  JUTSU_DRAIN: { rank: { D: 0.08, C: 0.1, B: 0.13, A: 0.16, S: 0.2, SS: 0.25 }, kind: { teleport: 1, clone: 1.5, other: 1.25 }, floor: 0.5 },
   /* retrato nos cartões da batalha: zoom < 1 afasta o ninja */
   FACE: { zoom: 0.74 },
   /* Nota da partida (BattleGrade): soma de pontos por critério, no máximo 100. `min` = pontos de cada nota;
@@ -1117,10 +1123,11 @@ const Config = {
     itemQty: [1, 2],
     /* uso pela IA (AIController.useJutsu / useItem). Cada tipo de jutsu (power.kind) e de item (use.kind) pode ter a sua
        regra; os que não têm seguem `other`, então um lançamento novo já é usado. Chance por turno: chance (low = abaixo de
-       60% do HP, hurt = já levou dano) + grow a cada turno sem usar, até `max` jutsus de cada tipo por partida.
+       60% do HP, hurt = já levou dano) + grow a cada turno sem usar. Jutsus não têm limite: a
+       chance vai caindo até `saver` conforme eles cortam o Chakra máximo do bot (JUTSU_DRAIN).
        Nada no 1º turno do bot. Itens são ação livre; o limite deles é o do próprio item (perMatch) */
     use: {
-      jutsu: { clone: { chance: 0.28, low: 0.5, max: 2 }, teleport: { chance: 0.24, low: 0.4, max: 2 }, other: { chance: 0.25, low: 0.4, max: 2 }, grow: 0.12 },
+      jutsu: { clone: { chance: 0.28, low: 0.5 }, teleport: { chance: 0.24, low: 0.4 }, other: { chance: 0.25, low: 0.4 }, grow: 0.12, saver: 0.35 },
       item: { veil: { chance: 0.06, hurt: 0.3, low: 1 }, other: { chance: 0.15, hurt: 0.35, low: 1 }, grow: 0.08 }
     }
   },
@@ -1358,7 +1365,7 @@ const Config = {
     ],
     tips: [
       'Segure ESPAÇO para carregar a força e solte para lançar.',
-      'O vento muda a cada rodada: confira a seta no topo antes de mirar.',
+      'O vento muda a cada rodada: confira a kunai no topo antes de mirar.',
       'Andar gasta Chakra. Guarde um pouco para os ataques da barra lateral.',
       'Com a FÚRIA cheia, aperte B: ela só soma com as infusões de chakra (4 a 9).',
       'VEL alta: você começa a partida e pode ganhar rodadas extras.',
@@ -3257,7 +3264,7 @@ class Character {
     this.maxHp = opts.maxHp || Config.MAX_HP; this.level = opts.level || 1; this.isPlayer = !!opts.player;
     this.hp = this.maxHp; this.shownHp = this.hp; this.lagHp = this.hp; this.lagT = 0;
     const st = opts.stats || {};   // Status Base (Stats): ATK/DEF no dano, CHK = Chakra por turno, VEL = ordem e rodada extra
-    this.atk = st.atk || 100; this.def = st.def || 100; this.vel = st.vel || 100; this.maxEnergy = st.chk || Config.VIGOR; this.furyOpen = opts.furyOpen ?? true;
+    this.atk = st.atk || 100; this.def = st.def || 100; this.vel = st.vel || 100; this.maxEnergy = this.maxEnergy0 = st.chk || Config.VIGOR; this.furyOpen = opts.furyOpen ?? true;
     this.fury = 0; this.energy = this.maxEnergy; this.reserved = 0; this.shield = false; this.paid = {}; this.maxPick = null; this.stack = {}; this.equipped = Config.DEFAULT_WEAPON;
     // cargas por partida: itens Z X C + poderes F R · escolhas do próximo disparo: mods (slots 1–9), special (F), powOn (B)
     this.items = { heal: 2, vigor: 2, shield: 1, heavy: 2, calm: 1 }; this.weapon = 'simple';
@@ -3678,14 +3685,15 @@ class AIController {
   }
   /* jutsus F R sorteados → true se usou um (o clone já encerra o turno; o Shunshin troca o disparo pela pedra) */
   useJutsu() {
-    const me = this.me, g = this.g, U = Config.BOTS.use.jutsu, used = (me.jutsuUses ||= {}); if (!me.jutsu || g.turnNo <= g.chars.length) return false;
-    const L = Config.JUTSU_SLOTS.map(S => ({ S, J: Jutsu.get(me.jutsu[S.id]) })).filter(({ J }) => J && J.power && (J.power.cost || 0) <= me.energy && (used[J.power.kind] || 0) < (U[J.power.kind] || U.other).max && !(J.power.kind === 'clone' && g.cloneOf(me)));
+    const me = this.me, g = this.g, U = Config.BOTS.use.jutsu; if (!me.jutsu || g.turnNo <= g.chars.length) return false;
+    const L = Config.JUTSU_SLOTS.map(S => ({ S, J: Jutsu.get(me.jutsu[S.id]) })).filter(({ J }) => J && J.power && Jutsu.cost(me, J) <= me.energy && !(J.power.kind === 'clone' && g.cloneOf(me)));
     if (!L.length) return false;
     me.idleJutsu = (me.idleJutsu || 0) + 1;
     const { S, J } = L[(Math.random() * L.length) | 0], k = J.power.kind, R = U[k] || U.other;
-    if (Math.random() >= (this.low() ? R.low : R.chance) + U.grow * (me.idleJutsu - 1)) return false;
+    const F = Config.JUTSU_DRAIN.floor, left = clamp((me.maxEnergy / me.maxEnergy0 - F) / (1 - F), 0, 1);   // quanto Chakra máximo ainda há para queimar
+    if (Math.random() >= ((this.low() ? R.low : R.chance) + U.grow * (me.idleJutsu - 1)) * (U.saver + (1 - U.saver) * left)) return false;
     g.toggleSpecial(S.id); if (g.phase === 'aim' && !me.special) return false;
-    me.idleJutsu = 0; used[k] = (used[k] || 0) + 1;
+    me.idleJutsu = 0;
     if (g.phase === 'aim' && g.shotPlan(me).wKey === 'rock') {   // para onde teleportar: a uma distância boa de tiro, de um dos lados do adversário
       const W = g.terrain.W, foe = this.foe, side = Math.random() < 0.5 ? 1 : -1, d = rand(380, 720), at = foe.x + side * d;
       this.tpX = at > 80 && at < W - 80 ? at : clamp(foe.x - side * d, 80, W - 80);
@@ -3826,6 +3834,16 @@ const Jutsu = {
   rarity(r) { return this.rank(r).rarity; },
   /* { name: 'Comum', color, … } da raridade alinhada ao ranking */
   style(id) { const J = this.get(id); return Rarity.get(this.rarity(J ? J.rank : 'D')); },
+  /* parte do Chakra máximo inicial que cada uso corta (0–1) */
+  drain(J) { const D = Config.JUTSU_DRAIN, P = (J && J.power) || {}; return P.drain ?? (D.rank[J && J.rank] || D.rank.D) * (D.kind[P.kind] || D.kind.other); },
+  /* custo no turno; nunca passa do Chakra máximo atual, para o corte não impedir o uso */
+  cost(c, J) { return Math.min((J && J.power && J.power.cost) || 0, c.maxEnergy); },
+  /* aplica o corte no ninja → quanto o máximo caiu */
+  applyDrain(c, J) {
+    const max = Math.max(Math.ceil(c.maxEnergy0 * Config.JUTSU_DRAIN.floor), c.maxEnergy - Math.round(c.maxEnergy0 * this.drain(J))), n = Math.max(0, c.maxEnergy - max);
+    c.maxEnergy -= n; c.energy = Math.min(c.energy, c.maxEnergy); return n;
+  },
+  text(J) { return `${J.power.cost} de Chakra · -${Math.round(this.drain(J) * 100)}% do Chakra máximo por uso`; },
   learned(c) { return (c && Array.isArray(c.jutsus) ? c.jutsus : []).filter(id => this.get(id)); },
   equipped(c, slot) { const id = c && c.jutsuEquip && c.jutsuEquip[slot]; return id && this.learned(c).includes(id) ? id : null; },
   slotOf(c, id) { const E = (c && c.jutsuEquip) || {}; return Config.JUTSU_SLOTS.find(S => E[S.id] === id) || null; },
@@ -4601,7 +4619,8 @@ class HUD {
     const items = { x: vit.x - 18 - (3 * s + 2 * gap), y: slotY, s, gap };
     // barra de força na mesma linha e com a mesma altura das caixas de itens/poderes
     const px = powers.x + 2 * s + gap + 22, power = { x: px, y: slotY, w: Math.max(120, items.x - 22 - px), h: s };
-    const top = mini.y + mini.h + 16, bottom = pow.y - 16, ag = 5, as = clamp(Math.floor((bottom - top - 8 * ag) / 9), 26, 46);
+    // a coluna usa toda a altura livre entre o minimapa e a FÚRIA
+    const top = mini.y + mini.h + 9, bottom = pow.y - 7, ag = 3, as = clamp(Math.floor((bottom - top - 8 * ag) / 9), 26, 60);
     const atk = { x: vw - m - as, y: top, s: as, gap: ag };
     const logW = clamp(vw * 0.24, 200, 300), logH = 92, log = { x: 10, w: logW, h: logH, y: dial.cy - R - 7 - 16 - logH };
     return { vw, vh, m, mini, dial, powers, pow, vit, items, power, atk, log };
@@ -4645,7 +4664,7 @@ class HUD {
   }
   drawBigCard(c, ch, isFoe) {
     const g = this.g;
-    const x = 10, y = 8, w = 230, h = 96;
+    const x = 10, y = 8, w = 256, h = 96;
     this.parchment(c, x, y, w, h, 8, 0.97);
     this.wood(c, x + 8, y + 8, 80, 80, 6);
     c.save(); rr(c, x + 12, y + 12, 72, 72, 4); c.clip();
@@ -4656,7 +4675,8 @@ class HUD {
     this.btn(isFoe ? 'cam:foe' : 'cam:me', x + 8, y + 8, 80, 80);   // clicar na foto: câmera vai até o ninja
     for (const [cx, cy, r] of [[x + 14, y + 84, 8], [x + 26, y + 88, 7], [x + 8, y + 76, 6]]) { c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.fillStyle = '#fff6dc'; c.fill(); c.strokeStyle = '#b8862e'; c.lineWidth = 1.4; c.stroke(); }
     const tx = x + 98;
-    this.txt(c, ch.name, tx, y + 30, 17, '#4a2a12', { title: true, weight: 400, maxWidth: w - 150 });
+    const es = VillageEmblem.badge(c, ch.village, tx, y + 13, 21) ? 27 : 0;   // símbolo da vila ao lado do nome
+    this.txt(c, ch.name, tx + es, y + 30, 17, '#4a2a12', { title: true, weight: 400, maxWidth: w - 152 - es });
     // arma equipada com a borda da raridade (vazio até o Ebasu entregar a Shuriken)
     const ws = 38, wx = x + w - ws - 10, wy = y + 12;
     if (ch.equipped && Config.WEAPON_ITEMS[ch.equipped]) {
@@ -4666,8 +4686,7 @@ class HUD {
     } else { this.slotFrame(c, wx, wy, ws, false); this.txt(c, '—', wx + ws / 2, wy + ws / 2 + 5, 14, '#8a7a9a', { align: 'center', weight: 900 }); }
     rr(c, tx, y + 38, 52, 18, 9); c.fillStyle = '#c8312a'; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 1.5; c.stroke();
     this.txt(c, `Nv. ${ch.level}`, tx + 26, y + 51, 11, '#fff3d8', { align: 'center' });
-    const rk = this.rankOfChar(ch), pr = !rk ? 0 : this.rankPill(c, rk, rk.name.toUpperCase(), tx, g.phase === 'over' ? y + 66 : y + 75, x + w - 30, 14);
-    if (rk) VillageEmblem.badge(c, ch.village, pr + 5, g.phase === 'over' ? y + 63.5 : y + 72.5, 19);   // vila do ninja ao lado do ranking
+    const rk = this.rankOfChar(ch); if (rk) this.rankPill(c, rk, rk.name.toUpperCase(), tx, g.phase === 'over' ? y + 66 : y + 75, x + w - 8, 14);
     const mine = g.current === ch && !isFoe, st = g.phase === 'over' ? '' : mine ? 'SUA VEZ' : isFoe ? 'VEZ DO ADVERSÁRIO' : `VEZ DE ${(g.current && g.current.name || '').toUpperCase()}`;
     if (st) this.txt(c, st, tx, y + 69, 11, mine ? '#2e7d32' : '#8a1a14', { weight: 900, maxWidth: w - 106 });
     if (ch.shield) this.txt(c, 'ESCUDO', x + w - 10, y + 86, 9.5, '#8a5a12', { weight: 900, align: 'right' });
@@ -4681,7 +4700,7 @@ class HUD {
   /* cartão compacto logo abaixo do grande */
   drawSmallCard(c, foe) {
     const x = 10, id = foe === this.g.player ? 'cam:me' : 'cam:foe';
-    const fy = 112, fw = 230, fhv = this.hovered(id);
+    const fy = 112, fw = 256, fhv = this.hovered(id);
     rr(c, x, fy, fw, 38, 8); c.fillStyle = fhv ? 'rgba(60,30,12,0.75)' : 'rgba(28,14,6,0.62)'; c.fill(); c.strokeStyle = fhv ? '#ffd45a' : 'rgba(242,199,92,0.55)'; c.lineWidth = 1.2; c.stroke();
     this.btn(id, x, fy, fw, 38);   // clicar no HP: câmera vai até o ninja
     this.portrait(c, foe, x + 20, fy + 19, 14);
@@ -4720,28 +4739,47 @@ class HUD {
     if (!human) g.buttons = g.buttons.filter(b => b.id !== 'c:pass');
     this.drawWind(c, cx, cy + 56);
   }
-  /* vento compacto: "Vento" + seta (kunai) + valor */
+  /* kunai deitada, centrada em (x, y) e com L px de ponta a ponta; dir 1 = aponta para a direita */
+  kunai(c, x, y, L, dir) {
+    const k = L / 100, cel = (P, a, b) => { c.fillStyle = a; c.fill(P); c.save(); c.clip(P); c.fillStyle = b; c.fillRect(-60, 0, 120, 30); c.restore(); }, K = HUD.KUNAI ||= {
+      ring: new Path2D('M-34 0A8.5 8.5 0 1 1 -51 0A8.5 8.5 0 1 1 -34 0Z'),
+      grip: new Path2D('M-34 -4H-2V4H-34Z'), collar: new Path2D('M-3 -5.5H2V5.5H-3Z'),
+      blade: new Path2D('M2 -4L14 -13L51 0L14 13L2 4Z')
+    };
+    c.save(); c.translate(x, y); c.scale(k * dir, k); c.lineJoin = 'round'; c.lineCap = 'round';
+    const lw = Math.max(5, 3.4 / k); c.strokeStyle = '#2a170a';   // contorno escuro de sempre, por fora das peças
+    c.lineWidth = 5 + lw; c.stroke(K.ring); c.lineWidth = lw; for (const n of ['grip', 'collar', 'blade']) c.stroke(K[n]);
+    c.lineWidth = 5; c.strokeStyle = '#8d93a3'; c.stroke(K.ring); c.lineWidth = 1.8; c.strokeStyle = '#dfe4ee'; c.beginPath(); c.arc(-42.5, 0, 9.3, -2.6, -0.9); c.stroke();
+    cel(K.grip, '#efe6d2', '#c3b596'); c.lineWidth = 1.6; c.strokeStyle = 'rgba(42,23,10,.75)'; c.beginPath(); for (let q = -29; q < -4; q += 6) { c.moveTo(q - 2, -4); c.lineTo(q + 2, 4); } c.stroke();   // faixa enrolada no cabo
+    cel(K.collar, '#b9bfcc', '#7d8393');
+    cel(K.blade, '#e6eaf2', '#8a90a2'); c.lineWidth = 1.4; c.strokeStyle = 'rgba(42,23,10,.55)'; c.beginPath(); c.moveTo(14, -13); c.lineTo(22, 0); c.lineTo(14, 13); c.moveTo(2, 0); c.lineTo(51, 0); c.stroke();   // vinco e facetas
+    c.restore();
+  }
+  /* linha centrada com o vento: "antes  [kunai] força  depois"; w = vento (negativo = esquerda) */
+  windLine(c, before, w, after, cx, y, size, color, o = {}) {
+    const calm = Math.abs(w) < 0.05, a = before, b = (calm ? 'calmo' : Math.abs(w).toFixed(1)) + after, L = calm ? 0 : size * 2.4, gap = calm ? 2 : 6;
+    c.font = `${o.weight || 800} ${size}px ${Config.FONT}`; const wa = c.measureText(a).width, wb = c.measureText(b).width; let x = cx - (wa + L + gap * 2 + wb) / 2;
+    this.txt(c, a, x, y, size, color, o); x += wa + gap; if (!calm) this.kunai(c, x + L / 2, y - size * 0.34, L, w < 0 ? -1 : 1); this.txt(c, b, x + L + gap, y, size, color, o);
+  }
+  /* vento compacto: "Vento" + kunai apontando para onde ele sopra + valor (mais forte = kunai maior) */
   drawWind(c, cx, ay) {
-    const g = this.g, wind = g.windShown, calm = Math.abs(g.wind) < 0.05, mag = Math.abs(wind) / 10, dir = wind >= 0 ? 1 : -1, L = 34 + mag * 46;
+    const g = this.g, wind = g.windShown, calm = Math.abs(g.wind) < 0.05, mag = Math.min(1, Math.abs(wind) / 10), dir = wind >= 0 ? 1 : -1, L = 64 + mag * 22;
     if (NSFont.uiOn) NSFont.draw(c, 'Vento', cx - 78, ay + 7, { size: 21, align: 'center', outline: { color: '#2a170a', width: 1.2 }, shadow: { color: 'rgba(0,0,0,.45)', blur: 2, y: 2 } });
     else this.txt(c, 'Vento', cx - 78, ay + 6, 17, '#f2c75c', { align: 'center', sw: 4, title: true, weight: 400 });
     c.save();
     if (!calm) {
-      const x0 = cx - dir * L / 2, x1 = cx + dir * L / 2;
-      c.lineCap = 'round'; c.strokeStyle = '#2a170a'; c.lineWidth = 7; c.beginPath(); c.moveTo(x0, ay); c.lineTo(x1 - dir * 10, ay); c.stroke();
-      c.strokeStyle = mag < 0.35 ? '#bfe9ff' : mag < 0.7 ? '#f2c75c' : '#ff8a5a'; c.lineWidth = 3.5; c.beginPath(); c.moveTo(x0, ay); c.lineTo(x1 - dir * 10, ay); c.stroke();
-      c.beginPath(); c.moveTo(x1 + dir * 8, ay); c.lineTo(x1 - dir * 10, ay - 8); c.lineTo(x1 - dir * 6, ay); c.lineTo(x1 - dir * 10, ay + 8); c.closePath();
-      c.fillStyle = '#e8ecf4'; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 2; c.stroke();
-      const ph = (g.time * (20 + mag * 80)) % 14; c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 1.5;
-      for (let k = 0; k < L - 14; k += 14) { const px = x0 + dir * (k + ph); c.beginPath(); c.moveTo(px - dir * 3, ay - 3); c.lineTo(px + dir * 1, ay); c.lineTo(px - dir * 3, ay + 3); c.stroke(); }
+      // riscos de vento passando pela kunai, na cor da força
+      c.lineCap = 'round'; const col = mag < 0.35 ? '#bfe9ff' : mag < 0.7 ? '#f2c75c' : '#ff8a5a';
+      for (let i = 0; i < 4; i++) {
+        const u = (g.time * (0.5 + mag * 1.3) + i * 0.27) % 1, len = 9 + mag * 9, px = cx + dir * (u - 0.5) * (L - 12), py = ay + [-12, 11, -9, 13][i];
+        c.globalAlpha = Math.sin(u * Math.PI) * 0.95; c.beginPath(); c.moveTo(px - dir * len / 2, py); c.lineTo(px + dir * len / 2, py); c.lineWidth = 3.6; c.strokeStyle = 'rgba(42,23,10,.7)'; c.stroke(); c.lineWidth = 1.8; c.strokeStyle = col; c.stroke();
+      }
+      c.globalAlpha = 1; this.kunai(c, cx + dir * Math.sin(g.time * (3 + mag * 5)) * (0.8 + mag * 1.4), ay, L, dir);
     } else { c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = 2; c.beginPath(); c.arc(cx, ay, 7, 0, TAU); c.stroke(); }
     c.restore();
     this.txt(c, calm ? '0.0' : Math.abs(g.wind).toFixed(1), cx + 72, ay + 6, 17, '#fff8e0', { align: 'center', sw: 4, weight: 900 });
     // histórico: vento da rodada anterior, logo abaixo do atual
-    if (g.windPrev != null) {
-      const pw = g.windPrev, pc = Math.abs(pw) < 0.05;
-      this.txt(c, `Rodada anterior: ${pc ? 'calmo' : `${pw < 0 ? '←' : '→'} ${Math.abs(pw).toFixed(1)}`}`, cx, ay + 25, 11.5, '#e6d8b8', { align: 'center', sw: 3, weight: 800 });
-    }
+    if (g.windPrev != null) this.windLine(c, 'Rodada anterior:', g.windPrev, '', cx, ay + 29, 11.5, '#e6d8b8', { sw: 3 });
   }
   /* ---------- [3] topo direito: minimapa (arraste para mover a câmera) + Som / Sair ---------- */
   drawMinimap(c, L) {
@@ -4837,15 +4875,15 @@ class HUD {
       }
       if (img) {
         c.save(); if (hv && !off) { c.shadowColor = '#9ee8ff'; c.shadowBlur = 10; }
-        c.drawImage(img, x - 3, y - 3, s + 6, s + 6); c.restore();
+        const cut = img.width * 0.106; c.drawImage(img, cut, cut, img.width - 2 * cut, img.height - 2 * cut, x, y, s, s); c.restore();   // sem a margem transparente da arte
       } else {   // reserva: moldura + rótulo desenhados
         this.slotFrame(c, x, y, s, hv);
         if (a.icon) this.icon(c, a.icon, x, y, s);
         else this.txt(c, a.label, x + s / 2, y + s / 2 + 5, a.label.length > 3 ? s * 0.3 : s * 0.4, a.max ? '#ffd45a' : '#fff3d0', { align: 'center', sw: 3.5, title: true, weight: 400 });
       }
-      const small = Math.max(8, s * 0.22);
-      if (a.max) { const pk = sel ? ch.maxPick : q.pick; this.txt(c, pk && pk.boost > 0 ? `+${Math.round(pk.boost * 100)}%` : '—', x + 3, y + 10, small, '#9ee8ff', { sw: 2.5, weight: 900 }); }
-      else if (a.cost) this.txt(c, `${a.cost}`, x + 3, y + 10, small, '#9ee8ff', { sw: 2.5, weight: 900 });
+      const small = Math.max(8, s * 0.25);
+      if (a.max) { const pk = sel ? ch.maxPick : q.pick; this.txt(c, pk && pk.boost > 0 ? `+${Math.round(pk.boost * 100)}%` : '—', x + 4, y + 13, small, '#9ee8ff', { sw: 2.5, weight: 900 }); }
+      else if (a.cost) this.txt(c, `${a.cost}`, x + 4, y + 13, small, '#9ee8ff', { sw: 2.5, weight: 900 });
       const n = ch.stack[a.id] || 0; if (n > 1) this.txt(c, `x${n}`, x + s - 3, y + s - 3, Math.max(9, s * 0.28), '#ffd45a', { align: 'right', sw: 3, weight: 900 });
       this.slotState(c, x, y, s, { sel, off });
       this.chakraFx(c, a.id, x, y, s);
@@ -4860,7 +4898,7 @@ class HUD {
   drawLockedSlot(c, a, img, x, y, s, hv) {
     const L = this.g.assets.slotLocked;
     c.save();
-    if (L) { if (hv) { c.shadowColor = 'rgba(242,199,92,.9)'; c.shadowBlur = 10; } c.drawImage(L, x - 3, y - 3, s + 6, s + 6); }
+    if (L) { if (hv) { c.shadowColor = 'rgba(242,199,92,.9)'; c.shadowBlur = 10; } c.drawImage(L, x, y, s, s); }
     else {   // reserva: moldura escura + cadeado desenhado
       this.slotFrame(c, x, y, s, false); rr(c, x + 1, y + 1, s - 2, s - 2, 4); c.fillStyle = 'rgba(10,6,18,0.62)'; c.fill();
       this.padlock(c, x + s / 2, y + s / 2, s * 0.42);
@@ -4963,8 +5001,14 @@ class HUD {
     const g = this.g, ch = g.player, { x, y, w } = L.vit, bh = 17;
     const f = ch.shownHp / ch.maxHp, [c1, c2] = this.hpCol(f);
     this.metalBar(c, x + 10, y + 8, w - 20, bh, f, c1, c2, `HP ${Math.ceil(ch.hp)}/${ch.maxHp}`, ch.lagHp / ch.maxHp);
-    const V = ch.maxEnergy || Config.VIGOR, ve = clamp(ch.energy / V, 0, 1), spent = Object.values(ch.paid || {}).reduce((r, v) => r + v, 0);
+    const V = ch.maxEnergy || Config.VIGOR, V0 = ch.maxEnergy0 || V, ve = clamp(ch.energy / V0, 0, 1), spent = Object.values(ch.paid || {}).reduce((r, v) => r + v, 0);
     this.metalBar(c, x + 10, y + 40, w - 20, bh, ve, '#9ee8ff', '#2f7fb8', '', null);
+    if (V < V0) {   // parte do Chakra máximo consumida pelos jutsus: trecho riscado no fim da barra
+      const lx = x + 10 + (w - 20) * V / V0, rx = x + w - 10; c.save(); rr(c, x + 11, y + 41, w - 22, bh - 2, (bh - 2) / 2); c.clip();
+      c.fillStyle = '#4a1f2a'; c.fillRect(lx, y + 40, rx - lx, bh); c.strokeStyle = 'rgba(255,138,122,.55)'; c.lineWidth = 2;
+      c.save(); c.beginPath(); c.rect(lx, y + 40, rx - lx, bh); c.clip(); c.beginPath(); for (let q = lx - bh; q < rx; q += 7) { c.moveTo(q, y + 40 + bh); c.lineTo(q + bh, y + 40); } c.stroke(); c.restore();
+      c.fillStyle = '#ffd45a'; c.fillRect(lx - 1, y + 40, 2, bh); c.restore();
+    }
     const f2 = this.fx && this.fx.bar; if (f2) {   // a barra pisca quando o chakra é gasto/devolvido
       const t = (g.time - f2.t) / 0.6; if (t >= 1) delete this.fx.bar;
       else { c.save(); c.globalCompositeOperation = 'lighter'; rr(c, x + 10, y + 40, w - 20, bh, bh / 2); c.fillStyle = rgba(f2.amt < 0 ? '#6fe0ff' : '#9ff06a', 0.5 * (1 - t)); c.fill(); c.restore(); }
@@ -4988,10 +5032,10 @@ class HUD {
         if (hv) this.tip(x + s / 2, y - 10, `${iq.it.name} · ${Math.max(0, st.qty)}`, iq.ok ? iq.it.hint || iq.it.desc : iq.why);
       }
       if (pw) {
-        const it = Jutsu.get(pw), on = ch.special === 'smoke' && ch.specialSlot === d.id, can = !on && ch.energy >= (it.power.cost || 0) && !ch.mods.size && !ch.powOn;
+        const it = Jutsu.get(pw), on = ch.special === 'smoke' && ch.specialSlot === d.id, can = !on && ch.energy >= Jutsu.cost(ch, it) && !ch.mods.size && !ch.powOn;
         c.save(); if (!on && !can) c.globalAlpha = 0.5; Rarity.thumb(c, pw, x + 2, y + 2, s - 4, { t: g.time }); c.restore();
         if (on) { c.save(); c.shadowColor = '#bfe9ff'; c.shadowBlur = 12; c.strokeStyle = '#e8f7ff'; c.lineWidth = 3; rr(c, x - 1, y - 1, s + 2, s + 2, 7); c.stroke(); c.restore(); }
-        if (hv) this.tip(x + s / 2, y - 10, it.name, `Jutsu Ranking ${it.rank} · ${it.power.cost} de Chakra · ${it.desc}`);
+        if (hv) this.tip(x + s / 2, y - 10, it.name, `Jutsu Ranking ${it.rank} · ${Jutsu.text(it)}`);
       }
       this.btn(id, x, y, s, s);
       this.txt(c, d.key, x + s / 2, y + s + 13, 12, '#fff3d0', { align: 'center', sw: 3, weight: 900 });   // só a letra do atalho
@@ -5515,8 +5559,8 @@ class Tutorial2Controller extends TutorialController {
         say: 'Aperte F para preparar o Shunshin. Ele usa 100 de Chakra, então sobra pouco para andar neste turno.' },
       { title: 'Teleporte', text: 'Com o Shunshin pronto, arremesse a pedra perto da bandeira e reapareça lá.', keys: [['F'], '+', ['ESPAÇO']],
         say: 'Agora arremesse a pedra como uma Shuriken (segure e solte ESPAÇO). Mire perto da bandeira: onde ela cair, você reaparece.' },
-      { title: 'Vento', text: 'Acerte o adversário levando o vento em conta (veja a seta no topo).', keys: [['W', 'S'], '+', ['ESPAÇO']],
-        say: 'Olhe a seta do vento no topo da tela. Vento a favor leva a Shuriken mais longe; contra, ela cai antes. Acerte o adversário!' },
+      { title: 'Vento', text: 'Acerte o adversário levando o vento em conta (veja a kunai no topo).', keys: [['W', 'S'], '+', ['ESPAÇO']],
+        say: 'Olhe a kunai do vento no topo da tela: ela aponta para onde ele sopra. Vento a favor leva a Shuriken mais longe; contra, ela cai antes. Acerte o adversário!' },
       { title: 'Combinação 3 + 2', text: 'Ative o Ataque 1x [3] e o Tiro Triplo [2] no mesmo disparo.', keys: [['3'], '+', ['2']],
         say: 'Ative o slot 3 (Ataque 1x, 110 de Chakra) e o slot 2 (Tiro Triplo) e dispare: são dois arremessos triplos!' },
       { title: 'Combinação 1 + 2', text: 'Ative o Ataque 2x [1] e o Tiro Triplo [2] no mesmo disparo.', keys: [['1'], '+', ['2']],
@@ -5538,6 +5582,7 @@ class Tutorial2Controller extends TutorialController {
     tell('Agora o Shunshin é seu! Ele fica no seu slot de Jutsu, na tecla F.', { pose: 'talk' });
     tell('Com o Shunshin pronto, você arremessa uma pedra para lhe guiar no seu transporte, como se joga a sua arma. Assim, você some em fumaça e aparece em fumaça onde a pedra cair.');
     tell('A pedra não causará nenhum dano, apenas marcará o seu lugar de transporte.', { pose: 'idle' });
+    tell('Você pode usar quantas vezes quiser, mas há um preço: nas batalhas, cada Jutsu também consome parte do seu Chakra máximo até o fim da partida. Aqui no treino, não.', { pose: 'talk' });
     tell('Vamos tentar!', { act: () => { this.queueStart = true; } });
   }
   onGiftCaught() {
@@ -5878,7 +5923,8 @@ class Tutorial5Controller extends Tutorial3Controller {
     tell('', { act: () => this.startGift('clone_jutsu') });
     tell('Bem-vindo à Academia Ninja! Eu sou Iruke, professor daqui, e vou conduzir o seu treino de hoje.', { pose: 'talk' });
     tell('O Ebasu falou muito bem de você. Por isso já entreguei o seu novo jutsu: o Jutsu de Clone, de Ranking D.', { pose: 'idle' });
-    tell(`Ele está no seu slot ${this.key} e custa ${cost} de Chakra. Ao utilizar o Jutsu, você some em uma névoa.`, { pose: 'talk' });
+    tell(`Ele está no seu slot ${this.key} e custa ${cost} de Chakra. Nas batalhas, também consome parte do seu Chakra máximo até o fim da partida.`, { pose: 'talk' });
+    tell(`Ao utilizar o Jutsu, você some em uma névoa.`, { pose: 'talk' });
     tell('Em seguida, você e um clone surgem exatamente ao mesmo tempo, cada um em um ponto aleatório do mapa, envoltos em fumaça.', { pose: 'idle' });
     tell('O clone é idêntico: mesmo nome, mesma vida e mesmos equipamentos. Nem você vai saber qual é o verdadeiro até chegar a sua vez.', { pose: 'talk' });
     tell('Mas atenção: o clone não ataca e desaparece com qualquer dano, por menor que seja. E usar o jutsu gasta o seu turno.', { pose: 'idle' });
@@ -6546,13 +6592,13 @@ class VillageScene {
       const top = y - H * 0.98, R = ValeBots.rankOf(b.rank), V = VillageCatalog.get(b.village);
       // placa: nome + selo do ranking (como no cartão do jogador)
       c.save(); c.font = `900 ${hov ? 13.5 : 12.5}px ${Config.FONT}`;
-      const rk = `${R.name.toUpperCase()} · NV ${b.level}`, nw = c.measureText(b.name).width, c2 = c.measureText(rk); c.font = `900 10.5px ${Config.FONT}`; const rw = c.measureText(rk).width + 14;
-      const w = Math.max(nw + 20, rw + 10), es = VillageEmblem.get(b.village) ? 22 : 0, ph = 38 + (es ? es + 4 : 0), px = x - w / 2, py = Math.max(2, top - ph - 4);
+      const rk = `${R.name.toUpperCase()} · NV ${b.level}`, es = VillageEmblem.get(b.village) ? 18 : 0, nw = c.measureText(b.name).width + (es ? es + 5 : 0); c.font = `900 10.5px ${Config.FONT}`; const rw = c.measureText(rk).width + 14;
+      const w = Math.max(nw + 20, rw + 10), ph = 43, px = x - w / 2, py = Math.max(2, top - ph - 4);
       rr(c, px, py, w, ph, 9); c.fillStyle = hov ? 'rgba(60,30,12,.95)' : 'rgba(42,23,10,.82)'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = hov ? '#ffe08a' : 'rgba(242,199,92,.7)'; c.stroke();
-      c.fillStyle = '#fff3d0'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${hov ? 13.5 : 12.5}px ${Config.FONT}`; c.fillText(b.name, x, py + 11);
-      rr(c, x - rw / 2, py + 19, rw, 15, 7.5); c.fillStyle = R.color; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,240,200,.7)'; c.stroke();
-      c.fillStyle = '#fff'; c.font = `900 10.5px ${Config.FONT}`; c.fillText(rk, x, py + 27);
-      if (es) VillageEmblem.badge(c, b.village, x - es / 2, py + 37, es);   // símbolo da vila embaixo do ranking
+      c.fillStyle = '#fff3d0'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${hov ? 13.5 : 12.5}px ${Config.FONT}`; c.fillText(b.name, x + (es ? (es + 5) / 2 : 0), py + 13.5);
+      if (es) VillageEmblem.badge(c, b.village, x - nw / 2, py + 4, es);   // símbolo da vila ao lado do nome
+      rr(c, x - rw / 2, py + 24, rw, 15, 7.5); c.fillStyle = R.color; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,240,200,.7)'; c.stroke();
+      c.fillStyle = '#fff'; c.font = `900 10.5px ${Config.FONT}`; c.fillText(rk, x, py + 32);
       c.restore();
       if (V) g.hud.txt(c, V.name, x, y + 16, 11, '#fff6e0', { align: 'center', weight: 900, sw: 3, stroke: '#1c1208' });
       if (hov) g.hud.txt(c, 'Desafiar', x, y + 32, 12, '#ffe08a', { align: 'center', weight: 900, sw: 3.5, stroke: '#1c1208' });
@@ -6660,10 +6706,10 @@ class VillageScene {
     c.save(); rr(c, px, py, pw, 46, 10); const wg = c.createLinearGradient(0, py, 0, py + 46); wg.addColorStop(0, '#9a6232'); wg.addColorStop(1, '#4a2a12');
     c.fillStyle = wg; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#2a170a'; c.stroke();
     rr(c, px + 4, py + 4, pw - 8, 38, 7); c.lineWidth = 1.4; c.strokeStyle = 'rgba(242,199,92,.85)'; c.stroke(); c.restore();
-    const es = VillageEmblem.get(this.id) ? 32 : 0, room = pw - 24 - (es ? es + 10 : 0); let tcx = pcx;
-    if (es) {   // símbolo e nome centrados juntos
+    const leaf = this.def.neutral && g.assets.hudIcons && g.assets.hudIcons.vale, es = VillageEmblem.get(this.id) ? 32 : leaf ? 38 : 0, room = pw - 24 - (es ? es + 10 : 0); let tcx = pcx;
+    if (es) {   // símbolo da vila (no Vale, a folha da placa da trilha) e nome centrados juntos
       c.save(); c.font = `700 24px ${NinjaType.on ? NinjaType.STACK : Config.FONT}`; if (NinjaType.on && 'letterSpacing' in c) c.letterSpacing = `${(24 * NinjaType.TRACK).toFixed(2)}px`; const tw = Math.min(room, c.measureText(name).width); c.restore();
-      const left = pcx - (es + 10 + tw) / 2; VillageEmblem.badge(c, this.id, left, py + 23 - es / 2, es); tcx = left + es + 10 + tw / 2;
+      const left = pcx - (es + 10 + tw) / 2; if (leaf) c.drawImage(leaf, left, py + 23 - es / 2, es, es); else VillageEmblem.badge(c, this.id, left, py + 23 - es / 2, es); tcx = left + es + 10 + tw / 2;
     }
     if (NinjaType.on) NinjaType.draw(c, name, tcx, py + 31, { size: 24, align: 'center', maxWidth: room });
     else NSFont.uiDraw(c, name, tcx, py + 32, { size: 23, align: 'center', maxWidth: room, outline: { color: '#1c1208', width: 1.2 } });
@@ -6760,19 +6806,23 @@ class VillageScene {
     c.save(); c.beginPath(); c.arc(coinX, rowY - 4, 8, 0, TAU); const cg = c.createRadialGradient(coinX - 3, rowY - 7, 1, coinX, rowY - 4, 8); cg.addColorStop(0, '#fff3b0'); cg.addColorStop(1, '#c8902a');
     c.fillStyle = cg; c.fill(); c.strokeStyle = '#6a4210'; c.lineWidth = 1.4; c.stroke(); c.restore();
     hud.txt(c, gt, coinX + 13, rowY + 1, 14, '#ffe9b8', { weight: 900, maxWidth: 62 });
-    // ranking
-    c.font = `900 11px ${Config.FONT}`; const rt = `${R.name.toUpperCase()}`, rw = c.measureText(rt).width + 18, rx = px + Math.min(138, 82 + gw);
+    // vila (símbolo + nome) encostada à direita, com a mesma folga que o ouro tem do retrato; ranking no meio dos dois
+    const V = VillageCatalog.get(ch.villageId), E = VillageEmblem.get(ch.villageId), goldR = coinX + 24 + gw, endR = px + pw - 12; let vl = endR;
+    if (V) {
+      const vn = V.name.replace('Vila da ', ''); c.font = `900 12px ${Config.FONT}`; vl = endR - 27 - c.measureText(vn).width;
+      VillageEmblem.badge(c, ch.villageId, vl, rowY - 15, 22); hud.txt(c, vn, vl + 27, rowY + 0.5, 12, '#6b4a2a', { weight: 900 });
+    }
+    c.font = `900 11px ${Config.FONT}`; const rt = `${R.name.toUpperCase()}`, rw = c.measureText(rt).width + 18, rx = (goldR + vl) / 2 - rw / 2;
     rr(c, rx, rowY - 13, rw, 18, 9); c.fillStyle = R.color; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 1.3; c.stroke();
     hud.txt(c, rt, rx + rw / 2, rowY, 11, '#fff6e0', { align: 'center', weight: 900 });
-    const V = VillageCatalog.get(ch.villageId);
-    if (V) { const es = VillageEmblem.badge(c, ch.villageId, rx + rw + 8, rowY - 15, 22), vx = rx + rw + 13 + es; hud.txt(c, V.name.replace('Vila da ', ''), vx, rowY + 0.5, 12, '#6b4a2a', { weight: 900, maxWidth: px + pw - vx - 10 }); }
-    // EXP
+    // EXP na cor da vila (a do fundo do símbolo); sem vila, o verde do Vale Verdejante
+    const xc = E ? E.bg : '#3f9a3a', xi = E ? E.ink : '#eaffd8';
     const ex = px + 30, ey = y0 + 90, ew = pw - 50;
-    rr(c, ex - 4, ey - 1, 38, 14, 7); c.fillStyle = '#2e7d32'; c.fill(); c.strokeStyle = '#10300f'; c.lineWidth = 1.2; c.stroke();
-    hud.txt(c, 'EXP', ex + 15, ey + 10, 10, '#eaffd8', { align: 'center', weight: 900 });
+    rr(c, ex - 4, ey - 1, 38, 14, 7); c.fillStyle = xc; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 1.2; c.stroke();
+    hud.txt(c, 'EXP', ex + 15, ey + 10, 10, xi, { align: 'center', weight: 900 });
     rr(c, ex + 38, ey, ew - 38, 12, 6); c.fillStyle = 'rgba(20,12,30,.8)'; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 1.4; c.stroke();
     const f = clamp(L.into / L.need, 0, 1);
-    if (f > 0) { rr(c, ex + 40, ey + 2, (ew - 42) * f, 8, 4); const bg = c.createLinearGradient(0, ey, 0, ey + 12); bg.addColorStop(0, '#9ff0ff'); bg.addColorStop(1, '#22a6d8'); c.fillStyle = bg; c.fill(); }
+    if (f > 0) { rr(c, ex + 40, ey + 2, (ew - 42) * f, 8, 4); c.fillStyle = xc; c.fill(); const bg = c.createLinearGradient(0, ey + 2, 0, ey + 10); bg.addColorStop(0, 'rgba(255,255,255,.5)'); bg.addColorStop(0.5, 'rgba(255,255,255,.08)'); bg.addColorStop(1, 'rgba(0,0,0,.14)'); c.fillStyle = bg; c.fill(); }
     hud.txt(c, `${L.into}/${L.need}`, ex + 38 + (ew - 38) / 2, ey + 10, 9.5, '#ffffff', { align: 'center', weight: 900, sw: 2.5 });
     // anel dourado com o retrato (por cima da faixa)
     c.save(); c.beginPath(); c.arc(cx, cy, r, 0, TAU); const rg = c.createLinearGradient(cx - r, cy - r, cx + r, cy + r); rg.addColorStop(0, '#fff0a8'); rg.addColorStop(0.5, '#e8b432'); rg.addColorStop(1, '#a8701c');
@@ -6831,6 +6881,13 @@ const VillageEmblem = {
     const E = this.get(v); if (!E) return false;
     const P = E.path ||= new Path2D(E.d), [bx, by, bw, bh] = E.box, lw = E.w * thick, k = Math.min(w / (bw + lw), h / (bh + lw));
     c.save(); c.translate(x, y); c.scale(k, k); c.translate(-bx - bw / 2, -by - bh / 2); c.lineWidth = lw; c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = color || E.ink; c.stroke(P); c.restore(); return true;
+  },
+  /* sem fundo: só o traço, na cor da vila com contorno escuro, dentro de um quadrado de lado s centrado em (x, y) */
+  bare(c, v, x, y, s) {
+    const E = this.get(v); if (!E) return false; const P = E.path ||= new Path2D(E.d), [bx, by, bw, bh] = E.box, w = E.w * 1.4, k = Math.min((s - 5) / (bw + w), (s - 5) / (bh + w));
+    c.save(); c.translate(x, y); c.scale(k, k); c.translate(-bx - bw / 2, -by - bh / 2); c.lineJoin = 'round'; c.lineCap = 'round';
+    for (const [lw, col] of [[w + 5 / k, '#2a170a'], [w, E.bg]]) { c.lineWidth = lw; c.strokeStyle = col; c.stroke(P); }
+    c.restore(); return true;
   },
   /* selo: quadrado arredondado na cor da vila com o símbolo; (x, y) = canto superior esquerdo, s = lado */
   badge(c, v, x, y, s) {
@@ -7840,13 +7897,19 @@ class Game {
     if (!it || !it.power) return this.deny(c, `Nenhum jutsu no slot ${slot.toUpperCase()}`);
     if (c.special) return this.deny(c, 'Já escolhido neste turno');
     if (c.mods.size || c.powOn) return this.deny(c, 'Não combina com ataques');
-    const cost = it.power.cost || 0; if (cost > c.energy + 1e-6) return this.deny(c, 'Chakra insuficiente');
+    const cost = Jutsu.cost(c, it); if (cost > c.energy + 1e-6) return this.deny(c, 'Chakra insuficiente');
     if (it.power.kind === 'clone') return this.castClone(c, it, cost);
-    c.energy -= cost; c.paid.special = cost; c.special = 'smoke'; c.specialSlot = slot;
+    c.energy -= cost; c.paid.special = cost; c.special = 'smoke'; c.specialSlot = slot; this.drainChakra(c, it);
     this.chakraFx(c, 'special', -cost); this.sound.select(); if (cost) this.sound.chakra();
     this.particles.text(c.x, c.y - 140, it.name + '!', { color: '#e6ecf0', size: 18 });
     this.playSeals(c);
     if (c.isPlayer) this.log(`${it.name} preparado: a pedra marca onde você vai reaparecer.`, '#1f5f8a');
+  }
+  /* preço do jutsu na partida: corta o Chakra máximo (Config.JUTSU_DRAIN); nos treinos com os professores, não */
+  drainChakra(c, J) {
+    const n = this.tutorial ? 0 : Jutsu.applyDrain(c, J); if (!n) return;
+    this.particles.text(c.x, c.y - 164, `-${n} de Chakra máximo`, { color: '#9ee8ff', size: 15 });
+    this.log(`${c.isPlayer ? 'Seu Chakra máximo' : `Chakra máximo de ${c.name}`} caiu para ${c.maxEnergy}.`, '#1f5f8a');
   }
   /* item do slot Z/X/C (ação livre: não encerra o turno). Bomba de Fumaça: cortina aos pés que dura
      1–3 turnos e faz ataques inimigos errarem · 1 uso por partida · gasta 1 da pilha na Mochila      */
@@ -8100,7 +8163,7 @@ class Game {
   /* F / R com o Jutsu de Clone: ação imediata que gasta o turno. A câmera fica no adversário até o próximo turno. */
   castClone(c, it, cost) {
     const T = this.terrain, xs = this.cloneSpots(c); if (!xs) return this.deny(c, 'Sem espaço para o clone');
-    c.energy -= cost;
+    c.energy -= cost; this.drainChakra(c, it);
     this.chakraFx(c, 'special', -cost); this.sound.select(); this.sound.chakra();
     this.particles.text(c.x, c.y - 140, it.name + '!', { color: '#e6ecf0', size: 18 });
     this.log(`${c.isPlayer ? 'Você' : c.name} usou o ${it.name}: qual é o verdadeiro?`, '#1f5f8a');
@@ -8538,10 +8601,12 @@ class Game {
     c.save(); c.translate(off, 0);
     this.hud.parchment(c, x, y - h / 2, w, h, 4, 0.97);
     this.hud.portrait(c, ch, x + 44, y, 24);
+    const leaf = this.assets.hudIcons && this.assets.hudIcons.vale;   // na outra ponta, o símbolo da vila do tamanho do retrato (sem vila ainda: a folha do Vale)
+    if (!VillageEmblem.bare(c, ch.village, x + w - 44, y, 50) && leaf) c.drawImage(leaf, x + w - 69, y - 25, 50, 50);
     const bTxt = ch.isPlayer ? 'SUA VEZ!' : `VEZ DE ${ch.name.toUpperCase()}`;
-    if (NinjaType.on) NinjaType.draw(c, bTxt, vw / 2 + 20, y + 6, { size: 30, align: 'center', maxWidth: w - 110 });
-    else this.hud.txt(c, bTxt, vw / 2 + 20, y + 6, 30, ch.isPlayer ? '#1f5f8a' : '#8a1a14', { align: 'center', title: true, weight: 400, maxWidth: w - 110, tint: ch.isPlayer ? null : { color: '#c8312a', amount: 0.3 } });
-    this.hud.txt(c, `Vento ${this.windText()} · Turno ${this.turnNo}`, vw / 2 + 20, y + 26, 13, '#6b4a2a', { align: 'center' });
+    if (NinjaType.on) NinjaType.draw(c, bTxt, vw / 2, y + 6, { size: 30, align: 'center', maxWidth: w - 170 });
+    else this.hud.txt(c, bTxt, vw / 2, y + 6, 30, ch.isPlayer ? '#1f5f8a' : '#8a1a14', { align: 'center', title: true, weight: 400, maxWidth: w - 170, tint: ch.isPlayer ? null : { color: '#c8312a', amount: 0.3 } });
+    this.hud.windLine(c, 'Vento', this.wind, ` · Turno ${this.turnNo}`, vw / 2, y + 26, 13, '#6b4a2a');
     c.restore();
   }
   woodButton(c, id, x, y, w, h, label, key, red = false) {
@@ -8945,7 +9010,7 @@ const ItemTip = {
     }
     if (kind === 'perk') { const K = Config.PERKS[id]; return K ? { name: K.name, type: K.type, rarity: null, rows: [], text: K.text, img: K.img } : null; }
     const it = Gear.item(id); if (!it) return null;
-    if (it.slot === 'jutsu') return { name: it.name, type: `Jutsu · Ranking ${it.rank}`, rarity: it.rarity, rows: it.power && it.power.cost ? [['Custo', `${it.power.cost} de Chakra`, 1]] : [], text: it.desc };
+    if (it.slot === 'jutsu') return { name: it.name, type: `Jutsu · Ranking ${it.rank}`, rarity: it.rarity, rows: it.power && it.power.cost ? [['Custo', `${it.power.cost} de Chakra`, 1], ['Chakra máximo', `-${Math.round(Jutsu.drain(it) * 100)}% por uso, até o fim da partida`, 1]] : [], text: it.desc };
     const S = Gear.slotsFor(it.slot)[0], st = Stats.gear(id), rows = Stats.KEYS.filter(k => st[k]).map(k => [`${Stats.INFO[k].name} · ${Stats.INFO[k].full}`, `+${st[k]}`]);
     return { name: it.name, type: S ? S.name : it.use ? 'Item consumível' : 'Item', rarity: it.rarity, rows: rows.length ? rows : [['Status', 'Sem bônus', 1]], text: rows.length ? '' : it.hint || it.desc || '' };
   },
@@ -9489,7 +9554,7 @@ class JutsusUI extends EquipUI {
     box.innerHTML = `<div class="eq-cell" style="${this.rarStyle(jid)}">${this.iconHTML(jid, ch.body)}</div><div><b></b><p></p></div><div class="ju-acts"></div>`;
     box.querySelector('b').textContent = J.name;
     box.querySelector('b').insertAdjacentHTML('beforeend', `<span class="tag" style="background:${R.color};border:1px solid ${R.dark}">RANKING ${J.rank} · ${R.name.toUpperCase()}</span>`);
-    box.querySelector('p').textContent = `${S ? 'Equipado no ' + S.name : 'Não equipado'} · ${J.power ? J.power.cost + ' de Chakra · ' : ''}${J.desc}`;
+    box.querySelector('p').textContent = `${J.power ? Jutsu.text(J) + ' · ' : ''}${S ? 'Equipado no ' + S.name : 'Não equipado'} · ${J.desc}`;
     const acts = box.querySelector('.ju-acts');
     const add = (label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ' + cls; b.textContent = label; b.onclick = fn; acts.appendChild(b); };
     if (S) add('Desequipar', 'wood', () => this.toggle(jid));

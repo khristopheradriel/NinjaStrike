@@ -23,8 +23,8 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
   // entrega a vez para alguém, com a IA parada, para olhar cada estado com calma
   const turn = async i => { await ev(i => { const g = ninjaStrike; g.ai.begin = () => { g.ai.state = 'idle'; }; g.turnIndex = i; g.startTurn(); g._cur.energy = 240; }, i); await until(() => ninjaStrike.phase === 'aim'); await p.waitForTimeout(700); };
   const cards = () => ev(() => { const g = ninjaStrike, o = g.hud.cardOrder(), B = id => { const b = g.buttons.filter(x => x.id === id).pop(); return b && [b.w, b.h]; }; return { big: o.big === g.player ? 'eu' : 'ele', small: o.small === g.player ? 'eu' : 'ele', me: B('cam:me'), foe: B('cam:foe') }; });
-  await turn(0); let C = await cards(); ok(C.big === 'eu' && C.small === 'ele' && C.me[0] === 80 && C.foe[0] === 230, 'na vez do jogador: jogador no cartão grande', C); await p.waitForTimeout(1500); await shot('vez_jogador');
-  await turn(1); C = await cards(); ok(C.big === 'ele' && C.small === 'eu' && C.foe[0] === 80 && C.me[0] === 230, 'na vez do adversário os cartões se invertem', C); await p.waitForTimeout(1500); await shot('vez_adversario');
+  await turn(0); let C = await cards(); ok(C.big === 'eu' && C.small === 'ele' && C.me[0] === 80 && C.foe[0] === 256, 'na vez do jogador: jogador no cartão grande', C); await p.waitForTimeout(1500); await shot('vez_jogador');
+  await turn(1); C = await cards(); ok(C.big === 'ele' && C.small === 'eu' && C.foe[0] === 80 && C.me[0] === 256, 'na vez do adversário os cartões se invertem', C); await p.waitForTimeout(1500); await shot('vez_adversario');
 
   // selos de mão do bot
   const seal = await ev(() => { const g = ninjaStrike, f = g._cur, o = {}; for (const a of _X.Config.ATTACKS) { f.energy = 240; f.mods.clear(); f.stack = {}; f.paid = {}; g.seals = null; g.toggleAttack(a.id); o[a.id] = !!g.seals && g.seals.who === f; } return o; });
