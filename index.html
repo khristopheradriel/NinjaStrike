@@ -1505,6 +1505,8 @@ const Config = {
       ]
     }
   },
+  /* rosto (em px da base, parado) que o quadro da caminhada recebe da arte parada: CharacterComposer.cleanFace */
+  WALK_FACE: [[395, 550], [395, 800], [470, 970], [600, 1095], [860, 1100], [960, 1060], [1110, 980], [1130, 550]],
   /* área (em px da base) onde corpo + olhos + cabelo são compostos: [x, y, largura, altura] */
   COMPOSE: [-420, -150, 2200, 2430],
   /* Cenários em camadas separadas. bg = fundo fixo (não destrutível); terrain = plataforma
@@ -3009,7 +3011,26 @@ class CharacterComposer {
     const q = sheet.width / (W.own ? W.w : ref ? ref.width : sheet.width);   // cópia leve (metade) ou original: o recorte se ajusta
     const [sx, sy, sw, sh] = W.frames[f].rect, k = W.scale;
     const cut = makeCanvas(sw, sh); cut.getContext('2d').drawImage(sheet, sx * q, sy * q, sw * q, sh * q, 0, 0, sw, sh);
-    return this.remember(this.bases, key, this.A.downscale(cut, sw * k * R, sh * k * R), 32);
+    return this.remember(this.bases, key, this.cleanFace(this.A.downscale(cut, sw * k * R, sh * k * R), body, f, R, outfit), 32);
+  }
+  /* as folhas de caminhada trazem olhos, sobrancelhas e boca de rascunho pintados no rosto (apareciam como uma segunda
+     sobrancelha): essa área é trocada pela da arte parada da mesma roupa, que tem o rosto limpo e a cabeça igual */
+  cleanFace(cut, body, f, R, outfit) {
+    const img = this.A.bodyImg[body]; if (!img) return cut;
+    const r = this.walkRect(body, f, outfit), b = this.walkBob(body, f, outfit), own = this.walkMeta(body, outfit).own;
+    const x = (b.x - r.x) * R, y = (b.y - r.y) * R, w = img.width * R, h = img.height * R, face = makeCanvas(cut.width, cut.height), mask = makeCanvas(cut.width, cut.height), c = face.getContext('2d'), m = mask.getContext('2d'), g = cut.getContext('2d');
+    m.imageSmoothingQuality = 'high'; m.drawImage(this.faceMask(img), x, y, w, h);
+    c.drawImage(this.baseAt(body, R, own ? outfit : null), x, y, w, h);
+    c.globalCompositeOperation = 'destination-in'; c.drawImage(mask, 0, 0);
+    g.save(); g.globalCompositeOperation = 'destination-out'; g.drawImage(mask, 0, 0);
+    g.globalCompositeOperation = 'lighter'; g.drawImage(face, 0, 0); g.restore();   // soma as duas partes: borda suave, sem transparência
+    return cut;
+  }
+  /* área do rosto (Config.WALK_FACE) no quadro da base, em 1/24 do tamanho: ao ampliar, a borda fica suave */
+  faceMask(img) {
+    if (this.faceM) return this.faceM;
+    const q = 1 / 24, m = makeCanvas(Math.round(img.width * q), Math.round(img.height * q)), c = m.getContext('2d'); c.scale(m.width / img.width, m.height / img.height);
+    c.beginPath(); for (const [x, y] of Config.WALK_FACE) c.lineTo(x, y); c.fill(); return (this.faceM = m);
   }
   drawWalkLayers(g, L, f, R, x0, y0) {
     g.imageSmoothingQuality = 'high';
