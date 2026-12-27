@@ -383,15 +383,49 @@ Abre no local **Ferreiro** da vila (`ForgeUI`, regras em `Forge`, números em `C
 - **Resultado:** o item vai de D a SS, com status multiplicados por `1 + bonus`. Só a **sombra** muda de cor (no ícone e na arma em mãos); a borda continua sendo a raridade. Fica salvo em `inventory[].up` (0 a 5); nos Dojutsus, em `eyeUp`.
 - **Listas:** em cima, os itens com status (Chapéu, Roupa, Arma, Acessório, Anel, Bracelete, Olhos, Asa, Aura, Pet), SS → D dentro de cada tipo; embaixo, os Tomoes a partir do Fogo, SS → D. Clique duplo (ou **Usar**) coloca; clicar no lugar tira.
 
-**Criação:** junta **fragmentos** (`frag_<id do item>`, o mesmo ícone com rachaduras, feito em código por `Forge.icon`), materiais e Ryo. Sem porcentagem. As quantidades vêm de `frags`/`craftGold` ou do campo `craft: { frags, gold, materials: [{ id, qty }] }` do item. Todo item novo do catálogo já ganha fragmento e receita.
+**Criação:** junta **fragmentos** (`frag_<id do item>`, o mesmo ícone com rachaduras, feito em código por `Forge.icon`), materiais e Ryo. Sem porcentagem. As quantidades vêm de `frags`/`craftGold` ou do campo `craft: { frags, gold, materials: [{ id, qty }] }` do item. Todo **equipamento** novo do catálogo já ganha fragmento e receita. Os **Itens** (consumíveis do menu de Itens) não se criam nem se fortalecem; fragmentos antigos deles viram o próprio item (3 = 1, arredondando para cima).
 
-- **Materiais:** cadastre em `Config.MATERIALS` (`{ name, rarity, desc, icon }`). Ainda não há nenhum.
+- **Materiais:** cadastre em `Config.MATERIALS` (`{ name, rarity, desc, icon, slots }`). Com `slots: ['weapon', …]` o material entra sozinho na receita dos itens daquele tipo que tenham raridade igual ou maior (`Forge.autoMaterials`, até 3 por item). Ainda não há nenhum.
 - **De onde vêm:** recompensas de missões (`rewards.items`) e cartas (`Config.CARDS.tomoe`, `frag`, `material`).
 - **Asas, Auras e Pets** são equipamentos com status, passivas e ativas (`GEAR_ITEMS` com `slot: 'wings' | 'aura' | 'pet'`): ficam no inventário e são equipados na Aparência (`equip.wings`, `equip.aura`, `equip.pet`).
 - **Dojutsus:** só os olhos listados em `Config.DOJUTSUS` têm status. Ainda não há nenhum.
 - **Bots** usam armas fortalecidas até o teto do ranking deles (`Config.BOTS.forge`); é só visual, os status continuam sendo os do ranking.
 
 Teste: `node tests/browser/ferreiro.e2e.js`.
+
+## Linha de produção dos itens (`ItemFactory`)
+
+Para criar um item basta cadastrar nome, `slot`, raridade e arte em `WEAPON_ITEMS` ou `GEAR_ITEMS`. O resto sai sozinho das tabelas:
+
+| Parte | De onde vem |
+|---|---|
+| Status | `GEAR_STATS` (tipo × raridade), ou `stats` do item |
+| Preço | `SHOP` (raridade × tipo; × `SHOP.ability` com passiva ou ativa), ou `price` |
+| Miniatura | `img`, `icon`, ou recorte automático da própria arte |
+| Fragmento, miniatura dele e receita de criação | `FORGE`, `Forge.icon`, `MATERIALS` |
+| Receita de fortalecimento | `FORGE.recipe` |
+
+Depois de carregar a arte, `ItemFactory.run()` passa **todos** os itens por essa conferência, os antigos também, e avisa no console se faltar algo (por exemplo, item sem arte). Consumíveis só têm preço e miniatura. No Mercado, itens acumuláveis mostram a quantidade que o jogador já tem.
+
+## Bochechas do Neruto e passivas de início de rodada
+
+`neruto_cheeks_male` / `neruto_cheeks_female`: Acessório **Raro**, um desenho para cada corpo, na camada `cheek` (sobre a pele, atrás do cabelo e do chapéu; use `art[corpo].layer`). Primeiro item com passiva, o **Chakra Laranja** (`CHEEKS_PASSIVE`). No início de cada rodada do portador há três sorteios separados:
+
+| Efeito | Chance | Valor |
+|---|---|---|
+| Cura | 12% | 8% da Vida máxima (só ferido) |
+| Ataque | 15% | ATK +20% até a próxima rodada dele |
+| Defesa | 15% | DEF +20% até a próxima rodada dele |
+
+Podem sair nenhum, um, dois ou os três, nunca o mesmo duas vezes. Ao ativar, o redemoinho de chakra cobre o ninja em **laranja** (`Game.SWIRL.orange`) e os ícones aparecem à direita do cartão dele (`HUD.buffIcon`). Vale para jogador, adversário e bots; nos treinos com os professores não há sorteio. Outros itens usam o mesmo sistema com `passive: [{ when: 'turnStart', procs: [{ buff, chance, value }] }]`.
+
+## Ângulo, pontaria e diferença de Ranking
+
+- **Ângulo:** `aim` (0–90°) é o braço em relação ao corpo; `ground` é a inclinação do chão. O ângulo mostrado e disparado é a soma dos dois (de −30° a 90°), então muda ao andar, virar ou perder o chão. Subida para a frente levanta; descida abaixa. O mostrador e o guia de mira giram com o chão, e o ângulo anterior guarda o valor real do tiro e o lado dele.
+- **Pontaria dos bots:** `RANK_DIFF.aim` diminui do Ranking mais baixo ao mais alto e, dentro da faixa, com o nível (`AIController.aimOf`). Vale nas missões, na Arena e no Vale.
+- **Recompensa:** `RankGap` compara os dois Rankings. Cada um acima do vencedor soma 30% em XP, ouro e cartas; cada um abaixo tira 20% (`Config.RANK_GAP`, entre 20% e 250%). A janela de resultado mostra o ajuste.
+
+Teste: `node tests/browser/bochechas_angulos.e2e.js`.
 
 ## Janelas flutuantes
 Moldura padrão para menus e janelas flutuantes: `assets/ui/floating_window.png` (madeira + pergaminho), desenhada em 9 fatias para esticar sem deformar os cantos. O jogo usa a cópia simétrica `assets/ui/small/floating_window_sym.png` (metade direita espelhada, sem a fita do canto) e desenha a **faixa do título centralizada e fixa no topo**. Medidas em `Config.WINDOW`.
@@ -409,7 +443,7 @@ faixa centralizada no topo → título e subtítulo centralizados → etiqueta/t
 As telas cheias de menu (Seus Ninjas, Mapa da História, escolha de vila) continuam no pergaminho `menu_scroll.png`.
 
 ## Arena de Treino (nas 5 vilas)
-O antigo "Dojo de Treino" de cada vila (Folha, Névoa, Nuvem, Pedra e Areia) virou a **Arena de Treino**: clique na construção e em **LUTAR**. Cada luta sorteia um bot 1 Jogador pelo pool dinâmico (`BotFactory`, veja abaixo), com o teto de raridade do ranking da sua faixa de nível, nome aleatório, HP de 800 + 50 × o seu nível e mira variável. A luta não dá XP; o prêmio vem das cartas de recompensa. O bot aparece com o ranking e o nível da sua faixa. No fim: **VOLTAR À VILA** ou **NOVO OPONENTE**. Sair da batalha também volta para a vila.
+O antigo "Dojo de Treino" de cada vila (Folha, Névoa, Nuvem, Pedra e Areia) virou a **Arena de Treino**: clique na construção e em **LUTAR**. Cada luta sorteia um bot 1 Jogador pelo pool dinâmico (`BotFactory`, veja abaixo), com o teto de raridade do ranking da sua faixa de nível, nome aleatório, HP de 800 + 50 × o seu nível e mira pelo Ranking e pelo nível (`AIController.aimOf`). A luta não dá XP; o prêmio vem das cartas de recompensa. O bot aparece com o ranking e o nível da sua faixa. No fim: **VOLTAR À VILA** ou **NOVO OPONENTE**. Sair da batalha também volta para a vila.
 
 ## Nota da partida e cartas de recompensa
 No fim de duelos do Vale, da Arena de Treino e das missões de batalha (com vitória ou derrota; os treinos com os professores não têm) aparece a **nota da partida** e a mesa de cartas. Depois dela vem a tela de resultado, com a nota e o que as cartas deram.
@@ -641,12 +675,12 @@ Campo aberto entre as 5 vilas, só para treinos e de acesso compartilhado pelos 
 
 | Ranking | Níveis | HP | ATK | DEF | CHK | VEL | Equip. | Erro de mira | Vitória | Chance |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Gakusei | 1–9 | 800 | 95 | 95 | 240 | 100 | Comum | 2,4 | +20 XP · +30 ouro | 30% |
-| Genin | 10–19 | 1300 | 140 | 135 | 250 | 112 | Incomum | 1,8 | +35 XP · +50 ouro | 28% |
-| Chuunin | 20–34 | 1900 | 185 | 175 | 260 | 125 | Raro | 1,3 | +55 XP · +80 ouro | 20% |
-| Jounin | 35–49 | 2600 | 240 | 225 | 275 | 140 | Mítico | 0,9 | +80 XP · +120 ouro | 12% |
-| Anbu | 50–69 | 3400 | 300 | 285 | 290 | 158 | Lendário | 0,55 | +110 XP · +170 ouro | 7% |
-| Kage | 70–80 | 4200 | 370 | 350 | 310 | 175 | Divino | 0,3 | +150 XP · +240 ouro | 3% |
+| Gakusei | 1–9 | 800 | 95 | 95 | 240 | 100 | Comum | 2,2 | +20 XP · +30 ouro | 30% |
+| Genin | 10–19 | 1300 | 140 | 135 | 250 | 112 | Incomum | 1,75 | +35 XP · +50 ouro | 28% |
+| Chuunin | 20–34 | 1900 | 185 | 175 | 260 | 125 | Raro | 1,4 | +55 XP · +80 ouro | 20% |
+| Jounin | 35–49 | 2600 | 240 | 225 | 275 | 140 | Mítico | 1,1 | +80 XP · +120 ouro | 12% |
+| Anbu | 50–69 | 3400 | 300 | 285 | 290 | 158 | Lendário | 0,85 | +110 XP · +170 ouro | 7% |
+| Kage | 70–80 | 4200 | 370 | 350 | 310 | 175 | Divino | 0,6 | +150 XP · +240 ouro | 3% |
 
   O CHK da tabela é o do primeiro nível da faixa e sobe 1 por nível dentro dela. Os demais adversários (Arena) usam o Status Base do próprio nível.
 

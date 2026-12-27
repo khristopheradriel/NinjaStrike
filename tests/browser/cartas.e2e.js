@@ -58,8 +58,8 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
   await until(() => ninjaStrike.cards.t > 0.6); await shot('mesa'); const b0 = await bag();
   if (SHOTS) await ev(() => { const g = ninjaStrike, D = g.cards.deck, put = (i, r) => { D[i] = { ..._X.CardDraw.prize(r), picked: false, at: null }; }; put(9, 'C'); put(11, 'B'); put(17, 'A'); put(19, 'SS'); });
   for (const i of [9, 11, 17, 19]) await click(i); await click(3); await click(9);
-  const W = await ev(() => { const c = ninjaStrike.cards; return { left: c.left, won: c.won.map(x => [x.kind, x.qty]), pick: c.deck.filter(x => x.picked).length }; }), b1 = await bag();
-  const sum = k => W.won.filter(x => x[0] === k).reduce((a, x) => a + x[1], 0); ok(W.left === 0 && W.pick === 4, 'só as 4 cartas viram, sem repetir', W); ok(b1.gold - b0.gold === sum('gold') && b1.bomb - b0.bomb === sum('item'), 'prêmios salvos na hora', [b0, b1, W]);
+  const W = await ev(() => { const c = ninjaStrike.cards; return { left: c.left, won: c.won.map(x => [x.kind === 'item' ? x.id : x.kind, x.qty]), pick: c.deck.filter(x => x.picked).length }; }), b1 = await bag();
+  const sum = k => W.won.filter(x => x[0] === k).reduce((a, x) => a + x[1], 0); ok(W.left === 0 && W.pick === 4, 'só as 4 cartas viram, sem repetir', W); ok(b1.gold - b0.gold === sum('gold') && b1.bomb - b0.bomb === sum('bomba_fumaca'), 'prêmios salvos na hora', [b0, b1, W]);
   await p.waitForTimeout(550); await shot('viradas'); await until(() => ninjaStrike.cards.ready); await p.waitForTimeout(700); await shot('reveladas');
   const T = await ev(() => ninjaStrike.cards.time); ok(T > 0 && T < 10, 'o contador para quando as cartas acabam', T);
   await p.keyboard.press('Enter'); await until(() => !ninjaStrike.cardsOn && ninjaStrike.overT > 1.6); await shot('resultado'); ok(await ev(() => ninjaStrike.buttons.some(b => b.id === 'again')), 'depois das cartas vem a tela de resultado');

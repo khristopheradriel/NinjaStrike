@@ -478,6 +478,7 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .eqf-shop .im-fig{background:none}.eqf-shop .im-fig canvas{height:100%}
 .eqf-gold{display:flex;align-items:center;justify-content:center;gap:.35em;font:600 max(11px,1.9cqw)/1 var(--font-title);color:#fff1cf;text-shadow:0 1px 0 #2a170a,0 0 2px #2a170a;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
 .eqf-gold b{font:inherit;color:#ffd45a}.eqf-gold .ryo{margin:0;width:1.35em;height:1.35em}
+.eqf-shop .eq-cell .have{position:absolute;right:4%;top:4%;padding:.1em .4em;border-radius:99px;background:#1d3a24;border:1px solid #6fd08a;font:900 max(9px,1.35cqw)/1.25 var(--font-ui);font-style:normal;color:#eafff0}
 .eqf-shop .eq-cell .price{position:absolute;left:50%;bottom:-.2cqw;transform:translateX(-50%);padding:.15cqw .7cqw;border-radius:99px;background:#2a170a;border:.15cqw solid #c99a3c;
   font:900 max(8px,1.1cqw)/1.2 var(--font-ui);font-style:normal;color:#ffd45a;white-space:nowrap}
 .eqf-shop .eq-cells .eq-cell.off::after{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(20,12,28,.8);pointer-events:none}   /* já é seu ou falta ouro */
@@ -878,6 +879,12 @@ function segDist(ax, ay, bx, by, px, py) {
 }
 
 /* ------------------------------- Config ------------------------------- */
+/* passiva das Bochechas do Neruto (os dois corpos): três chances separadas a cada início de rodada do portador */
+const CHEEKS_PASSIVE = {
+  id: 'chakra_laranja', name: 'Chakra Laranja', when: 'turnStart',
+  desc: 'No início de cada rodada sua: 12% de chance de curar 8% da Vida, 15% de ATK +20% e 15% de DEF +20% até a sua próxima rodada.',
+  procs: [{ buff: 'heal', chance: 0.12, value: 0.08 }, { buff: 'atk', chance: 0.15, value: 0.2 }, { buff: 'def', chance: 0.15, value: 0.2 }]
+};
 const Config = {
   WORLD_W: 2800, WORLD_H: 1400,
   LABEL: { row: 14, nameFont: 12, badgeFont: 9, badgePad: 5, gap: 5, barGap: 6, maxW: 190 },   // placa acima do ninja em combate
@@ -1012,6 +1019,18 @@ const Config = {
         fallback: { src: './assets/items/neruto_goggles_female.png', small: './assets/items/small/neruto_goggles_female.png', box: [220, 520, 920, 260] } } },
       img: { src: './assets/items/thumbs/neruto_goggles_thumb.png', small: './assets/items/thumbs/small/neruto_goggles_thumb.png', fallback: './assets/items/icons/neruto_goggles_female.png' }
     },
+    /* Bochechas do Neruto (Raro): Acessório desenhado no rosto (layer 'cheek': sobre a pele, embaixo do cabelo e do chapéu).
+       Primeiro item com passiva de início de rodada (Config.BUFFS): cada `procs` é sorteado sozinho, uma vez por rodada do portador. */
+    neruto_cheeks_male: {
+      name: 'Bochechas do Neruto', slot: 'acc', rarity: 'rare', body: 'male', active: null, passive: [CHEEKS_PASSIVE],
+      desc: 'Três riscos em cada bochecha, marca de um chakra laranja que não aceita perder.',
+      art: { male: { src: './assets/items/neruto_cheeks_male.png', box: [424, 960, 600, 150], layer: 'cheek' } }
+    },
+    neruto_cheeks_female: {
+      name: 'Bochechas do Neruto', slot: 'acc', rarity: 'rare', body: 'female', active: null, passive: [CHEEKS_PASSIVE],
+      desc: 'Três riscos em cada bochecha, marca de um chakra laranja que não aceita perder.',
+      art: { female: { src: './assets/items/neruto_cheeks_female.png', box: [424, 960, 600, 150], layer: 'cheek' } }
+    },
     /* Itens (slot 'item'): ficam na Mochila e não se equipam; img = miniatura própria (fundo transparente).
        stack = acumulam num só espaço com contador (qty) · use = efeito ao usar na batalha (teclas Z X C)
        veil: cortina de fumaça aos pés por turns [mín, máx] turnos do dono; cada ataque inimigo tem
@@ -1125,6 +1144,7 @@ const Config = {
   SHOP: {
     price:  { common: 120, uncommon: 350, rare: 900, mythic: 2200, legendary: 5200, divine: 12000 },
     weight: { weapon: 1.25, outfit: 1, hat: 0.8, acc: 0.85, ring: 0.9, bracelet: 0.9, item: 0.5, cosmetic: 0.6, wings: 1.2, aura: 1.2, pet: 1.2 },
+    ability: 1.2,   // item com passiva ou ativa custa mais
     cosmeticTiers: [{ upTo: 12, rarity: 'common' }, { upTo: 22, rarity: 'uncommon' }, { upTo: 30, rarity: 'rare' }],
     tabs: [   // ordem das categorias da loja; slots = tipos de item, part = peça de aparência
       { id: 'all',      name: 'Todos' },
@@ -1152,9 +1172,8 @@ const Config = {
        points    quanto cada Tomoe soma na chance, pelo Ranking dele (D…SS) · step = dificuldade de cada passo (D→C … S→SS)
                  chance = soma dos points × step, no máximo 100%. Na falha gastam-se Tomoes e Ryo; o item nunca quebra nem cai
        gold      Ryo de cada passo × goldRar (raridade do item)
-     Criação: fragmentos (os itens 'frag_<id>' existem sozinhos para qualquer equipamento ou consumível, atual ou futuro) +
-     materiais + Ryo (craftGold × preço do Mercado), sem chance de falhar. frags = quantidade pela raridade (fragItem × nos
-     consumíveis). Um item pode ter a sua receita: craft: { frags, materials: [{ id, qty }], gold } ou craft: false.          */
+     Criação: fragmentos (os itens 'frag_<id>' existem sozinhos para qualquer equipamento, atual ou futuro; os consumíveis do menu de Itens não se criam nem se fortalecem) +
+     materiais + Ryo (craftGold × preço do Mercado), sem chance de falhar. frags = quantidade pela raridade. Um item pode ter a sua receita: craft: { frags, materials: [{ id, qty }], gold } ou craft: false.          */
   FORGE: {
     elements: [
       { id: 'fogo',  name: 'Fogo',  of: 'do Fogo',  kanji: '火', color: '#c80000' },
@@ -1173,17 +1192,28 @@ const Config = {
     points: [12, 20, 32, 48, 70, 100], step: [1, 0.6, 0.36, 0.2, 0.11],
     bonus: [0, 0.15, 0.35, 0.6, 0.95, 1.4],
     gold: [60, 150, 400, 1000, 2500], goldRar: [1, 1.5, 2.2, 3.2, 4.5, 6],
-    frags: { common: 10, uncommon: 15, rare: 20, mythic: 30, legendary: 45, divine: 60 }, fragItem: 0.3, craftGold: 0.4
+    frags: { common: 10, uncommon: 15, rare: 20, mythic: 30, legendary: 45, divine: 60 }, craftGold: 0.4,
+    matQty: [3, 6, 9, 12, 15, 20]   // unidades de cada material, pela distância entre a raridade do item e a dele
   },
   /* Materiais de criação: { ferro: { name, rarity, desc, img: { src, small } } }. Ainda não há nenhum; ao entrar aqui, o material já
      vale nas receitas (craft.materials), nas recompensas de missão e nas cartas (card: false tira das cartas). */
   MATERIALS: {},
   /* Dojutsus: estilos de olhos que têm status (os demais são só visual): { '<eyeId>': { name, rarity, body?, stats?, passive?, active? } } */
   DOJUTSUS: {},
-  /* Estrutura reservada para habilidades de equipamentos e itens, inclusive Asas, Auras, Pets e Dojutsus (nenhum tem ainda):
+  /* Efeitos das passivas de início de rodada (passive[].when: 'turnStart', procs: [{ buff, chance, value }]). Cada um é sorteado sozinho
+     e nunca dobra; atk e def valem até a próxima rodada do portador. Ícones no cartão da batalha: HUD.buffIcon.   */
+  BUFFS: {
+    heal: { name: 'Cura', color: '#43c463', dark: '#1c6b34' },
+    atk:  { name: 'Ataque', color: '#f0533a', dark: '#8a1f14' },
+    def:  { name: 'Defesa', color: '#3f9be8', dark: '#1b4f8a' }
+  },
+  /* Diferença de Ranking entre os dois ninjas: XP, ouro e cartas de quem vence. Cada Ranking do adversário acima do vencedor
+     soma `up`; cada Ranking abaixo tira `down` (mesmo Ranking = 1) */
+  RANK_GAP: { up: 0.3, down: 0.2, min: 0.2, max: 2.5 },
+  /* Estrutura reservada para habilidades de equipamentos e itens, inclusive Asas, Auras, Pets e Dojutsus (os efeitos das ativas ainda não existem):
        passive: [{ id, name, desc, stat?: { atk: +10 }, when?: 'always' | 'lowHp' | 'veil' … }]
        active:  { id, name, desc, cost (Chakra), cooldown (turnos), effect: { kind, … } }
-     Stats.of soma `passive[].stat` com when 'always'; o resto fica para as próximas versões.   */
+     Stats.of soma `passive[].stat` com when 'always'; 'turnStart' é sorteada no começo da rodada (Game.turnPassives, Config.BUFFS); o resto fica para as próximas versões.   */
   ABILITY_KINDS: { passive: ['always', 'lowHp', 'veil', 'turnStart'], active: ['buff', 'heal', 'shot'] },
   /* Slots do painel de Equipamentos, na ordem do boneco (esquerda: cabeça → corpo; direita: mãos → acessórios).
      soon = slot já desenhado, sem itens por enquanto.                                                         */
@@ -1208,7 +1238,7 @@ const Config = {
   /* ============ Compositor universal do avatar ============
      Toda tela que mostra um ninja (batalha, Vale, Mochila, Jutsus, Itens, Aparência, Mercado, prévias)
      monta o boneco pelas mesmas camadas, de trás para a frente (zOrder):
-       aura → asas → corpo/base → roupa → braceletes → anéis → olhos → boca → cabelo → chapéu → acessório → arma na mão → pet
+       aura → asas → corpo/base → roupa → braceletes → anéis → olhos → boca → bochechas → cabelo → chapéu → acessório → arma na mão → pet
      Itens visuais novos só precisam de art[gênero] = { src, small?, box: [x, y, w, h] } no quadro de base_<g>.png
      (1728 × 2304); a camada vem do tipo do item (slotLayer) ou de art[gênero].layer. Âncoras:
        head_anchor   acompanha a cabeça (sobe-e-desce da caminhada): chapéu, acessório
@@ -1219,9 +1249,9 @@ const Config = {
      Asas, auras e pets são itens de GEAR_ITEMS com slot 'wings' | 'aura' | 'pet', equipados na Aparência
      (personagem.equip.wings / aura / pet) ou vestidos por look.wear (bots e prévias).            */
   AVATAR: {
-    zOrder: ['aura', 'wings', 'body', 'outfit', 'bracelet', 'ring', 'eyes', 'mouth', 'hair', 'hat', 'acc', 'weapon', 'pet'],
+    zOrder: ['aura', 'wings', 'body', 'outfit', 'bracelet', 'ring', 'eyes', 'mouth', 'cheek', 'hair', 'hat', 'acc', 'weapon', 'pet'],
     slotLayer: { aura: 'aura', wings: 'wings', bracelet: 'bracelet', ring: 'ring', hat: 'hat', acc: 'acc', pet: 'pet' },
-    layerAnchor: { aura: 'aura_layer', wings: 'body_anchor', bracelet: 'body_anchor', ring: 'body_anchor', hat: 'head_anchor', acc: 'head_anchor', weapon: 'weapon_anchor', pet: 'pet_layer' },
+    layerAnchor: { aura: 'aura_layer', wings: 'body_anchor', bracelet: 'body_anchor', ring: 'body_anchor', hat: 'head_anchor', acc: 'head_anchor', cheek: 'head_anchor', weapon: 'weapon_anchor', pet: 'pet_layer' },
     anchors: {
       head_anchor:   { follow: true,  walk: true },
       body_anchor:   { follow: true,  walk: false },
@@ -1422,12 +1452,12 @@ const Config = {
      ranking com equipamentos da raridade `gear` (Comum → Divino); aim = erro de mira da IA (menor =
      mais preciso), lv = faixa de nível, reward = XP/ouro ao vencer, weight = chance no Vale          */
   RANK_DIFF: {
-    gakusei: { hp: 800,  atk: 95,  def: 95,  chk: 240, vel: 100, gear: 'common',    aim: 2.4,  lv: [1, 9],   reward: { xp: 20,  gold: 30 },  weight: 30, label: 'Fácil' },
-    genin:   { hp: 1300, atk: 140, def: 135, chk: 250, vel: 112, gear: 'uncommon',  aim: 1.8,  lv: [10, 19], reward: { xp: 35,  gold: 50 },  weight: 28, label: 'Normal' },
-    chuunin: { hp: 1900, atk: 185, def: 175, chk: 260, vel: 125, gear: 'rare',      aim: 1.3,  lv: [20, 34], reward: { xp: 55,  gold: 80 },  weight: 20, label: 'Desafiador' },
-    jounin:  { hp: 2600, atk: 240, def: 225, chk: 275, vel: 140, gear: 'mythic',    aim: 0.9,  lv: [35, 49], reward: { xp: 80,  gold: 120 }, weight: 12, label: 'Difícil' },
-    anbu:    { hp: 3400, atk: 300, def: 285, chk: 290, vel: 158, gear: 'legendary', aim: 0.55, lv: [50, 69], reward: { xp: 110, gold: 170 }, weight: 7,  label: 'Muito difícil' },
-    kage:    { hp: 4200, atk: 370, def: 350, chk: 310, vel: 175, gear: 'divine',    aim: 0.3,  lv: [70, 80], reward: { xp: 150, gold: 240 }, weight: 3,  label: 'Lendário' }
+    gakusei: { hp: 800,  atk: 95,  def: 95,  chk: 240, vel: 100, gear: 'common',    aim: 2.2,  lv: [1, 9],   reward: { xp: 20,  gold: 30 },  weight: 30, label: 'Fácil' },
+    genin:   { hp: 1300, atk: 140, def: 135, chk: 250, vel: 112, gear: 'uncommon',  aim: 1.75,  lv: [10, 19], reward: { xp: 35,  gold: 50 },  weight: 28, label: 'Normal' },
+    chuunin: { hp: 1900, atk: 185, def: 175, chk: 260, vel: 125, gear: 'rare',      aim: 1.4,  lv: [20, 34], reward: { xp: 55,  gold: 80 },  weight: 20, label: 'Desafiador' },
+    jounin:  { hp: 2600, atk: 240, def: 225, chk: 275, vel: 140, gear: 'mythic',    aim: 1.1,  lv: [35, 49], reward: { xp: 80,  gold: 120 }, weight: 12, label: 'Difícil' },
+    anbu:    { hp: 3400, atk: 300, def: 285, chk: 290, vel: 158, gear: 'legendary', aim: 0.85, lv: [50, 69], reward: { xp: 110, gold: 170 }, weight: 7,  label: 'Muito difícil' },
+    kage:    { hp: 4200, atk: 370, def: 350, chk: 310, vel: 175, gear: 'divine',    aim: 0.6,  lv: [70, 80], reward: { xp: 150, gold: 240 }, weight: 3,  label: 'Lendário' }
   },
   /* Corpos base PNG (fundo transparente, olhando para a DIREITA). Coordenadas em pixels da imagem:
      anchor = ponto entre os pés · pivot = ombro do braço estendido · muzzle = punho (saída do disparo)
@@ -2306,7 +2336,7 @@ class AssetManager {
       .then(ok)
       .catch(() => { this.missing.push(src); console.warn(`[Ninja Strike] imagem não encontrada: ${src}`); })
       .finally(() => onProgress && onProgress(++done, jobs.length))))
-      .then(() => this.composer.clear());
+      .then(() => { this.composer.clear(); this.artReady = true; ItemFactory.run(); });
   }
   /* imagens de cenário: carregadas sob demanda e guardadas (null = não existe → procedural) */
   loadStage(key, onProgress) {
@@ -2898,6 +2928,7 @@ class CharacterComposer {
     this.drawNose(g, L, R, x0 - dx, y0 - dy);
     const m = MouthCatalog.place(L.body, L.mouthId, this.A);
     if (m) g.drawImage(m.img, m.sx, m.sy, m.sw, m.sh, (m.x + dx - x0) * R, (m.y + dy - y0) * R, m.w * R, m.h * R);
+    this.drawGear(g, L, R, x0, y0, dx, dy, ['cheek']);   // bochechas: na pele, atrás do cabelo
     const p = HairCatalog.place(L.body, L.hairId, this.A);
     if (p) g.drawImage(p.img, p.sx, p.sy, p.sw, p.sh, (p.x + dx - x0) * R, (p.y + dy - y0) * R, p.w * R, p.h * R);
     // chapéu e acessório (óculos na testa…): por cima do cabelo, com o mesmo deslocamento da cabeça
@@ -3482,7 +3513,7 @@ class Character {
     // vila do ninja (fundo do retrato na batalha e lápide): a do jogador salva, a do bot sorteada
     const home = opts.look && (opts.look.villageId || opts.look.village); this.village = VillageCatalog.valid(home) ? home : null; this.grave = null; this.downT = 0;
     this.x = x; this.y = 0; this.vy = 0; this.grounded = false; this.facing = idx === 0 ? 1 : -1;
-    this.angle = 45; this.angleAcc = 45; this.lastAngle = null; this.lastPower = null; this.power = 0;
+    this.ground = 0; this.aim = 45; this.lastAngle = null; this.lastFacing = this.facing; this.lastPower = null; this.power = 0;
     this.maxHp = opts.maxHp || Config.MAX_HP; this.level = opts.level || 1; this.isPlayer = !!opts.player;
     this.hp = this.maxHp; this.shownHp = this.hp; this.lagHp = this.hp; this.lagT = 0;
     const st = opts.stats || {};   // Status Base (Stats): ATK/DEF no dano, CHK = Chakra por turno, VEL = ordem e rodada extra
@@ -3496,8 +3527,26 @@ class Character {
     this.throwAnim = null; this.walkMix = 0;   // arremesso em andamento · mistura parado ↔ andando (0..1)
     this.tilt = 0; this.blinkT = rand(1.5, 4); this.posed = false; this.stillK = 0; this.defeat = false; this.fellOut = false;
     this.stats = { shots: 0, hits: 0, dmg: 0, turns: 0 };
+    this.buffs = []; this.passT = this.passA = 0;   // efeitos das passivas nesta rodada e a animação laranja
+    const G = opts.look; this.passives = (!G ? [] : Array.isArray(G.inventory) ? Stats.equipped(G).map(x => x.id) : [G.weaponId, G.outfit, ...(G.wear || [])]).flatMap(id => (id && (Gear.item(id) || {}).passive) || []).filter(P => P.when === 'turnStart');
     this.buf = makeCanvas(BUF.w * this.rs, BUF.h * this.rs); this.bctx = this.buf.getContext('2d');
   }
+  /* ---- ângulo de tiro ----
+     aim = braço em relação ao corpo (0–90°, o que W/S mudam) · ground = inclinação do chão sob os pés (graus, + = sobe para a direita).
+     angle / angleAcc = ângulo real do disparo, o que aparece na tela: aim + subida para o lado em que o ninja olha. Andar, virar ou
+     perder o chão com uma cratera muda o ângulo; escrever em angle ajusta o aim.                       */
+  get rise() { return (this.ground || 0) * this.facing; }
+  get angleAcc() { return clamp(this.aim + this.rise, -30, 90); }
+  set angleAcc(v) { this.aim = clamp(clamp(v, -30, 90) - this.rise, 0, 90); }
+  get angle() { return Math.round(this.angleAcc) || 0; }
+  set angle(v) { this.angleAcc = v; }
+  get aimRange() { return [Math.ceil(clamp(this.rise, -30, 90)), Math.floor(clamp(90 + this.rise, -30, 90))]; }
+  /* inclinação do chão numa base de 36 px (reta média de 6 pontos: pedrinhas e tufos quase não mexem) */
+  groundAt(T) { let s = 0; for (const d of [6, 12, 18]) s += d * (T.standY(this.x + d, this.y, 22) - T.standY(this.x - d, this.y, 22)); return clamp(-Math.atan(s / 1008) / DEG, -30, 30); }
+  /* ATK e DEF com os efeitos das passivas desta rodada */
+  buffK(id) { const b = (this.buffs || []).find(x => x.id === id); return b ? 1 + b.value : 1; }
+  get atkNow() { return this.atk * this.buffK('atk'); }
+  get defNow() { return this.def * this.buffK('def'); }
   get alive() { return this.hp > 0; }
   center() { return { x: this.x, y: this.y - 34 }; }
   distTo(x, y) { return segDist(this.x, this.y - 18, this.x, this.y - 54, x, y); }
@@ -3569,6 +3618,7 @@ class Character {
     if (this.grounded) {
       const hl = T.standY(this.x - 7, this.y), hr = T.standY(this.x + 7, this.y);
       this.tilt = lerp(this.tilt, clamp(Math.atan2(hr - hl, 14), -0.42, 0.42), ease(8, dt));
+      const gr = this.groundAt(T); this.ground = Math.abs(gr - this.ground) < 0.05 ? gr : lerp(this.ground, gr, ease(9, dt));
     }
     if (this.y > T.H + 60 && !this.fellOut) { this.fellOut = true; this.hp = 0; this.defeat = true; this.g.onFellOut(this); }
   }
@@ -3905,7 +3955,7 @@ class ParticleSystem {
    integrador do jogo e então mira/carrega com erro humano (gaussiano).   */
 class AIController {
   constructor(game) { this.g = game; this.state = 'idle'; }
-  begin(me, foe) { this.me = me; this.foe = foe; this.state = 'think'; this.t = rand(0.7, 1.3); me.facing = foe.x > me.x ? 1 : -1; me.angleAcc = me.angle; }
+  begin(me, foe) { this.me = me; this.foe = foe; this.state = 'think'; this.t = rand(0.7, 1.3); me.facing = foe.x > me.x ? 1 : -1; }
   /* direção do disparo (o Shunshin pode mirar para longe do adversário) */
   aimFacing() { const me = this.me; return me.weapon === 'rock' && this.tpX != null ? (this.tpX > me.x ? 1 : -1) : (this.foe.x > me.x ? 1 : -1); }
   low() { return this.me.hp < this.me.maxHp * 0.6; }
@@ -3959,8 +4009,13 @@ class AIController {
     }
     return g.shotPlan(me).wKey;
   }
+  /* pontaria pelo Ranking (RANK_DIFF.aim: maior = erra mais) e, dentro da faixa, pelo nível: caminha para a do Ranking seguinte */
+  static aimOf(rank, level = 0) {
+    const E = Object.values(Config.RANK_DIFF), i = Math.max(0, Object.keys(Config.RANK_DIFF).indexOf(rank)), D = E[i], N = E[i + 1] || D;
+    return lerp(D.aim, N.aim, clamp((level - D.lv[0]) / (D.lv[1] + 1 - D.lv[0]), 0, 1));
+  }
   startPlan() {
-    this.cands = []; for (let a = 12; a <= 88; a += 2) for (let p = 15; p <= 100; p += 2.5) this.cands.push([a, p]);
+    this.range = this.me.aimRange; this.cands = []; for (let a = Math.max(6, this.range[0]); a <= Math.min(88, this.range[1]); a += 2) for (let p = 15; p <= 100; p += 2.5) this.cands.push([a, p]);
     this.i = 0; this.best = null; this.refined = false; this.state = 'plan';
   }
   score(a, p) {
@@ -3981,12 +4036,12 @@ class AIController {
     if (this.i < this.cands.length) return;
     if (!this.refined) {
       this.refined = true; const b = this.best; this.cands = []; this.i = 0;
-      for (let a = b.a - 2; a <= b.a + 2; a++) for (let p = b.p - 2.5; p <= b.p + 2.5; p += 0.25) if (a >= 0 && a <= 90 && p > 5 && p <= 100) this.cands.push([a, p]);
+      for (let a = b.a - 2; a <= b.a + 2; a++) for (let p = b.p - 2.5; p <= b.p + 2.5; p += 0.25) if (a >= this.range[0] && a <= this.range[1] && p > 5 && p <= 100) this.cands.push([a, p]);
       return;
     }
     const b = this.best, e = this.me.aimErr || this.aimError || 1; let errA = Math.round(gauss() * 1.1 * e), errP = gauss() * 1.9 * e;
-    if (e >= 0.5 && Math.random() < 0.18) errP += gauss() * 5;   // na demonstração do Iruke (aimErr baixo) não há desvio
-    this.target = { angle: clamp(b.a + errA, 0, 90), power: clamp(b.p + errP, 5, 100) };
+    if (e >= 0.5 && Math.random() < 0.09 * e) errP += gauss() * 5;   // escorregão: raro nos Rankings altos; na demonstração do Iruke (aimErr baixo) não há
+    this.target = { angle: clamp(b.a + errA, ...this.range), power: clamp(b.p + errP, 5, 100) };
     this.t = 0.35; this.state = 'aim';
   }
   update(dt) {
@@ -4009,8 +4064,8 @@ class AIController {
       case 'plan': this.stepPlan(); break;
       case 'aim': {
         const d = this.target.angle - me.angleAcc, st = 45 * dt;
-        if (Math.abs(d) <= st) { me.angleAcc = this.target.angle; me.angle = Math.round(me.angleAcc); this.t -= dt; if (this.t <= 0) { g.startCharge(); this.state = 'charge'; } }
-        else { me.angleAcc += Math.sign(d) * st; me.angle = Math.round(me.angleAcc); }
+        if (Math.abs(d) <= st) { me.angleAcc = this.target.angle; this.t -= dt; if (this.t <= 0) { g.startCharge(); this.state = 'charge'; } }
+        else me.angleAcc += Math.sign(d) * st;
         break;
       }
       case 'charge':
@@ -4226,7 +4281,8 @@ const Gear = {
      tutorial ganham a Shuriken equipada e a Roupa Ninja na mochila)                              */
   norm(c) {
     const seenU = new Set(), inv = [];
-    for (const x of Array.isArray(c.inventory) ? c.inventory : []) {
+    for (let x of Array.isArray(c.inventory) ? c.inventory : []) {
+      if (x && typeof x.id === 'string' && x.id.startsWith('frag_') && this.slotOf(x.id.slice(5)) === 'item') x = { ...x, id: x.id.slice(5), uid: x.uid + ':un', qty: Math.ceil((+x.qty || 1) / 3) };   // consumíveis saíram da Criação: 3 fragmentos guardados viram 1 unidade
       if (!x || typeof x.uid !== 'string' || !this.bagItem(x.id) || seenU.has(x.uid)) continue;
       seenU.add(x.uid);
       if (this.stacks(x.id)) {   // itens acumuláveis: um só espaço com contador
@@ -4359,7 +4415,8 @@ const Gear = {
     if (it.slot === 'tomoe' || it.slot === 'fragment') return Forge.icon(it, body);
     if (it.slot === 'weapon') { const F = Projectile.sheet, A = window.ninjaStrike && ninjaStrike.assets; return id === 'shuriken' ? (F && F[0]) || Projectile.single || null : this.rimmed(id, A && A.itemImg && A.itemImg[id]); }
     const A = window.ninjaStrike && ninjaStrike.assets, k = id + ':' + body; if (this.icons.has(k)) return this.icons.get(k);
-    if (it.img) return (A && A.itemImg && A.itemImg[id]) || null;   // poderes/itens com miniatura própria
+    if (it.img) { const im = A && A.itemImg && A.itemImg[id]; if (im || !A || !A.artReady || !it.art) return im || null; }   // poderes/itens com miniatura própria
+    if (!it.icon) return ItemFactory.thumb(it, body);
     const img = A && (A.outfitImg[k] || A.outfitImg[id + ':' + Object.keys(it.art || { male: 1 })[0]]), ref = A && A.bodyImg[body]; if (!img || !it.icon) return null;
     const q = img.width / (ref ? ref.width : 1728), [x, y, w, h] = it.icon, S = 192, cv = makeCanvas(S, S), g = cv.getContext('2d');
     const k2 = Math.min(S / w, S / h); g.imageSmoothingQuality = 'high';
@@ -4458,7 +4515,7 @@ const HeldWeapon = {
 
 /* ============================ Ferreiro: regras ============================
    Itens que não ficam em GEAR_ITEMS (criados pelo id, então valem sozinhos para tudo o que for lançado):
-     tomoe_<elemento>_<d…ss>  Tomoe (pilha) · frag_<id>  fragmento de um equipamento ou consumível (pilha)
+     tomoe_<elemento>_<d…ss>  Tomoe (pilha) · frag_<id>  fragmento de um equipamento (pilha)
      <id de MATERIALS>        material (pilha) · eyes:<eyeId>  Dojutsu (olhos com status; não fica no inventário)
    Fortalecimento salvo no exemplar do inventário (up: 1…5) e, nos Dojutsus, em personagem.eyeUp. Medidas em Config.FORGE. */
 const Forge = {
@@ -4514,10 +4571,15 @@ const Forge = {
     return { patch, ok, up, chance, cost };
   },
   /* ---- criação ---- */
-  canCraft(it) { return !!it && it.craft !== false && (it.slot === 'item' || (!Gear.NO_STATS.includes(it.slot) && it.slot !== 'eyes')); },
+  canCraft(it) { return !!it && it.craft !== false && !Gear.NO_STATS.includes(it.slot) && it.slot !== 'eyes'; },
   recipe(id) {
     const it = Gear.item(id), F = Config.FORGE, C = it.craft || {}, n = F.frags[it.rarity] || F.frags.common;
-    return { frags: C.frags ?? Math.max(1, Math.round(n * (it.slot === 'item' ? F.fragItem : 1))), materials: (C.materials || []).filter(m => Gear.item(m.id)), gold: C.gold ?? Shop.round(Shop.priceOf(it.rarity, it.slot, it.price) * F.craftGold) };
+    return { frags: C.frags ?? n, materials: (C.materials || this.autoMaterials(it)).filter(m => Gear.item(m.id)), gold: C.gold ?? Shop.round(Shop.priceItem(it) * F.craftGold) };
+  },
+  /* receita sem materiais próprios: até 3 materiais do catálogo que servem no tipo do item (MATERIALS[id].slots), do Ranking dele para baixo */
+  autoMaterials(it) {
+    return Object.keys(Config.MATERIALS).map(id => this.item(id)).filter(m => (m.slots || []).includes(it.slot) && this.idx(m) <= this.idx(it))
+      .sort((a, b) => this.idx(b) - this.idx(a)).slice(0, 3).map(m => ({ id: m.id, qty: Config.FORGE.matQty[this.idx(it) - this.idx(m)] }));
   },
   craftables(body) { return Shop.gearIds().filter(id => this.canCraft(Gear.item(id)) && Gear.fits(id, body)).sort((a, b) => this.bySlot(a, b)); },
   /* o que ainda falta para criar: [{ id, have, need }] */
@@ -4527,9 +4589,7 @@ const Forge = {
     const P = this.parts(ch, id), R = this.recipe(id), miss = P.find(p => p.have < p.need); if (miss) return { error: `Faltam ${miss.need - miss.have} de ${Gear.item(miss.id).name}.` };
     if ((ch.gold || 0) < R.gold) return { error: `Ryo insuficiente: faltam ${R.gold - (ch.gold || 0)}.` };
     let c = ch; for (const p of P) c = { ...c, ...Gear.consume(c, p.id, p.need) };
-    const patch = { inventory: Gear.give(c, [id]).inventory, gold: (ch.gold || 0) - R.gold };
-    if (it.slot === 'item') Object.assign(patch, ItemSlots.autoEquip({ ...c, ...patch }, id));
-    return { patch, cost: R.gold };
+    return { patch: { inventory: Gear.give(c, [id]).inventory, gold: (ch.gold || 0) - R.gold }, cost: R.gold };
   },
   /* fragmentos e materiais do personagem, na ordem da lista de criação */
   stock(ch) { return ((ch && ch.inventory) || []).filter(x => ['fragment', 'material'].includes(Gear.slotOf(x.id))).sort((a, b) => { const A = Gear.item(a.id), B = Gear.item(b.id); return (A.slot === 'material') - (B.slot === 'material') || (A.of && B.of ? this.bySlot(A.of, B.of) : this.idx(B) - this.idx(A)); }); },
@@ -4566,6 +4626,65 @@ const Forge = {
   }
 };
 
+/* ============================ Linha de produção dos itens ============================
+   Todo item de WEAPON_ITEMS / GEAR_ITEMS, atual ou futuro, passa por aqui sozinho. Quem cria um item só diz nome, slot, raridade e
+   arte; o resto sai das tabelas:
+     campos que faltarem (raridade, descrição, passivas) · status (GEAR_STATS) · preço (SHOP) · miniatura (img, icon ou recorte da arte)
+     fragmento, miniatura dele e receita de criação (FORGE + MATERIALS) · receita de fortalecimento (FORGE.recipe)
+   Consumíveis (slot 'item') param no preço e na miniatura: não têm status, fragmento, criação nem fortalecimento.
+     sheet(id)  ficha completa · missing(id)  o que faltou · run()  roda em todos depois de carregar a arte e avisa no console */
+const ItemFactory = {
+  registry(id) { return Config.WEAPON_ITEMS[id] || Config.GEAR_ITEMS[id]; },
+  fill(id) {
+    const o = this.registry(id); if (!o) return;
+    if (!Config.RARITY.some(R => R.id === o.rarity)) o.rarity = 'common';
+    if (!Array.isArray(o.passive)) o.passive = []; if (o.active === undefined) o.active = null;
+    const it = Gear.item(id), S = Gear.slotsFor(it.slot)[0]; o.name = o.name || id; if (!o.desc) o.desc = `${S ? S.name : 'Item'} de raridade ${Rarity.get(o.rarity).name}.`;
+  },
+  bodies(it) { return it.body ? [it.body] : it.art ? Object.keys(it.art) : ['male', 'female']; },
+  sheet(id, body) {
+    this.fill(id); const it = Gear.item(id); if (!it) return null; const b = body || this.bodies(it)[0], use = it.slot === 'item', make = !use && Forge.canCraft(it);
+    const st = use ? null : Stats.gear(id);
+    return { id, slot: it.slot, rarity: it.rarity, price: Shop.priceItem(it), thumb: Gear.icon(id, b), stats: st, consumable: use,
+      fragment: make ? Forge.frag(id) : null, fragThumb: make ? Gear.icon(Forge.frag(id), b) : null, craft: make ? Forge.recipe(id) : null, fortify: use ? null : Forge.needs(id) };
+  },
+  missing(id) {
+    const out = [], it = Gear.item(id);
+    for (const b of this.bodies(it)) {
+      const F = this.sheet(id, b); if (!F.thumb) out.push('miniatura ' + b); if (!(F.price > 0)) out.push('preço'); if (F.consumable) continue;
+      if (!Stats.KEYS.some(k => F.stats[k])) out.push('status'); if (!(F.fortify && F.fortify.length === 4)) out.push('fortalecimento');
+      if (it.craft !== false && !(F.craft && F.craft.frags > 0 && F.craft.gold > 0)) out.push('receita'); if (it.craft !== false && F.thumb && !F.fragThumb) out.push('fragmento ' + b);
+    }
+    return [...new Set(out)];
+  },
+  run() {
+    const bad = {}; for (const id of Shop.gearIds()) { const m = this.missing(id); if (m.length) bad[id] = m; }
+    if (Object.keys(bad).length) console.warn('[Ninja Strike] itens incompletos:', JSON.stringify(bad)); return this.report = bad;
+  },
+  /* miniatura feita da própria arte: recorte do que está desenhado; roupa = da gola aos pés; peça de rosto = sobre um rosto */
+  thumb(it, body) {
+    const A = window.ninjaStrike && ninjaStrike.assets, b = it.art && (it.art[body] ? body : Object.keys(it.art)[0]), k = it.id + ':' + body, img = A && b && A.outfitImg[it.id + ':' + b]; if (!img) return null;
+    const box = A.outfitBox[it.id + ':' + b] || it.art[b].box || [0, 0, 1728, 2304], S = 192, cv = makeCanvas(S, S), g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
+    if (Gear.layerOf(it.id, b) === 'cheek') {
+      const x0 = 420, y0 = 545, w = 620, h = 620, R = S / w, oy = (S - h * R) / 2, L = { body: b, hairId: 'none', eyeId: '01', mouthId: '01', wear: [it.id] };
+      const q = makeCanvas(S, Math.ceil(h * R)), c = q.getContext('2d'); A.composer.drawLayers(c, L, R, x0, y0);
+      for (const [dx, dy] of [[0, -1.5], [0, -.5], [0, .5], [0, 1.5], [-1, 0], [1, 0]]) c.drawImage(img, (box[0] - x0) * R + dx, (box[1] - y0) * R + dy, box[2] * R, box[3] * R);   // traços mais fortes: a miniatura é pequena
+      c.globalCompositeOperation = 'destination-in'; c.beginPath(); [[420, 545], [1040, 545], [1040, 860], [1030, 1000], [985, 1080], [890, 1140], [770, 1164], [640, 1152], [540, 1110], [450, 1046], [420, 1010]].forEach((p, i) => c[i ? 'lineTo' : 'moveTo']((p[0] - x0) * R, (p[1] - y0) * R)); c.closePath(); c.fill();   // só o rosto, sem pescoço
+      g.drawImage(q, 0, oy);
+    } else {
+      let r = [0, 0, img.width, img.height];
+      try {   // caixa do que não é transparente
+        const n = Math.min(1, 256 / Math.max(img.width, img.height)), w = Math.max(1, Math.round(img.width * n)), h = Math.max(1, Math.round(img.height * n)), q = makeCanvas(w, h), c = q.getContext('2d'); c.drawImage(img, 0, 0, w, h);
+        const D = c.getImageData(0, 0, w, h).data, top = it.slot === 'outfit' ? Math.round((1120 - box[1]) / box[3] * h) : 0; let x1 = w, y1 = h, x2 = -1, y2 = -1;
+        for (let y = Math.max(0, top); y < h; y++) for (let x = 0; x < w; x++) if (D[(y * w + x) * 4 + 3] > 16) { x1 = Math.min(x1, x); x2 = Math.max(x2, x); y1 = Math.min(y1, y); y2 = Math.max(y2, y); }
+        if (x2 >= 0) r = [x1 / n, y1 / n, (x2 - x1 + 1) / n, (y2 - y1 + 1) / n];
+      } catch (e) { /* file:// não deixa ler o canvas: usa o quadro inteiro */ }
+      const q = 180 / Math.max(r[2], r[3]); g.drawImage(img, r[0], r[1], r[2], r[3], S / 2 - r[2] * q / 2, S / 2 - r[3] * q / 2, r[2] * q, r[3] * q);
+    }
+    Gear.icons.set(k, cv); return cv;
+  }
+};
+
 /* ============================ Bots aleatórios: pool dinâmico ============================
    Lê os registros centrais a cada sorteio (conteúdo futuro entra sozinho): armas, equipamentos de cada
    slot (chapéu, roupa, acessório, anéis, braceletes), visuais (asas, auras, pets), cabelos, olhos, bocas,
@@ -4582,7 +4701,7 @@ const BotFactory = {
   fits(it, body, cap) { return !!it && it.bot !== false && Gear.fits(it.id, body) && Rarity.rank(it.rarity) <= Rarity.rank(cap); },
   /* itens de um tipo de slot (weapon, outfit, hat, acc, ring, bracelet, wings, aura, pet, item) */
   pool(type, body, cap) { return Shop.gearIds().map(id => Gear.item(id)).filter(it => it && it.slot === type && this.fits(it, body, cap)); },
-  price(it) { return Shop.priceOf(it.rarity, it.slot, it.price); },
+  price(it) { return Shop.priceItem(it); },
   /* cabelos, olhos e bocas até o teto (ranking do cosmético pelo número do estilo) */
   part(kind, body, cap) { return this.pick(PartCatalog.ids(kind, body).filter(id => Rarity.rank(Shop.cosmeticRarity(id, kind, body)) <= Rarity.rank(cap))) || PartCatalog.ids()[0]; },
   jutsus(cap) { return Object.keys(Config.JUTSUS).filter(id => Config.JUTSUS[id].bot !== false && Rarity.rank(Jutsu.rarity(Config.JUTSUS[id].rank)) <= Rarity.rank(cap)); },
@@ -4635,6 +4754,8 @@ const Shop = {
   round(v) { return Math.max(10, Math.round(v / 10) * 10); },
   cosmeticRarity(id, kind, body) { const n = +id || 0, x = PartCatalog.extra(kind, body, id); if (x) return x.rarity; return (Config.SHOP.cosmeticTiers.find(t => n <= t.upTo) || Config.SHOP.cosmeticTiers.at(-1)).rarity; },
   /* Ranking → Preço (o Status segue o mesmo ranking em Stats.gear) */
+  /* preço de um item do catálogo: Ranking × tipo (× SHOP.ability se tiver passiva ou ativa), ou o `price` dele */
+  priceItem(it) { const p = this.priceOf(it.rarity, it.slot, it.price); return it.price == null && ((it.passive || []).length || it.active) ? this.round(p * Config.SHOP.ability) : p; },
   priceOf(rarity, kind, fixed) { if (fixed != null) return fixed; const S = Config.SHOP; return this.round((S.price[rarity] || S.price.common) * (S.weight[kind] ?? 1)); },
   tabOf(slot) { const T = Config.SHOP.tabs.find(t => t.slots && t.slots.includes(slot)); return T ? T.id : 'item'; },
   gearIds() { return [...Object.keys(Config.WEAPON_ITEMS), ...Object.keys(Config.GEAR_ITEMS)]; },
@@ -4644,7 +4765,7 @@ const Shop = {
     const body = ch && ch.body, out = [];
     for (const id of this.gearIds()) {
       const it = Gear.item(id); if (!it || it.shop === false || !Gear.fits(id, body)) continue;
-      out.push({ key: id, type: 'gear', id, slot: it.slot, rarity: it.rarity, name: it.name, tab: this.tabOf(it.slot), price: this.priceOf(it.rarity, it.slot, it.price) });
+      out.push({ key: id, type: 'gear', id, slot: it.slot, rarity: it.rarity, name: it.name, tab: this.tabOf(it.slot), price: this.priceItem(it) });
     }
     for (const part of ['hair', 'eyes', 'mouth']) for (const p of PartCatalog.list(part, body)) {
       if (p.unlocked) continue;   // estilos iniciais: já liberados para todos
@@ -4865,11 +4986,13 @@ class HUD {
     rr(c, x + 2, y + 2, s - 4, s - 4, 8); c.lineWidth = 4; c.strokeStyle = R.color; c.stroke(); rr(c, x - 0.5, y - 0.5, s + 1, s + 1, 10); c.lineWidth = 1.2; c.strokeStyle = '#1c1208'; c.stroke(); c.restore();
     return R;
   }
+  /* grade dos itens ganhos: 1 por linha, 2 colunas até 4 itens, depois 3; a altura da janela acompanha as linhas */
+  itemGrid(n, w) { const cols = n < 3 ? n : n < 5 ? 2 : 3, rows = Math.ceil(n / cols), ts = rows > 2 ? 46 : 60, rh = ts + 14; return { cols, rows, ts, rh, cw: (w - 20) / cols, h: rows * rh + 18 }; }
   menuPanel(c, o = {}) {
     const g = this.g, vw = g.viewW, vh = g.viewH, pw = Math.min(o.w || 560, vw - 40), U = 0.22, Wn = Config.WINDOW;
     const [cT, cR, cB, cL] = Wn.content, padT = cT * U + 22, padB = cB * U + 16, innerW = pw - (cL + cR) * U - 40;
     const ts = o.titleSize || 40, textFont = `700 15px ${Config.FONT}`, lines = o.text ? this.wrap(c, o.text, innerW, textFont).slice(0, 4) : [];
-    const sm = o.summary, itH = sm && sm.items && sm.items.length ? 92 : 0, smH = sm ? 30 + 40 + itH + (sm.foot ? 24 : 0) : 0, bh = 48;
+    const sm = o.summary, IG = sm && sm.items && sm.items.length ? this.itemGrid(sm.items.length, Math.min(innerW, sm.items.length > 1 ? 600 : 480)) : null, itH = IG ? IG.h : 0, smH = sm ? 30 + 40 + itH + (sm.foot ? 24 : 0) : 0, bh = 48;
     let h = padT + ts * 1.05 + (o.subtitle ? 28 : 0) + (o.tag ? 34 : 0) + (lines.length ? lines.length * 21 + 10 : 0) + (sm ? smH + 18 : 0) + (o.note ? 24 : 0) + 14 + bh + padB;
     h = Math.min(h, vh - 36);
     const px = Math.round(vw / 2 - pw / 2), py = Math.round(vh / 2 - h / 2 + 8 + (o.rise || 0)), cx = vw / 2;
@@ -4903,26 +5026,25 @@ class HUD {
         this.coinTxt(c, col.value, mx, y + 68, 20, col.color || '#2e7d32', { align: 'center', title: true, weight: 400, maxWidth: cw - 16 });
       });
       if (itH) {   // itens ganhos: miniatura com a borda da raridade + nome + etiqueta da raridade
-        const iy = y + 6 + 76, ts = 60, list = sm.items;
+        const iy = y + 6 + 76, ts = IG.ts, list = sm.items;
         c.strokeStyle = 'rgba(138,85,40,.35)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(bx + 16, iy); c.lineTo(bx + bw - 16, iy); c.stroke();
-        c.font = `400 17px ${Config.TITLE_FONT}`;
         const info = it => (it.kind === 'perk' ? Config.PERKS[it.id] : Gear.item(it.id)), nm = it => ((info(it) || {}).name || '') + (it.qty > 1 ? ` x${it.qty}` : '');
-        const wOf = it => ts + 12 + Math.max(c.measureText(nm(it)).width, 70), tot = list.reduce((a, it) => a + wOf(it), 0) + (list.length - 1) * 22;
-        let ix = cx - tot / 2;
-        for (const it of list) {
-          const I = info(it), perk = it.kind === 'perk'; if (!I) continue;
-          const R = perk ? this.perkThumb(c, I, ix, iy + 12, ts) : Rarity.thumb(c, it.id, ix, iy + 12, ts, { t: g.time, body: it.body, bg0: '#4a3a56', bg1: '#1e1828' });
+        c.font = `400 17px ${Config.TITLE_FONT}`; const one = Math.min(IG.cw - 16, ts + 12 + Math.max(110, ...list.map(it => c.measureText(nm(it)).width)));   // todas as células com a mesma largura: miniaturas em coluna
+        list.forEach((it, k) => {
+          const I = info(it), perk = it.kind === 'perk'; if (!I) return;
+          const row = Math.floor(k / IG.cols), inRow = Math.min(IG.cols, list.length - row * IG.cols), ix = Math.round(cx - inRow * IG.cw / 2 + (k % IG.cols) * IG.cw + (IG.cw - one) / 2), iy2 = iy + 12 + row * IG.rh, tw0 = one - ts - 12;
+          const R = perk ? this.perkThumb(c, I, ix, iy2, ts) : Rarity.thumb(c, it.id, ix, iy2, ts, { t: g.time, body: it.body, bg0: '#4a3a56', bg1: '#1e1828' });
           if (it.owned) {   // missão repetida: já recebido
-            c.save(); c.beginPath(); c.arc(ix + 3, iy + 15, 10, 0, TAU); c.fillStyle = '#2e7d32'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#10300f'; c.stroke();
-            c.beginPath(); c.moveTo(ix - 1.5, iy + 15); c.lineTo(ix + 1.8, iy + 18.5); c.lineTo(ix + 8, iy + 11.5); c.lineWidth = 2.6; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.stroke(); c.restore();
+            c.save(); c.translate(ix + 3, iy2 + 3); c.beginPath(); c.arc(0, 0, 10, 0, TAU); c.fillStyle = '#2e7d32'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#10300f'; c.stroke();
+            c.beginPath(); c.moveTo(-4.5, 0); c.lineTo(-1.2, 3.5); c.lineTo(5, -3.5); c.lineWidth = 2.6; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.stroke(); c.restore();
           }
-          this.txt(c, nm(it), ix + ts + 12, iy + 38, 17, '#4a2a12', { title: true, weight: 400 });
-          const tag = it.owned ? 'JÁ RECEBIDO' : perk ? 'PODER LIBERADO' : I.rank ? `JUTSU · RANKING ${I.rank}` : R.name.toUpperCase();   // jutsu: ranking na cor da raridade
-          c.font = `900 10.5px ${Config.FONT}`; const tw = c.measureText(tag).width + 16;
-          rr(c, ix + ts + 12, iy + 48, tw, 18, 9); c.fillStyle = R.color; c.fill(); c.strokeStyle = R.dark; c.lineWidth = 1.2; c.stroke();
-          this.txt(c, tag, ix + ts + 12 + tw / 2, iy + 61, 10.5, '#2a1a0a', { align: 'center', weight: 900 });
-          c.font = `400 17px ${Config.TITLE_FONT}`; ix += wOf(it) + 22;
-        }
+          const my = iy2 + ts / 2; c.font = `400 17px ${Config.TITLE_FONT}`; const fs = clamp(17 * tw0 / c.measureText(nm(it)).width, 12, 17);   // nome comprido diminui em vez de espremer
+          this.txt(c, nm(it), ix + ts + 12, my - 4, fs, '#4a2a12', { title: true, weight: 400, maxWidth: tw0 });
+          const tag = it.owned ? 'JÁ RECEBIDO' : perk ? 'PODER LIBERADO' : I.slot === 'jutsu' ? `JUTSU · RANKING ${I.rank}` : I.rank ? `RANKING ${I.rank}` : R.name.toUpperCase();   // ranking na cor da raridade
+          c.font = `900 10.5px ${Config.FONT}`; const tw = Math.min(tw0, c.measureText(tag).width + 16);
+          rr(c, ix + ts + 12, my + 6, tw, 18, 9); c.fillStyle = R.color; c.fill(); c.strokeStyle = R.dark; c.lineWidth = 1.2; c.stroke();
+          this.txt(c, tag, ix + ts + 12 + tw / 2, my + 19, 10.5, '#2a1a0a', { align: 'center', weight: 900, maxWidth: tw - 10 });
+        });
       }
       if (sm.foot) this.txt(c, sm.foot, cx, y + 6 + smH - 10, 15, '#c8312a', { align: 'center', title: true, weight: 400 });
       y += smH + 18;
@@ -5096,8 +5218,8 @@ class HUD {
     if (this.cardOf !== ch) { this.cardSwap = this.cardOf && g.chars.includes(this.cardOf) ? g.time : -9; this.cardOf = ch; }
     const sw = easeOutCubic(clamp((g.time - this.cardSwap) / 0.28, 0, 1));   // troca suave
     c.save(); c.globalAlpha = 0.25 + 0.75 * sw; c.translate(0, (1 - sw) * 26);
-    this.drawBigCard(c, ch, foeBig);
-    c.translate(0, -(1 - sw) * 52); if (small) this.drawSmallCard(c, small);
+    this.drawBigCard(c, ch, foeBig); this.drawBuffs(c, ch, 272, 9, 29, 4);   // passivas ativas de quem está na vez
+    c.translate(0, -(1 - sw) * 52); if (small) { this.drawSmallCard(c, small); this.drawBuffs(c, small, 271, 113, 17, 2); }
     c.restore();
   }
   drawBigCard(c, ch, isFoe) {
@@ -5128,6 +5250,27 @@ class HUD {
     const mine = g.current === ch && !isFoe, st = g.phase === 'over' ? '' : mine ? 'SUA VEZ' : isFoe ? 'VEZ DO ADVERSÁRIO' : `VEZ DE ${(g.current && g.current.name || '').toUpperCase()}`;
     if (st) this.txt(c, st, tx, y + 69, 11, mine ? '#2e7d32' : '#8a1a14', { weight: 900, maxWidth: w - 106 });
     if (ch.shield) this.txt(c, 'ESCUDO', x + w - 10, y + 86, 9.5, '#8a5a12', { weight: 900, align: 'right' });
+  }
+  /* efeitos de passiva ativos no ninja: coluna à direita do cartão dele */
+  drawBuffs(c, ch, x, y, s, gap) {
+    (ch.buffs || []).forEach((b, i) => {
+      const id = `buff:${s}:${b.id}`, by = y + i * (s + gap), pop = ch.passT > 0 ? easeOutBack(clamp((ch.passA - i * 0.12) / 0.3, 0.01, 1)) : 1;
+      c.save(); c.translate(x + s / 2, by + s / 2); c.scale(pop, pop); this.buffIcon(c, b.id, -s / 2, -s / 2, s); c.restore();
+      this.btn(id, x, by, s, s); if (this.hovered(id)) this.tip(x + s / 2 + 60, by + s + 52, `${Config.BUFFS[b.id].name} · ${b.by}`, b.id === 'heal' ? `Curou ${b.got} de HP no início da rodada` : `${this.g.buffText(b)} até a próxima rodada de ${ch.name}`);
+    });
+  }
+  /* ícones dos efeitos (Config.BUFFS): Cura = coração com cruz, Ataque = lâmina com seta, Defesa = escudo; moldura laranja da passiva */
+  buffIcon(c, id, x, y, s) {
+    const B = Config.BUFFS[id]; if (!B) return; const k = s / 32;
+    c.save(); c.translate(x, y); c.scale(k, k); c.lineJoin = c.lineCap = 'round';
+    rr(c, 1.5, 1.5, 29, 29, 7); const g = c.createLinearGradient(0, 0, 0, 32); g.addColorStop(0, B.color); g.addColorStop(1, B.dark); c.fillStyle = g; c.fill();
+    c.lineWidth = 4; c.strokeStyle = '#1c1208'; c.stroke(); c.lineWidth = 2; c.strokeStyle = '#ff9a3a'; c.stroke();
+    const shape = (d, fill = '#fff8ea') => { const P = new Path2D(d); c.lineWidth = 3; c.strokeStyle = '#1c1208'; c.stroke(P); c.fillStyle = fill; c.fill(P); };
+    if (id === 'heal') { shape('M16 26C5 18 5 8 11 7.5C14 7.2 16 10 16 11C16 10 18 7.2 21 7.5C27 8 27 18 16 26Z'); c.fillStyle = B.dark; c.fillRect(14.3, 11.5, 3.4, 9.4); c.fillRect(11.3, 14.5, 9.4, 3.4); }
+    else if (id === 'atk') { shape('M7 25L10 19L20.5 8.5L25 7L23.5 11.5L13 22Z'); shape('M8 16.5L15.5 24L13.4 26L6 18.6Z', '#f2c75c'); shape('M24 27V20H21L25.5 14.5L30 20H27V27Z', '#ffd45a'); }
+    else shape('M16 6L25 9V16C25 21.5 21 25 16 27C11 25 7 21.5 7 16V9Z');
+    if (id === 'def') { c.fillStyle = B.color; c.fill(new Path2D('M16 9L22.4 11.2V16C22.4 20 19.6 22.6 16 24.2Z')); }
+    c.restore();
   }
   /* etiqueta com a cor do ranking */
   rankPill(c, R, t, x, y, right, h) {
@@ -5520,8 +5663,12 @@ class HUD {
       c.strokeStyle = a % 30 === 0 ? '#fff1c0' : 'rgba(255,241,192,0.45)'; c.lineWidth = 1.3;
       c.beginPath(); c.moveTo(cx + ux * (R - 3 - l), cy + uy * (R - 3 - l)); c.lineTo(cx + ux * (R - 3), cy + uy * (R - 3)); c.stroke();
     }
-    const needle = (a, col, lw) => { const r = a * DEG, ux = f * Math.cos(r), uy = -Math.sin(r); c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx + ux * (R - 22), cy + uy * (R - 22)); c.lineTo(cx + ux * (R - 4), cy + uy * (R - 4)); c.stroke(); };
-    if (ch.lastAngle !== null) needle(ch.lastAngle, 'rgba(200,220,255,0.55)', 2.5);
+    // inclinação do chão e o arco que o braço alcança dali
+    const [lo, hi] = ch.aimRange, gx = Math.cos(ch.rise * DEG) * f, gy = -Math.sin(ch.rise * DEG), arc = a => (f > 0 ? -a * DEG : Math.PI + a * DEG);
+    c.lineWidth = 3; c.strokeStyle = 'rgba(255,212,90,.5)'; c.beginPath(); c.arc(cx, cy, R - 1.5, arc(lo), arc(hi), f > 0); c.stroke();
+    c.lineWidth = 2; c.strokeStyle = 'rgba(160,112,58,.85)'; c.beginPath(); c.moveTo(cx - gx * (R - 6), cy - gy * (R - 6) + 14); c.lineTo(cx + gx * (R - 6), cy + gy * (R - 6) + 14); c.stroke();
+    const needle = (a, col, lw, f = ch.facing) => { const r = a * DEG, ux = f * Math.cos(r), uy = -Math.sin(r); c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx + ux * (R - 22), cy + uy * (R - 22)); c.lineTo(cx + ux * (R - 4), cy + uy * (R - 4)); c.stroke(); };
+    if (ch.lastAngle !== null) needle(ch.lastAngle, 'rgba(200,220,255,0.55)', 2.5, ch.lastFacing);
     needle(ch.angle, '#ffd45a', 3.2);
     c.restore();
     this.txt(c, `${ch.angle}°`, cx, cy + 9, 24, '#fff6d8', { align: 'center', sw: 4, title: true, weight: 400 });
@@ -5595,7 +5742,7 @@ const MissionManager = {
        antes, na revanche, na vitória e na derrota do jogador. O nível acompanha o do jogador, a partir de enemy.level */
     { id: 'neruto1', rank: 'D', name: 'Desafio do Neruto', area: 'Academia Ninja · Neruto', npc: 'neruto', place: 'academia', after: 'tutorial5', yard: true, wind: 4,
       desc: 'O Neruto quer testar a Kunai nova dele e escolheu você. Vença a luta no pátio da Academia Ninja.', reward: { xp: 200, gold: 350, items: [{ id: 'tomoe_fogo_d', qty: 2 }, 'tomoe_vento_d', 'tomoe_raio_d', { id: 'frag_kunai', qty: 5 }] },
-      enemy: { npc: 'neruto', name: 'Neruto', village: 'folha', level: 3, aim: 1.9, body: 'male', hairId: '31', eyeId: '01', mouthId: '01', outfit: 'neruto_outfit_male', wear: ['neruto_goggles_male'],
+      enemy: { npc: 'neruto', name: 'Neruto', village: 'folha', level: 3, body: 'male', hairId: '31', eyeId: '01', mouthId: '01', outfit: 'neruto_outfit_male', wear: ['neruto_goggles_male', 'neruto_cheeks_male'],
         weaponId: 'kunai', items: [{ id: 'bomba_fumaca', qty: 2 }], jutsuEquip: { f: 'shunshin', r: 'clone_jutsu' } },
       talk: {
         before: ['Ei, {nome}! Você também aprendeu o Jutsu de Clone, né? Então agora vai ter que me enfrentar!',
@@ -7362,12 +7509,12 @@ class VillageScene {
     c.save(); c.globalAlpha = a; c.fillStyle = 'rgba(20,10,30,0.55)'; c.fillRect(0, 0, vw, vh); c.restore();
     const act = this.primary(s);
     if (s.duel) {   // desafio a um ninja de passagem
-      const b = s.duel, R = ValeBots.rankOf(b.rank), D = Config.RANK_DIFF[b.rank], V = VillageCatalog.get(b.village);
+      const b = s.duel, R = ValeBots.rankOf(b.rank), D = Config.RANK_DIFF[b.rank], V = VillageCatalog.get(b.village), gap = RankGap.steps(b.rank, MissionManager.rank((g.selected && g.selected.xp) || 0).id), k = RankGap.mult(gap);
       return g.hud.menuPanel(c, {
         ribbon: this.def.name, title: b.name, theme: this.def.win, close: 'v-close', alpha: a, rise: (1 - a) * 16,
         tag: { text: `${R.name.toUpperCase()} · NÍVEL ${b.level}`, color: R.color },
         text: `${V ? V.name : 'Ninja viajante'} · Dificuldade: ${D.label}. ${R.title}.`,
-        note: `Vitória: +${D.reward.xp} XP · ${COIN} +${D.reward.gold} ouro`,
+        note: `Vitória: +${Math.round(D.reward.xp * k)} XP · ${COIN} +${Math.round(D.reward.gold * k)} ouro${gap ? ` · ${RankGap.text(gap)}` : ''}`,
         buttons: [{ id: 'v-close', label: 'FECHAR' }, { id: 'v-duel', label: 'LUTAR', red: true }]
       });
     }
@@ -7551,6 +7698,14 @@ const Tombstone = {
   }
 };
 
+/* Diferença de Ranking entre o vencedor e o adversário (Config.RANK_GAP): d > 0 = o adversário estava acima */
+const RankGap = {
+  idx(id) { return Math.max(0, Config.RANKS.findIndex(x => x.id === id)); },
+  steps(foe, me) { return foe && me ? this.idx(foe) - this.idx(me) : 0; },
+  mult(d) { const G = Config.RANK_GAP; return clamp(1 + d * (d > 0 ? G.up : G.down), G.min, G.max); },
+  text(d) { return d ? `Adversário ${Math.abs(d)} ${Math.abs(d) === 1 ? 'Ranking' : 'Rankings'} ${d > 0 ? 'acima' : 'abaixo'}: recompensa ${d > 0 ? '+' : '-'}${Math.round(Math.abs(this.mult(d) - 1) * 100)}%` : ''; }
+};
+
 /* ============================ BattleGrade ============================
    Nota da partida, de D a SS (Config.GRADE): resultado, precisão, vida que sobrou, dano, rapidez e o
    desafio (ranking do adversário comparado ao do jogador).                                       */
@@ -7610,17 +7765,20 @@ class CardDraw {
   constructor(g, grade) {
     this.g = g; this.grade = grade; this.left = grade.picks; this.t = -1.5; this.time = Config.CARDS.time; this.closed = false; this.doneT = null; this.won = [];
     const foe = g.chars.find(c => c !== g.player), rk = foe && g.hud.rankOfChar(foe), lv = (foe && foe.level) || 1;
-    this.foe = { rank: (rk && rk.id) || BotFactory.rankForLevel(lv), level: lv, won: !!g.winner && g.winner === g.player };
+    this.foe = { rank: (rk && rk.id) || BotFactory.rankForLevel(lv), level: lv, won: !!g.winner && g.winner === g.player, gap: g.gap || 0 };
     this.deck = CardDraw.deal(this.foe, g.selected.body).map(x => ({ ...x, picked: false, at: null }));
     g.log(`Nota da partida: ${grade.id} (${grade.score} pontos).`, '#6b4a2a');
   }
   /* baralho para um adversário: composição, chance de SS e multiplicador do ouro, entre o ranking dele e o seguinte conforme o nível */
-  static table({ rank = 'gakusei', level = 0, won = true } = {}) {
+  static table({ rank = 'gakusei', level = 0, won = true, gap = 0 } = {}) {
     const C = Config.CARDS, R = Object.keys(C.deck), i = Math.max(0, R.indexOf(rank)), j = Math.min(R.length - 1, i + 1), lv = (Config.RANK_DIFF[R[i]] || {}).lv || [1, 1];
     const f = clamp((level - lv[0]) / (lv[1] + 1 - lv[0]), 0, 1), mult = lerp(C.mult[R[i]], C.mult[R[j]], f); if (!won) return { deck: C.deck[R[0]], ss: C.wild[R[0]], mult };
     const a = C.deck[R[i]], b = C.deck[R[j]], n = Object.values(a).reduce((x, y) => x + y, 0), deck = {}; let left = n;
     for (const k of Object.keys(a).reverse()) { deck[k] = k === 'D' ? left : Math.round(lerp(a[k], b[k], f)); left -= deck[k]; }
-    return { deck, ss: lerp(C.wild[R[i]], C.wild[R[j]], f), mult };
+    // diferença de Ranking: cada passo acima troca cartas D por B e A; cada passo abaixo devolve cartas altas para D
+    const move = (x, y) => { if (deck[x] > (x === 'D' ? 1 : 0)) { deck[x]--; deck[y]++; } }, K = RankGap.mult(gap);
+    for (let s = 0; s < Math.abs(gap); s++) if (gap > 0) { move('D', 'A'); move('D', 'B'); } else { move(deck.S > 1 ? 'S' : 'A', 'D'); move('B', 'D'); }
+    return { deck, ss: clamp(lerp(C.wild[R[i]], C.wild[R[j]], f) * K, 0, 1), mult: mult * K };
   }
   /* cartas de uma partida: [{ rank, kind: 'gold' | 'item', id, qty }] embaralhadas */
   static deal(foe, body) {
@@ -8037,7 +8195,7 @@ class Game {
     if (E.npc) foe.rank = BotFactory.rankForLevel(lv);
     this.chars = [this.playerChar(T, T.spawns[0]), foe]; this.dummies = [];
     this.placeCombatants(T, this.chars);
-    this.ai.aimError = E.aim || 1;
+    this.ai.aimError = E.aim || AIController.aimOf(foe.rank || BotFactory.rankForLevel(lv), lv);
     this.timed = true; this.wind = Math.round(rand(-M.wind, M.wind) * 10) / 10; this.windShown = this.wind; this.windPrev = null;
     this.log(`${M.name}: ${M.desc}`, '#4a2a12');
     this.startTurn(true); if (M.talk) this.talk = new DuelTalk(this, E.npc, o.again ? M.talk.again : M.talk.before); this.updateCamera(10);
@@ -8054,10 +8212,10 @@ class Game {
     ]);
   }
   /* bot da Arena: aparência e equipamento do pool dinâmico (BotFactory), com o teto de raridade do
-     ranking da faixa de nível do jogador; HP e mira como antes */
+     ranking da faixa de nível do jogador; HP pelo nível e mira pelo ranking */
   rollBot() {
     const lvl = (this.selected && MissionManager.levelInfo(this.selected.xp || 0).level) || 1;
-    const rank = BotFactory.rankForLevel(lvl); return { ...BotFactory.roll(rank), village: VillageCatalog.random(), rank, level: lvl, maxHp: 800 + lvl * 50, aim: rand(1.2, 1.9) };
+    const rank = BotFactory.rankForLevel(lvl); return { ...BotFactory.roll(rank), village: VillageCatalog.random(), rank, level: lvl, maxHp: 800 + lvl * 50 };
   }
   setupArena(E, V, bg = null) {
     this.match = { kind: 'arena', village: this.selected ? this.selected.villageId : null, hub: VillageCatalog.SHARED.includes(this.hubId) ? this.hubId : null };
@@ -8068,7 +8226,7 @@ class Game {
     foe.rank = E.rank; BotFactory.arm(foe, E);   // arma, itens e jutsus sorteados
     this.chars = [this.playerChar(T, T.spawns[0]), foe]; this.dummies = [];
     this.placeCombatants(T, this.chars);
-    this.ai.aimError = E.aim;
+    this.ai.aimError = AIController.aimOf(E.rank, E.level);
     this.timed = true; this.wind = Math.round(rand(-5, 5) * 10) / 10; this.windShown = this.wind; this.windPrev = null;
     this.log(`Arena de Treino: ${E.name} aceitou o desafio!`, '#4a2a12');
     this.startTurn(true); this.updateCamera(10);
@@ -8101,7 +8259,7 @@ class Game {
     foe.rank = b.rank; BotFactory.arm(foe, b);   // dificuldade pelos status do ranking (ATK × DEF, VEL, CHK); arma, itens e jutsus do sorteio
     this.chars = [this.playerChar(T, T.spawns[0]), foe]; this.dummies = [];
     const M = this.valeMap(); this.placeCombatants(T, this.chars, { zones: M && M.spawns.duelZones });
-    this.ai.aimError = D.aim;
+    this.ai.aimError = AIController.aimOf(b.rank, b.level);
     this.timed = true; this.wind = Math.round(rand(-5, 5) * 10) / 10; this.windShown = this.wind; this.windPrev = null;
     this.log(`${b.name} (${R.name}, ${V ? V.name : 'viajante'}) aceitou o desafio!`, '#4a2a12');
     this.startTurn(true); this.updateCamera(10);
@@ -8122,11 +8280,12 @@ class Game {
     if (c.veil && !first && --c.veil.turns <= 0) { c.veil = null; this.log(`A fumaça em volta de ${c.name} se dissipou.`, '#6b4a2a'); }
     c.stats.turns++;
     for (const o of this.chars) o.power = 0;   // força de carregamento é só do turno: troca de turno não deixa barra/anel residual (o último tiro fica no marcador lastPower)
-    c.energy = c.maxEnergy || Config.VIGOR; c.power = 0; c.weapon = 'simple'; c.angleAcc = c.angle;
+    c.energy = c.maxEnergy || Config.VIGOR; c.power = 0; c.weapon = 'simple';
     c.mods.clear(); c.special = null; c.powOn = false; c.reserved = 0; c.shield = false; c.paid = {}; c.maxPick = null; c.stack = {}; this.seals = null;
     this.volleysLeft = 0; this.camFree = null; this.camHold = null;
     if (this.revealClone(c)) this.log(`${c.isPlayer ? 'Você é' : c.name + ' é'} o verdadeiro! O outro é o clone.`, '#1f5f8a');
     { const k = this.cloneOf(c); if (k && k.failed && this.turnNo - k.born > 1) this.popClone(k); }   // o clone falho dura a vez do adversário e se desfaz na seguinte do dono (na rodada extra ainda está lá)
+    this.turnPassives(c);
     if (!first) {
       this.windPrev = this.wind;   // histórico: vento da rodada anterior
       if (c.furyOpen) c.fury = Math.min(100, c.fury + 8);
@@ -8138,6 +8297,21 @@ class Game {
     if (this.chars.length > 1) this.log(c.isPlayer ? `Sua vez! Vento ${this.windText()}.` : `Vez de ${c.name}.`, c.isPlayer ? '#1f5f8a' : '#8a1a14');
     if (c.fury >= 100 && !c.isAI && c.furyOpen) { this.particles.text(c.x, c.y - 112, 'FÚRIA CHEIA!', { color: '#ffd45a', size: 20 }); this.sound.pow(); }
   }
+  /* passivas de início de rodada (jogador, adversário ou bot): cada efeito é sorteado sozinho e entra no máximo uma vez.
+     Os da rodada anterior do ninja terminam aqui. Nos treinos com os professores não há sorteio.        */
+  turnPassives(c) {
+    c.buffs = []; if (this.tutorial || !c.alive || !c.passives) return;
+    for (const P of c.passives) for (const p of P.procs || []) {
+      if (c.buffs.some(b => b.id === p.buff) || (p.buff === 'heal' && c.hp >= c.maxHp) || Math.random() >= p.chance) continue;
+      const b = { id: p.buff, value: p.value, by: P.name }; c.buffs.push(b);
+      if (p.buff === 'heal') { b.got = Math.min(c.maxHp - c.hp, Math.round(c.maxHp * p.value)); c.hp += b.got; }
+    }
+    if (!c.buffs.length) return;
+    c.passT = 3; c.passA = 0; this.sound.chakra();
+    c.buffs.forEach((b, i) => this.particles.text(c.x, c.y - 128 - i * 26, this.buffText(b), { color: Config.BUFFS[b.id].color, size: 22 }));
+    this.log(`${c.name}: ${c.buffs.map(b => this.buffText(b)).join(', ')}`, '#b4560f');
+  }
+  buffText(b) { return b.id === 'heal' ? `+${b.got} HP` : `${b.id === 'atk' ? 'ATK' : 'DEF'} +${Math.round(b.value * 100)}%`; }
   windText() { return Math.abs(this.wind) < 0.05 ? 'calmo' : `${this.wind < 0 ? '←' : '→'} ${Math.abs(this.wind).toFixed(1)}`; }
   afterResolve() {
     if (this.tutorial) {
@@ -8167,12 +8341,14 @@ class Game {
     for (const c of this.chars) { const win = c === w || (!!w && !!c.team && c.team === w.team); c.posed = win; c.defeat = !win; if (!c.alive) c.hp = c.shownHp = 0; }   // sem pulo: o vencedor fica parado, com a arma na mão
     const won = !!w && w.isPlayer, M = this.match && MissionManager.get(this.match.id);
     for (const k of this.clones) this.popClone(k);
+    const his = this.chars.find(c => c !== this.player && !(c.team && this.player && c.team === this.player.team)), hisR = his && this.hud.rankOfChar(his), myR = this.player && this.hud.rankOfChar(this.player);
+    const gap = this.gap = this.tutorial ? 0 : RankGap.steps(hisR && hisR.id, myR && myR.id), gapK = RankGap.mult(gap);   // medido antes do XP da vitória
     this.reward = null;
     if (won && M && this.selected) {
       const before = MissionManager.levelInfo(this.selected.xp || 0).level, R = M.reward || { xp: 0, gold: 0 }, openBefore = Progress.unlockedAttacks(this.selected), furyBefore = Progress.furyOpen(this.selected);
       const firstClear = M.id === 'tutorial' ? !this.selected.tutorialCompleted : !(this.selected.missions || []).includes(M.id);
       let items = [];
-      const xp = firstClear ? R.xp : Math.round(R.xp * 0.3), gold = firstClear ? R.gold : Math.round(R.gold * 0.3);
+      const xp = Math.round(R.xp * (firstClear ? 1 : 0.3) * gapK), gold = Math.round(R.gold * (firstClear ? 1 : 0.3) * gapK);
       const patch = { xp: (this.selected.xp || 0) + xp, gold: (this.selected.gold || 0) + gold };
       if (M.id === 'tutorial') {
         patch.tutorialCompleted = true;
@@ -8208,14 +8384,16 @@ class Game {
       if (unlocks.length) this.log(`Novo ataque liberado: ${unlocks.join(', ')}`, '#1f5f8a');
       this.log(`Recompensa: +${xp} XP · ${COIN} +${gold} ouro`, '#2e7d32');
     }
+    if (won && gap) this.log(RankGap.text(gap) + '.', '#1f5f8a');
     if (this.match && this.match.kind === 'vale' && this.selected) {   // duelo no Vale: recompensa pelo ranking; o ninja derrotado sai do lugar
       const b = this.match.bot, D = Config.RANK_DIFF[b.rank] || Config.RANK_DIFF.gakusei;
       if (won) {
         const before = MissionManager.levelInfo(this.selected.xp || 0).level, openBefore = Progress.unlockedAttacks(this.selected);
-        this.saveCharacter({ xp: (this.selected.xp || 0) + D.reward.xp, gold: (this.selected.gold || 0) + D.reward.gold });
+        const xp = Math.round(D.reward.xp * gapK), gold = Math.round(D.reward.gold * gapK);
+        this.saveCharacter({ xp: (this.selected.xp || 0) + xp, gold: (this.selected.gold || 0) + gold });
         const after = MissionManager.levelInfo(this.selected.xp).level, unlocks = [...Progress.unlockedAttacks(this.selected)].filter(id => !openBefore.has(id)).map(id => this.attack(id).name);
-        this.reward = { xp: D.reward.xp, gold: D.reward.gold, levelUp: after > before ? after : 0, unlocks, items: [] };
-        this.log(`Recompensa: +${D.reward.xp} XP · ${COIN} +${D.reward.gold} ouro`, '#2e7d32');
+        this.reward = { xp, gold, levelUp: after > before ? after : 0, unlocks, items: [] };
+        this.log(`Recompensa: +${xp} XP · ${COIN} +${gold} ouro`, '#2e7d32');
       }
       ValeBots.defeat(this, b.id);
     }
@@ -8285,7 +8463,7 @@ class Game {
     if (this.confirmExit) return;
     for (const c of this.chars) c.update(dt);
     for (const d of this.dummies) d.update(dt);
-    for (const c of this.chars) { c.auraK = clamp((c.auraK || 0) + (c.powOn && c.alive ? dt / 0.25 : -dt / 0.45), 0, 1); if (c.auraK) c.auraT += dt; }   // redemoinho da FÚRIA
+    for (const c of this.chars) { c.auraK = clamp((c.auraK || 0) + (c.powOn && c.alive ? dt / 0.25 : -dt / 0.45), 0, 1); if (c.auraK) c.auraT += dt; if (c.passT > 0) { c.passT -= dt; c.passA += dt; } }   // redemoinho da FÚRIA e o laranja das passivas
     this.updateClones(dt); this.updateTeleport(dt); this.updateGraves(dt);
     if (this.canAimIdle()) this.idleInput(dt);
     this.particles.update(dt, this.terrain);
@@ -8347,7 +8525,7 @@ class Game {
     const k = this.keys, U = k.has('KeyW') || k.has('ArrowUp'), D = k.has('KeyS') || k.has('ArrowDown');
     if (U !== D) {
       this.angleHold += dt;
-      if (this.angleHold > 0.22) { c.angleAcc = clamp(c.angleAcc + (U ? 1 : -1) * 34 * dt, 0, 90); c.angle = Math.round(c.angleAcc); }
+      if (this.angleHold > 0.22) c.angleAcc += (U ? 1 : -1) * 34 * dt;
     } else this.angleHold = 0;
   }
   /* Fora do próprio turno (vez do adversário, tiro voando, resolução) o jogador ainda pode virar
@@ -8361,11 +8539,11 @@ class Game {
   idleInput(dt) {
     const p = this.player, k = this.keys, L = k.has('KeyA') || k.has('ArrowLeft'), R = k.has('KeyD') || k.has('ArrowRight');
     if (L !== R) this.faceIdle(L ? -1 : 1);
-    this.holdAngle(p, dt); p.angleAcc = clamp(p.angleAcc, 0, 90);
+    this.holdAngle(p, dt);
   }
   /* fora da vez, o clone escondido vira junto (virar só um deles entregaria o verdadeiro) */
   faceIdle(d) { const p = this.player, k = this.hiddenClone(p); p.facing = d; if (k) k.facing = d; }
-  stepAngle(d, c = this._cur) { c.angleAcc = clamp(Math.round(c.angleAcc) + d, 0, 90); c.angle = c.angleAcc; this.angleHold = 0; this.sound.click(); }
+  stepAngle(d, c = this._cur) { c.angleAcc = c.angle + d; this.angleHold = 0; this.sound.click(); }
   canAct() { return this.mode === 'play' && this.phase === 'aim' && !this._cur.isAI && !this.confirmExit && !this.talk && !(this.tutorial && this.tutorial.locked()); }
   startCharge() { if (this.mode !== 'play' || this.phase !== 'aim' || this.charging) return; this.charging = true; this._cur.power = 0; this.sound.startCharge(); }
   release() { if (!this.charging) return; this.charging = false; this.mouseCharging = false; this.sound.stopCharge(); this.fire(); }
@@ -8528,7 +8706,7 @@ class Game {
   fire() {
     const c = this._cur, plan = this.shotPlan(c);
     const power = Math.max(5, c.power), ang = c.angle;
-    c.lastAngle = ang; c.lastPower = Math.round(power);
+    c.lastAngle = ang; c.lastFacing = c.facing; c.lastPower = Math.round(power);
     c.reserved = 0; c.paid = {}; c.maxPick = null; c.stack = {};   // o chakra já foi descontado na escolha; o selo termina o tempo dele na tela
     if (plan.wKey === 'pow') { c.fury = 0; this.screenFlash = 0.45; this.flashColor = '#ffd45a'; this.sound.pow(); }
     this.shot = { plan, ang, power, owner: c };
@@ -8630,7 +8808,7 @@ class Game {
         this.log(`A fumaça escondeu ${ch.name}: ${owner.name} errou (0 de dano).`, '#1f5f8a');
         if (this.lastShot) this.lastShot.evaded = true; continue;
       }
-      if (ch !== owner) dmg *= Stats.factor(owner.atk, ch.def);   // ATK de quem ataca × DEF do alvo
+      if (ch !== owner) dmg *= Stats.factor(owner.atkNow || owner.atk, ch.defNow || ch.def);   // ATK de quem ataca × DEF do alvo
       if (ch.shield) dmg *= 0.5;   // Pergaminho de Escudo
       dmg = Math.round(dmg * rand(0.95, 1.05)); if (dmg <= 0) continue;
       if (ch.isClone) { this.popClone(ch, owner); if (this.lastShot) this.lastShot.cloneHit = true; continue; }   // qualquer dano (≥ 1) desfaz o clone
@@ -8769,7 +8947,7 @@ class Game {
     c.hideK = 1; this.phase = 'resolve'; this.resolveT = 0;
   }
   /* a vez do original chegou (ou ele perdeu vida): acabou o mistério */
-  revealClone(c) { const k = this.hiddenClone(c); if (k) Object.assign(k, { hidden: false, angle: c.angle, angleAcc: c.angleAcc }); return k; }
+  revealClone(c) { const k = this.hiddenClone(c); if (k) Object.assign(k, { hidden: false, angleAcc: c.angleAcc }); return k; }
   /* clone atingido (ou sem chão): some na fumaça */
   popClone(k, by = null) {
     if (!this.clones.includes(k)) return;
@@ -9055,9 +9233,10 @@ class Game {
     const sh = ch.shoulder(), f = ch.facing, R = 58;
     c.save(); c.lineCap = 'round'; if (o.dim) c.globalAlpha = 0.55;
     c.setLineDash([3, 5]); c.strokeStyle = 'rgba(255,255,255,0.38)'; c.lineWidth = 1.5;
-    c.beginPath(); c.arc(sh.x, sh.y, R, f > 0 ? -Math.PI / 2 : Math.PI, f > 0 ? 0 : Math.PI * 1.5); c.stroke(); c.setLineDash([]);
-    for (const a of [0, 30, 60, 90]) { const r = a * DEG, ux = f * Math.cos(r), uy = -Math.sin(r); c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(sh.x + ux * (R - 4), sh.y + uy * (R - 4)); c.lineTo(sh.x + ux * (R + 4), sh.y + uy * (R + 4)); c.stroke(); }
-    if (ch.lastAngle !== null) { const r = ch.lastAngle * DEG, ux = f * Math.cos(r), uy = -Math.sin(r); c.strokeStyle = 'rgba(255,255,255,0.4)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(sh.x + ux * (R - 9), sh.y + uy * (R - 9)); c.lineTo(sh.x + ux * (R + 9), sh.y + uy * (R + 9)); c.stroke(); }
+    const [lo, hi] = ch.aimRange, at = a => (f > 0 ? -a * DEG : Math.PI + a * DEG);   // o arco acompanha a inclinação do chão
+    c.beginPath(); c.arc(sh.x, sh.y, R, at(lo), at(hi), f > 0); c.stroke(); c.setLineDash([]);
+    for (const a of [lo, 0, 30, 60, hi].filter((a, i, L) => a >= lo && a <= hi && L.indexOf(a) === i)) { const r = a * DEG, ux = f * Math.cos(r), uy = -Math.sin(r); c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(sh.x + ux * (R - 4), sh.y + uy * (R - 4)); c.lineTo(sh.x + ux * (R + 4), sh.y + uy * (R + 4)); c.stroke(); }
+    if (ch.lastAngle !== null) { const r = ch.lastAngle * DEG, ux = ch.lastFacing * Math.cos(r), uy = -Math.sin(r); c.strokeStyle = 'rgba(255,255,255,0.4)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(sh.x + ux * (R - 9), sh.y + uy * (R - 9)); c.lineTo(sh.x + ux * (R + 9), sh.y + uy * (R + 9)); c.stroke(); }
     const r = ch.angle * DEG, ux = f * Math.cos(r), uy = -Math.sin(r);
     c.shadowColor = '#ffcf6a'; c.shadowBlur = 8; c.strokeStyle = '#ffd45a'; c.lineWidth = 3;
     c.beginPath(); c.moveTo(sh.x + ux * (R - 12), sh.y + uy * (R - 12)); c.lineTo(sh.x + ux * (R + 12), sh.y + uy * (R + 12)); c.stroke();
@@ -9137,12 +9316,21 @@ class Game {
   /* redemoinho de Chakra da FÚRIA (jogador e adversário): estoura ao ativar e segue girando, mais calmo, até o disparo.
      Faixas em hélice em volta do ninja: a metade de trás é desenhada antes dele e a da frente depois.   */
   drawFuryAura(c, ch, front) {
-    const K = ch.auraK || 0; if (!K || ch.owner || (ch.hideK ?? 1) < 0.3) return;   // `owner` = clone
-    const t = ch.auraT, burst = 1 - easeOutCubic(clamp(t / 1.7, 0, 1)), open = easeOutBack(clamp(t / 0.45, 0, 1)), pow = K * (ch.hideK ?? 1) * (0.62 + 0.38 * burst), H = ch.headTop + 8;
+    if (ch.owner || (ch.hideK ?? 1) < 0.3) return;   // `owner` = clone
+    if (ch.passT > 0) this.drawSwirl(c, ch, front, clamp(ch.passT / 0.5, 0, 1) * clamp(ch.passA / 0.2, 0, 1), ch.passA, Game.SWIRL.orange);
+    if (ch.auraK) this.drawSwirl(c, ch, front, ch.auraK, ch.auraT, Game.SWIRL.blue);
+  }
+  /* cores do redemoinho: azul = Chakra da FÚRIA · laranja = passiva ativada */
+  static SWIRL = {
+    blue:   { glow: '#6fd8ff', ring: '#bff0ff', bands: ['#2f9bea', '#7fd6ff', '#f4fdff'], spark: '#a6e6ff' },
+    orange: { glow: '#ff9a3a', ring: '#ffd9a0', bands: ['#ea6212', '#ffa63e', '#fff4e0'], spark: '#ffc67a' }
+  };
+  drawSwirl(c, ch, front, K, t, Q) {
+    const burst = 1 - easeOutCubic(clamp(t / 1.7, 0, 1)), open = easeOutBack(clamp(t / 0.45, 0, 1)), pow = K * (ch.hideK ?? 1) * (0.62 + 0.38 * burst), H = ch.headTop + 8;
     c.save(); c.translate(ch.x, ch.y); c.lineCap = 'round'; c.lineJoin = 'round';
     if (!front) {   // clarão atrás do corpo e anel no chão
-      c.save(); c.globalAlpha = pow * 0.75; c.scale(1, 1.15); c.drawImage(this.particles.glowSprite('#6fd8ff'), -86, -H * 0.45 - 86, 172, 172); c.restore();
-      for (let i = 0; i < 2; i++) { const u = (t * 0.9 + i / 2) % 1; c.globalAlpha = pow * (1 - u) * 0.8; c.lineWidth = 5 * (1 - u) + 1; c.strokeStyle = '#bff0ff'; c.beginPath(); c.ellipse(0, -2, 30 + u * 62, 8 + u * 16, 0, 0, TAU); c.stroke(); }
+      c.save(); c.globalAlpha = pow * 0.75; c.scale(1, 1.15); c.drawImage(this.particles.glowSprite(Q.glow), -86, -H * 0.45 - 86, 172, 172); c.restore();
+      for (let i = 0; i < 2; i++) { const u = (t * 0.9 + i / 2) % 1; c.globalAlpha = pow * (1 - u) * 0.8; c.lineWidth = 5 * (1 - u) + 1; c.strokeStyle = Q.ring; c.beginPath(); c.ellipse(0, -2, 30 + u * 62, 8 + u * 16, 0, 0, TAU); c.stroke(); }
     }
     // faixas: posição ao longo da hélice (ângulo, altura e raio); ponta e cauda afinam
     const N = 6, SEG = 26;
@@ -9153,7 +9341,7 @@ class Game {
         const u = k / SEG, a = base + u * sweep, w = Math.sin(u * Math.PI) ** 0.8 * (0.75 + 0.35 * burst), y = -H * (0.02 + h0 * 0.95) - (u - 0.5) * 38 + Math.sin(a * 2 + i) * 3;
         P.push({ x: Math.cos(a) * rx * (0.92 + u * 0.16), y: y + Math.sin(a) * rx * 0.3, w, f: Math.sin(a) > 0 });
       }
-      for (const [col, lw, al] of [['#2f9bea', 24, 0.34], ['#7fd6ff', 14, 0.6], ['#f4fdff', 5, 0.9]]) {
+      for (const [col, lw, al] of [[Q.bands[0], 24, 0.34], [Q.bands[1], 14, 0.6], [Q.bands[2], 5, 0.9]]) {
         c.fillStyle = col; c.globalAlpha = pow * al * fade;
         for (let k = 0; k < SEG;) {   // trechos seguidos do mesmo lado viram uma forma só (sem emendas)
           if (P[k].f !== front) { k++; continue; }
@@ -9165,7 +9353,7 @@ class Game {
     }
     if (front) for (let i = 0; i < 12; i++) {   // riscos e faíscas de chakra subindo
       const u = (t * (0.9 + (i % 4) * 0.15) + i / 12) % 1, x = Math.cos(i * 2.4) * (30 + (i % 3) * 15) * open, y = -u * (H + 22), l = 9 + burst * 12;
-      c.globalAlpha = pow * Math.sin(u * Math.PI) * 0.9; c.lineWidth = 2.2; c.strokeStyle = i % 2 ? '#ffffff' : '#a6e6ff'; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - l); c.stroke();
+      c.globalAlpha = pow * Math.sin(u * Math.PI) * 0.9; c.lineWidth = 2.2; c.strokeStyle = i % 2 ? '#ffffff' : Q.spark; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - l); c.stroke();
     }
     c.restore();
   }
@@ -9257,7 +9445,7 @@ class Game {
       ribbon: tut ? 'Treinamento' : arena ? 'Arena de Treino' : vale ? 'Vale Verdejante' : 'Resultado', alpha: a, w: gifts.length ? (gifts.length > 1 ? 700 : 620) : 580,
       title, titleSize: tut ? 40 : 54, pulse: true, titleTint: won ? null : { color: '#8a7ab8', amount: 0.55 }, lose: !won,
       subtitle: sub, summary, buttons, tag: G ? { text: `NOTA DA PARTIDA: ${G.id} · ${G.score} PONTOS`, color: Rarity.get(Jutsu.rarity(G.id)).dark } : null,
-      note: [R && R.unlocks && R.unlocks.length ? `Novo ataque liberado: ${R.unlocks.join(', ')}` : '', this.cards ? `Cartas: ${this.cards.total()}` : ''].filter(Boolean).join('  ·  ') || null, noteColor: '#1f5f8a'
+      note: [won && !tut ? RankGap.text(this.gap || 0) : '', R && R.unlocks && R.unlocks.length ? `Novo ataque liberado: ${R.unlocks.join(', ')}` : '', this.cards ? `Cartas: ${this.cards.total()}` : ''].filter(Boolean).join('  ·  ') || null, noteColor: '#1f5f8a'
     });
   }
   drawConfirm(c) {
@@ -10419,8 +10607,9 @@ class ShopUI extends EquipUI {
       if (own || (ch.gold || 0) < e.price) b.classList.add('off');   // não dá para comprar agora: quase apagado
       if (e.type === 'part') b.classList.add('pt-cell');
       b.insertAdjacentHTML('beforeend', own ? '<b class="on">✓</b>' : `<em class="price${(ch.gold || 0) < e.price ? ' low' : ''}">${Coin.HTML}${e.price}</em>`);
+      const pile = e.type === 'gear' && Gear.stacks(e.id), q = pile ? Gear.qty(ch, e.id) : 0; if (pile) b.insertAdjacentHTML('beforeend', `<i class="have">x${q}</i>`);   // acumulável: quantos o jogador já tem
       if (this.sel && this.sel.key === e.key) b.classList.add('sel');
-      b.setAttribute('aria-label', `${e.name} · ${R.name} · ${own ? 'adquirido' : e.price + ' ouro'}`);
+      b.setAttribute('aria-label', `${e.name} · ${R.name} · ${own ? 'adquirido' : e.price + ' ouro'}${pile ? ' · você tem ' + q : ''}`);
       ItemTip.set(b, e.type === 'part' ? 'part' : 'item', e.type === 'part' ? e.part + ':' + e.id : e.id, own ? 'Adquirido' : `${e.price} ouro`, e.rarity);
       b.onclick = () => { this.g.sound.click(); this.sel = { key: e.key }; this.msg = ''; this.tryOn(e); this.render(); };
       b.ondblclick = () => this.purchase(e.key);
@@ -10444,7 +10633,7 @@ class ShopUI extends EquipUI {
     else {
       const it = Gear.item(e.id), S = Gear.slotsFor(it.slot)[0], st = Stats.gear(e.id), tx = Stats.KEYS.filter(k => st[k]).map(k => `${Stats.INFO[k].name} +${st[k]}`).join(' · ');
       kind = (S ? S.name : it.use ? 'Item consumível' : 'Item') + (tx ? ' · ' + tx : ''); extra = it.desc || '';
-      if (it.stack) { const q = Gear.qty(ch, e.id); if (q) extra += ` Você tem ${q}.`; }
+      if (it.stack) { extra = `Você tem ${Gear.qty(ch, e.id)}. ${extra}`; }
     }
     box.querySelector('p').textContent = `${this.msg ? this.msg + ' · ' : ''}${kind} · ${extra}`;
     const btn = box.querySelector('button');
@@ -10541,7 +10730,7 @@ class ForgeUI extends EquipUI {
     setTimeout(() => {
       if (!this.open || this.L !== L) return; const ok = !this.up || r.ok; this.busy = false; this.pick = null;
       this.put = [null, null, null, null]; if (this.up && r.up < Forge.MAX) old.forEach((id, i) => { if (id && this.left(id) > 0) this.put[i] = id; });   // repõe os mesmos Tomoes, se ainda houver
-      this.msg = !this.up ? `${it.name} criado! ${Gear.isLook(e.id) ? 'Equipe na Aparência.' : it.slot === 'item' ? 'Está no menu de Itens.' : 'Equipe pela Mochila.'}`
+      this.msg = !this.up ? `${it.name} criado! ${Gear.isLook(e.id) ? 'Equipe na Aparência.' : 'Equipe pela Mochila.'}`
         : ok ? `Êxito! ${it.name} subiu para o Ranking ${Forge.rank(r.up).id}.` : `Não deu certo desta vez. ${it.name} continua no Ranking ${Forge.rank(r.up).id}: o item nunca quebra nem perde Ranking.`;
       this.good = ok; this.g.sound[ok ? 'pow' : 'deny'](); this.render();
       win.classList.remove('work'); win.classList.add(ok ? 'win' : 'lose'); const o = L.querySelector('.fg-out'); o.textContent = !this.up ? 'CRIADO!' : ok ? `RANKING ${Forge.rank(r.up).id}!` : 'FALHOU'; o.style.setProperty('--uc', ok ? Forge.color(this.up ? r.up : Forge.idx(it)).color : '#ff7a5a');
@@ -10627,7 +10816,7 @@ class ForgeUI extends EquipUI {
     const it = Gear.item(e.id), a = Stats.gear(e.id, e.up), b = Stats.gear(e.id, e.up + 1), top = e.up >= Forge.MAX, S = k => Stats.INFO[k].name;
     const st = Stats.KEYS.filter(k => a[k]).map(k => (this.up && !top ? `${S(k)} ${a[k]} → ${b[k]}` : `${S(k)} +${a[k]}`)).join(' · ');
     if (this.up) return this.card(box, e.id, e.up, Forge.rank(e.up).id + (top ? '' : ' → ' + Forge.rank(e.up + 1).id), `${this.msg ? this.msg + ' ' : ''}${st}${top ? ' · Ranking máximo.' : ' · Pede ' + this.askText(e.id) + '.'}`);
-    const own = Gear.qty(ch, e.id); this.card(box, e.id, 0, '', `${this.msg ? this.msg + ' ' : ''}${st || it.hint || it.desc || ''}${own ? ` · Você já tem ${own}.` : ''}`);
+    const own = Gear.qty(ch, e.id); this.card(box, e.id, 0, '', `${this.msg ? this.msg + ' ' : ''}${st || it.desc || ''}${own ? ` · Você já tem ${own}.` : ''}`);
   }
   card(box, id, up, rank, text, act, fn, off) {
     const it = Gear.item(id), R = Rarity.get(it.rarity); box.className = 'eq-info';
