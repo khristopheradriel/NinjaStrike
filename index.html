@@ -3669,7 +3669,10 @@ class AIController {
     if (me.fury >= 100 && me.furyOpen) g.togglePow();
     else if (Math.random() < 0.4) g.toggleAttack('a2');
     const r2 = Math.random();
-    if (r2 < 0.25 && !me.powOn) g.toggleAttack('a3'); else if (r2 < 0.5) g.toggleAttack('a6');   // FÚRIA: só infusões (4–9)
+    if (r2 < 0.25 && !me.powOn) g.toggleAttack('a3'); else if (r2 < 0.5) {   // infusões 4–9 (também com a FÚRIA): 4 a 8 sorteados; o MAX só com pouca vida
+      const max = this.low() && Math.random() < 0.3, L = Config.SEALS.attacks.filter(id => (id === 'a9') === max && g.quote(me, id).ok);
+      if (L.length) g.toggleAttack(L[(Math.random() * L.length) | 0]);
+    }
     return g.shotPlan(me).wKey;
   }
   startPlan() {
@@ -4577,8 +4580,24 @@ class HUD {
   /* é a vez do jogador e ele pode agir? (cliques e atalhos só valem nesse estado) */
   human() { const g = this.g; return g.current === g.player && g.phase === 'aim' && !g.confirmExit && !g.charging; }
   /* ---------- [1] topo esquerdo: avatar, nome, nível e status ---------- */
+  /* Cartão grande = quem está na vez; o pequeno, logo abaixo, mostra o outro. Na vez do adversário (bot ou
+     jogador) os dois se invertem. Companheiro de time e fim de partida mantêm o jogador no grande.       */
+  cardOrder() {
+    const g = this.g, me = g.player, cur = g.current, foeTurn = !!cur && cur !== me && g.phase !== 'over' && !(cur.team && cur.team === me.team);
+    return foeTurn ? { big: cur, small: me } : { big: me, small: g.focusFoe() };
+  }
   drawPlayerCard(c) {
-    const g = this.g, ch = g.player; if (!ch) return;
+    const g = this.g; if (!g.player) return;
+    const { big: ch, small } = this.cardOrder(), foeBig = ch !== g.player;
+    if (this.cardOf !== ch) { this.cardSwap = this.cardOf && g.chars.includes(this.cardOf) ? g.time : -9; this.cardOf = ch; }
+    const sw = easeOutCubic(clamp((g.time - this.cardSwap) / 0.28, 0, 1));   // troca suave
+    c.save(); c.globalAlpha = 0.25 + 0.75 * sw; c.translate(0, (1 - sw) * 26);
+    this.drawBigCard(c, ch, foeBig);
+    c.translate(0, -(1 - sw) * 52); if (small) this.drawSmallCard(c, small);
+    c.restore();
+  }
+  drawBigCard(c, ch, isFoe) {
+    const g = this.g;
     const x = 10, y = 8, w = 230, h = 96;
     this.parchment(c, x, y, w, h, 8, 0.97);
     this.wood(c, x + 8, y + 8, 80, 80, 6);
@@ -4587,7 +4606,7 @@ class HUD {
     const pi = ch.portraitImg && ch.portraitImg();
     if (pi) c.drawImage(pi, x + 4, y + 8, 88, 88); else { const sc = 72 / 52; this.g.assets.draw(c, ch.skinKey, 'portrait', x + 48, y + 80, sc); }
     c.restore();
-    this.btn('cam:me', x + 8, y + 8, 80, 80);   // clicar na foto: câmera volta para o jogador
+    this.btn(isFoe ? 'cam:foe' : 'cam:me', x + 8, y + 8, 80, 80);   // clicar na foto: câmera vai até o ninja
     for (const [cx, cy, r] of [[x + 14, y + 84, 8], [x + 26, y + 88, 7], [x + 8, y + 76, 6]]) { c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.fillStyle = '#fff6dc'; c.fill(); c.strokeStyle = '#b8862e'; c.lineWidth = 1.4; c.stroke(); }
     const tx = x + 98;
     this.txt(c, ch.name, tx, y + 30, 17, '#4a2a12', { title: true, weight: 400, maxWidth: w - 150 });
@@ -4600,21 +4619,28 @@ class HUD {
     } else { this.slotFrame(c, wx, wy, ws, false); this.txt(c, '—', wx + ws / 2, wy + ws / 2 + 5, 14, '#8a7a9a', { align: 'center', weight: 900 }); }
     rr(c, tx, y + 38, 52, 18, 9); c.fillStyle = '#c8312a'; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 1.5; c.stroke();
     this.txt(c, `Nv. ${ch.level}`, tx + 26, y + 51, 11, '#fff3d8', { align: 'center' });
-    const mine = g.current === ch, st = g.phase === 'over' ? '' : mine ? 'SUA VEZ' : `VEZ DE ${(g.current && g.current.name || '').toUpperCase()}`;
-    if (st) this.txt(c, st, tx, y + 74, 11, mine ? '#2e7d32' : '#8a1a14', { weight: 900 });
+    if (isFoe && ch.rank) this.rankPill(c, ch, ValeBots.rankOf(ch.rank).name.toUpperCase(), tx, y + 78, x + w - 8, 13);
+    const mine = g.current === ch && !isFoe, st = g.phase === 'over' ? '' : mine ? 'SUA VEZ' : isFoe ? 'VEZ DO ADVERSÁRIO' : `VEZ DE ${(g.current && g.current.name || '').toUpperCase()}`;
+    if (st) this.txt(c, st, tx, y + 74, 11, mine ? '#2e7d32' : '#8a1a14', { weight: 900, maxWidth: w - 106 });
     if (ch.shield) this.txt(c, 'ESCUDO ATIVO', tx, y + 88, 9.5, '#8a5a12', { weight: 900 });
-    // alvo/inimigo compacto logo abaixo do avatar
-    const foe = g.focusFoe(); if (!foe) return;
-    const fy = y + h + 8, fw = 200, fhv = this.hovered('cam:foe');
+  }
+  /* etiqueta com a cor do ranking */
+  rankPill(c, ch, t, x, y, right, h) {
+    const R = ValeBots.rankOf(ch.rank); c.save(); c.font = `900 9px ${Config.FONT}`; const tw = c.measureText(t).width + 10, px = Math.min(x, right - tw);
+    rr(c, px, y, tw, h, 6); c.fillStyle = R.color; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,240,200,.8)'; c.stroke();
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, px + tw / 2, y + h / 2 + 0.3); c.restore();
+  }
+  /* cartão compacto logo abaixo do grande */
+  drawSmallCard(c, foe) {
+    const x = 10, id = foe === this.g.player ? 'cam:me' : 'cam:foe';
+    const fy = 112, fw = 200, fhv = this.hovered(id);
     rr(c, x, fy, fw, 38, 8); c.fillStyle = fhv ? 'rgba(60,30,12,0.75)' : 'rgba(28,14,6,0.62)'; c.fill(); c.strokeStyle = fhv ? '#ffd45a' : 'rgba(242,199,92,0.55)'; c.lineWidth = 1.2; c.stroke();
-    this.btn('cam:foe', x, fy, fw, 38);   // clicar no HP do adversário: câmera vai até ele
+    this.btn(id, x, fy, fw, 38);   // clicar no HP: câmera vai até o ninja
     this.portrait(c, foe, x + 20, fy + 19, 14);
     this.txt(c, foe.name, x + 40, fy + 15, 12, '#fff1d0', { sw: 3 });
-    if (foe.rank) {   // ninja do Vale: ranking e nível no cartão do adversário
-      const R = ValeBots.rankOf(foe.rank), t = `${R.name.toUpperCase()} · NV ${foe.level}`; c.save(); c.font = `900 12px ${Config.FONT}`; const nw = c.measureText(foe.name).width;
-      c.font = `900 9px ${Config.FONT}`; const tw = c.measureText(t).width + 10, px = Math.min(x + 46 + nw, x + fw - tw - 6);
-      rr(c, px, fy + 5, tw, 12, 6); c.fillStyle = R.color; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,240,200,.8)'; c.stroke();
-      c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, px + tw / 2, fy + 11.3); c.restore();
+    if (foe.rank && foe !== this.g.player) {   // ninja do Vale: ranking e nível no cartão do adversário
+      c.save(); c.font = `900 12px ${Config.FONT}`; const nw = c.measureText(foe.name).width; c.restore();
+      this.rankPill(c, foe, `${ValeBots.rankOf(foe.rank).name.toUpperCase()} · NV ${foe.level}`, x + 46 + nw, fy + 5, x + fw - 6, 12);
     }
     const f = foe.shownHp / foe.maxHp; this.bar(c, x + 40, fy + 20, fw - 50, 11, f, '#ff6a5a', '#a8201a', foe.lagHp / foe.maxHp);
     this.txt(c, `${Math.ceil(foe.hp)} / ${foe.maxHp}`, x + 40 + (fw - 50) / 2, fy + 29, 8.5, '#fff', { align: 'center', sw: 2.5 });
@@ -5803,7 +5829,7 @@ class Tutorial5Controller extends Tutorial3Controller {
     tell('', { act: () => this.startGift('clone_jutsu') });
     tell('Bem-vindo à Academia Ninja! Eu sou Iruke, professor daqui, e vou conduzir o seu treino de hoje.', { pose: 'talk' });
     tell('O Ebasu falou muito bem de você. Por isso já entreguei o seu novo jutsu: o Jutsu de Clone, de Ranking D.', { pose: 'idle' });
-    tell(`Ele está no seu slot ${this.key} e custa ${cost} de Chakra. Ao usar, você estoura uma bomba de fumaça aos seus pés e desaparece.`, { pose: 'talk' });
+    tell(`Ele está no seu slot ${this.key} e custa ${cost} de Chakra. Ao utilizar o Jutsu, você some em uma névoa.`, { pose: 'talk' });
     tell('Em seguida, você e um clone surgem exatamente ao mesmo tempo, cada um em um ponto aleatório do mapa, envoltos em fumaça.', { pose: 'idle' });
     tell('O clone é idêntico: mesmo nome, mesma vida e mesmos equipamentos. Nem você vai saber qual é o verdadeiro até chegar a sua vez.', { pose: 'talk' });
     tell('Mas atenção: o clone não ataca e desaparece com qualquer dano, por menor que seja. E usar o jutsu gasta o seu turno.', { pose: 'idle' });
@@ -7154,6 +7180,7 @@ class Game {
     if (this.confirmExit) return;
     for (const c of this.chars) c.update(dt);
     for (const d of this.dummies) d.update(dt);
+    for (const c of this.chars) { c.auraK = clamp((c.auraK || 0) + (c.powOn && c.alive ? dt / 0.25 : -dt / 0.45), 0, 1); if (c.auraK) c.auraT += dt; }   // redemoinho da FÚRIA
     this.updateClones(dt); this.updateTeleport(dt);
     if (this.canAimIdle()) this.idleInput(dt);
     this.particles.update(dt, this.terrain);
@@ -7292,7 +7319,7 @@ class Game {
     c.energy -= q.cost; c.mods.add(id); c.paid[id] = (c.paid[id] || 0) + q.cost; c.stack[id] = (c.stack[id] || 0) + 1;
     if (a.max) c.maxPick = q.pick;
     this.chakraFx(c, id, -q.cost); this.sound.select(); if (q.cost) this.sound.chakra();
-    if (c.isPlayer && Config.SEALS.attacks.includes(id)) this.playSeals(c);   // só ataques 4–9
+    if (Config.SEALS.attacks.includes(id)) this.playSeals(c);   // só ataques 4–9 (jogador e adversário)
   }
   /* selo de mão sorteado sobre o ninja (1 por ataque de 4 a 9); só visual, nunca segura o disparo.
      Um 2º ataque escolhido logo depois troca por outro selo (diferente do atual)                   */
@@ -7310,7 +7337,7 @@ class Game {
     if (c.special) return this.deny(c, 'Shunshin já escolhido');
     const combo = ['a1', 'a2', 'a3'].find(id => c.mods.has(id));   // a FÚRIA só soma com as infusões 4–9
     if (combo) return this.deny(c, `${this.attack(combo).name} não combina com a FÚRIA`);
-    c.powOn = true; c.special = null; this.sound.pow();
+    c.powOn = true; c.special = null; c.auraT = 0; this.sound.pow();
   }
   /* F / R: Jutsu equipado no slot. Jutsu de Clone → castClone (gasta o turno). Shunshin → o próximo disparo é a pedra do teleporte.
      Como os ataques, o Chakra sai na hora e a escolha vale para o turno; não combina com 1–9 nem com a FÚRIA. */
@@ -7324,8 +7351,9 @@ class Game {
     if (it.power.kind === 'clone') return this.castClone(c, it, cost);
     c.energy -= cost; c.paid.special = cost; c.special = 'smoke'; c.specialSlot = slot;
     this.chakraFx(c, 'special', -cost); this.sound.select(); if (cost) this.sound.chakra();
-    this.particles.text(c.x, c.y - 112, it.name + '!', { color: '#e6ecf0', size: 18 });
-    if (c.isPlayer) { this.playSeals(c); this.log(`${it.name} preparado: a pedra marca onde você vai reaparecer.`, '#1f5f8a'); }
+    this.particles.text(c.x, c.y - 140, it.name + '!', { color: '#e6ecf0', size: 18 });
+    this.playSeals(c);
+    if (c.isPlayer) this.log(`${it.name} preparado: a pedra marca onde você vai reaparecer.`, '#1f5f8a');
   }
   /* item do slot Z/X/C (ação livre: não encerra o turno). Bomba de Fumaça: cortina aos pés que dura
      1–3 turnos e faz ataques inimigos errarem · 1 uso por partida · gasta 1 da pilha na Mochila      */
@@ -7581,14 +7609,14 @@ class Game {
     const T = this.terrain, xs = this.cloneSpots(c); if (!xs) return this.deny(c, 'Sem espaço para o clone');
     c.energy -= cost;
     this.chakraFx(c, 'special', -cost); this.sound.select(); this.sound.chakra();
-    this.particles.text(c.x, c.y - 112, it.name + '!', { color: '#e6ecf0', size: 18 });
+    this.particles.text(c.x, c.y - 140, it.name + '!', { color: '#e6ecf0', size: 18 });
     this.log(`${c.isPlayer ? 'Você' : c.name} usou o ${it.name}: qual é o verdadeiro?`, '#1f5f8a');
-    if (c.isPlayer) this.playSeals(c);
+    this.playSeals(c);
     const old = this.cloneOf(c), clone = this.makeClone(c, xs[1], T.surfaceTop(xs[1]));
     this.camHold = this.guess(this.chars.find(o => o !== c && o.alive && !(o.team && o.team === c.team))) || null;
     this.camFree = null; this.lastBoom = null;
     this.lastShot = { clone: true, who: c, boom: null, step: this.tutorial ? this.tutorial.i : -1, mods: [], boost: 0 };
-    this.tp = { c, clone, old, x0: c.x, y0: c.y, x1: xs[0], y1: T.surfaceTop(xs[0]), t: -0.45, step: 0 };   // o selo de mão aparece antes da fumaça
+    this.tp = { c, clone, old, x0: c.x, y0: c.y, x1: xs[0], y1: T.surfaceTop(xs[0]), t: -0.9, step: 0 };   // o selo de mão aparece antes da fumaça
     c.hideK = 1; this.phase = 'resolve'; this.resolveT = 0;
   }
   /* a vez do original chegou (ou ele perdeu vida): acabou o mistério */
@@ -7639,7 +7667,7 @@ class Game {
   updateCamera(dt) {
     const vw = this.viewW, vh = this.viewH, T = this.terrain, WW = T ? T.W : Config.WORLD_W, WH = T ? T.H : Config.WORLD_H; let tx, ty, k = 3.2;
     if (this.mode === 'menu') { tx = WW / 2 - vw / 2 + Math.sin(this.time * 0.07) * (WW / 2 - vw / 2) * 0.9; ty = WH * 0.6 - vh * 0.62; k = 2; }
-    else if (this.camHold && this.phase === 'resolve') { tx = this.camHold.x - vw / 2; ty = this.camHold.y - vh * 0.56; k = 4.5; }   // Jutsu de Clone: câmera no adversário
+    else if (this.camHold && this.phase === 'resolve' && !(this.tp && this.tp.clone && this.tp.t < 0.05)) { tx = this.camHold.x - vw / 2; ty = this.camHold.y - vh * 0.56; k = 4.5; }   // Jutsu de Clone: câmera no adversário (só depois do selo de mão)
     else if (this.phase === 'flying' && this.projectiles.length) {
       let sx = 0, sy = 0; for (const p of this.projectiles) { sx += p.x; sy += p.y; }
       tx = sx / this.projectiles.length - vw / 2; ty = sy / this.projectiles.length - vh * 0.45; k = 4.5;
@@ -7821,7 +7849,7 @@ class Game {
       if (this.tutorial) this.tutorial.drawWorld(c);
       if (this.phase === 'aim' || this.phase === 'banner' || this.canAimIdle()) this.drawAimGuide(c);
       for (const d of this.dummies) d.draw(c);
-      for (const ch of this.bodies()) { if ((ch.hideK ?? 1) <= 0) continue; c.save(); c.globalAlpha = ch.hideK ?? 1; ch.draw(c); this.drawHeldWeapon(c, ch); c.restore(); }
+      for (const ch of this.bodies()) { if ((ch.hideK ?? 1) <= 0) continue; this.drawFuryAura(c, ch, false); c.save(); c.globalAlpha = ch.hideK ?? 1; ch.draw(c); this.drawHeldWeapon(c, ch); c.restore(); this.drawFuryAura(c, ch, true); }
       this.drawTeleportBomb(c);
       this.drawSmokes(c);
       this.drawVeils(c);
@@ -7932,6 +7960,41 @@ class Game {
     c.restore();
   }
   /* selo atual sobre a cabeça do ninja: quadro da sheet (ou medalhão com o kanji, sem a sheet) */
+  /* redemoinho de Chakra da FÚRIA (jogador e adversário): estoura ao ativar e segue girando, mais calmo, até o disparo.
+     Faixas em hélice em volta do ninja: a metade de trás é desenhada antes dele e a da frente depois.   */
+  drawFuryAura(c, ch, front) {
+    const K = ch.auraK || 0; if (!K || ch.owner || (ch.hideK ?? 1) < 0.3) return;   // `owner` = clone
+    const t = ch.auraT, burst = 1 - easeOutCubic(clamp(t / 1.7, 0, 1)), open = easeOutBack(clamp(t / 0.45, 0, 1)), pow = K * (ch.hideK ?? 1) * (0.62 + 0.38 * burst), H = ch.headTop + 8;
+    c.save(); c.translate(ch.x, ch.y); c.lineCap = 'round'; c.lineJoin = 'round';
+    if (!front) {   // clarão atrás do corpo e anel no chão
+      c.save(); c.globalAlpha = pow * 0.75; c.scale(1, 1.15); c.drawImage(this.particles.glowSprite('#6fd8ff'), -86, -H * 0.45 - 86, 172, 172); c.restore();
+      for (let i = 0; i < 2; i++) { const u = (t * 0.9 + i / 2) % 1; c.globalAlpha = pow * (1 - u) * 0.8; c.lineWidth = 5 * (1 - u) + 1; c.strokeStyle = '#bff0ff'; c.beginPath(); c.ellipse(0, -2, 30 + u * 62, 8 + u * 16, 0, 0, TAU); c.stroke(); }
+    }
+    // faixas: posição ao longo da hélice (ângulo, altura e raio); ponta e cauda afinam
+    const N = 6, SEG = 26;
+    for (let i = 0; i < N; i++) {
+      const dir = 1, base = t * (3.6 + burst * 4 + (i % 3) * 0.5) * dir + i * TAU / N, sweep = 2.5 + (i % 3) * 0.45, h0 = (i * 0.37 + t * 0.16) % 1, fade = Math.sin(h0 * Math.PI) ** 0.6;
+      const rx = (52 + (i % 3) * 17 + burst * 26) * open, P = [];
+      for (let k = 0; k <= SEG; k++) {
+        const u = k / SEG, a = base + u * sweep, w = Math.sin(u * Math.PI) ** 0.8 * (0.75 + 0.35 * burst), y = -H * (0.02 + h0 * 0.95) - (u - 0.5) * 38 + Math.sin(a * 2 + i) * 3;
+        P.push({ x: Math.cos(a) * rx * (0.92 + u * 0.16), y: y + Math.sin(a) * rx * 0.3, w, f: Math.sin(a) > 0 });
+      }
+      for (const [col, lw, al] of [['#2f9bea', 24, 0.34], ['#7fd6ff', 14, 0.6], ['#f4fdff', 5, 0.9]]) {
+        c.fillStyle = col; c.globalAlpha = pow * al * fade;
+        for (let k = 0; k < SEG;) {   // trechos seguidos do mesmo lado viram uma forma só (sem emendas)
+          if (P[k].f !== front) { k++; continue; }
+          let e = k; while (e < SEG && P[e].f === front) e++;
+          const L = [], R = []; for (let j = k; j <= e; j++) { const q = P[j], n = P[Math.min(SEG, j + 1)], m = P[Math.max(0, j - 1)], dx = n.x - m.x, dy = n.y - m.y, d = Math.hypot(dx, dy) || 1, o = q.w * lw * 0.5; L.push([q.x - dy / d * o, q.y + dx / d * o]); R.push([q.x + dy / d * o, q.y - dx / d * o]); }
+          c.beginPath(); L.concat(R.reverse()).forEach((q, j) => j ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fill(); k = e;
+        }
+      }
+    }
+    if (front) for (let i = 0; i < 12; i++) {   // riscos e faíscas de chakra subindo
+      const u = (t * (0.9 + (i % 4) * 0.15) + i / 12) % 1, x = Math.cos(i * 2.4) * (30 + (i % 3) * 15) * open, y = -u * (H + 22), l = 9 + burst * 12;
+      c.globalAlpha = pow * Math.sin(u * Math.PI) * 0.9; c.lineWidth = 2.2; c.strokeStyle = i % 2 ? '#ffffff' : '#a6e6ff'; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - l); c.stroke();
+    }
+    c.restore();
+  }
   drawSeals(c) {
     const S = this.seals, H = Config.SEALS, who = S.who; if (!who || !who.alive) return;
     const i = Math.min(S.seq.length - 1, Math.floor(S.t / H.step)), lt = (S.t - i * H.step) / H.step, k = S.seq[i];
