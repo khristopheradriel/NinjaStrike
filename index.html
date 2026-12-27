@@ -2214,8 +2214,11 @@ const PartCatalog = {
   },
   /* registro do estilo avulso (nome e raridade próprios) ou null */
   extra(kind, body, id) { return (kind === 'hair' && (HairCatalog.EXTRA[body] || {})[id]) || null; },
-  /* nome para as janelas: o próprio do estilo ou `padrão 07` */
-  label(kind, body, id, plain) { const x = this.extra(kind, body, id); return x ? x.name : `${plain} ${id}`; },
+  /* nome para as janelas: o próprio do cabelo (avulso ou HairCatalog.NAMES) ou `padrão 07` (olhos e bocas) */
+  label(kind, body, id, plain) {
+    const x = this.extra(kind, body, id), n = x ? x.name : kind === 'hair' && (HairCatalog.NAMES[body] || [])[+id - 1];
+    return n || `${plain} ${id}`;
+  },
   /* lista completa de um tipo/gênero — usada por futuras telas de inventário/drops */
   list(kind, body) {
     const st = (this.STARTERS[kind] || {})[body] || [];
@@ -2295,22 +2298,42 @@ const HairCatalog = {
   },
   /* cabelos avulsos (fora das sheets), com nome e raridade próprios; entram sozinhos na Aparência, no Mercado e nos bots.
        src    = arte original; small = cópia leve já no quadro da base (1 px = 2 px da base), usada no jogo
+       A cópia feminina é a arte original espelhada na horizontal e moldada à cabeça da base.
        back   = camada de trás (mesmo recorte de small), desenhada atrás do corpo: a mecha do lado de longe
        rect, anchor, k = encaixe da cópia leve (como em FILES); orig = o encaixe da arte original, se a leve faltar */
   EXTRA: {
     male: {
-      '31': { gender: 'male', name: 'Cabelo do Neruto', rarity: 'rare', src: './assets/hairs/hair_male_neruto_spiky.png', small: './assets/hairs/small/hair_male_neruto_spiky.png',
+      '31': { gender: 'male', name: 'Espetado do Neruto', rarity: 'rare', src: './assets/hairs/hair_male_neruto_spiky.png', small: './assets/hairs/small/hair_male_neruto_spiky.png',
         rect: [0, 0, 652, 596], anchor: [338, 100], k: 2 / 2.85, orig: { rect: [0, 0, 1304, 1192], anchor: [676, 200], k: 1 / 2.85 } }
     },
     female: {
       '31': { gender: 'female', name: 'Maria-chiquinhas do Neruto', rarity: 'rare', src: './assets/hairs/hair_female_neruto_twintails.png', small: './assets/hairs/small/hair_female_neruto_twintails.png',
         back: './assets/hairs/small/hair_female_neruto_twintails_back.png',
-        rect: [0, 0, 851, 895], anchor: [430, 91], k: 2 / 2.85, orig: { rect: [0, 215, 1600, 1870], anchor: [852, 171], k: 1.4 / 2.85 } }
+        rect: [0, 0, 864, 895], anchor: [395, 91], k: 2 / 2.85, orig: { rect: [0, 215, 1600, 1870], anchor: [852, 171], k: 1.4 / 2.85 } }
     }
+  },
+  /* nomes dos cabelos 01..30: estilo + tema da cor. O mesmo número tem o mesmo tema nos dois gêneros */
+  NAMES: {
+    male: [
+      'Rajada do Trovão', 'Espetado do Sol', 'Ondulado do Musgo', 'Juba da Chama', 'Arrepiado da Ameixa',
+      'Bandana da Maré', 'Repicado da Meia-noite', 'Rabo Baixo da Sombra', 'Topete da Savana', 'Arrepiado do Corvo',
+      'Repartido do Carvalho', 'Repartido da Noite', 'Volumoso da Cinza', 'Rajada do Luar', 'Espetado do Trigo',
+      'Rabo de Cavalo do Mel', 'Selvagem da Montanha', 'Franjado da Neblina', 'Cuia do Ébano', 'Bagunçado do Cacau',
+      'Chanel da Prata', 'Espetado da Raposa', 'Espetado da Neve', 'Topete do Aço', 'Raspado da Castanha',
+      'Repicado do Oceano', 'Arrepiado do Bambu', 'Espetado da Cerejeira', 'Rajada da Geada', 'Bicolor do Eclipse'
+    ],
+    female: [
+      'Rajada do Trovão', 'Rabo Espetado do Sol', 'Ondulado do Musgo', 'Juba Longa da Chama', 'Chanel Ondulado da Ameixa',
+      'Gorro da Maré', 'Longo Repicado da Meia-noite', 'Longo Liso da Sombra', 'Topete da Savana', 'Curto Repicado do Corvo',
+      'Longo Ondulado do Carvalho', 'Médio Repicado da Noite', 'Chanel Volumoso da Cinza', 'Juba Longa do Luar', 'Repicado do Trigo',
+      'Rabo de Cavalo do Mel', 'Ondulado da Montanha', 'Franjado da Neblina', 'Franja Reta do Ébano', 'Chanel Bagunçado do Cacau',
+      'Longo Liso da Prata', 'Bagunçado da Raposa', 'Cacheado da Neve', 'Curto Liso do Aço', 'Curto Liso da Castanha',
+      'Longo Repicado do Oceano', 'Curto Repicado do Bambu', 'Arrepiado da Cerejeira', 'Juba Longa da Geada', 'Bicolor do Eclipse'
+    ]
   },
   version: 0, over: {},
   ids(body) { return ['none', ...PartCatalog.ids('hair', body)]; },
-  label(id, body) { return id === 'none' ? 'Sem cabelo' : PartCatalog.label('hair', body, id, 'Cabelo'); },
+  label(id, body) { return id === 'none' ? 'Sem cabelo' : `${id} · ${PartCatalog.label('hair', body, id, 'Cabelo')}`; },   // ferramenta de calibração
   valid(id, body) { return id === 'none' || /^(0[1-9]|[12][0-9]|30)$/.test(String(id)) || !!PartCatalog.extra('hair', body, id); },
   /* aparência normalizada { body, hairId, eyeId, mouthId } ('01'..'30' ou 'none').
      Sem mouthId (personagens antigos, inimigos) → boca básica '01', já que as bases agora têm o rosto limpo. */
