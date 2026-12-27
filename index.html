@@ -1241,8 +1241,9 @@ const Config = {
     src: './assets/fx/hand_seals_sheet.png', small: './assets/fx/small/hand_seals_sheet.png', cols: 4, rows: 3,
     names: ['Dragão', 'Tigre', 'Cão', 'Rato', 'Carneiro', 'Cavalo', 'Macaco', 'Pássaro', 'Boi', 'Serpente', 'Lebre', 'Javali'],
     kanji: ['辰', '寅', '戌', '子', '未', '午', '申', '酉', '丑', '巳', '卯', '亥'],
-    attacks: ['a4', 'a5', 'a6', 'a7', 'a8', 'a9'], count: 1, step: 1.4, size: 92,
-    jutsu: { teleport: { seq: ['Carneiro'] }, clone: { seq: ['Tigre', 'Javali', 'Boi', 'Cão'], step: 0.7 } }   // selos próprios de cada jutsu, na ordem (step = s por selo)
+    attacks: ['a4', 'a5', 'a6', 'a7', 'a8', 'a9'], count: 1, size: 92,
+    short: 2, step: 0.65,   // duração: 1 ou 2 selos = `short` s no total; 3 ou mais = `step` s cada (4 selos ≈ 2,6 s)
+    jutsu: { teleport: { seq: ['Carneiro'] }, clone: { seq: ['Tigre', 'Javali', 'Boi', 'Cão'] } }   // selos próprios de cada jutsu, na ordem
   },
   /* [7] Itens (Z X C): os itens usáveis da Mochila entram nos slots em ordem, com o contador da pilha.
      [9] Jutsus (F R): os equipados no menu de Jutsus */
@@ -5989,8 +5990,9 @@ class Tutorial5Controller extends Tutorial3Controller {
     say('Neruto, venha à frente e demonstre o Jutsu de Clone para a turma!', { act: () => { m.facing = -1; m.setPose('talk', 0.6); } });
     play((t, S) => { if (!S.step) { S.step = 1; n.to = m.x + side; } m.facing = n.x < m.x ? -1 : 1; return n.to == null; });
     say('Pode deixar, professor Iruke! Olha só isso!', { who: n, act: () => { n.facing = 1; } });
-    play((t, S) => {
-      if (S.step === 0) { S.step = 1; g.playSeals(n, 'Rato'); g.sound.chakra(); }
+    play((T, S) => {
+      if (S.step === 0) { S.step = 1; S.lead = g.playSeals(n, 'Rato') - 1.4; g.sound.chakra(); }
+      const t = T - S.lead;   // a fumaça sobe no fim do selo
       if (S.step === 1 && t > 1.3) { S.step = 2; g.smokeCloud(n.x, n.y - 34, 60); g.particles.text(n.x, n.y - 140, 'Jutsu de Clone!', { color: '#e6ecf0', size: 18 }); }
       if (S.step === 2) { n.alpha = clamp(1 - (t - 1.35) / 0.25, 0, 1); if (t > 2.1) { S.step = 3; g.smokeCloud(n.x, n.y - 34, 60); g.smokeCloud(fail.x, fail.y - 26, 62); } }   // as duas cortinas abrem juntas
       if (S.step === 3) n.alpha = fail.alpha = clamp((t - 2.35) / 0.3, 0, 1);
@@ -7811,7 +7813,7 @@ class Game {
   update(dt) {
     this.time += dt;
     this.windShown = lerp(this.windShown, this.wind, ease(4, dt));
-    if (this.seals) { this.seals.t += dt; if (this.seals.t > (this.seals.step || Config.SEALS.step) * this.seals.seq.length || this.mode !== 'play') this.seals = null; }
+    if (this.seals) { this.seals.t += dt; if (this.seals.t > this.seals.step * this.seals.seq.length || this.mode !== 'play') this.seals = null; }
     this.bg.update(dt, this.wind, this.viewW, this.viewH);
     this.shake = Math.max(0, this.shake - dt * 26); this.screenFlash = Math.max(0, this.screenFlash - dt * 2.4);
     if (this.mode === 'village') { if (this.village) this.village.update(dt); return; }   // sem cena = trocando de tela (loading)
@@ -7964,14 +7966,15 @@ class Game {
   }
   /* selo de mão sorteado sobre o ninja (1 por ataque de 4 a 9); só visual, nunca segura o disparo.
      Um 2º ataque escolhido logo depois troca por outro selo (diferente do atual)                   */
-  playSeals(c, names = null, step = Config.SEALS.step) {
-    if (names) { this.seals = { who: c, seq: [].concat(names).map(n => Math.max(0, Config.SEALS.names.indexOf(n))), t: 0, step }; return; }   // selos certos (jutsus e cenas)
-    const H = Config.SEALS, n = H.names.length, seq = [], prev = this.seals && this.seals.seq[this.seals.seq.length - 1];
-    while (seq.length < H.count) { const k = Math.floor(Math.random() * n); if (k !== (seq.length ? seq[seq.length - 1] : prev)) seq.push(k); }
-    this.seals = { who: c, seq, t: 0 };
+  playSeals(c, names = null) {
+    const H = Config.SEALS, n = H.names.length, prev = this.seals && this.seals.seq[this.seals.seq.length - 1];
+    let seq = names ? [].concat(names).map(q => Math.max(0, H.names.indexOf(q))) : [];   // selos certos (jutsus e cenas)
+    while (!names && seq.length < H.count) { const k = Math.floor(Math.random() * n); if (k !== (seq.length ? seq[seq.length - 1] : prev)) seq.push(k); }
+    this.seals = { who: c, seq, t: 0, step: seq.length > 2 ? H.step : H.short / seq.length };
+    return this.seals.step * seq.length;   // duração total em s
   }
   /* selos próprios do jutsu (sem sequência definida: um sorteado) → duração em s */
-  jutsuSeals(c, it) { const J = Config.SEALS.jutsu[it.power.kind]; this.playSeals(c, J && J.seq, J && J.step); return (this.seals.step || Config.SEALS.step) * this.seals.seq.length; }
+  jutsuSeals(c, it) { const J = Config.SEALS.jutsu[it.power.kind]; return this.playSeals(c, J && J.seq); }
   /* B: ativa a FÚRIA para o próximo disparo */
   togglePow() {
     const c = this._cur; if (this.charging) return;
@@ -8167,8 +8170,8 @@ class Game {
     }
     if (direct && direct !== owner) this.particles.text(x, y - 130, pow ? 'JUTSU!!' : 'NA MOSCA!', { color: '#7fe6ff', size: pow ? 34 : 22 });
   }
-  /* ---------- teleporte (Shunshin e Jutsu de Clone; este sem a bomba, só a fumaça) ----------
-     0.00–0.30 s  a bomba cai da mão até os pés e estoura · cortina de fumaça cresce sobre o ninja
+  /* ---------- teleporte (Shunshin e Jutsu de Clone: a fumaça é feita de chakra, sem bomba) ----------
+     0.00–0.30 s  a cortina de fumaça cresce sobre o ninja
      0.30–0.60 s  o ninja some por completo dentro da fumaça
      0.75 s       nova cortina de fumaça onde a pedra caiu
      1.00–1.40 s  o ninja surge de dentro dela · 1.4–2.4 s a fumaça se desfaz            */
@@ -8225,7 +8228,7 @@ class Game {
     if (P.t > 0.24 && P.t < 1) c.hideK = clamp(1 - (P.t - 0.3) / 0.3, 0, 1);
     if (P.step === 1 && P.t > 0.75) { P.step = 2; this.smokeCloud(P.x1, P.y1 - 30); if (P.clone) this.smokeCloud(P.clone.x, P.clone.y - 30); }   // Jutsu de Clone: as duas cortinas no mesmo instante
     if (P.step === 2 && P.t > 1.0) {
-      P.step = 3; c.x = P.x1; c.y = P.y1; c.vy = 0; c.grounded = true; c.fellOut = false; c.hover = !P.clone;   // reaparece no ponto e só depois cai
+      P.step = 3; c.x = P.x1; c.y = P.y1; c.vy = 0; c.grounded = !!P.clone || c.solidAt(Math.floor(P.y1)); c.fellOut = false; c.hover = !P.clone;   // reaparece no ponto e só depois cai
       const both = P.clone ? [c, P.clone] : [c];
       if (P.clone) {
         this.clones.push(P.clone);
@@ -8295,15 +8298,6 @@ class Game {
   updateClones(dt) { for (const k of this.clones) if (k.hideK > 0.99) k.update(dt); }   // só a física (gravidade e inclinação do chão)
   /* ninjas e clones na ordem de desenho: por posição, para a sobreposição não entregar quem é quem */
   bodies() { return this.clones.length ? this.chars.concat(this.clones).sort((a, b) => a.x - b.x) : this.chars; }
-  /* bomba caindo até os pés (início do teleporte) */
-  drawTeleportBomb(c) {
-    const P = this.tp; if (!P || P.clone || P.t > 0.26) return;   // Jutsu de Clone: a fumaça é de chakra, sem bomba
-    const u = clamp(P.t / 0.24, 0, 1), x = P.x0 + P.c.facing * (10 - u * 6), y = P.y0 - 44 + u * u * 42, s = 18;
-    const img = Gear.icon('bomba_fumaca');
-    c.save(); c.translate(x, y); c.rotate(u * 5);
-    if (img) c.drawImage(img, -s / 2, -s / 2, s, s); else { AR.cel(c, AR.circ(0, 0, 6), '#e6d7a8', '#8a7a4a', { lw: 1.4 }); }
-    c.restore();
-  }
   /* cortinas de fumaça (por cima dos ninjas): nuvem densa que esconde o personagem por inteiro */
   drawSmokes(c) {
     if (!this.smokes || !this.smokes.length) return;
@@ -8396,11 +8390,9 @@ class Game {
   /* clique no avatar (jogador) ou no HP do adversário: leva a câmera até ele */
   focusCam(ch) {
     if (!ch || this.mode !== 'play') return;
-    this.sound.click();
-    if (ch === this._cur && ch === this.player) { this.camFree = null; return; }   // na sua vez, volta a seguir você
-    const k = this.hiddenClone(ch);   // escondido entre os clones: alterna entre os dois, da esquerda para a direita
-    if (k) { this.camAlt = !this.camAlt; ch = [ch, k].sort((a, b) => a.x - b.x)[this.camAlt ? 0 : 1]; }
-    this.camFree = { x: ch.x - this.viewW / 2, y: ch.y - this.viewH * 0.56 };
+    if (ch === this._cur && ch === this.player) { this.sound.click(); this.camFree = null; return; }   // na sua vez, volta a seguir você
+    if (this.cloneOf(ch)) { this.sound.deny(); this.log(`Com o clone em campo, a câmera não vai até ${ch.isPlayer ? 'você' : ch.name}.`, '#6b4a2a'); return; }   // nem ao original nem ao clone, até ele ser desfeito
+    this.sound.click(); this.camFree = { x: ch.x - this.viewW / 2, y: ch.y - this.viewH * 0.56 };
   }
   /* [3] minimapa interativo: clicar/arrastar centraliza a câmera no ponto (até o jogador andar ou disparar) */
   panToMini(p) {
@@ -8523,7 +8515,6 @@ class Game {
       if (this.phase === 'aim' || this.phase === 'banner' || this.canAimIdle()) this.drawAimGuide(c);
       for (const d of this.dummies) d.draw(c);
       for (const ch of this.bodies()) { if ((ch.hideK ?? 1) <= 0) continue; this.drawFuryAura(c, ch, false); c.save(); c.globalAlpha = ch.hideK ?? 1; ch.draw(c); this.drawHeldWeapon(c, ch); c.restore(); this.drawFuryAura(c, ch, true); }
-      this.drawTeleportBomb(c);
       this.drawSmokes(c);
       this.drawGraves(c);   // por cima da fumaça em que o ninja sumiu
       this.drawVeils(c);
@@ -8671,7 +8662,7 @@ class Game {
     c.restore();
   }
   drawSeals(c) {
-    const S = this.seals, H = Config.SEALS, who = S.who, st = S.step || H.step; if (!who || !who.alive) return;
+    const S = this.seals, H = Config.SEALS, who = S.who, st = S.step; if (!who || !who.alive) return;
     const i = Math.min(S.seq.length - 1, Math.floor(S.t / st)), lt = (S.t - i * st) / st, k = S.seq[i];
     const pop = Math.min(1, lt * 8) * (lt < 0.85 ? 1 : (1 - lt) / 0.15);   // entra rápido, fica e some no fim
     const sz = H.size * (0.82 + 0.18 * Math.min(1, lt * 8)), cx = who.sealAbove ? who.x : who.x - who.facing * (H.size * 0.5 + 42), cy = who.y - (who.sealAbove ? 148 : 62);   // ao lado do ninja (atrás da mira), longe do HUD do topo
