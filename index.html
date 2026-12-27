@@ -1989,6 +1989,11 @@ class AssetManager {
       list.forEach((src, i) => jobs.push([src, img => { (this.hairSheets[b] ||= [])[i] = img; }]));
     for (const [b, files] of Object.entries(HairCatalog.FILES))
       for (const [id, f] of Object.entries(files)) jobs.push([f.src, img => { this.hairFiles[b + ':' + id] = img; }]);
+    for (const [b, files] of Object.entries(HairCatalog.EXTRA))
+      for (const [id, f] of Object.entries(files)) {
+        jobs.push([f.small, img => { this.hairFiles[b + ':' + id] = img; }, f.src]);   // sem a cópia leve, a arte original
+        if (f.back) jobs.push([f.back, img => { this.hairFiles[b + ':' + id + ':back'] = img; }]);
+      }
     for (const [b, list] of Object.entries(EyeCatalog.SHEETS))
       list.forEach((src, i) => jobs.push([src, img => { (this.eyeSheets[b] ||= [])[i] = img; }]));
     for (const [b, w] of Object.entries(Config.WALK)) jobs.push([w.src, img => { this.walkImg[b] = img; }]);
@@ -2138,7 +2143,12 @@ const PartThumb = {
   MIN: { mouth: 0.62 },                          // peça miúda não estoura: a caixa vale no mínimo esta fração do recorte de origem
   BG: { mouth: [196, 72] },                       // fundo a remover [canal mínimo ≥, variação ≤]: bocas levam junto o brilho de pele em volta
   SOURCES: {
-    hair:  (body, id, A) => { const s = HairCatalog.source(body, id, A); return s && { img: s.img, rect: s.rect }; },
+    hair:  (body, id, A) => { 
+      const s = HairCatalog.source(body, id, A); if (!s || !s.back) return s && { img: s.img, rect: s.rect };
+      const c = makeCanvas(s.rect[2], s.rect[3]), g = c.getContext('2d');   // cabelo em duas camadas: junta de novo
+      for (const im of [s.back, s.img]) g.drawImage(im, ...s.rect, 0, 0, c.width, c.height);
+      return { img: c, rect: [0, 0, c.width, c.height] };
+    },
     eyes:  (body, id, A) => { const p = EyeCatalog.place(body, id, A); return p && { img: p.img, rect: [p.sx, p.sy, p.sw, p.sh] }; },
     mouth: (body, id, A) => { const p = MouthCatalog.place(body, id, A); return p && { img: A.mouthRawSheet(body, MouthCatalog.cell(id).sheet) || p.img, rect: [p.sx, p.sy, p.sw, p.sh] }; }   // sheet original (fundo branco): os dentes, cercados pelo traço, continuam brancos
   },
@@ -2197,11 +2207,19 @@ const PartCatalog = {
     eyes:  { female: ['01', '02'], male: ['01', '02'] },
     mouth: { female: ['01', '02'], male: ['01', '02'] }   // bocas básicas; as outras 28 ficam para drops
   },
-  ids() { return Array.from({ length: this.COUNT }, (_, i) => String(i + 1).padStart(2, '0')); },
+  /* '01'..'30' + os estilos avulsos do gênero (HairCatalog.EXTRA), quando o tipo e o corpo são informados */
+  ids(kind, body) {
+    const base = Array.from({ length: this.COUNT }, (_, i) => String(i + 1).padStart(2, '0'));
+    return kind === 'hair' && HairCatalog.EXTRA[body] ? [...base, ...Object.keys(HairCatalog.EXTRA[body])] : base;
+  },
+  /* registro do estilo avulso (nome e raridade próprios) ou null */
+  extra(kind, body, id) { return (kind === 'hair' && (HairCatalog.EXTRA[body] || {})[id]) || null; },
+  /* nome para as janelas: o próprio do estilo ou `padrão 07` */
+  label(kind, body, id, plain) { const x = this.extra(kind, body, id); return x ? x.name : `${plain} ${id}`; },
   /* lista completa de um tipo/gênero — usada por futuras telas de inventário/drops */
   list(kind, body) {
     const st = (this.STARTERS[kind] || {})[body] || [];
-    return this.ids().map(id => ({ kind, body, id, unlocked: st.includes(id), source: st.includes(id) ? 'starter' : 'drop' }));
+    return this.ids(kind, body).map(id => ({ kind, body, id, unlocked: st.includes(id), source: st.includes(id) ? 'starter' : 'drop' }));
   },
   isStarter(kind, body, id) { return (((this.STARTERS[kind] || {})[body]) || []).includes(id); },
   /* peças liberadas para um personagem = iniciais + o que ele já ganhou (ch.unlocks) */
@@ -2275,20 +2293,35 @@ const HairCatalog = {
       '14': { src: './assets/hair_female_14.png', rect: [39, 96, 1617, 2101],   anchor: [833, 213], k: 0.276 }
     }
   },
+  /* cabelos avulsos (fora das sheets), com nome e raridade próprios; entram sozinhos na Aparência, no Mercado e nos bots.
+       src    = arte original; small = cópia leve já no quadro da base (1 px = 2 px da base), usada no jogo
+       back   = camada de trás (mesmo recorte de small), desenhada atrás do corpo: a mecha do lado de longe
+       rect, anchor, k = encaixe da cópia leve (como em FILES); orig = o encaixe da arte original, se a leve faltar */
+  EXTRA: {
+    male: {
+      '31': { gender: 'male', name: 'Cabelo do Neruto', rarity: 'rare', src: './assets/hairs/hair_male_neruto_spiky.png', small: './assets/hairs/small/hair_male_neruto_spiky.png',
+        rect: [0, 0, 652, 596], anchor: [338, 100], k: 2 / 2.85, orig: { rect: [0, 0, 1304, 1192], anchor: [676, 200], k: 1 / 2.85 } }
+    },
+    female: {
+      '31': { gender: 'female', name: 'Maria-chiquinhas do Neruto', rarity: 'rare', src: './assets/hairs/hair_female_neruto_twintails.png', small: './assets/hairs/small/hair_female_neruto_twintails.png',
+        back: './assets/hairs/small/hair_female_neruto_twintails_back.png',
+        rect: [0, 0, 851, 895], anchor: [430, 91], k: 2 / 2.85, orig: { rect: [0, 215, 1600, 1870], anchor: [852, 171], k: 1.4 / 2.85 } }
+    }
+  },
   version: 0, over: {},
-  ids() { return ['none', ...PartCatalog.ids()]; },
-  label(id) { return id === 'none' ? 'Sem cabelo' : 'Cabelo ' + id; },
-  valid(id) { return id === 'none' || /^(0[1-9]|[12][0-9]|30)$/.test(String(id)); },
+  ids(body) { return ['none', ...PartCatalog.ids('hair', body)]; },
+  label(id, body) { return id === 'none' ? 'Sem cabelo' : PartCatalog.label('hair', body, id, 'Cabelo'); },
+  valid(id, body) { return id === 'none' || /^(0[1-9]|[12][0-9]|30)$/.test(String(id)) || !!PartCatalog.extra('hair', body, id); },
   /* aparência normalizada { body, hairId, eyeId, mouthId } ('01'..'30' ou 'none').
      Sem mouthId (personagens antigos, inimigos) → boca básica '01', já que as bases agora têm o rosto limpo. */
   normLook(l) {
     if (!l || !Config.BODIES[l.body]) return null;
     const m = l.mouthId == null ? '01' : MouthCatalog.valid(l.mouthId) ? String(l.mouthId) : 'none';
-    return { body: l.body, hairId: this.valid(l.hairId) ? String(l.hairId) : 'none', eyeId: EyeCatalog.valid(l.eyeId) ? String(l.eyeId) : 'none', mouthId: m };
+    return { body: l.body, hairId: this.valid(l.hairId, l.body) ? String(l.hairId) : 'none', eyeId: EyeCatalog.valid(l.eyeId) ? String(l.eyeId) : 'none', mouthId: m };
   },
   /* número 01..30 → sheet, (col, row) na grade e retângulo medido */
   cell(body, id) {
-    if (!this.valid(id) || id === 'none') return null;
+    if (!this.valid(id) || id === 'none') return null;   // avulsos não têm célula
     const n = +id - 1, i = n % this.PER_SHEET, c = (this.CELLS[body] || [])[n];
     return { n, sheet: (n / this.PER_SHEET) | 0, col: i % this.COLS, row: (i / this.COLS) | 0, rect: c ? c.slice(0, 4) : null, anchor: c ? [c[4], c[5]] : null };
   },
@@ -2297,11 +2330,11 @@ const HairCatalog = {
     const o = ((this.over[body] || {}).h || {})[id]; if (o) return o;
     const c = (this.CELLS[body] || [])[+id - 1]; return c && c[6] ? c[6] : [0, 0, 1];
   },
-  file(body, id) { return ((this.FILES[body] || {})[id]) || null; },
+  file(body, id) { return (this.FILES[body] || {})[id] || (this.EXTRA[body] || {})[id] || null; },
   /* imagem de origem do cabelo: arquivo individual (se houver e carregou) ou célula da sheet */
   source(body, id, A) {
     const f = this.file(body, id), fi = f && A.hairFile(body, id);
-    if (fi) return { img: fi, rect: f.rect, anchor: f.anchor, k: f.k };
+    if (fi) { const e = f.orig && fi.width !== f.rect[2] ? f.orig : f; return { img: fi, rect: e.rect, anchor: e.anchor, k: e.k, back: e === f && f.back ? A.hairFile(body, id + ':back') : null }; }
     const cell = this.cell(body, id); if (!cell) return null;
     const img = A.hairSheet(body, cell.sheet); if (!img) return null;
     const r = cell.rect || A.cellRect(img, cell.col, cell.row);
@@ -2312,7 +2345,7 @@ const HairCatalog = {
     const src = this.source(body, id, A); if (!src) return null;
     const { img, rect: r, anchor: an } = src;
     const G = this.globals(body), F = this.fine(body, id), s = G.hairScale * F[2] * src.k;
-    return { img, sx: r[0], sy: r[1], sw: r[2], sh: r[3], x: G.headX + G.hairOffsetX + F[0] - an[0] * s, y: G.headY + G.hairOffsetY + F[1] - an[1] * s, w: r[2] * s, h: r[3] * s };
+    return { img, back: src.back || null, sx: r[0], sy: r[1], sw: r[2], sh: r[3], x: G.headX + G.hairOffsetX + F[0] - an[0] * s, y: G.headY + G.hairOffsetY + F[1] - an[1] * s, w: r[2] * s, h: r[3] * s };
   },
   /* ---- calibração ao vivo ---- */
   load() { const o = Store.get('ns.hairCalib', {}); this.over = o && typeof o === 'object' ? o : {}; this.version++; },
@@ -2454,7 +2487,8 @@ const MouthCatalog = {
      1) corpo base (base_*.png) ou quadro da caminhada (walk_*.png)
      2) olhos (EyeCatalog — eyeOffsetX/Y, eyeScale por gênero)
      3) boca (MouthCatalog — mouthOffsetX/Y, mouthScale por gênero)
-     4) cabelo (HairCatalog — hairOffsetX/Y, hairScale por gênero + ajuste fino)
+     4) cabelo (HairCatalog — hairOffsetX/Y, hairScale por gênero + ajuste fino); a camada `back` de um
+        cabelo avulso (HairCatalog.EXTRA) vai antes do corpo
    Olhos, boca e cabelo recebem o MESMO deslocamento de cabeça (sobe-e-desce do
    quadro da caminhada), então nunca parecem descolados do rosto.
    Gera canvases em cache por (corpo, cabelo, olhos, resolução); o Character faz
@@ -2475,6 +2509,7 @@ class CharacterComposer {
     const img = this.A.bodyImg[L.body]; if (!img) return;
     g.imageSmoothingQuality = 'high';
     this.drawGear(g, L, R, x0, y0, 0, 0, ['aura', 'wings']);
+    this.drawHairBack(g, L, R, x0, y0, 0, 0);
     g.drawImage(this.baseAt(L.body, R, L.outfit), -x0 * R, -y0 * R, img.width * R, img.height * R);
     this.drawGear(g, L, R, x0, y0, 0, 0, ['bracelet', 'ring']);
     this.drawFace(g, L, R, x0, y0, 0, 0);
@@ -2506,6 +2541,11 @@ class CharacterComposer {
   walkMeta(body, outfit) {
     const W = Config.WALK[body], a = outfit && this.A.outfitWalk[outfit + ':' + body] && ((Gear.item(outfit) || {}).art || {})[body];
     return a && a.sheet ? { ...W, ...a.sheet, own: true } : W;
+  }
+  /* camada de trás do cabelo (se houver): atrás do corpo, com o mesmo deslocamento da cabeça */
+  drawHairBack(g, L, R, x0, y0, dx, dy) {
+    const p = HairCatalog.place(L.body, L.hairId, this.A);
+    if (p && p.back) g.drawImage(p.back, p.sx, p.sy, p.sw, p.sh, (p.x + dx - x0) * R, (p.y + dy - y0) * R, p.w * R, p.h * R);
   }
   drawFace(g, L, R, x0, y0, dx, dy) {
     const e = EyeCatalog.place(L.body, L.eyeId, this.A);
@@ -2541,6 +2581,7 @@ class CharacterComposer {
     g.imageSmoothingQuality = 'high';
     const r = this.walkRect(L.body, f, L.outfit), b = this.walkBob(L.body, f, L.outfit);
     this.drawGear(g, L, R, x0, y0, b.x, b.y, ['aura', 'wings'], true);
+    this.drawHairBack(g, L, R, x0, y0, b.x, b.y);
     g.drawImage(this.walkCut(L.body, f, R, L.outfit), (r.x - x0) * R, (r.y - y0) * R, r.w * R, r.h * R);
     this.drawFace(g, L, R, x0, y0, b.x, b.y);
     this.drawGear(g, L, R, x0, y0, b.x, b.y, ['pet'], true);
@@ -3930,7 +3971,7 @@ const BotFactory = {
   pool(type, body, cap) { return Shop.gearIds().map(id => Gear.item(id)).filter(it => it && it.slot === type && this.fits(it, body, cap)); },
   price(it) { return Shop.priceOf(it.rarity, it.slot, it.price); },
   /* cabelos, olhos e bocas até o teto (ranking do cosmético pelo número do estilo) */
-  part(body, cap) { return this.pick(PartCatalog.ids().filter(id => Rarity.rank(Shop.cosmeticRarity(id)) <= Rarity.rank(cap))) || PartCatalog.ids()[0]; },
+  part(kind, body, cap) { return this.pick(PartCatalog.ids(kind, body).filter(id => Rarity.rank(Shop.cosmeticRarity(id, kind, body)) <= Rarity.rank(cap))) || PartCatalog.ids()[0]; },
   jutsus(cap) { return Object.keys(Config.JUTSUS).filter(id => Config.JUTSUS[id].bot !== false && Rarity.rank(Jutsu.rarity(Config.JUTSUS[id].rank)) <= Rarity.rank(cap)); },
   /* equipamento completo para um corpo e um ranking → { outfit, wear, weaponId, items, jutsuEquip, gear: true } */
   gear(body, rank) {
@@ -3960,7 +4001,7 @@ const BotFactory = {
   /* bot completo: aparência (gênero, cabelo, olhos, boca) + equipamento */
   roll(rank, o = {}) {
     const body = o.body || (Math.random() < 0.5 ? 'male' : 'female'), cap = this.cap(rank);
-    return { name: this.pick(this.NAMES[body]), body, hairId: this.part(body, cap), eyeId: this.part(body, cap), mouthId: this.part(body, cap), rank, ...this.gear(body, rank) };
+    return { name: this.pick(this.NAMES[body]), body, hairId: this.part('hair', body, cap), eyeId: this.part('eyes', body, cap), mouthId: this.part('mouth', body, cap), rank, ...this.gear(body, rank) };
   },
   /* aplica o equipamento do bot no boneco da batalha (arma na mão, itens Z X C e jutsus F R) */
   arm(ch, b) {
@@ -3978,7 +4019,7 @@ const BotFactory = {
 const Shop = {
   PART_NAMES: { hair: 'Cabelo', eyes: 'Olhos', mouth: 'Boca' },
   round(v) { return Math.max(10, Math.round(v / 10) * 10); },
-  cosmeticRarity(id) { const n = +id || 0; return (Config.SHOP.cosmeticTiers.find(t => n <= t.upTo) || Config.SHOP.cosmeticTiers.at(-1)).rarity; },
+  cosmeticRarity(id, kind, body) { const n = +id || 0, x = PartCatalog.extra(kind, body, id); if (x) return x.rarity; return (Config.SHOP.cosmeticTiers.find(t => n <= t.upTo) || Config.SHOP.cosmeticTiers.at(-1)).rarity; },
   /* Ranking → Preço (o Status segue o mesmo ranking em Stats.gear) */
   priceOf(rarity, kind, fixed) { if (fixed != null) return fixed; const S = Config.SHOP; return this.round((S.price[rarity] || S.price.common) * (S.weight[kind] ?? 1)); },
   tabOf(slot) { const T = Config.SHOP.tabs.find(t => t.slots && t.slots.includes(slot)); return T ? T.id : 'item'; },
@@ -3991,8 +4032,8 @@ const Shop = {
     }
     for (const part of ['hair', 'eyes', 'mouth']) for (const p of PartCatalog.list(part, body)) {
       if (p.unlocked) continue;   // estilos iniciais: já liberados para todos
-      const r = this.cosmeticRarity(p.id);
-      out.push({ key: `part:${part}:${p.id}`, type: 'part', part, id: p.id, rarity: r, name: `${this.PART_NAMES[part]} ${p.id}`, tab: part, price: this.priceOf(r, 'cosmetic') });
+      const r = this.cosmeticRarity(p.id, part, body);
+      out.push({ key: `part:${part}:${p.id}`, type: 'part', part, id: p.id, rarity: r, name: PartCatalog.label(part, body, p.id, this.PART_NAMES[part]), tab: part, price: this.priceOf(r, 'cosmetic') });
     }
     const T = Config.SHOP.tabs.map(t => t.id);
     const P = ['hair', 'eyes', 'mouth'];
@@ -7951,10 +7992,11 @@ const ItemTip = {
     L.addEventListener('focusin', e => { if (!touch && e.target.matches(':focus-visible')) at(e); });
     L.addEventListener('focusout', () => this.hide());
   },
-  info(kind, id, rarity) {
+  info(kind, id, rarity, body) {
     if (kind === 'part') {
       const [slot, pid] = id.split(':'), S = Config.LOOK_SLOTS.find(x => x.id === slot);
-      return { name: `${S.name} · estilo ${pid}`, type: 'Aparência', rarity: rarity || null, rows: [['Status', 'Só visual', 1]], text: '', S, pid };
+      const X = PartCatalog.extra(S.part, body, pid);
+      return { name: PartCatalog.label(S.part, body, pid, `${S.name} · estilo`), type: 'Aparência', rarity: rarity || (X && X.rarity) || null, rows: [['Status', 'Só visual', 1]], text: '', S, pid };
     }
     if (kind === 'perk') { const K = Config.PERKS[id]; return K ? { name: K.name, type: K.type, rarity: null, rows: [], text: K.text, img: K.img } : null; }
     const it = Gear.item(id); if (!it) return null;
@@ -7964,7 +8006,7 @@ const ItemTip = {
   },
   show(b, ui) {
     if (this.from === b && this.el && this.el.classList.contains('on')) return;
-    const D = this.info(b.dataset.tip, b.dataset.tipId, b.dataset.tipRar), ch = ui.ch; if (!D || !ch) return this.hide();
+    const ch = ui.ch, D = ch && this.info(b.dataset.tip, b.dataset.tipId, b.dataset.tipRar, ch.body); if (!D) return this.hide();
     if (!this.el) { this.el = document.createElement('div'); this.el.className = 'itip'; this.el.setAttribute('role', 'tooltip'); document.body.appendChild(this.el); }
     const el = this.el, R = D.rarity ? Rarity.get(D.rarity) : null; this.from = b;
     el.style.setProperty('--rc', R ? R.color : '#8a6a3a'); el.style.setProperty('--rl', R ? R.light : '#ffe08a');
@@ -8558,7 +8600,7 @@ class AppearanceUI extends EquipUI {
       const S = this.slot(b.dataset.slot), on = this.filter === S.id || (this.sel && this.sel.slot === S.id), has = S.part && ch[S.key] && ch[S.key] !== 'none';
       b.className = 'im-slot eqf-slot pt-slot' + (has ? ' full' : '') + (on ? ' sel' : '');
       b.innerHTML = this.thumb(S, has ? ch[S.key] : null);   // vazio: desenho da categoria, como na Mochila
-      b.setAttribute('aria-label', S.part ? `${S.name}: estilo ${ch[S.key]}` : `${S.name}: em breve`);
+      b.setAttribute('aria-label', S.part ? `${S.name}: ${PartCatalog.label(S.part, ch.body, ch[S.key], 'estilo')}` : `${S.name}: em breve`);
       ItemTip.set(b, has ? 'part' : '', has ? S.id + ':' + ch[S.key] : '', 'Em uso'); b.title = has ? '' : `${S.name} · ${S.part ? 'vazio' : 'em breve'}`;
       b.onclick = () => { this.g.sound.click(); this.filter = S.id; this.page = 0; this.sel = { slot: S.id }; this.render(); };
       b.ondblclick = null;
@@ -8577,7 +8619,7 @@ class AppearanceUI extends EquipUI {
       b.innerHTML = this.thumb(S, id); b.dataset.part = id;
       if (on) b.insertAdjacentHTML('beforeend', '<b class="on">✓</b>');
       if (this.sel && this.sel.id === id && this.sel.slot === S.id) b.classList.add('sel');
-      b.setAttribute('aria-label', `${S.name} · estilo ${id}${on ? ' · em uso' : ''}`); ItemTip.set(b, 'part', S.id + ':' + id, on ? 'Em uso' : '');
+      b.setAttribute('aria-label', `${PartCatalog.label(S.part, ch.body, id, S.name + ' · estilo')}${on ? ' · em uso' : ''}`); ItemTip.set(b, 'part', S.id + ':' + id, on ? 'Em uso' : '');
       b.onclick = () => { this.g.sound.click(); this.sel = { slot: S.id, id }; this.render(); };
       b.ondblclick = () => this.pick(S, id);
       box.appendChild(b);
@@ -8601,7 +8643,7 @@ class AppearanceUI extends EquipUI {
     const on = ch[S.key] === id;
     box.className = 'eq-info';
     box.innerHTML = `<div class="eq-cell">${this.thumb(S, id)}</div><div><b></b><p></p></div><button type="button" class="btn sm ${on ? 'wood' : 'gold'}"></button>`;
-    box.querySelector('b').textContent = `${S.name} · estilo ${id}`;
+    box.querySelector('b').textContent = PartCatalog.label(S.part, ch.body, id, S.name + ' · estilo');
     box.querySelector('p').textContent = on ? 'Este é o visual atual do seu ninja.' : PartCatalog.isStarter(S.part, ch.body, id) ? 'Estilo inicial, disponível para todos os ninjas.' : 'Estilo conquistado em recompensas.';
     const btn = box.querySelector('button');
     if (on) { btn.textContent = 'Em uso'; btn.disabled = true; } else { btn.textContent = 'Aplicar'; btn.onclick = () => this.pick(S, id); }
