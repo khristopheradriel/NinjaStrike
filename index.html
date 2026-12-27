@@ -839,6 +839,16 @@ const Config = {
     shuriken: {
       normal: { src: './assets/projectiles/shuriken_sheet.png', small: './assets/projectiles/small/shuriken_sheet.png', cols: 4, rows: 2, fps: 20, held: 20 },
       fury:   { src: './assets/projectiles/shuriken_fury.png', small: './assets/projectiles/small/shuriken_fury.png', spin: 16, held: 36, furyScale: 1.15 }   // furyScale × raio da explosão = diâmetro em voo (≈ 99 px)
+    },
+    /* Kunai: a folha tem 8 posições exatas de 45° (sentido horário). pivots = meio da lâmina em cada célula (fração), para
+       girar sempre em torno do mesmo ponto; step = graus entre quadros: a sobra entre um e outro vira rotação, sem degraus.
+       size = altura da célula em voo · hand = miniatura na mão: ponto do cabo (fração) e giro (rad) que aponta a lâmina para a frente.
+       fury.shots = quantas Kunais maiores saem juntas (leque de `spread` graus); dmg = parte do dano da Fúria em cada uma        */
+    kunai: {
+      normal: { src: './assets/weapons/kunai_sheet.png', small: './assets/weapons/small/kunai_sheet.png', cols: 4, rows: 2, fps: 20, step: 45, size: 48, held: 38,
+        pivots: [[0.499, 0.5152], [0.489, 0.5107], [0.4918, 0.5017], [0.4873, 0.4895], [0.4997, 0.4894], [0.5136, 0.491], [0.5074, 0.5034], [0.5097, 0.5158]] },
+      fury: { shots: 3, spread: 8, dmg: 0.4, held: 50, furyScale: 1.05 },
+      hand: { grip: [0.66, 0.34], rot: -2.95 }
     }
   },
   DEFAULT_WEAPON: 'shuriken',
@@ -855,7 +865,9 @@ const Config = {
   /* Armas do inventário (atuais e futuras): nome, raridade, estilo de arremesso e arte.
      A Shuriken inicial é Comum; novas armas entram aqui com a raridade da sua força.      */
   WEAPON_ITEMS: {
-    shuriken: { name: 'Shuriken', rarity: 'common', throw: 'flick', desc: 'Lâmina giratória leve e precisa.', fury: 'Shuriken gigante de chakra', passive: [], active: null }
+    shuriken: { name: 'Shuriken', rarity: 'common', throw: 'flick', desc: 'Lâmina giratória leve e precisa.', fury: 'Shuriken gigante de chakra', passive: [], active: null },
+    kunai: { name: 'Kunai', rarity: 'common', throw: 'flick', desc: 'Lâmina de arremesso que gira cortando o vento.', fury: '3 Kunais gigantes de uma vez', passive: [], active: null,
+      img: { src: './assets/weapons/thumbs/kunai_thumb.png', small: './assets/weapons/thumbs/small/kunai_thumb.png' } }
   },
   /* Equipamentos (roupa, chapéu e futuros). art = imagens por gênero no MESMO quadro de base_<g>.png
      (1728 × 2304, corpo inteiro): src = original, small = cópia leve (metade).
@@ -1210,7 +1222,7 @@ const Config = {
      img = arte do slot em ./assets/hud/ (cópia leve em ./assets/hud/small/).                     */
   ATTACKS: [
     { id: 'a1', key: '1', img: 'atk_1_plus2',  label: '2x',   name: 'Ataque 2x',   desc: '+2 disparos extras · -40% de dano · não combina com a FÚRIA', cost: 110, extra: 2, dmg: -0.40, group: 'count' },
-    { id: 'a2', key: '2', img: 'atk_2_triple', icon: 'triple', name: 'Tiro Triplo', desc: '3 shurikens espalhadas · -50% de dano · não combina com a FÚRIA', cost: 0, triple: true, dmg: -0.50 },
+    { id: 'a2', key: '2', img: 'atk_2_triple', icon: 'triple', name: 'Tiro Triplo', desc: '3 lançamentos espalhados · -50% de dano · não combina com a FÚRIA', cost: 0, triple: true, dmg: -0.50 },
     { id: 'a3', key: '3', img: 'atk_3_plus1',  label: '1x',   name: 'Ataque 1x',   desc: '+1 disparo extra · -10% de dano · não combina com a FÚRIA', cost: 110, extra: 1, dmg: -0.10, group: 'count' },
     { id: 'a4', key: '4', img: 'atk_4', label: '+50%', name: 'Dano +50%',   desc: '+50% de dano', cost: 85, boost: 0.50 },
     { id: 'a5', key: '5', img: 'atk_5', label: '+40%', name: 'Dano +40%',   desc: '+40% de dano', cost: 80, boost: 0.40 },
@@ -1402,7 +1414,10 @@ const Config = {
     name: 'Neruto', role: 'Aluno da Academia Ninja', src: './assets/npcs/neruto.png', small: './assets/npcs/small/neruto.png', cols: 1, rows: 1,
     poses: { idle: [0, 0], talk: [0, 0], seal: [0, 0] },
     walk: { src: './assets/animations/walk_npc_neruto.png', small: './assets/animations/small/walk_npc_neruto.png', cuts: [0, 0.2695, 0.4955, 0.7574, 1] },
-    height: 90, brow: 0.2, face: [0.5, 0.02]
+    height: 90, brow: 0.2, face: [0.5, 0.02],
+    /* como lutador (assets.npcSprite), em px com os pés na origem: ombro, saída do disparo e a mão erguida que segura a arma
+       (gripRot = giro da arma nela). failClone = chance de o Jutsu de Clone dele sair falho */
+    fight: { pivot: [4, -41], muzzle: [25, -44], grip: [-11, -43], gripRot: -1.95, walkFps: 6, failClone: 0.7 }
   },
   /* clone falho do Neruto: imagem estática; width = largura na tela (deitado, de braços abertos) · pale = quanto as cores são lavadas para o branco */
   NERUTO_CLONE: { src: './assets/npcs/neruto_clone_failed.png', small: './assets/npcs/small/neruto_clone_failed.png', width: 104, pale: 0.3 },
@@ -1972,6 +1987,10 @@ class AssetManager {
     const jobs = Config.ATTACKS.map(a => [[`./assets/hud/small/${a.img}.png`, `./assets/hud/${a.img}.png`], img => { this.atkImg[a.id] = this.fit(img, 160); }]);
     const S = Config.SHURIKEN;
     jobs.push([[S.small, S.src], img => { Projectile.sheet = this.sliceSheet(img, S.cols, S.rows, 96); }]);
+    for (const [id, a] of Object.entries(Config.WEAPON_ART)) {   // demais armas com folha própria (Kunai…)
+      const N = a.normal; if (id === 'shuriken' || !N.cols) continue;
+      jobs.push([[N.small || N.src, N.src], img => { Projectile.sheets[id] = this.sliceSheet(img, N.cols, N.rows, 256, N.pivots); }]);
+    }
     const F = Config.WEAPON_ART.shuriken.fury;
     jobs.push([[F.small, F.src], img => { Projectile.fury = this.fit(img, 256); }]);
     const H = Config.SEALS;
@@ -2026,6 +2045,24 @@ class AssetManager {
     } catch (e) { /* file:// → usa a célula inteira */ }
     return { img: cv, top, feet: bot, hx };
   }
+  /* NPC como lutador: a arte dele no mesmo formato do CharacterComposer (parado, caminhada, ombro, mão e disparo) */
+  npcSprite(id) {
+    const M = (this.mentors || {})[id], F = (Config.MENTORS[id] || {}).fight; if (!M || !F) return null;
+    if (M.sprite) return M.sprite;
+    const w = 124, h = 112, left = -62, top = -106, cache = new Map(), W = M.walk || [];
+    const pose = (name, rs) => {
+      const key = name + ':' + Math.round(rs * 8); let cv = cache.get(key); if (cv) return cv;
+      const P = M.poses[name], k = P.k || M.k, c = (cv = makeCanvas(w * rs, h * rs)).getContext('2d'); c.imageSmoothingQuality = 'high'; c.scale(rs, rs);
+      c.drawImage(P.img, -left - P.hx * k, -top - P.feet * k, P.img.width * k, P.img.height * k); cache.set(key, cv); return cv;
+    };
+    return (M.sprite = { key: 'npc:' + id, left, top, w, h, pivot: F.pivot, muzzle: F.muzzle, grip: F.grip, gripRot: F.gripRot, headTop: Config.MENTORS[id].height + 2,
+      base: Math.atan2(-(F.muzzle[1] - F.pivot[1]), F.muzzle[0] - F.pivot[0]) / DEG,
+      img: rs => pose('idle', rs), walkFps: F.walkFps, walkFrames: W.length, walk: (rs, f) => W.length ? pose(W[((f % W.length) + W.length) % W.length], rs) : null });
+  }
+  npcPortrait(id, size, zoom = 1) {
+    const M = (this.mentors || {})[id]; if (!M) return null; const key = size + ':' + zoom, P = (M.ports ||= {}); if (P[key]) return P[key];
+    const cv = makeCanvas(size, size); new Mentor({ assets: this }, 0, id).portrait(cv.getContext('2d'), size / 2, size / 2, size * zoom); return (P[key] = cv);
+  }
   /* imagem estática do clone falho do Neruto, já sem a margem transparente (apoio = base, no centro) */
   loadNerutoClone() {
     const E = Config.NERUTO_CLONE;
@@ -2074,11 +2111,12 @@ class AssetManager {
     c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, cv.width, cv.height); return cv;
   }
   /* recorta uma sprite sheet cols × rows em quadros (mesmo padrão da caminhada: quadro i = coluna i % cols, linha i / cols) */
-  sliceSheet(img, cols, rows, size) {
+  /* pivots (opcional): centro de cada quadro, em fração da célula → vai para o meio do recorte */
+  sliceSheet(img, cols, rows, size, pivots) {
     const fw = img.width / cols, fh = img.height / rows, k = Math.min(1, size / Math.max(fw, fh)), out = [];
     for (let i = 0; i < cols * rows; i++) {
       const cv = makeCanvas(Math.round(fw * k), Math.round(fh * k)), c = cv.getContext('2d'); c.imageSmoothingQuality = 'high';
-      c.drawImage(img, (i % cols) * fw, Math.floor(i / cols) * fh, fw, fh, 0, 0, cv.width, cv.height); out.push(cv);
+      c.drawImage(img, (i % cols) * fw, Math.floor(i / cols) * fh, fw, fh, pivots ? (0.5 - pivots[i][0]) * cv.width : 0, pivots ? (0.5 - pivots[i][1]) * cv.height : 0, cv.width, cv.height); out.push(cv);
     }
     return out;
   }
@@ -3290,6 +3328,7 @@ const BUF = { w: 150, h: 136, ox: 75, oy: 120 };
 class Character {
   constructor(game, idx, skinKey, x, isAI, opts = {}) {
     this.g = game; this.idx = idx; this.skinKey = skinKey; this.skin = SKINS[skinKey]; this.name = opts.name || this.skin.name; this.isAI = isAI; this.rs = opts.rs || Config.RS;
+    this.npc = opts.npc || null;   // lutador com a arte de um NPC (Neruto); `look` fica de reserva
     this.look = HairCatalog.normLook(opts.look);   // { body: 'male' | 'female', hairId: '01'..'30' | 'none', outfit }
     if (this.look) Gear.dress(this.look, opts.look && { ...opts.look, body: this.look.body });   // roupa e acessório equipados (CharacterComposer)
     // vila do ninja (fundo do retrato na batalha e lápide): a do jogador salva, a do bot sorteada
@@ -3315,11 +3354,11 @@ class Character {
   center() { return { x: this.x, y: this.y - 34 }; }
   distTo(x, y) { return segDist(this.x, this.y - 18, this.x, this.y - 54, x, y); }
   /* camadas PNG (corpo + cabelo) montadas pelo CharacterComposer; null → arte procedural */
-  get sprite() { return this.look ? this.g.assets.composer.sprite(this.look) : null; }
-  portraitImg() { return this.look ? this.g.assets.composer.portrait(this.look) : null; }
+  get sprite() { const N = this.npc && this.g.assets.npcSprite(this.npc); if (N) return N; return this.look ? this.g.assets.composer.sprite(this.look) : null; }
+  portraitImg() { const N = this.npc && this.g.assets.npcPortrait(this.npc, 240); if (N) return N; return this.look ? this.g.assets.composer.portrait(this.look) : null; }
   /* retrato da batalha: enquadramento mais aberto e contorno claro, para destacar do fundo da vila (montado uma vez por visual) */
   faceImg() {
-    const src = this.look ? this.g.assets.composer.portrait(this.look, 320, Config.FACE.zoom) : null; if (!src) return null;
+    const src = (this.npc && this.g.assets.npcPortrait(this.npc, 320, Config.FACE.zoom)) || (this.look ? this.g.assets.composer.portrait(this.look, 320, Config.FACE.zoom) : null); if (!src) return null;
     if (this.face && this.face.src === src) return this.face.img;
     const img = makeCanvas(320, 320); Rim.draw(img.getContext('2d'), src, 0, 0, 320, 320, { width: 4 }); this.face = { src, img }; return img;
   }
@@ -3336,6 +3375,8 @@ class Character {
     if (sp) return this.toWorld(sp.muzzle[0], sp.muzzle[1], this.leanFor(a));   // boca do cano calibrada no PNG
     const sh = this.toWorld(1, -27), r = a * DEG; return { x: sh.x + Math.cos(r) * 38 * this.facing, y: sh.y - Math.sin(r) * 38 };
   }
+  /* mão que segura a arma parada (sem `grip` próprio é a mesma do disparo) */
+  grip() { const sp = this.sprite; return sp && sp.grip ? this.toWorld(sp.grip[0], sp.grip[1], this.leanFor(this.angle)) : this.muzzle(this.angle); }
   get headTop() { const sp = this.sprite; return sp ? sp.headTop : 84; }
   solidAt(y) { const T = this.g.terrain; return T.solid(this.x - 4, y) || T.solid(this.x, y) || T.solid(this.x + 4, y); }
   animate(dt) {
@@ -3450,7 +3491,7 @@ class Character {
     b.setTransform(RS, 0, 0, RS, BUF.ox * RS, BUF.oy * RS);
     b.rotate(this.tilt);
     let sy = 1 + br * 0.018, sx = 1 - br * 0.008, lift = 0, rot = this.leanFor(this.angle), push = 0, jx = 0, img = null, img2 = null, mix2 = 0, walkA = 0;
-    const W = this.look && Config.WALK[this.look.body] ? this.g.assets.composer.walkMeta(this.look.body, this.look.outfit) : null, mixW = this.walkMix;   // fps da folha da roupa
+    const W = sp.walkFps ? { fps: sp.walkFps } : this.look && Config.WALK[this.look.body] ? this.g.assets.composer.walkMeta(this.look.body, this.look.outfit) : null, mixW = this.walkMix;   // fps da folha da roupa
     if (mixW > 0.01) {
       // andando: quadros da folha de caminhada (fps × velocidade, no relógio do passo). Entre um quadro
       // e o próximo, o seguinte entra em fusão suave (WALK_BLEND) → parece ter o dobro de quadros.
@@ -3530,8 +3571,15 @@ class Character {
 class Projectile {
   constructor(x, y, vx, vy, wKey, owner) {
     this.x = x; this.y = y; this.vx = vx; this.vy = vy; this.wKey = wKey; this.w = Config.WEAPONS[wKey]; this.owner = owner;
+    this.item = owner.equipped;   // arma que saiu da mão: define a arte (Config.WEAPON_ART)
     this.age = 0; this.alive = true; this.trail = []; this.frame = 0; this.frameT = 0;
     this.color = wKey === 'pow' ? '#ffd45a' : wKey === 'heavy' ? '#ff9d4d' : wKey === 'rock' ? '#dfe5ea' : owner.skin.glow;
+  }
+  static sheets = {};   // folhas das armas além da Shuriken: { kunai: [quadros] }
+  /* quadro + sobra de rotação: a folha dá as posições de `step` em `step` graus e o canvas gira o que falta até a próxima */
+  static spin(c, frames, art, t, H) {
+    const p = t * art.fps, i = Math.floor(p), f = frames[i % frames.length], w = H * f.width / f.height;
+    c.rotate((p - i) * (art.step || 0) * DEG); c.drawImage(f, -w / 2, -H / 2, w, H);
   }
   static integrate(s, dt, wind, grav) { s.vx += wind * Config.WIND_ACCEL * dt; s.vy += Config.GRAVITY * grav * dt; s.x += s.vx * dt; s.y += s.vy * dt; }
   draw(c, ps, t) {
@@ -3554,6 +3602,9 @@ class Projectile {
       AR.cel(c, AR.circ(0, 0, sz), '#4b4660', '#28243a', { lw: 1.6, off: [-2, -2], light: c => { c.fillStyle = 'rgba(255,255,255,0.55)'; c.beginPath(); c.ellipse(-3.5, -3, 3, 1.8, -0.6, 0, TAU); c.fill(); } });
       c.fillStyle = '#8e8aa0'; c.fillRect(-2.5, -sz - 3, 5, 4);
       AR.star(c, 0, -sz - 5, 3 + Math.random() * 2, '#fff1a8');
+    } else if (Projectile.sheets[this.item]) {   // arma com folha própria; na FÚRIA, a mesma arte maior (proporcional ao raio da explosão)
+      const A = Config.WEAPON_ART[this.item]; if (this.vx < 0) c.scale(-1, 1);
+      Projectile.spin(c, Projectile.sheets[this.item], A.normal, this.frameT, this.wKey === 'pow' ? this.w.radius * A.fury.furyScale : A.normal.size * (sz / 6));
     } else if (this.wKey === 'pow' && Projectile.fury) {
       // Shuriken da FÚRIA: gira como a normal, com o diâmetro proporcional ao raio da explosão
       const A = Config.WEAPON_ART.shuriken.fury, D = this.w.radius * A.furyScale;
@@ -4124,9 +4175,15 @@ const Gear = {
   unseen(c) { return (c && c.inventory || []).filter(x => !x.seen && this.isEquipment(x.id)).length; },   // selo da Mochila
   /* miniatura (canvas, em cache): arma = 1º quadro da sheet; roupa = recorte da arte do gênero */
   icons: new Map(),
+  /* miniatura de arma com contorno claro: lâminas escuras aparecem no fundo escuro dos slots */
+  rimmed(id, img) {
+    if (!img) return null; const k = 'rim:' + id, H = this.icons.get(k); if (H) return H;
+    const S = 192, cv = makeCanvas(S, S), q = Math.min(1, 176 / Math.max(img.width, img.height)), w = img.width * q, h = img.height * q;
+    Rim.draw(cv.getContext('2d'), img, (S - w) / 2, (S - h) / 2, w, h, { width: 3 }); this.icons.set(k, cv); return cv;
+  },
   icon(id, body = 'male') {
     const it = this.item(id); if (!it) return null;
-    if (it.slot === 'weapon') { const F = Projectile.sheet, A = window.ninjaStrike && ninjaStrike.assets; return id === 'shuriken' ? (F && F[0]) || Projectile.single || null : (A && A.itemImg && A.itemImg[id]) || null; }
+    if (it.slot === 'weapon') { const F = Projectile.sheet, A = window.ninjaStrike && ninjaStrike.assets; return id === 'shuriken' ? (F && F[0]) || Projectile.single || null : this.rimmed(id, A && A.itemImg && A.itemImg[id]); }
     const A = window.ninjaStrike && ninjaStrike.assets, k = id + ':' + body; if (this.icons.has(k)) return this.icons.get(k);
     if (it.img) return (A && A.itemImg && A.itemImg[id]) || null;   // poderes/itens com miniatura própria
     const img = A && (A.outfitImg[k] || A.outfitImg[id + ':' + Object.keys(it.art || { male: 1 })[0]]), ref = A && A.bodyImg[body]; if (!img || !it.icon) return null;
@@ -4154,6 +4211,11 @@ const Gear = {
 const HeldWeapon = {
   /* desenha na origem (já transladado para a mão e espelhado para o lado do ninja) */
   paint(c, id, D, t, o = {}) {
+    const HA = (Config.WEAPON_ART[id] || {}).hand, HI = HA && window.ninjaStrike && (ninjaStrike.assets.itemImg || {})[id];
+    if (HI) {   // arma segurada pelo cabo (Kunai): a miniatura girada, com o cabo na mão
+      const gl = o.fury && o.glow; if (gl) { c.save(); c.globalCompositeOperation = 'lighter'; c.drawImage(gl, -D * 0.8, -D * 0.8, D * 1.6, D * 1.6); c.restore(); }
+      c.rotate(HA.rot + (o.rot || 0)); c.drawImage(HI, -HA.grip[0] * D, -HA.grip[1] * D, D, D * HI.height / HI.width); return true;
+    }
     if (o.fury && Projectile.fury) {
       const gl = o.glow; if (gl) { c.save(); c.globalCompositeOperation = 'lighter'; c.drawImage(gl, -D, -D, D * 2, D * 2); c.restore(); }
       c.rotate(t * (o.busy ? Config.WEAPON_ART.shuriken.fury.spin : 3)); c.drawImage(Projectile.fury, -D / 2, -D / 2, D, D); return true;
@@ -5089,7 +5151,7 @@ class HUD {
     let s;
     if (!mine) s = g.phase === 'aim' || g.phase === 'banner' ? `AGUARDE · vez de ${g.current ? g.current.name : ''}` : '';
     else {
-      const W = Config.WEAPONS[plan.wKey], bits = [W.name];
+      const bits = [g.shotName(plan, ch)];
       if (plan.triple) bits.push('triplo'); if (plan.volleys > 1) bits.push(`${plan.volleys} disparos`);
       bits.push(plan.smoke ? 'teleporte (Shunshin)' : `dano ${Math.round(plan.mul * 100)}%`);
       s = bits.join(' · ');
@@ -5184,7 +5246,24 @@ const MissionManager = {
     { id: 'tutorial4', rank: 'D', name: 'A Fúria', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial3', training: true,
       desc: 'O último encontro com o Ebasu, por enquanto: ele ensina a Fúria contra um adversário e libera a Fúria e os ataques que faltarem.', reward: { xp: 150, gold: 250 } },
     { id: 'tutorial5', rank: 'D', name: 'Jutsu de Clone', area: 'Academia Ninja · Iruke', npc: 'iruke', place: 'academia', after: 'tutorial4', training: true,
-      desc: 'O professor Iruke mostra uma aula com o Neruto, entrega o Jutsu de Clone (Ranking D) na Academia Ninja e ensina a usar o jutsu e a descobrir qual ninja é o verdadeiro.', reward: { xp: 180, gold: 300, items: ['clone_jutsu'] } }
+      desc: 'O professor Iruke mostra uma aula com o Neruto, entrega o Jutsu de Clone (Ranking D) na Academia Ninja e ensina a usar o jutsu e a descobrir qual ninja é o verdadeiro.', reward: { xp: 180, gold: 300, items: ['clone_jutsu'] } },
+    /* batalha contra um NPC: enemy.npc = arte dele no combate (com a arma na mão) · yard = no pátio da Academia · talk = falas
+       antes, na revanche, na vitória e na derrota do jogador. O nível acompanha o do jogador, a partir de enemy.level */
+    { id: 'neruto1', rank: 'D', name: 'Desafio do Neruto', area: 'Academia Ninja · Neruto', npc: 'neruto', place: 'academia', after: 'tutorial5', yard: true, wind: 4,
+      desc: 'O Neruto quer testar a Kunai nova dele e escolheu você. Vença a luta no pátio da Academia Ninja.', reward: { xp: 200, gold: 350 },
+      enemy: { npc: 'neruto', name: 'Neruto', village: 'folha', level: 3, aim: 1.9, body: 'male', hairId: '31', eyeId: '01', mouthId: '01', outfit: 'neruto_outfit_male', wear: ['neruto_goggles_male'],
+        weaponId: 'kunai', items: [{ id: 'bomba_fumaca', qty: 2 }], jutsuEquip: { f: 'shunshin', r: 'clone_jutsu' } },
+      talk: {
+        before: ['Ei, {nome}! Você também aprendeu o Jutsu de Clone, né? Então agora vai ter que me enfrentar!',
+          'Olha só isto: é a minha Kunai novinha! Passei a manhã toda treinando com ela e só quase acertei o professor Iruke. Uma vez!',
+          'Ah, e o meu clone tá muito melhor... quer dizer, mais ou menos melhor. Nem pense em rir, hein!',
+          'Eu ainda vou ser o ninja mais forte de todas as vilas, e vou começar por você. Lá vou eu, tô certo!'],
+        again: ['Quer mais uma, é? Assim que eu gosto! Segura a minha Kunai!'],
+        won: ['Aaai! Como é que você fez isso?! Eu tinha certeza de que ia ganhar!',
+          'Mas escuta bem: eu NUNCA desisto! Vou treinar o dobro e, da próxima vez, quem ganha sou eu. Tô certo!'],
+        lost: ['HAHAHA! Viu só?! Ganhei, ganhei! A minha Kunai é demais!',
+          'Não fica triste, não. Treina mais um pouco e volta aqui que eu te enfrento de novo. E quem perde paga o lámen!']
+      } }
   ],
   get(id) { return this.LIST.find(m => m.id === id) || null; },
   /* recompensas da missão → [{ kind: 'item' | 'perk', id, qty }] */
@@ -6018,8 +6097,7 @@ class Tutorial5Controller extends Tutorial3Controller {
     if (this.g.phase === 'over') return;
     const F = this.failed, img = this.g.assets.nerutoClone;
     if (F && F.alpha > 0 && img) {   // clone falho: imagem parada, apoiada no chão pela base
-      const w = Config.NERUTO_CLONE.width, h = w * img.height / img.width;
-      c.save(); c.globalAlpha = F.alpha; c.fillStyle = 'rgba(20,10,30,0.35)'; c.beginPath(); c.ellipse(F.x, F.y + 1, w * 0.42, 5, 0, 0, TAU); c.fill(); c.drawImage(img, F.x - w / 2, F.y - h + 3, w, h); c.restore();
+      c.save(); c.globalAlpha = F.alpha; this.g.drawFailedClone(c, F.x, F.y); c.restore();
     }
     if (this.neruto) this.neruto.draw(c);
   }
@@ -6321,8 +6399,9 @@ const VillageCatalog = {
   ACADEMY: { id: 'academia', name: 'Academia Ninja', shared: true, open: true, sky: '#bcdcf2', win: 'classic',
     tagline: 'Espaço compartilhado pelas cinco vilas · missões da história',
     order: ['hall', 'dojo'], hub: { hall: [300, 270, 190, 120], dojo: [560, 520, 230, 100] },
-    /* Iruke fica no pátio de treino; antes de A Fúria ele só conversa */
-    npcs: [{ id: 'iruke', name: 'Iruke', role: 'Professor', fx: 0.69, fy: 0.8, h: 0.31, facing: -1 }],
+    /* Iruke fica no pátio de treino; antes de A Fúria ele só conversa. need = missão que faz o NPC aparecer */
+    npcs: [{ id: 'iruke', name: 'Iruke', role: 'Professor', fx: 0.69, fy: 0.8, h: 0.31, facing: -1 },
+      { id: 'neruto', name: 'Neruto', role: 'Aluno', need: 'tutorial5', fx: 0.56, fy: 0.84, h: 0.3, facing: 1 }],   // chega depois do Jutsu de Clone
     /* a arte segue a vila natal do ninja: academia_<vila>.jpg (horizonte, telhados, vegetação, chão e luz de cada uma) */
     src: ['./assets/villages/small/academia_ninja_hub.jpg', './assets/villages/academia_ninja_hub.jpg'],
     /* partículas da ambientação: folhas, areia, neblina, nuvens baixas, poeira */
@@ -6530,6 +6609,7 @@ class VillageScene {
       this.bubble = { n, t: 0, text: (ch && ch.missions || []).includes('tutorial5') ? 'Bom te ver na Academia! Continue treinando o Jutsu de Clone na Arena.' : 'Bem-vindo à Academia Ninja! Termine os treinos com o Ebasu no Vale e volte: tenho um jutsu para te ensinar.' };
       return;
     }
+    if (n.id === 'neruto') { this.bubble = { n, t: 0, text: 'Você só ganhou porque eu tropecei! Eu nunca desisto: quando quiser revanche, é só escolher a luta nas Missões, tô certo!' }; return; }
     const done = (ch && ch.missions || []).includes('tutorial2'), all = (ch && ch.missions || []).includes('tutorial3');
     this.bubble = { n, t: 0, text: all ? 'Bom te ver! Ninjas de várias vilas passam pelo Vale: desafie quem aparecer. Quando estiver pronto, venha aprender a Fúria.'
       : done ? 'Na próxima aula vou te mostrar como infundir chakra nas armas e te ensinar sobre os itens. Volte em breve!' : 'Bom te ver! Continue treinando.' };
@@ -6739,7 +6819,7 @@ class VillageScene {
       g.hud.btn(id + ':mark', x - r, by - r, r * 2, r * 2);
     }
     if (!this.modal) g.buttons.push({ id, x: x - H * 0.22, y: top, w: H * 0.44, h: y - top + 30 });
-    if (hov) g.hud.txt(c, this.npcHasMission(n) ? 'Falar · novo treino' : 'Falar', x, y + 50, 12, '#fff6e0', { align: 'center', weight: 900, sw: 3.5, stroke: '#1c1208' });
+    if (hov) g.hud.txt(c, this.npcHasMission(n) ? (n.id === 'neruto' ? 'Falar · desafio' : 'Falar · novo treino') : 'Falar', x, y + 50, 12, '#fff6e0', { align: 'center', weight: 900, sw: 3.5, stroke: '#1c1208' });
     // balão de fala
     const B = this.bubble; if (B && B.n === n) {
       const a = Math.min(1, B.t / 0.2) * (B.t > 3.6 ? Math.max(0, 1 - (B.t - 3.6) / 0.4) : 1), bw = Math.min(300, this.vw - 20), lines = g.hud.wrap(c, B.text, bw - 24, `800 13px ${Config.FONT}`), bh = 18 + lines.length * 17;
@@ -7157,6 +7237,23 @@ const BattleGrade = {
    Config.CARDS.time segundos e, quando acaba, as que faltam viram sozinhas. O prêmio é salvo na hora em
    que a carta é escolhida. A escolhida ganha uma aura da cor do ranking dela (cores de JUTSU_RANKS);
    depois as outras se abrem, apagadas, só para mostrar o que havia nelas.                             */
+/* Conversa antes e depois de uma luta (missões com `talk`): a mesma caixa de diálogo dos treinos, com o jogo parado até o
+   jogador avançar (clique ou Enter). done = o que acontece quando a última fala termina.                             */
+class DuelTalk extends TutorialController {
+  constructor(g, npc, lines, done = null) {
+    super(g); this.i = 0; this.wait = 0.5; this.done = done; this.mentor = new Mentor(g, 0, npc);
+    for (const t of lines) this.lines.push({ text: t.replace('{nome}', (g.player && g.player.name) || 'ninja'), block: true, act: null, pose: null, who: null });
+  }
+  locked() { return !this.finished; }
+  update(dt) {
+    if (this.finished) return; if (this.wait > 0) { if ((this.wait -= dt) <= 0) this.next(true); return; }
+    if (this.line) this.typed = Math.min(this.line.text.length, this.typed + dt * 42); else this.end();
+  }
+  next(force = false) { if (this.wait > 0 && !force) return; super.next(force); }
+  end() { if (this.finished) return; this.finished = true; if (this.g.talk === this) this.g.talk = null; if (this.done) this.done(); }
+  onKey(k) { if (k === 'Enter' || k === 'NumpadEnter' || k === 'Space') this.next(); else if (k === 'Escape' && this.g.phase === 'over') this.end(); }
+  draw(c) { if (!this.finished && this.line) this.drawDialog(c); }
+}
 class CardDraw {
   static open(g, w) {
     if (!g.match || g.match.kind === 'tutorial' || !g.selected || !g.player) return null;
@@ -7444,7 +7541,7 @@ class Game {
       { label: id === 'vale' ? 'Chegando ao Vale Verdejante' : id === 'academia' ? 'Chegando à Academia Ninja' : 'Chegando à vila', weight: 1, run: () => {
         this.hubId = id;
         this.leaveVillage();
-        this.mode = 'village'; this.phase = 'village'; this.match = null; this.tutorial = null; this.stageBg = null; this.confirmExit = false;
+        this.mode = 'village'; this.phase = 'village'; this.match = null; this.tutorial = null; this.talk = null; this.stageBg = null; this.confirmExit = false;
         this.chars = []; this.dummies = []; this.projectiles = []; this.particles.clear(); this.keys.clear(); this.wind = 0;
         this.village = new VillageScene(this, id);
         if (this.ui) this.ui.show('play');
@@ -7471,13 +7568,13 @@ class Game {
   toMenu(screen = 'map') {
     this.leaveVillage();
     this.sound.stopCharge(); this.sound.stopWhistle();
-    this.mode = 'menu'; this.phase = 'menu'; this.charging = false; this.confirmExit = false; this.match = null; this.tutorial = null; this.stageBg = null;
+    this.mode = 'menu'; this.phase = 'menu'; this.charging = false; this.confirmExit = false; this.match = null; this.tutorial = null; this.talk = null; this.stageBg = null;
     this.terrain = new Terrain((Math.random() * 2 ** 31) | 0); this.chars = []; this.dummies = []; this.projectiles = []; this.particles.clear();
     this.wind = rand(-4, 4); this.updateCamera(10);
     if (screen && this.ui) this.ui.show(screen);
   }
   beginMatch() {
-    this.mode = 'play'; this.turnNo = 0; this.winner = null; this.pendingRelease = false; this.logLines = []; this.confirmExit = false; this.reward = null; this.cards = null;
+    this.mode = 'play'; this.turnNo = 0; this.winner = null; this.pendingRelease = false; this.logLines = []; this.confirmExit = false; this.reward = null; this.cards = null; this.talk = null;
     this.craters = []; this.projectiles = []; this.clones = []; this.tp = null; this.smokes = []; this.camHold = null; this.particles.clear(); this.turnIndex = 0;
     if (this.ui) this.ui.show('play');
   }
@@ -7561,27 +7658,39 @@ class Game {
     this.startTurn(true); this.tutorial.begin(); this.updateCamera(10);
   }
   /* ---------- missão contra a IA ---------- */
-  startMission(id) {
+  startMission(id, again = false) {
     const M = MissionManager.get(id); if (!M || !M.enemy || !this.selected || this.busy) return;
+    if (M.yard) return this.startYardMission(M, again);
     this.sound.init(); this.sound.click();
     return this.transition(`Missão ${M.rank} · ${M.name}`, [
       { label: 'Gerando o campo de batalha', weight: 3, run: () => { this.leaveVillage(); this.terrain = new Terrain((Math.random() * 2 ** 31) | 0); } },
       { label: `Convocando ${M.enemy.name}`, weight: 1, run: () => this.setupMission(M) }
     ]);
   }
-  setupMission(M) {
+  /* missão no pátio da Academia contra um NPC (Neruto): mesma arte de cenário do treino do Iruke */
+  startYardMission(M, again = false) {
+    this.sound.init(); this.sound.click(); let imgs = {};
+    return this.transition(`Missão ${M.rank} · ${M.name}`, [
+      { label: 'Abrindo o pátio da Academia', weight: 3, run: r => Promise.all([this.assets.loadStage('academy', r), this.assets.loadMentor(M.enemy.npc), this.assets.loadNerutoClone()]).then(([v]) => { imgs = v || {}; }) },
+      { label: 'Preparando o pátio', weight: 2, run: () => { this.leaveVillage(); this.terrain = this.makeCourtyard(imgs); } },
+      { label: `${M.enemy.name} está chegando`, weight: 1, run: () => this.setupMission(M, { bg: this.courtyardImgs(imgs).bg, hub: 'academia', again }) }
+    ]);
+  }
+  setupMission(M, o = {}) {
     const id = M.id;
-    this.match = { kind: 'mission', id }; this.stageLabel = `Missão ${M.rank} · ${M.name}`; this.stageBg = null; this.tutorial = null;
+    this.match = { kind: 'mission', id, hub: o.hub || null }; this.stageLabel = `Missão ${M.rank} · ${M.name}`; this.stageBg = o.bg || null; this.tutorial = null;
     const T = this.terrain;
     this.beginMatch();
-    const E = M.enemy;
-    const foe = new Character(this, 1, Config.BODIES[E.body].theme, T.spawns[1], true, { name: E.name, look: { village: VillageCatalog.random(), ...E }, level: 1, maxHp: E.maxHp, stats: { ...Stats.base(1), ...(E.stats || {}) } });
+    const E = M.enemy, lv = E.npc ? Math.max(E.level || 1, MissionManager.levelInfo((this.selected && this.selected.xp) || 0).level) : 1;   // NPC: acompanha o nível do jogador, como na Arena
+    const foe = new Character(this, 1, Config.BODIES[E.body].theme, T.spawns[1], true, { name: E.name, npc: E.npc, look: { village: VillageCatalog.random(), ...E, gear: true }, level: lv, maxHp: E.maxHp || 800 + lv * 50, stats: { ...Stats.base(E.npc ? lv : 1), ...(E.stats || {}) } });
+    if (E.weaponId) BotFactory.arm(foe, E);   // arma, itens Z X C e jutsus F R próprios
+    if (E.npc) foe.rank = BotFactory.rankForLevel(lv);
     this.chars = [this.playerChar(T, T.spawns[0]), foe]; this.dummies = [];
     this.placeCombatants(T, this.chars);
     this.ai.aimError = E.aim || 1;
     this.timed = true; this.wind = Math.round(rand(-M.wind, M.wind) * 10) / 10; this.windShown = this.wind; this.windPrev = null;
     this.log(`${M.name}: ${M.desc}`, '#4a2a12');
-    this.startTurn(true); this.updateCamera(10);
+    this.startTurn(true); if (M.talk) this.talk = new DuelTalk(this, E.npc, o.again ? M.talk.again : M.talk.before); this.updateCamera(10);
   }
   /* ---------- Arena de Treino (uma em cada vila): duelo contra um bot de aparência sorteada ---------- */
   startArena() {
@@ -7647,7 +7756,7 @@ class Game {
     this.log(`${b.name} (${R.name}, ${V ? V.name : 'viajante'}) aceitou o desafio!`, '#4a2a12');
     this.startTurn(true); this.updateCamera(10);
   }
-  restartMatch() { if (!this.match) return; if (this.match.kind === 'tutorial') return this.startTraining(this.match.id); else if (this.match.kind === 'vale') return this.leaveTo('map'); else if (this.match.kind === 'arena') this.startArena(); else this.startMission(this.match.id); }
+  restartMatch() { if (!this.match) return; if (this.match.kind === 'tutorial') return this.startTraining(this.match.id); else if (this.match.kind === 'vale') return this.leaveTo('map'); else if (this.match.kind === 'arena') this.startArena(); else this.startMission(this.match.id, true); }
   /* VEL: ordem dos turnos fora dos treinos (o mais rápido começa; vale para 2 ou mais bonecos) */
   setTurnOrder() { this.order = Stats.order(this.chars); this.turnIndex = this.chars.indexOf(this.order[0]); this.extraBy = null; }
   nextTurnIndex() {
@@ -7667,6 +7776,7 @@ class Game {
     c.mods.clear(); c.special = null; c.powOn = false; c.reserved = 0; c.shield = false; c.paid = {}; c.maxPick = null; c.stack = {}; this.seals = null;
     this.volleysLeft = 0; this.camFree = null; this.camHold = null;
     if (this.revealClone(c)) this.log(`${c.isPlayer ? 'Você é' : c.name + ' é'} o verdadeiro! O outro é o clone.`, '#1f5f8a');
+    { const k = this.cloneOf(c); if (k && k.failed && this.turnNo - k.born > 1) this.popClone(k); }   // o clone falho dura a vez do adversário e se desfaz na seguinte do dono (na rodada extra ainda está lá)
     if (!first) {
       this.windPrev = this.wind;   // histórico: vento da rodada anterior
       if (c.furyOpen) c.fury = Math.min(100, c.fury + 8);
@@ -7698,7 +7808,7 @@ class Game {
     }
     this.extraBy = null; this.turnIndex = this.nextTurnIndex(); this.startTurn();
   }
-  get cardsOn() { return !!this.cards && !this.cards.closed; }
+  get cardsOn() { return !!this.cards && !this.cards.closed && !this.talk; }   // as cartas esperam a fala do adversário
   /* fim de partida: vitória do jogador concede XP/ouro e libera progresso */
   finish(w, o = {}) {
     if (this.phase === 'over') return;
@@ -7760,6 +7870,7 @@ class Game {
       ValeBots.defeat(this, b.id);
     }
     this.cards = CardDraw.open(this, w);   // nota da partida e cartas (treinos não têm)
+    if (M && M.talk && M.enemy) this.talk = new DuelTalk(this, M.enemy.npc, won ? M.talk.won : M.talk.lost);   // fala de quem lutou, antes das cartas e do resultado
     if (won) this.sound.victory(); else this.sound.defeat();
   }
   /* derrotado: depois de um instante caído, some na fumaça e a lápide da vila dele cai no lugar (treinos não têm derrota) */
@@ -7826,6 +7937,8 @@ class Game {
     if (this.canAimIdle()) this.idleInput(dt);
     this.particles.update(dt, this.terrain);
     if (this.tutorial && this.phase !== 'over') this.tutorial.update(dt);
+    if (this.talk) this.talk.update(dt);
+    if (this.talk) { this.updateCamera(dt); return; }   // conversa antes ou depois da luta: turno, tempo, cartas e resultado esperam
     switch (this.phase) {
       case 'banner': if (this._cur.isAI && this.tutorial && this.tutorial.locked()) break;   // Ebasu explicando: o BOT não começa o turno (o jogador já fica travado pelo canAct)
         this.bannerT += dt; if (this.bannerT >= Config.TURN_BANNER.lock) {
@@ -7890,7 +8003,7 @@ class Game {
   canAimIdle() {
     const p = this.player;
     return this.mode === 'play' && !!p && p.alive && !p.fellOut && this._cur !== p && !this.confirmExit
-      && ['banner', 'aim', 'flying', 'resolve'].includes(this.phase) && !(this.tutorial && this.tutorial.locked());
+      && !this.talk && ['banner', 'aim', 'flying', 'resolve'].includes(this.phase) && !(this.tutorial && this.tutorial.locked());
   }
   idleInput(dt) {
     const p = this.player, k = this.keys, L = k.has('KeyA') || k.has('ArrowLeft'), R = k.has('KeyD') || k.has('ArrowRight');
@@ -7900,7 +8013,7 @@ class Game {
   /* fora da vez, o clone escondido vira junto (virar só um deles entregaria o verdadeiro) */
   faceIdle(d) { const p = this.player, k = this.hiddenClone(p); p.facing = d; if (k) k.facing = d; }
   stepAngle(d, c = this._cur) { c.angleAcc = clamp(Math.round(c.angleAcc) + d, 0, 90); c.angle = c.angleAcc; this.angleHold = 0; this.sound.click(); }
-  canAct() { return this.mode === 'play' && this.phase === 'aim' && !this._cur.isAI && !this.confirmExit && !(this.tutorial && this.tutorial.locked()); }
+  canAct() { return this.mode === 'play' && this.phase === 'aim' && !this._cur.isAI && !this.confirmExit && !this.talk && !(this.tutorial && this.tutorial.locked()); }
   startCharge() { if (this.mode !== 'play' || this.phase !== 'aim' || this.charging) return; this.charging = true; this._cur.power = 0; this.sound.startCharge(); }
   release() { if (!this.charging) return; this.charging = false; this.mouseCharging = false; this.sound.stopCharge(); this.fire(); }
   /* ------------------- ataques (1–9) e FÚRIA (B) -------------------
@@ -7951,8 +8064,11 @@ class Game {
       if (a.boost) boost += a.boost * (c.stack[id] || 1);
     }
     const cost = Object.values(c.paid || {}).reduce((r, v) => r + v, 0);
-    return { wKey, volleys: 1 + extra, triple, mul: mul * (1 + boost) * (c.dmgK || 1), boost, cost, max: c.mods.has('a9') ? c.maxPick : null };
+    const F = (c.powOn && (Config.WEAPON_ART[c.equipped] || {}).fury) || {};   // Fúria em leque (Kunai): fan projéteis, cada um com fanDmg do dano
+    return { wKey, volleys: 1 + extra, triple, fan: F.shots || 1, fanDmg: F.dmg || 1, spread: F.spread || Config.SPREAD, mul: mul * (1 + boost) * (c.dmgK || 1), boost, cost, max: c.mods.has('a9') ? c.maxPick : null };
   }
+  /* nome do disparo na tela: o normal leva o nome da arma equipada */
+  shotName(plan, c) { const it = Config.WEAPON_ITEMS[c.equipped]; return plan.wKey === 'simple' && it ? it.name : Config.WEAPONS[plan.wKey].name + (plan.fan > 1 && it ? ` · ${plan.fan} ${it.name}s` : ''); }
   deny(c, msg) { this.sound.deny(); this.particles.text(c.x, c.y - 110, msg, { color: '#ffe0c8', size: 16 }); }
   chakraFx(c, id, amt) { if (c.isPlayer) { this.hud.pulseChakra(id, amt); if (amt) this.hud.pulseChakra('bar', amt); } }
   /* escolhe um slot da barra lateral (teclas 1–9 ou clique) · definitivo no turno */
@@ -7964,6 +8080,9 @@ class Game {
     this.chakraFx(c, id, -q.cost); this.sound.select(); if (q.cost) this.sound.chakra();
     if (Config.SEALS.attacks.includes(id)) this.playSeals(c);   // só ataques 4–9 (jogador e adversário)
   }
+  /* REGRA GLOBAL DOS SELOS: valem para qualquer ninja (jogador, bot, NPC como o Neruto e adversários futuros). Todo jutsu
+     passa por jutsuSeals e todo ataque de 4 a 9 por toggleAttack; nada depende de quem usa, então não há o que ligar por
+     personagem. Jutsu novo sem sequência em Config.SEALS.jutsu mostra 1 selo sorteado. */
   /* selo de mão sorteado sobre o ninja (1 por ataque de 4 a 9); só visual, nunca segura o disparo.
      Um 2º ataque escolhido logo depois troca por outro selo (diferente do atual)                   */
   playSeals(c, names = null) {
@@ -8062,22 +8181,22 @@ class Game {
     this.shot = { plan, ang, power, owner: c };
     this.volleysLeft = plan.volleys; this.volleyWait = 0;
     this.lastShot = { weapon: plan.wKey, triple: plan.triple, extra: plan.volleys - 1, smoke: !!plan.smoke, who: c, boom: null, step: this.tutorial ? this.tutorial.i : -1, mods: [...c.mods], boost: plan.boost || 0 };
-    const W = Config.WEAPONS[plan.wKey], extras = [plan.triple ? 'triplo' : '', plan.volleys > 1 ? `${plan.volleys} disparos` : '', plan.boost ? `+${Math.round(plan.boost * 100)}%` : ''].filter(Boolean).join(' · ');
-    if (c.isPlayer) this.log(plan.smoke ? `Você arremessou a pedra do Shunshin · ${ang}° · força ${c.lastPower}` : `Você disparou ${W.name}${extras ? ' (' + extras + ')' : ''} · ${ang}° · força ${c.lastPower}`, '#4a2a12');
+    const extras = [plan.triple ? 'triplo' : '', plan.volleys > 1 ? `${plan.volleys} disparos` : '', plan.boost ? `+${Math.round(plan.boost * 100)}%` : ''].filter(Boolean).join(' · ');
+    if (c.isPlayer) this.log(plan.smoke ? `Você arremessou a pedra do Shunshin · ${ang}° · força ${c.lastPower}` : `Você disparou ${this.shotName(plan, c)}${extras ? ' (' + extras + ')' : ''} · ${ang}° · força ${c.lastPower}`, '#4a2a12');
     c.mods.clear(); c.special = null; c.powOn = false; c.weapon = 'simple';
     this.phase = 'flying'; this.flyT = 0; this.lastBoom = null; this.camFree = null;
     this.beginThrow(c, (Config.WEAPONS[plan.wKey] || {}).throw || (Config.WEAPON_ITEMS[c.equipped] || {}).throw);
   }
   /* começa a animação de arremesso; o voleio sai quando a preparação termina (updateProjectiles) */
   beginThrow(c, style) { c.startThrow(style || 'flick'); this.pendingRelease = true; }
-  /* um voleio: o 1º usa o projétil do plano (POW/Bomba); os extras saem como Shuriken */
+  /* um voleio: o 1º usa o projétil do plano (POW/Bomba); os extras saem com a arma normal. Triplo e Fúria em leque: 3 de uma vez, em leque */
   fireVolley() {
     const S = this.shot, c = S.owner, first = this.volleysLeft === S.plan.volleys, wk = first ? S.plan.wKey : 'simple';
     this.volleysLeft--;
     if (!c.alive || c.fellOut) { this.volleysLeft = 0; return; }
-    const sp = S.power / 100 * Config.MAX_SPEED, m = c.muzzle(S.ang), spr = Config.SPREAD;
-    const angs = S.plan.triple ? [S.ang + spr, S.ang, S.ang - spr] : [S.ang];
-    for (const a of angs) { const r = a * DEG, p = new Projectile(m.x, m.y, Math.cos(r) * sp * c.facing, -Math.sin(r) * sp, wk, c); p.dmgMul = S.plan.mul; this.projectiles.push(p); }
+    const sp = S.power / 100 * Config.MAX_SPEED, m = c.muzzle(S.ang), fan = wk === 'pow' && S.plan.fan > 1, spr = fan ? S.plan.spread : Config.SPREAD;
+    const angs = S.plan.triple || fan ? [S.ang + spr, S.ang, S.ang - spr] : [S.ang];
+    for (const a of angs) { const r = a * DEG, p = new Projectile(m.x, m.y, Math.cos(r) * sp * c.facing, -Math.sin(r) * sp, wk, c); p.dmgMul = S.plan.mul * (fan ? S.plan.fanDmg : 1); this.projectiles.push(p); }
     if (wk !== 'rock') c.stats.shots += angs.length;   // a pedra do Shunshin não conta na precisão
     if (wk === 'pow') this.particles.powCharge(m.x, m.y);
     c.recoil = 0.45; c.flash = Math.max(c.flash, 0.3);
@@ -8090,7 +8209,7 @@ class Game {
   collide(px, py, x, y, owner, age, size) {
     for (const ch of this.targets()) {
       if (!ch.alive || ch.fellOut || (ch === owner && age < 0.3)) continue;
-      const a = ch.isDummy ? segDist(ch.x, ch.y - 10, ch.x, ch.y - 62, x, y) : segDist(ch.x, ch.y - 18, ch.x, ch.y - 54, x, y);
+      const a = ch.failed ? ch.seg(x, y) : ch.isDummy ? segDist(ch.x, ch.y - 10, ch.x, ch.y - 62, x, y) : segDist(ch.x, ch.y - 18, ch.x, ch.y - 54, x, y);
       if (a.d < 14 + size * 0.6) { const s = segDist(px, py, x, y, a.x, a.y); return { x: s.x, y: s.y, hit: ch }; }
     }
     const h = this.terrain.trace(px, py, x, y); if (h) return { x: h.x, y: h.y, hit: null };
@@ -8237,7 +8356,7 @@ class Game {
       for (const o of both) this.particles.text(o.x + 34, o.y - 150, 'PUF!', { color: '#f2f5f7', size: 24 });
     }
     if (P.step >= 3) { c.hideK = clamp((P.t - 1.05) / 0.35, 0, 1); if (P.clone) P.clone.hideK = c.hideK; }
-    if (P.t > 1.6) { c.hideK = 1; c.hover = false; this.tp = null; if (P.clone) { P.clone.hideK = 1; this.log(`${c.name} e um clone surgiram na fumaça!`, '#1f5f8a'); return; } this.log(`${c.name} reapareceu na fumaça!`, '#1f5f8a'); if (this.tutorial && this.tutorial.onTeleport) this.tutorial.onTeleport(c); }
+    if (P.t > 1.6) { c.hideK = 1; c.hover = false; this.tp = null; if (P.clone && P.clone.failed) { P.clone.hideK = 1; this.particles.text(P.clone.x, P.clone.y - 74, 'CLONE FALHO!', { color: '#e6ecf0', size: 24 }); this.log(`O clone de ${c.name} saiu todo desbotado e nem ficou de pé!`, '#1f5f8a'); return; } if (P.clone) { P.clone.hideK = 1; this.log(`${c.name} e um clone surgiram na fumaça!`, '#1f5f8a'); return; } this.log(`${c.name} reapareceu na fumaça!`, '#1f5f8a'); if (this.tutorial && this.tutorial.onTeleport) this.tutorial.onTeleport(c); }
   }
   /* ---------- Jutsu de Clone ----------
      O clone é um objeto que herda do ninja original (Object.create): nome, ranking, HP, aparência, arma, cortina e
@@ -8251,6 +8370,15 @@ class Game {
   makeClone(c, x, y) {
     return Object.assign(Object.create(c), { owner: c, isClone: true, hidden: true, x, y, vy: 0, grounded: true, fellOut: false, tilt: 0, hideK: 0, facing: c.facing, walking: 0, walkMix: 0, speedK: 0, moved: false, lastDir: 0, throwAnim: null, recoil: 0, flash: 0,
       animate() {} });   // as animações já vêm do original
+  }
+  /* clone falho do Neruto (esbranquiçado, caído no chão): não engana ninguém, então nunca fica escondido */
+  makeFailedClone(c, x, y) {
+    const g = this, h = 30, seg = (o, px, py) => segDist(o.x - h, o.y - 12, o.x + h, o.y - 12, px, py);
+    return Object.assign(this.makeClone(c, x, y), { hidden: false, failed: true, born: this.turnNo, seg(px, py) { return seg(this, px, py); }, distTo(px, py) { return seg(this, px, py); }, draw(ctx) { g.drawFailedClone(ctx, this.x, this.y); } });
+  }
+  drawFailedClone(c, x, y) {   // imagem parada, apoiada no chão pela base
+    const img = this.assets.nerutoClone; if (!img) return; const w = Config.NERUTO_CLONE.width, h = w * img.height / img.width;
+    c.fillStyle = 'rgba(20,10,30,0.35)'; c.beginPath(); c.ellipse(x, y + 1, w * 0.42, 5, 0, 0, TAU); c.fill(); c.drawImage(img, x - w / 2, y - h + 3, w, h);
   }
   /* duas posições válidas, distintas e longe dos outros combatentes; quem fica com cada uma é sorteado */
   cloneSpots(c) {
@@ -8277,7 +8405,8 @@ class Game {
     this.particles.text(c.x, c.y - 140, it.name + '!', { color: '#e6ecf0', size: 18 });
     this.log(`${c.isPlayer ? 'Você' : c.name} usou o ${it.name}: qual é o verdadeiro?`, '#1f5f8a');
     const wait = this.jutsuSeals(c, it);
-    const old = this.cloneOf(c), clone = this.makeClone(c, xs[1], T.surfaceTop(xs[1]));
+    const old = this.cloneOf(c), NF = c.npc && (Config.MENTORS[c.npc].fight || {}).failClone, bad = !!NF && !!this.assets.nerutoClone && Math.random() < NF;   // Neruto: 70% de chance de o clone sair falho
+    const clone = bad ? this.makeFailedClone(c, xs[1], T.surfaceTop(xs[1])) : this.makeClone(c, xs[1], T.surfaceTop(xs[1]));
     this.camHold = this.guess(this.chars.find(o => o !== c && o.alive && !(o.team && o.team === c.team))) || null;
     this.camFree = null; this.lastBoom = null;
     this.lastShot = { clone: true, who: c, boom: null, step: this.tutorial ? this.tutorial.i : -1, mods: [], boost: 0 };
@@ -8292,7 +8421,7 @@ class Game {
     this.clones = this.clones.filter(o => o !== k);
     this.smokeCloud(k.x, k.y - 30, 56);
     if (!by) return;
-    this.particles.text(k.x, k.y - k.headTop - 16, 'ERA UM CLONE!', { color: '#e6ecf0', size: 26 });
+    this.particles.text(k.x, k.y - (k.failed ? 50 : k.headTop) - 16, 'ERA UM CLONE!', { color: '#e6ecf0', size: 26 });
     this.log(`${by === k.owner ? by.name + ' desfez o próprio clone' : `${by.name} acertou o clone de ${k.name}`}: ele sumiu na fumaça.`, '#1f5f8a');
   }
   updateClones(dt) { for (const k of this.clones) if (k.hideK > 0.99) k.update(dt); }   // só a física (gravidade e inclinação do chão)
@@ -8323,6 +8452,7 @@ class Game {
   updateCamera(dt) {
     const vw = this.viewW, vh = this.viewH, T = this.terrain, WW = T ? T.W : Config.WORLD_W, WH = T ? T.H : Config.WORLD_H; let tx, ty, k = 3.2;
     if (this.mode === 'menu') { tx = WW / 2 - vw / 2 + Math.sin(this.time * 0.07) * (WW / 2 - vw / 2) * 0.9; ty = WH * 0.6 - vh * 0.62; k = 2; }
+    else if (this.talk && this.phase !== 'over') { const F = this.focusFoe() || this._cur; tx = F.x - vw / 2; ty = F.y - vh * 0.5; }   // quem está falando
     else if (this.camHold && this.phase === 'resolve' && !(this.tp && this.tp.clone && this.tp.t < 0.05)) { tx = this.camHold.x - vw / 2; ty = this.camHold.y - vh * 0.56; k = 4.5; }   // Jutsu de Clone: câmera no adversário (só depois do selo de mão)
     else if (this.phase === 'flying' && this.projectiles.length) {
       let sx = 0, sy = 0; for (const p of this.projectiles) { sx += p.x; sy += p.y; }
@@ -8411,7 +8541,8 @@ class Game {
       if (!V.modal && k === 'KeyN') return this.onButton('v-missions');
       if (V.def.open) {   // Vale: volta para casa e conversa com os NPCs
         if (k === 'Escape' || k === 'KeyH') return this.onButton('v-home');
-        const n = !V.modal && !V.near && V.npcs()[0]; if (n && (k === 'Enter' || k === 'KeyE' || k === 'Space')) return this.onButton('npc:' + n.id);
+        const N = V.npcs(), n = !V.modal && !V.near && (N.find(x => V.npcHasMission(x)) || N[0]);   // o teclado fala com quem tem missão
+        if (n && (k === 'Enter' || k === 'KeyE' || k === 'Space')) return this.onButton('npc:' + n.id);
         if (!V.spots.length) return;   // Academia: os locais (Salão, pátio) seguem o teclado normal
         return V.onKey(k);
       }
@@ -8422,6 +8553,7 @@ class Game {
       if (k === 'Enter') this.onButton('exit-yes'); else if (k === 'Escape') this.onButton('exit-no');
       return;
     }
+    if (this.talk && (this.phase === 'over' || k !== 'Escape')) return this.talk.onKey(k);
     if (this.phase === 'over') {
       if (this.cardsOn) { if (k === 'Enter' || k === 'Escape') this.cards.close(); return; }
       if (this.overT > 0.8 && k === 'Enter') this.onButton(this.overPrimary || 'to-map');
@@ -8457,6 +8589,8 @@ class Game {
       if (id === 'v-roster') { this.sound.click(); return this.leaveTo('roster'); }
       return this.village && this.village.onButton(id);
     }
+    if (id === 'dlg-next' && this.talk) return this.talk.next();
+    if (this.talk && this.phase === 'over') return;   // o resultado só aparece depois da fala
     if (this.phase === 'over' && this.cardsOn) {
       if (id.startsWith('card:')) return this.cards.pick(+id.slice(5));
       if (id === 'cards-ok') return this.cards.close();
@@ -8467,7 +8601,7 @@ class Game {
     if (id === 'cam:me' || id === 'cam:foe') return this.focusCam(id === 'cam:me' ? this.player : this.focusFoe());
     if (id === 'exit') { if (this.phase === 'over') return this.onButton('to-map'); this.sound.click(); this.confirmExit = true; if (this.charging) { this.charging = false; this.mouseCharging = false; this.sound.stopCharge(); } return; }
     if (id === 'exit-no') { this.sound.click(); this.confirmExit = false; return; }
-    if ((id === 'exit-yes' || id === 'to-map') && this.match && this.match.kind === 'arena') { this.sound.click(); return this.enterVillage(this.match.hub); }
+    if ((id === 'exit-yes' || id === 'to-map') && this.match && (this.match.kind === 'arena' || (this.match.kind === 'mission' && this.match.hub))) { this.sound.click(); return this.enterVillage(this.match.hub); }
     if (id === 'to-village') { this.sound.click(); return this.enterVillage(this.match && this.match.hub); }
     if (id === 'exit-yes' || id === 'to-map') { this.sound.click(); return this.leaveTo(this.selected && this.selected.tutorialCompleted ? 'map' : 'roster'); }
     if (id === 'again') return this.restartMatch();
@@ -8521,7 +8655,7 @@ class Game {
       if (this.seals) this.drawSeals(c);
       for (const p of this.projectiles) p.draw(c, this.particles, t);
       this.particles.draw(c);
-      for (const ch of this.targets()) if ((ch.hideK ?? 1) > 0.5) this.hud.drawCharLabel(c, ch);
+      for (const ch of this.targets()) if ((ch.hideK ?? 1) > 0.5 && !ch.failed) this.hud.drawCharLabel(c, ch);
       if (this.tutorial) this.tutorial.drawWorldTop(c);
       this.particles.drawTexts(c);
     } else this.particles.draw(c);
@@ -8533,8 +8667,9 @@ class Game {
       this.drawOffscreen(c, cam); this.drawProjectileMarker(c, cam);
       this.hud.draw(c);
       if (this.tutorial) this.tutorial.draw(c);
-      if ((this.phase === 'banner' || this.phase === 'aim') && this.bannerT < Config.TURN_BANNER.show && this.chars.length > 1) this.drawBanner(c);
-      if (this.phase === 'over') { if (this.cardsOn) this.cards.draw(c); else this.drawOver(c); }
+      if (!this.talk && (this.phase === 'banner' || this.phase === 'aim') && this.bannerT < Config.TURN_BANNER.show && this.chars.length > 1) this.drawBanner(c);
+      if (this.phase === 'over') { if (this.cardsOn) this.cards.draw(c); else if (!this.talk) this.drawOver(c); }
+      if (this.talk) this.talk.draw(c);
       if (this.confirmExit) this.drawConfirm(c);
     }
   }
@@ -8543,6 +8678,7 @@ class Game {
        leitura do ângulo; o anel de carregamento aparece só nele e só enquanto ele carrega a força
      • jogador fora do turno (mira local, canAimIdle): o mesmo guia mais apagado, sem anel nem leitura  */
   drawAimGuide(c) {
+    if (this.talk) return;
     if (this.tutorial && this.tutorial.failed) return;   // cena do Neruto em andamento: sem mira na tela
     const cur = this._cur, aiming = this.phase === 'aim' || this.phase === 'banner';
     if (this.canAimIdle() && this.player !== cur) for (const o of [this.player, this.hiddenClone(this.player)]) if (o && (o.hideK ?? 1) > 0.5) this.drawAimFor(c, o, { dim: true });   // com clone escondido, o guia aparece nos dois
@@ -8593,7 +8729,7 @@ class Game {
   }
   /* arma equipada na mão (padrão: shuriken). Na FÚRIA ativa mostra a arte da Fúria. */
   drawHeldWeapon(c, ch) {
-    if (!ch.alive || ch.fellOut || ch.isDummy) return;
+    if (!ch.alive || ch.fellOut || ch.isDummy || ch.failed) return;
     if (!ch.equipped) return;   // mãos vazias (tutorial, antes de o Ebasu entregar a Shuriken)
     const art = Config.WEAPON_ART[ch.equipped] || { normal: { held: Config.HELD_FALLBACK }, fury: Config.WEAPON_ART.shuriken.fury };
     // some ao caminhar (ou no ar) e reaparece suave em idle / mirando / carregando
@@ -8603,15 +8739,16 @@ class Game {
     if (thrown) ch.heldA = 0;
     if (TP && TP.phase !== 'recover') this.drawThrowArc(c, ch, TP);
     ch.heldA = clamp((ch.heldA ?? 1) + (show ? dt * 6 : -dt * 14), 0, 1); if (ch.heldA <= 0.01) return;
-    const fury = ch.powOn && Projectile.fury, A = fury ? art.fury : art.normal;
-    let m = ch.muzzle(ch.angle);
+    const fury = ch.powOn && Projectile.fury, A = fury ? art.fury : art.normal, sp = ch.sprite, own = sp && sp.grip;
+    let m = ch.muzzle(ch.angle), rot = own ? sp.gripRot || 0 : 0;
     if (TP) {   // preparação: a arma vai num arco por trás da cabeça, girando em volta do ombro
       const sh = ch.shoulder(), a = -TP.arm * TP.k * ch.throwAnim.st.arc * ch.facing, vx = m.x - sh.x, vy = m.y - sh.y;
       m = { x: sh.x + vx * Math.cos(a) - vy * Math.sin(a), y: sh.y + vx * Math.sin(a) + vy * Math.cos(a) };
     }
+    if (own) { const G = ch.grip(), k = TP ? TP.k : 0; m = { x: lerp(G.x, m.x, k), y: lerp(G.y, m.y, k) }; rot *= 1 - k; }   // NPC: da mão erguida para o arco do arremesso
     const busy = this.charging && this.current === ch, D = A.held * (busy ? 1.12 : 1);
     c.save(); c.globalAlpha = ch.heldA; c.translate(m.x, m.y); if (ch.facing < 0) c.scale(-1, 1);
-    HeldWeapon.paint(c, ch.equipped, D, this.time, { fury: !!fury, busy, glow: fury ? this.particles.glowSprite('#6fe0ff') : null });
+    HeldWeapon.paint(c, ch.equipped, D, this.time, { fury: !!fury, busy, rot, glow: fury ? this.particles.glowSprite('#6fe0ff') : null });
     c.restore();
   }
   /* rastro do arremesso: arco claro de trás da cabeça até a mão, no instante do lançamento */
@@ -8742,8 +8879,9 @@ class Game {
     else if (tut && won) { this.overPrimary = 'to-map'; buttons = [{ id: 'to-map', label: 'CONTINUAR', red: true }]; }
     else if (vale) { this.overPrimary = 'to-village'; buttons = [{ id: 'to-village', label: 'VOLTAR AO VALE', red: true }]; }
     else if (arena) { this.overPrimary = 'again'; buttons = [{ id: 'to-map', label: this.match.hub === 'academia' ? 'VOLTAR À ACADEMIA' : 'VOLTAR À VILA' }, { id: 'again', label: 'NOVO OPONENTE', red: true }]; }
+    else if (won && this.match && this.match.hub && !this.nextMission()) { this.overPrimary = 'to-map'; buttons = [{ id: 'to-map', label: 'VOLTAR À ACADEMIA', red: true }]; }
     else if (won) { const nx = this.nextMission(); this.overPrimary = nx ? 'next' : 'to-map'; buttons = [{ id: 'to-map', label: 'VILA' }, { id: nx ? 'next' : 'to-map', label: nx ? 'PRÓXIMA MISSÃO' : 'CONTINUAR', red: true }]; }
-    else { this.overPrimary = 'again'; buttons = [{ id: 'to-map', label: 'VILA' }, { id: 'again', label: 'TENTAR DE NOVO', red: true }]; }
+    else { this.overPrimary = 'again'; buttons = [{ id: 'to-map', label: this.match && this.match.hub === 'academia' ? 'VOLTAR À ACADEMIA' : 'VILA' }, { id: 'again', label: 'TENTAR DE NOVO', red: true }]; }
     this.hud.menuPanel(c, {
       ribbon: tut ? 'Treinamento' : arena ? 'Arena de Treino' : vale ? 'Vale Verdejante' : 'Resultado', alpha: a, w: gifts.length ? (gifts.length > 1 ? 700 : 620) : 580,
       title, titleSize: tut ? 40 : 54, pulse: true, titleTint: won ? null : { color: '#8a7ab8', amount: 0.55 }, lose: !won,
@@ -9025,7 +9163,7 @@ class MissionsUI {
       r.querySelector('.ms-tag').textContent = this.label(st, m);
       const btn = r.querySelector('.ms-play'), act = st === 'done' ? 'Repetir' : MissionManager.isTraining(m.id) ? 'Treinar' : 'Jogar';
       btn.textContent = act; btn.classList.add(st === 'open' ? 'gold' : 'wood');
-      if (m.npc && st === 'open') r.querySelector('b').insertAdjacentHTML('beforeend', `<span class="ms-npc" title="${m.npc === 'iruke' ? 'Fale com o Iruke na Academia Ninja' : 'Fale com o Ebasu no Vale Verdejante'}">!</span>`);
+      if (m.npc && st === 'open') r.querySelector('b').insertAdjacentHTML('beforeend', `<span class="ms-npc" title="Fale com o ${Config.MENTORS[m.npc].name} ${MissionManager.placeOf(m) === 'academia' ? 'na Academia Ninja' : 'no Vale Verdejante'}">!</span>`);
       btn.setAttribute('aria-label', `${m.name}: ${act}`); btn.onclick = () => this.play(m);
       list.appendChild(r);
     }
