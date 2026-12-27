@@ -13,7 +13,7 @@ Abra `index.html` por um servidor local (ex.: `python3 -m http.server`) com a pa
    - olhos — `01` ou `02` · boca — `01` ou `02`
 
    Depois digite o **nickname** (3–14 caracteres) e clique em **Concluir Personagem**: ele é salvo e você volta para **Seus Ninjas**, onde o botão **Treinar** abre o tutorial.
-4. **Tutorial — Campo de Treinamento (Vale Verdejante, entre as 5 vilas)** — guiado pelo professor **Ebasu**, da Vila da Folha, com as falas numa **caixa de diálogo na base da tela** (clique, ESPAÇO ou Enter avançam).
+4. **Tutorial — Campo de Treinamento (Vale Verdejante, entre as 5 vilas)** — guiado pelo professor **Ebasu**, da Vila da Folha, com as falas numa **caixa de diálogo na base da tela** (clique ou Enter avançam).
    1. Ele abre com *"Vejo que está tentando treinar. Posso lhe ajudar com isso."*, se apresenta e explica que o Vale Verdejante é um espaço de acesso compartilhado pelos ninjas das 5 vilas.
    2. Apresenta o jogador como **Ninja Gakusei** (Estudante da Academia) e explica os **Rankings**: Gakusei, Genin, Chuunin, Jounin, Anbu e Kage.
    3. Pergunta de qual vila ele é (*"Não precisa se preocupar em mentir, eu só quero ajudar"*) e abre a janela **Vila Natal** (`VillagePickUI`) com as 5 vilas. A escolha salva `{ villageId, villageSelectedAt }`. Quem refaz o treino e já tem vila pula a pergunta.
@@ -406,6 +406,7 @@ Depois do tutorial (`tutorialCompleted`), um personagem sem vila abre a tela **E
 - **Academia Ninja (compartilhada):** cada uma das 5 vilas tem o portão **Academia Ninja ➜** num prédio da ilustração (Folha: torre de cone azul; Nuvem: palácio no alto à esquerda; Névoa: pagode da esquerda; Pedra: prédio de cúpula à direita; Areia: pagode redondo à esquerda). Todos levam ao **mesmo espaço** (`VillageCatalog.ACADEMY`, hub `'academia'`), qualquer que seja a vila natal; a arte é o recorte da Academia em `assets/villages/villages_academy_sheet.jpeg` (`assets/villages/academia_ninja_hub.jpg`, cópia de 1920 px em `small/`).
   - Locais: **Salão da Academia**, onde começam as próximas missões da história (missões marcadas com `place: 'academia'` no `MissionManager` liberam o botão **MISSÕES**), e a **Arena de Treino**.
   - A dock ganha a casa **Voltar à vila** (Esc/H), que leva à vila natal do jogador.
+- **Ranking das missões:** cada missão tem `rank` (`D`, `C`, `B`, `A`, `S` ou `SS`) em `MissionManager.LIST`; a letra aparece no painel (`RankMark`), nas cores de `Config.JUTSU_RANKS`. As atuais são todas D.
 - **Painel de Missões** (`MissionsUI`): janela flutuante com a moldura padrão, sem rolagem (cabe em 100dvh). No topo ficam as abas em pílula escura **Atual | Disponíveis**, com a aba ativa em amarelo.
   - **Atual:** a próxima missão liberada, com a recompensa e o botão **Jogar** (ou **Treinar**).
   - **Disponíveis:** todas as missões com o status (Concluída, Disponível, Em breve). Só nesta janela os botões são os **botões padrão** (`.btn`) com texto: **Jogar**/**Treinar** em dourado, **Repetir** em madeira e **Em breve**/**Bloqueada** desativados. As outras telas seguem com os ícones. Missões ligadas a um NPC mostram o "!" ao lado do nome.
@@ -419,6 +420,9 @@ Depois do tutorial (`tutorialCompleted`), um personagem sem vila abre a tela **E
   | Jounin | 35 |
   | Anbu | 50 |
   | Kage | 70 |
+
+### Fundo dos ninjas
+Os cartões de *Seus Ninjas*, a criação de personagem e a foto do ninja na vila usam a mesma arte desfocada, com vinheta: `assets/villages/thumbs/fundo_<vila>.jpg` (`VillageCatalog.backSrc`). Sem vila escolhida, vale `fundo_vale.jpg` (Vale Verdejante). O ninja ganha um contorno claro (`Rim.draw`).
 
 ### Academia por vila
 A arte da Academia segue a vila natal do ninja: `assets/villages/small/academia_<vila>.jpg`, com o horizonte, os telhados, a vegetação, o chão e a luz de cada uma, mais partículas (`VillageCatalog.ACADEMY.air`). Sem o arquivo, vale a arte original `academia_ninja_hub.jpg`.
