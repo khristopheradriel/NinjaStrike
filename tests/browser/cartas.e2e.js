@@ -51,15 +51,20 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
 
   // ---- na partida ----
   const end = async (o) => { await arena(); await ev(o => { const g = ninjaStrike, c = g.player, f = g.chars[1]; Object.assign(c.stats, { shots: 10, hits: o.hits, dmg: f.maxHp * o.dmg, turns: o.turns }); c.hp = c.maxHp * o.hp; g.finish(o.win ? c : f); }, o); };
-  const bag = () => ev(() => { const s = ninjaStrike.selected; return { gold: s.gold, bomb: _X.Gear.qty(s, 'bomba_fumaca') }; });
+  // personagem salvo: ouro e quantidade de cada item (bombas, Tomoes, fragmentos…)
+  const bag = () => ev(() => { const g = ninjaStrike, s = g.ui.roster.slots(g.ui.auth.user).find(x => x && x.id === g.selected.id); return { gold: s.gold, ...Object.fromEntries((s.inventory || []).map(x => [x.id, _X.Gear.qty(s, x.id)])) }; });
   const card = i => ev(i => { const g = ninjaStrike, L = g.cards.layout().cards[i], r = g.cv.getBoundingClientRect(); return [r.left + (L.x + L.w / 2) * g.scale, r.top + (L.y + L.h / 2) * g.scale]; }, i);
   const click = async i => { const [x, y] = await card(i); await p.mouse.click(x, y); await p.waitForTimeout(120); };
   await end({ win: true, hits: 9, dmg: 1, turns: 3, hp: 1 }); ok(await ev(() => ninjaStrike.cards.grade.id === 'SS' && ninjaStrike.cards.left === 4), 'nota SS libera 4 cartas');
   await until(() => ninjaStrike.cards.t > 0.6); await shot('mesa'); const b0 = await bag();
-  if (SHOTS) await ev(() => { const g = ninjaStrike, D = g.cards.deck, put = (i, r) => { D[i] = { ..._X.CardDraw.prize(r), picked: false, at: null }; }; put(9, 'C'); put(11, 'B'); put(17, 'A'); put(19, 'SS'); });
+  // um prêmio de cada tipo: item comum, fragmentos, Tomoe (Ferreiro) e ouro
+  await ev(() => { const D = ninjaStrike.cards.deck, put = (i, rank, id, qty) => { D[i] = { rank, kind: id === 'gold' ? 'gold' : 'item', id, qty, picked: false, at: null }; }; put(9, 'C', 'bomba_fumaca', 2); put(11, 'B', 'frag_kunai', 3); put(17, 'A', 'tomoe_fogo_a', 1); put(19, 'SS', 'gold', 150); });
   for (const i of [9, 11, 17, 19]) await click(i); await click(3); await click(9);
-  const W = await ev(() => { const c = ninjaStrike.cards; return { left: c.left, won: c.won.map(x => [x.kind === 'item' ? x.id : x.kind, x.qty]), pick: c.deck.filter(x => x.picked).length }; }), b1 = await bag();
-  const sum = k => W.won.filter(x => x[0] === k).reduce((a, x) => a + x[1], 0); ok(W.left === 0 && W.pick === 4, 'só as 4 cartas viram, sem repetir', W); ok(b1.gold - b0.gold === sum('gold') && b1.bomb - b0.bomb === sum('bomba_fumaca'), 'prêmios salvos na hora', [b0, b1, W]);
+  const W = await ev(() => { const c = ninjaStrike.cards; return { left: c.left, won: c.won.map(x => [x.id, x.qty]), pick: c.deck.filter(x => x.picked).length }; }), b1 = await bag();
+  ok(W.left === 0 && W.pick === 4, 'só as 4 cartas viram, sem repetir', W);
+  const gain = {}, diff = {}; for (const [id, q] of W.won) gain[id] = (gain[id] || 0) + q;
+  for (const id of new Set([...Object.keys(b0), ...Object.keys(b1)])) if ((b1[id] || 0) !== (b0[id] || 0)) diff[id] = (b1[id] || 0) - (b0[id] || 0);
+  const flat = o => JSON.stringify(Object.entries(o).sort()); ok(Object.keys(gain).length === 4 && flat(gain) === flat(diff), 'prêmios salvos na hora (ouro, item, Tomoe e fragmentos)', { gain, diff });
   await p.waitForTimeout(550); await shot('viradas'); await until(() => ninjaStrike.cards.ready); await p.waitForTimeout(700); await shot('reveladas');
   const T = await ev(() => ninjaStrike.cards.time); ok(T > 0 && T < 10, 'o contador para quando as cartas acabam', T);
   await p.keyboard.press('Enter'); await until(() => !ninjaStrike.cardsOn && ninjaStrike.overT > 1.6); await shot('resultado'); ok(await ev(() => ninjaStrike.buttons.some(b => b.id === 'again')), 'depois das cartas vem a tela de resultado');
