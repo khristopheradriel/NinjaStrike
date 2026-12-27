@@ -337,14 +337,14 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .ms-cur .fwin-acts{grid-column:1 / -1}
 .ms-cur .fwin-summary{margin:10px 0 0}
 .ms-cur .fwin-summary b.gold{color:#a8741c}
-.ms-num{display:grid;place-items:center;width:clamp(48px,8dvh,72px);height:clamp(48px,8dvh,72px);border-radius:50%;font:600 clamp(22px,4dvh,34px)/1 var(--font-title);color:#fff3d0;
-  background:radial-gradient(circle at 35% 30%,#f0573f,#8a1a14);border:3px solid #2a170a;box-shadow:inset 0 0 0 2px rgba(242,199,92,.85)}
+.ms-num{display:block;width:clamp(56px,9.5dvh,84px);height:clamp(56px,9.5dvh,84px)}   /* letra do Ranking da missão (RankMark) */
+.ms-num svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 2px rgba(40,18,4,.45))}
 .ms-area{margin:0;font:800 12px var(--font-ui);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 .ms-desc{margin:4px 0 0;font:700 14px/1.35 var(--font-body);color:var(--ink2)}
 .ms-empty{padding:12px 0}
 .ms-list{display:grid;grid-template-columns:1fr;gap:6px;width:min(620px,100%);margin:0 auto;text-align:left}
 .ms-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 10px;border-radius:10px;background:rgba(255,250,236,.6);border:1.5px solid rgba(138,85,40,.55)}
-.ms-row .ms-num{width:38px;height:38px;font-size:18px;border-width:2px}
+.ms-row .ms-num{width:42px;height:42px}
 .ms-row .ms-txt{min-width:0}
 .ms-row b{display:block;font:600 15px/1.15 var(--font-title);color:var(--wood2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ms-row small{display:block;font:700 11px/1.3 var(--font-body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -380,7 +380,7 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .vp-card[aria-checked=true]{border-color:#c8312a;box-shadow:0 0 0 3px #ffcf4a;background:#fff6dc}
 .vp-card:focus-visible{outline:3px solid #ffcf4a;outline-offset:2px}
 @media (max-width:640px){ .vp-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .vp-card small{display:none} .ms-tabs button{min-width:96px} }
-@media (max-height:520px){ .ms-row .btn.ms-play{min-width:84px;min-height:32px;padding:0 8px;font-size:13px} .ms-list{gap:5px;grid-template-columns:repeat(2,minmax(0,1fr));width:100%} .ms-ico{width:36px;height:36px;border-width:2.5px} .ms-ico.big{width:50px;height:50px} .ms-row{gap:2px 7px} .ms-row b{font-size:13.5px} .ms-layer .fwin{max-width:820px} .ms-row{padding:4px 8px} .ms-row .ms-num{width:30px;height:30px;font-size:15px} .ms-tabs{margin-bottom:6px} .vp-card small{display:none} .vp-grid{gap:6px;margin-top:6px} .vp-card img{aspect-ratio:16/8} .ms-desc{font-size:12.5px} }
+@media (max-height:520px){ .ms-row .btn.ms-play{min-width:84px;min-height:32px;padding:0 8px;font-size:13px} .ms-list{gap:5px;grid-template-columns:repeat(2,minmax(0,1fr));width:100%} .ms-ico{width:36px;height:36px;border-width:2.5px} .ms-ico.big{width:50px;height:50px} .ms-row{gap:2px 7px} .ms-row b{font-size:13.5px} .ms-layer .fwin{max-width:820px} .ms-row{padding:4px 8px} .ms-row .ms-num{width:32px;height:32px} .ms-tabs{margin-bottom:6px} .vp-card small{display:none} .vp-grid{gap:6px;margin-top:6px} .vp-card img{aspect-ratio:16/8} .ms-desc{font-size:12.5px} }
 /* ---------- Equipamentos + Mochila (EquipUI) ----------
    Mesma janela flutuante (.fwin) com dois painéis escuros no estilo da HUD de batalha: o boneco com os
    slots de equipamento (borda da raridade) e a Mochila (filtros + páginas 4 × 4). Clique seleciona,
@@ -419,6 +419,7 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .im-tab{border:0;border-radius:99px;padding:0;background:transparent;cursor:pointer;font:800 max(9px,1.35cqw)/1 var(--font-ui);color:#f3dcb0}
 .im-tab[aria-selected=true]{background:linear-gradient(180deg,#f0573f,#a8251c);color:#fff;box-shadow:0 0 0 .2cqw #ffd45a}
 .im-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:.4cqw .5cqw;padding:.3cqw 0;background:#322435}   /* mesma cor do painel */
+.im-win:not(.eqf-win) .im-tabs{background:linear-gradient(180deg,#382a41 75%,#312436)}   /* tom do painel na moldura de Itens */
 .im-tabs .im-tab{flex:0 0 calc((100% - (var(--n) - 1) * .5cqw) / var(--n));min-width:0;border:.18cqw solid #8a6a3a;background:rgba(20,14,28,.55);font-size:1.25cqw;white-space:nowrap}
 .im-tabs .im-tab:hover{border-color:#c99a3c;color:#fff3d0}
 .im-tabs .im-tab[aria-selected=true]{background:linear-gradient(180deg,#f0573f,#a8251c);border-color:#ffd45a;box-shadow:none;color:#fff}
@@ -580,8 +581,10 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 /* ---------- 3 slots ---------- */
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6dvh,18px)}
 .slot{position:relative;display:flex;flex-direction:column;min-height:clamp(230px,42dvh,350px);padding:clamp(8px,1.4dvh,14px);border-radius:8px;background:linear-gradient(180deg,#fbf0d4,#ead39f);border:3px solid var(--wood);box-shadow:0 0 0 2px var(--line),inset 0 0 22px rgba(140,90,40,.25)}
-.slot canvas{position:static;width:100%;height:clamp(96px,22dvh,190px);border-radius:6px;background:radial-gradient(ellipse at 50% 85%,rgba(111,174,60,.45),rgba(111,174,60,0) 55%),linear-gradient(180deg,#8f6aa8,#e3a284 70%,#f3cf98);border:2px solid var(--line)}
-.slot canvas.home{background:linear-gradient(180deg,rgba(30,18,48,.04) 50%,rgba(30,18,48,.42)),var(--home) 50% 62%/auto 165% no-repeat,#8f6aa8}
+.slot canvas{position:static;width:100%;height:clamp(96px,22dvh,190px);border-radius:6px;border:2px solid var(--line)}
+/* fundo desfocado da vila (ou do Vale) com vinheta: quem aparece é o ninja (VillageCatalog.backSrc → --home) */
+.slot canvas,.stage,.hero canvas{background:radial-gradient(ellipse 62% 74% at 50% 56%,rgba(255,244,214,.2),rgba(255,244,214,0) 60%),radial-gradient(ellipse 78% 84% at 50% 54%,rgba(20,10,30,0) 48%,rgba(20,10,30,.6)),var(--home) 50% 60%/cover no-repeat,#6f8a5a}
+.slot canvas{background-size:auto,auto,auto 135%}
 .slot .nm{margin:clamp(4px,1dvh,10px) 0 0;font:600 clamp(17px,2.6dvh,22px)/1.1 var(--font-title);color:var(--wood2);overflow-wrap:anywhere}
 .slot .cl{margin:2px 0 4px;font:800 13px var(--font-body);color:var(--muted)}
 .slot .lvl{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:clamp(6px,1.2dvh,12px);font:800 13px var(--font-body);color:var(--ink2)}
@@ -599,8 +602,7 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 
 /* ---------- criação ---------- */
 .creator .cgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(12px,2.4vw,24px);align-items:start}
-.stage{position:sticky;top:0;border-radius:8px;padding:10px;border:3px solid var(--wood);box-shadow:0 0 0 2px var(--line);
-  background:radial-gradient(ellipse at 50% 88%,rgba(111,174,60,.55),rgba(111,174,60,0) 50%),linear-gradient(180deg,#5e3f86,#c77a8c 55%,#f3c48e)}
+.stage{position:sticky;top:0;border-radius:8px;padding:10px;border:3px solid var(--wood);box-shadow:0 0 0 2px var(--line)}
 .stage canvas{position:static;display:block;width:100%;height:clamp(180px,38dvh,440px)}
 .stage .cap{margin:8px 0 2px;text-align:center;font:800 14px var(--font-body);color:#fff4d8;text-shadow:0 1px 0 #2a170a}
 .stage .walk-t{display:block;margin:6px auto 2px}.walk-t[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--red)}
@@ -615,7 +617,7 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 
 /* ---------- mapa da história ---------- */
 .hero{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;margin-bottom:clamp(8px,1.6dvh,18px);padding:clamp(6px,1.2dvh,12px) 14px;border-radius:8px;background:rgba(255,255,255,.3);border:2px solid rgba(138,85,40,.45)}
-.hero canvas{position:static;width:clamp(52px,9dvh,84px);height:clamp(52px,9dvh,84px);border-radius:10px;border:3px solid var(--wood);box-shadow:0 0 0 2px var(--line);background:linear-gradient(180deg,#8f6aa8,#f3cf98)}
+.hero canvas{position:static;width:clamp(52px,9dvh,84px);height:clamp(52px,9dvh,84px);border-radius:10px;border:3px solid var(--wood);box-shadow:0 0 0 2px var(--line)}
 .hero .hn{margin:0;font:600 24px/1.1 var(--font-title);color:var(--wood2)}
 .xp{height:14px;margin-top:6px;border-radius:7px;background:#5a3a1c;border:2px solid var(--line);overflow:hidden}
 .xp i{display:block;height:100%;background:linear-gradient(180deg,#9ff06a,#4f9a24)}
@@ -2067,6 +2069,8 @@ class AssetManager {
     if (this.thumbs.has(key)) return this.thumbs.get(key);
     const S = PartThumb.SOURCES[kind], src = S && S(body, id, this); if (!src || !src.img) return null;
     const out = PartThumb.isolate(src.img, src.rect, size, src.pad != null ? src.pad : PartThumb.PAD[kind] ?? 0.1, PartThumb.BG[kind], PartThumb.MIN[kind] || 0);
+    const R = out && PartThumb.RIM[kind];
+    if (R) { const rim = makeCanvas(size, size); Rim.draw(rim.getContext('2d'), out, 0, 0, size, size, { ...R, width: R.width * size / 160 }); this.thumbs.set(key, rim); return rim; }
     if (out) this.thumbs.set(key, out);
     return out;
   }
@@ -2099,7 +2103,21 @@ class AssetManager {
    • isolate(): branco opaco ligado à borda do recorte vira transparente (sheets JPEG/fundo branco; o branco
      dos olhos, cercado pelo traço, fica), caixa justa pelo alfa e centralização num quadrado com margem.
    • ICONS[tipo]: ícone isolado da categoria enquanto ela não tem peças (Asas, Auras, Pets).            */
+/* contorno em volta de um recorte transparente: cópias da silhueta (sombra sem borrão) ao redor + sombra suave.
+   x, y, w, h em pixels do canvas; o canvas não pode estar girado */
+const Rim = {
+  draw(c, img, x, y, w, h, o = {}) {
+    const r = o.width || 2, n = 12;
+    c.save();
+    if (o.glow !== null) { c.shadowColor = o.glow || 'rgba(20,8,30,.75)'; c.shadowBlur = r * 4; c.shadowOffsetY = r; c.drawImage(img, x, y, w, h); c.shadowOffsetY = 0; }
+    c.shadowColor = o.color || '#fff4d6'; c.shadowBlur = 0;
+    for (let i = 0; i < n; i++) { c.shadowOffsetX = Math.cos(i / n * TAU) * r; c.shadowOffsetY = Math.sin(i / n * TAU) * r; c.drawImage(img, x, y, w, h); }
+    c.shadowColor = 'transparent'; c.drawImage(img, x, y, w, h);
+    c.restore();
+  }
+};
 const PartThumb = {
+  RIM: { mouth: { width: 4, color: '#6e3a30', glow: 'rgba(8,3,10,.95)' } },   // boca: traço fino, ganha o contorno sombreado que os cabelos já têm na arte
   PAD: { hair: 0.07, eyes: 0.08, mouth: 0.14 },   // margem por categoria (fração do quadrado)
   MIN: { mouth: 0.62 },                          // peça miúda não estoura: a caixa vale no mínimo esta fração do recorte de origem
   BG: { mouth: [196, 72] },                       // fundo a remover [canal mínimo ≥, variação ≤]: bocas levam junto o brilho de pele em volta
@@ -2542,11 +2560,11 @@ class CharacterComposer {
     return this.remember(this.cache, key, sp, 24);
   }
   /* retrato quadrado (cabeça + olhos + cabelo) para HUD, slots e mapa */
-  portrait(look, size = 240) {
+  portrait(look, size = 240, zoom = 1) {   // zoom < 1: enquadramento mais aberto
     this.sync();
     const L = this.lookOf(look); if (!L || !this.A.bodyImg[L.body]) return null;
-    const key = L.body + ':' + L.hairId + ':' + L.eyeId + ':' + L.mouthId + ':' + (L.outfit || '') + ':' + L.wear.join(',') + ':' + size, hit = this.ports.get(key); if (hit) return hit;
-    const [hx, hy, side] = Config.BODIES[L.body].head, c = makeCanvas(size, size);
+    const key = L.body + ':' + L.hairId + ':' + L.eyeId + ':' + L.mouthId + ':' + (L.outfit || '') + ':' + L.wear.join(',') + ':' + size + ':' + zoom, hit = this.ports.get(key); if (hit) return hit;
+    const [hx, hy, side0] = Config.BODIES[L.body].head, side = side0 / zoom, c = makeCanvas(size, size);
     this.drawLayers(c.getContext('2d'), L, size / side, hx - side / 2, hy - side / 2);
     return this.remember(this.ports, key, c, 32);
   }
@@ -4002,7 +4020,7 @@ const Progress = {
     const R = this.rule(id);
     if (R.tutorial) return 'Libera no tutorial';
     const ms = [].concat(R.mission || []).map(id => MissionManager.get(id)).filter(Boolean);
-    const parts = ms.map(M => MissionManager.isTraining(M.id) ? `no treino ${M.name}` : `ao vencer a Missão ${M.num}`);
+    const parts = ms.map(M => MissionManager.isTraining(M.id) ? `no treino ${M.name}` : `ao vencer a Missão ${M.name}`);
     if (R.level) parts.push(`no nível ${R.level}`);
     if (parts.length) return `Libera ${parts.join(' ou ')}`;
     return '';
@@ -4803,12 +4821,12 @@ class HUD {
    place: 'academia' e o Salão da Academia mostra o botão MISSÕES quando liberadas. */
 const MissionManager = {
   LIST: [
-    { id: 'tutorial', num: '✦', name: 'Campo de Treinamento', area: 'Vale Verdejante', desc: 'O professor Ebasu entrega a sua Shuriken e ensina a andar, mirar, disparar e usar habilidades.', reward: { xp: 50, gold: 100 } },
-    { id: 'tutorial2', num: '✦', name: 'Shunshin e Vento', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial', training: true,
+    { id: 'tutorial', rank: 'D', name: 'Campo de Treinamento', area: 'Vale Verdejante', desc: 'O professor Ebasu entrega a sua Shuriken e ensina a andar, mirar, disparar e usar habilidades.', reward: { xp: 50, gold: 100 } },
+    { id: 'tutorial2', rank: 'D', name: 'Shunshin e Vento', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial', training: true,
       desc: 'Ebasu ensina o Jutsu Shunshin (Ranking D: teleporte com cortina de fumaça), o vento e as combinações dos ataques 1 e 3, contra um adversário.', reward: { xp: 80, gold: 120 } },
-    { id: 'tutorial3', num: '✦', name: 'Itens e Chakra', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial2', training: true,
+    { id: 'tutorial3', rank: 'D', name: 'Itens e Chakra', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial2', training: true,
       desc: 'Ebasu entrega a Bomba de Fumaça, mostra o efeito dela contra um adversário e ensina a infundir chakra nas armas (ataques 4 a 9).', reward: { xp: 100, gold: 150 } },
-    { id: 'tutorial4', num: '✦', name: 'A Fúria', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial3', training: true,
+    { id: 'tutorial4', rank: 'D', name: 'A Fúria', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial3', training: true,
       desc: 'O último encontro com o Ebasu, por enquanto: ele ensina a Fúria contra um adversário e libera a Fúria e os ataques que faltarem.', reward: { xp: 150, gold: 250 } }
   ],
   get(id) { return this.LIST.find(m => m.id === id) || null; },
@@ -4841,7 +4859,7 @@ const MissionManager = {
      1. Ebasu entrega a Shuriken (animação no estilo dos selos: miniatura Comum voando até o ninja)
      2. passos guiados (pergaminho no topo): caminhar → mirar → disparar → habilidade (Tiro Triplo,
         o primeiro ataque da barra lateral, liberado aqui)
-   Falas `block` seguram o jogo até clique / ESPAÇO / Enter; as outras aparecem enquanto o
+   Falas `block` seguram o jogo até clique / Enter; as outras aparecem enquanto o
    jogador age. Sem tempo de turno e sem inimigo: só o jogador, Ebasu e os espantalhos.     */
 class Mentor {
   constructor(game, x) { this.g = game; this.x = x; this.y = 0; this.facing = 1; this.t = 0; this.pose = 'idle'; this.hold = 0; this.walking = false; this.name = Config.EBASU.name; }
@@ -4904,7 +4922,7 @@ class TutorialController {
     if (!this.line || (!this.line.block && this.lines.length === 1)) this.next(true);   // dica na tela dá lugar à fala nova
   }
   show(L) { this.line = L; this.typed = 0; if (L.pose) this.mentor.setPose(L.pose, 0.6); if (L.act) L.act(); if (L.text) this.g.log(`${this.mentor.name}: ${L.text}`, '#8a1a14'); }
-  /* avança (clique, ESPAÇO ou Enter): completa a frase sendo escrita ou passa para a próxima */
+  /* avança (clique ou Enter): completa a frase sendo escrita ou passa para a próxima */
   next(force = false) {
     if (this.gift || this.choosing) return;
     if (!force && this.line && this.typed < this.line.text.length) { this.typed = this.line.text.length; return; }
@@ -4927,7 +4945,7 @@ class TutorialController {
   }
   onKey(k) {
     if (!this.locked()) return false;
-    if (k === 'Space' || k === 'Enter' || k === 'KeyE') this.next();
+    if (k === 'Enter' || k === 'NumpadEnter') this.next();
     return k !== 'Escape';
   }
   /* -------------------------- fluxo do treino -------------------------- */
@@ -5083,7 +5101,7 @@ class TutorialController {
     if (line.block) {
       const full = this.typed >= line.text.length;
       if (full) { const a = 0.55 + 0.45 * Math.sin(g.time * 6); c.save(); c.globalAlpha = a; H.txt(c, '▼', x + w - 22, y + h - 12, 14, '#c8312a', { align: 'center', weight: 900 }); c.restore(); }
-      H.txt(c, full ? 'Clique ou ESPAÇO' : '', x + w - 36, y + h - 12, 10.5, '#8a6a44', { align: 'right', weight: 800 });
+      H.txt(c, full ? 'Clique ou ENTER' : '', x + w - 36, y + h - 12, 10.5, '#8a6a44', { align: 'right', weight: 800 });
       H.btn('dlg-next', x, y, w, h);
     }
   }
@@ -5776,6 +5794,14 @@ const VillageCatalog = {
   /* vila natal do ninja em jogo (null antes da escolha) e a chave da arte em cache: a Academia tem uma por vila */
   home() { const g = window.ninjaStrike, v = g && g.selected && g.selected.villageId; return this.valid(v) ? v : null; },
   artKey(id) { return id === 'academia' ? 'academia:' + (this.home() || '') : id; },
+  /* fundo dos retratos (cartões de Seus Ninjas, criação e foto do ninja na vila): arte desfocada da vila natal;
+     sem vila ainda (criação e 1º treino) → Vale Verdejante */
+  backSrc(id) { return `./assets/villages/thumbs/fundo_${this.valid(id) ? id : 'vale'}.jpg`; },
+  _back: {},
+  backImg(id) {
+    const k = this.valid(id) ? id : 'vale', i = this._back[k] ||= Object.assign(new Image(), { src: this.backSrc(k) });
+    return i.complete && i.naturalWidth ? i : null;
+  },
   thumbSrc(id) { return `./assets/villages/thumbs/vila_${id}_thumb.jpg`; },
   ids() { return Object.keys(this.LIST); },
   valid(id) { return typeof id === 'string' && Object.prototype.hasOwnProperty.call(this.LIST, id); },
@@ -6113,7 +6139,7 @@ class VillageScene {
     // aviso da próxima renovação (topo, abaixo da placa do Vale)
     const ms = ValeBots.nextIn(), m = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60;
     const narrow = this.vw < 700;
-    g.hud.txt(c, `Novos ninjas em ${m}:${String(sec).padStart(2, '0')}`, narrow ? this.vw / 2 : Math.min(this.vw / 2, this.vw - 360), narrow ? 104 : 82, 12, '#fff6e0', { align: 'center', weight: 900, sw: 3.5, stroke: '#1c1208' });
+    g.hud.txt(c, `Novos ninjas em ${m}:${String(sec).padStart(2, '0')}`, narrow ? this.vw / 2 : Math.min(this.vw / 2, this.vw - 360), narrow ? 108 : 96, narrow ? 12.5 : 13.5, '#fff6e0', { align: 'center', weight: 900, sw: 3.5, stroke: '#1c1208' });
   }
   /* NPC no mapa: arte do Ebasu (pose parada, respirando), placa com o nome e "!" quando há missão */
   drawNpc(c, n) {
@@ -6206,7 +6232,7 @@ class VillageScene {
     rr(c, px + 4, py + 4, pw - 8, 38, 7); c.lineWidth = 1.4; c.strokeStyle = 'rgba(242,199,92,.85)'; c.stroke(); c.restore();
     if (NinjaType.on) NinjaType.draw(c, name, pcx, py + 31, { size: 24, align: 'center', maxWidth: pw - 24 });
     else NSFont.uiDraw(c, name, pcx, py + 32, { size: 23, align: 'center', maxWidth: pw - 24, outline: { color: '#1c1208', width: 1.2 } });
-    if (this.def.neutral || this.def.shared) hud.txt(c, this.def.neutral ? 'Campo aberto de treino · acesso das 5 vilas' : this.def.tagline, pcx, py + 62, 11.5, '#fff3d0', { align: 'center', weight: 900, sw: 3 });
+    if (this.def.neutral || this.def.shared) hud.txt(c, this.def.neutral ? 'Campo aberto de treino · acesso das 5 vilas' : this.def.tagline, pcx, py + 65, vw < 700 ? 11.5 : 13, '#fff3d0', { align: 'center', weight: 900, sw: 3 });
     // botões em ícones coloridos (canto inferior direito); no Vale só a volta para a vila natal
     const snd = { id: 'mute', icon: 'sound', label: 'Som', muted: g.sound.muted };
     const menus = [{ id: 'v-missions', icon: 'missions', label: 'Missões' }, { id: 'v-bag', icon: 'bag', label: 'Mochila' }, { id: 'v-appearance', icon: 'appearance', label: 'Aparência' }, { id: 'v-jutsus', icon: 'jutsus', label: 'Jutsus' }, { id: 'v-items', icon: 'items', label: 'Itens' }, { id: 'v-roster', icon: 'ninjas', label: 'Ninjas' }];
@@ -6260,6 +6286,18 @@ class VillageScene {
     if (!hideLabel || hov) g.hud.txt(c, b.label, cx, hideLabel ? cy + r + 16 : cy + r + 15, 12, '#fff6e0', { align: 'center', weight: 900, sw: 3.5, stroke: '#1c1208' });
     g.hud.btn(b.id, cx - r, cy - r, r * 2, r * 2);
   }
+  /* foto do ninja no cartão: enquadramento aberto e contorno claro, montada uma vez por visual */
+  cardFace(ch) {
+    const src = this.g.assets.composer.portrait(ch, 240, 0.86); if (!src) return null;
+    if (this.face && this.face.src === src) return this.face.img;
+    const img = makeCanvas(240, 240); Rim.draw(img.getContext('2d'), src, 0, 0, 240, 240, { width: 4, glow: null });
+    this.face = { src, img }; return img;
+  }
+  /* pílula de madeira (nível, moedas) */
+  woodPill(c, x, y, w, h) {
+    c.save(); rr(c, x, y, w, h, h / 2); const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#7a4a22'); g.addColorStop(1, '#3e2410');
+    c.fillStyle = g; c.fill(); c.lineWidth = 1.6; c.strokeStyle = '#2a170a'; c.stroke(); rr(c, x + 2, y + 2, w - 4, h - 4, h / 2 - 2); c.lineWidth = 1; c.strokeStyle = 'rgba(242,199,92,.55)'; c.stroke(); c.restore();
+  }
   /* cartão do personagem (canto superior esquerdo): anel dourado com o retrato, faixa creme com
      nome e "Lv", ouro, ranking ninja e a barra de EXP com "+" (abre a Mochila)                   */
   drawCharCard(c, ch) {
@@ -6275,18 +6313,18 @@ class VillageScene {
     hud.txt(c, ch.name, px + 36, y0 + 32, 19, '#4a2a12', { title: true, weight: 400, maxWidth: pw - 120 });
     // selo do nível: pílula de madeira à direita do nome, com "Nv" + número centralizados juntos
     const lv = String(L.level), bw = 56 + Math.max(0, lv.length - 1) * 9, bh = 22, bx = px + pw - 12 - bw, by = y0 + 15, bcx = bx + bw / 2, bcy = by + bh / 2;
-    c.save(); rr(c, bx, by, bw, bh, bh / 2); const bg2 = c.createLinearGradient(0, by, 0, by + bh); bg2.addColorStop(0, '#7a4a22'); bg2.addColorStop(1, '#3e2410');
-    c.fillStyle = bg2; c.fill(); c.lineWidth = 1.6; c.strokeStyle = '#2a170a'; c.stroke(); rr(c, bx + 2, by + 2, bw - 4, bh - 4, bh / 2 - 2); c.lineWidth = 1; c.strokeStyle = 'rgba(242,199,92,.55)'; c.stroke();
+    this.woodPill(c, bx, by, bw, bh); c.save();
     c.font = `900 10px ${Config.FONT}`; const nvW = c.measureText('Nv').width; c.font = `700 16px ${NinjaType.STACK}`; const numW = c.measureText(lv).width;
     const gx = bcx - (nvW + 4 + numW) / 2; c.restore();
     hud.txt(c, 'Nv', gx, bcy + 3.5, 10, '#f3dcb0', { weight: 900 });
     if (NinjaType.on) NinjaType.draw(c, lv, gx + nvW + 4, bcy + 6, { size: 16, align: 'left' });
     else hud.txt(c, lv, gx + nvW + 4, bcy + 6, 16, '#ffd23a', { weight: 900, sw: 2.5 });
-    // ouro
-    const coinX = px + 46, rowY = y0 + 60;
+    // ouro: mesma pílula do nível
+    const coinX = px + 46, rowY = y0 + 60, gt = String(ch.gold || 0); c.save(); c.font = `900 14px ${Config.FONT}`; const gw = Math.min(62, c.measureText(gt).width); c.restore();
+    this.woodPill(c, coinX - 12, rowY - 15, 26 + gw + 10, 22);
     c.save(); c.beginPath(); c.arc(coinX, rowY - 4, 8, 0, TAU); const cg = c.createRadialGradient(coinX - 3, rowY - 7, 1, coinX, rowY - 4, 8); cg.addColorStop(0, '#fff3b0'); cg.addColorStop(1, '#c8902a');
     c.fillStyle = cg; c.fill(); c.strokeStyle = '#6a4210'; c.lineWidth = 1.4; c.stroke(); c.restore();
-    hud.txt(c, String(ch.gold || 0), coinX + 14, rowY + 1, 14, '#4a2a12', { weight: 900, maxWidth: 80 });
+    hud.txt(c, gt, coinX + 13, rowY + 1, 14, '#ffe9b8', { weight: 900, maxWidth: 62 });
     // ranking
     c.font = `900 11px ${Config.FONT}`; const rt = `${R.name.toUpperCase()}`, rw = c.measureText(rt).width + 18, rx = px + 138;
     rr(c, rx, rowY - 13, rw, 18, 9); c.fillStyle = R.color; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 1.3; c.stroke();
@@ -6304,8 +6342,11 @@ class VillageScene {
     // anel dourado com o retrato (por cima da faixa)
     c.save(); c.beginPath(); c.arc(cx, cy, r, 0, TAU); const rg = c.createLinearGradient(cx - r, cy - r, cx + r, cy + r); rg.addColorStop(0, '#fff0a8'); rg.addColorStop(0.5, '#e8b432'); rg.addColorStop(1, '#a8701c');
     c.shadowColor = 'rgba(20,8,0,.4)'; c.shadowBlur = 8; c.fillStyle = rg; c.fill(); c.shadowColor = 'transparent'; c.lineWidth = 2.5; c.strokeStyle = '#2a170a'; c.stroke();
-    c.beginPath(); c.arc(cx, cy, r - 7, 0, TAU); const ig = c.createLinearGradient(0, cy - r, 0, cy + r); ig.addColorStop(0, '#d8f0ff'); ig.addColorStop(1, '#8fc6ef'); c.fillStyle = ig; c.fill(); c.clip();
-    const pi = g.assets.composer.portrait(ch, 240); if (pi) c.drawImage(pi, cx - r * 1.05, cy - r * 1.0, r * 2.1, r * 2.1);
+    c.beginPath(); c.arc(cx, cy, r - 7, 0, TAU); c.fillStyle = '#8fb06a'; c.fill(); c.clip();
+    const q = r - 7, bk = VillageCatalog.backImg(ch.villageId);   // mesmo fundo da tela Seus Ninjas: vila desfocada + vinheta
+    if (bk) { const bh = q * 2.5, bw = bh * bk.naturalWidth / bk.naturalHeight; c.drawImage(bk, cx - bw / 2, cy - bh * 0.52, bw, bh); }
+    const vg = c.createRadialGradient(cx, cy, q * 0.7, cx, cy, q); vg.addColorStop(0, 'rgba(20,10,30,0)'); vg.addColorStop(1, 'rgba(20,10,30,.38)'); c.fillStyle = vg; c.fillRect(cx - q, cy - q, q * 2, q * 2);
+    const pi = this.cardFace(ch); if (pi) c.drawImage(pi, cx - q, cy - q + 2, q * 2, q * 2);
     c.restore();
     c.save(); c.beginPath(); c.arc(cx, cy, r - 7, 0, TAU); c.lineWidth = 2; c.strokeStyle = '#7a4a14'; c.stroke(); c.restore();
     hud.btn('v-status', cx - r, cy - r, r * 2, r * 2);   // avatar → janela de Status Base
@@ -6526,14 +6567,14 @@ class Game {
   startMission(id) {
     const M = MissionManager.get(id); if (!M || !M.enemy || !this.selected || this.busy) return;
     this.sound.init(); this.sound.click();
-    return this.transition(`Missão ${M.num} · ${M.name}`, [
+    return this.transition(`Missão ${M.rank} · ${M.name}`, [
       { label: 'Gerando o campo de batalha', weight: 3, run: () => { this.leaveVillage(); this.terrain = new Terrain((Math.random() * 2 ** 31) | 0); } },
       { label: `Convocando ${M.enemy.name}`, weight: 1, run: () => this.setupMission(M) }
     ]);
   }
   setupMission(M) {
     const id = M.id;
-    this.match = { kind: 'mission', id }; this.stageLabel = `Missão ${M.num} · ${M.name}`; this.stageBg = null; this.tutorial = null;
+    this.match = { kind: 'mission', id }; this.stageLabel = `Missão ${M.rank} · ${M.name}`; this.stageBg = null; this.tutorial = null;
     const T = this.terrain;
     this.beginMatch();
     const E = M.enemy;
@@ -7255,7 +7296,7 @@ class Game {
       return;
     }
     if (k === 'Escape') { this.onButton('exit'); return; }
-    if (this.tutorial && this.tutorial.onKey(k)) return;   // falas do Ebasu: ESPAÇO / Enter avançam
+    if (this.tutorial && this.tutorial.onKey(k)) return;   // falas do Ebasu: Enter avança
     if (this.canAimIdle()) {   // vez do adversário: só vira e mira
       if (k === 'KeyW' || k === 'ArrowUp') this.stepAngle(1, this.player);
       else if (k === 'KeyS' || k === 'ArrowDown') this.stepAngle(-1, this.player);
@@ -7700,6 +7741,16 @@ class CharacterRoster {
 /* ===================== Painel flutuante de Missões (DOM) =====================
    Moldura padrão das janelas flutuantes, abas "Atual | Disponíveis" no topo e
    100dvh sem rolagem. Abre pela barra da vila (MISSÕES, tecla N). */
+/* letra do Ranking das missões (D, C, B, A, S, SS): a fonte dos títulos, inclinada, com contorno escuro, filete
+   dourado, brilho no alto e a cor do ranking (as mesmas dos Jutsus, Config.JUTSU_RANKS) */
+const RankMark = {
+  html(rank) {
+    const J = Jutsu.rank(rank), R = Rarity.get(J.rarity), id = 'rk-' + J.id, two = J.id.length > 1;
+    const t = a => `<text x="32" y="51" text-anchor="middle" font-family="Oswald,Anton,Impact,sans-serif" font-weight="700" font-size="${two ? 46 : 54}" ${two ? 'letter-spacing="-1"' : ''} stroke-linejoin="round" ${a}>${J.id}</text>`;
+    return `<svg viewBox="0 0 64 64" role="img" aria-label="Ranking ${J.id}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset=".12" stop-color="#fff"/><stop offset=".42" stop-color="${R.light}"/><stop offset=".56" stop-color="${R.color}"/><stop offset="1" stop-color="${R.dark}"/></linearGradient></defs>
+      <g transform="translate(6 0) skewX(-9)">${t('fill="#24140a" stroke="#24140a" stroke-width="11"')}${t('fill="#e0a63a" stroke="#e0a63a" stroke-width="7.5"')}${t('fill="#24140a" stroke="#24140a" stroke-width="4.5"')}${t(`fill="url(#${id})"`)}</g></svg>`;
+  }
+};
 class MissionsUI {
   constructor(game) { this.g = game; this.open = false; this.L = null; this.tab = 'cur'; }
   get ch() { return this.g.selected; }
@@ -7745,7 +7796,7 @@ class MissionsUI {
       c.innerHTML = `<span class="ms-num"></span><div class="ms-txt"><p class="ms-area"></p><p class="fwin-q"></p><p class="ms-desc"></p>
         <div class="fwin-summary"><div><small>EXPERIÊNCIA</small><b></b></div><div><small>OURO</small><b class="gold"></b></div></div></div>
         <div class="fwin-acts"><button type="button" class="btn gold ms-play"></button></div>`;
-      c.querySelector('.ms-num').textContent = m.num; c.querySelector('.ms-area').textContent = m.area;
+      c.querySelector('.ms-num').innerHTML = RankMark.html(m.rank); c.querySelector('.ms-area').textContent = m.area;
       c.querySelector('.fwin-q').textContent = m.name; c.querySelector('.ms-desc').textContent = m.desc;
       const b = c.querySelectorAll('.fwin-summary b'); b[0].textContent = `+${m.reward.xp} XP`; b[1].textContent = `+${m.reward.gold}`;
       const pb = c.querySelector('.ms-play'), tr = MissionManager.isTraining(m.id); pb.textContent = tr ? 'Treinar' : 'Jogar'; pb.setAttribute('aria-label', `${pb.textContent} ${m.name}`);
@@ -7758,7 +7809,7 @@ class MissionsUI {
       const st = MissionManager.status(ch, m.id), can = st === 'open' || st === 'done';
       const r = document.createElement('div'); r.className = 'ms-row ' + st;
       r.innerHTML = `<span class="ms-num"></span><div class="ms-txt"><b></b><small><span class="ms-tag"></span><span class="ms-sub"></span></small></div><button type="button" class="btn sm ms-play"></button>`;
-      r.querySelector('.ms-num').textContent = m.num; r.querySelector('b').textContent = m.name;
+      r.querySelector('.ms-num').innerHTML = RankMark.html(m.rank); r.querySelector('b').textContent = m.name;
       r.querySelector('.ms-sub').textContent = m.reward && can ? `${m.reward.xp} XP · ${m.reward.gold} ouro` : m.area;
       r.querySelector('b').title = `${m.name} · ${m.area}`;
       r.querySelector('.ms-tag').textContent = this.label(st, m);
@@ -7896,7 +7947,7 @@ class EquipUI {
       <div class="im-fig" style="${P(B.fig)}"><canvas aria-hidden="true"></canvas>${B.name ? '' : '<p></p>'}</div>
       ${B.name ? `<p class="eqf-name" style="${P(B.name)}"></p>` : ''}
       ${this.slotList().filter(S => B.slots[S.id]).map(S => `<button type="button" class="im-slot eqf-slot" data-slot="${S.id}" style="${P(B.slots[S.id])}"></button>`).join('')}
-      <h3 class="im-h eqf-hr" style="${P(B.hr)}">${T.right}<small></small></h3>
+      <h3 class="im-h eqf-hr" style="${P(B.hr)}">${T.right}${T.gold ? '<small class="gold"></small>' : ''}</h3>
       ${this.tabsHTML()}
       <div class="eq-cells" style="${P(B.grid)}"></div>
       <button type="button" class="im-arrow prev" style="${P(B.prev)}" aria-label="Página anterior">◀</button>
@@ -8014,7 +8065,6 @@ class EquipUI {
     const B = Config.BAG, per = B.cols * B.rows, items = this.list(), pages = Math.max(1, Math.ceil(items.length / per));
     this.page = clamp(this.page, 0, pages - 1);
     const n = ch.inventory.filter(x => this.shows(x.id)).length;
-    L.querySelector('.eqf-hr small').textContent = `${n} ${n === 1 ? 'item' : 'itens'}`;
     this.markTabs(L);
     const box = L.querySelector('.eq-cells'); box.innerHTML = '';
     for (let i = 0; i < per; i++) {
@@ -8079,7 +8129,7 @@ class EquipUI {
    embaixo nível, ranking, EXP e ouro. Clicar num status explica como ele funciona.               */
 class StatusUI extends EquipUI {
   static BOX = {
-    title: [340, 28, 320, 66], close: [942, 54, 52, 52], hl: [130, 157, 270, 40], hr: [570, 157, 280, 40], fig: [160, 224, 210, 340],
+    title: [338, 21, 320, 66], close: [942, 54, 52, 52], hl: [131, 158, 270, 41], hr: [574, 158, 270, 41], fig: [160, 224, 210, 340],
     wslot: [220, 607, 90, 90], wl: [64, 600, 152, 104], wr: [316, 600, 152, 104],
     rows: [221, 281, 341, 401, 461, 521], ic: [515, 50, 48], bar: [568, 334, 28],
     pills: [[522, 599, 36, 36, 560, 604, 138, 26], [720, 600, 34, 34, 757, 604, 136, 26], [522, 668, 36, 36, 560, 673, 138, 26], [720, 669, 34, 34, 757, 673, 136, 26]],
@@ -8173,7 +8223,7 @@ class StatusUI extends EquipUI {
 class ItemsUI extends EquipUI {
   /* medidas na arte recortada, base 1000 × 928: [x, y, w, h] */
   static BOX = {
-    title: [340, 28, 320, 66], close: [942, 54, 52, 52], hl: [130, 157, 270, 40], hr: [575, 157, 265, 40],
+    title: [338, 21, 320, 66], close: [942, 54, 52, 52], hl: [131, 158, 270, 41], hr: [574, 158, 270, 41],
     fig: [160, 222, 210, 343], slots: [[106, 610, 84, 84], [222, 610, 84, 84], [338, 610, 84, 84]],
     tabs: [503, 208, 410, 60],   // faixa das categorias (cobre as 4 abas desenhadas na moldura)
     cols: [511, 613, 716, 818], rows: [272, 375, 478, 580], cell: 87,
@@ -8200,7 +8250,7 @@ class ItemsUI extends EquipUI {
       <h3 class="im-h" style="${P(B.hl)}">${T.left}</h3>
       <div class="im-fig" style="${P(B.fig)}"><canvas aria-hidden="true"></canvas><p></p></div>
       ${B.slots.map((b, i) => `<button type="button" class="im-slot" data-slot="${Config.ITEMS[i].id}" style="${P(b)}"></button>`).join('')}
-      <h3 class="im-h" style="${P(B.hr)}">${T.right}<small></small></h3>
+      <h3 class="im-h" style="${P(B.hr)}">${T.right}</h3>
       ${this.tabsHTML()}
       ${B.rows.map(y => B.cols.map(x => `<button type="button" class="im-cell" style="${P([x, y, B.cell, B.cell])}"></button>`).join('')).join('')}
       <button type="button" class="im-arrow prev" style="${P(B.prev)}" aria-label="Página anterior">◀</button>
@@ -8246,7 +8296,6 @@ class ItemsUI extends EquipUI {
     const per = 16, items = this.list(), pages = Math.max(1, Math.ceil(items.length / per));
     this.page = clamp(this.page, 0, pages - 1);
     const n = ch.inventory.filter(x => this.shows(x.id)).length;
-    L.querySelector('.im-h small').textContent = `${n} ${n === 1 ? 'item' : 'itens'}`;
     this.markTabs(L);
     L.querySelectorAll('.im-cell').forEach((b, i) => {
       const x = items[this.page * per + i];
@@ -8355,7 +8404,6 @@ class JutsusUI extends EquipUI {
     const ch = this.ch, L = this.L; if (!ch || !L) return;
     const B = Config.BAG, per = B.cols * B.rows, items = this.list(), pages = Math.max(1, Math.ceil(items.length / per));
     this.page = clamp(this.page, 0, pages - 1);
-    L.querySelector('.eqf-hr small').textContent = `${items.length} ${items.length === 1 ? 'jutsu' : 'jutsus'}`;
     const box = L.querySelector('.eq-cells'); box.innerHTML = '';
     for (let i = 0; i < per; i++) {
       const jid = items[this.page * per + i], b = document.createElement('button'); b.type = 'button'; b.className = 'eq-cell';
@@ -8408,7 +8456,7 @@ class AppearanceUI extends EquipUI {
   get text() { return { ribbon: 'Aparência', aria: 'Aparência', left: 'Aparência', right: 'Visual', cls: 'look-layer', frame: 'eqf-look' }; }
   get box() {
     const L = 86, R = 374, Y = [311, 429, 546], Z = 71, sq = (x, y) => [x, y, Z, Z];
-    return { ...super.box, baked: true, fig: [171, 236, 182, 480], name: null,
+    return { ...super.box, baked: true,   // quadro do ninja e placa do nome: os mesmos da Mochila (super.box)
       slots: { hair: sq(L, Y[0]), eyes: sq(L, Y[1]), mouth: sq(L, Y[2]), wings: sq(R, Y[0]), aura: sq(R, Y[1]), pet: sq(R, Y[2]) } };
   }
   slotList() { return Config.LOOK_SLOTS; }
@@ -8458,7 +8506,6 @@ class AppearanceUI extends EquipUI {
     const ch = this.ch, L = this.L; if (!ch || !L) return;
     const B = Config.BAG, per = B.cols * B.rows, C = this.cat(), items = this.list(), pages = Math.max(1, Math.ceil(items.length / per));
     this.page = clamp(this.page, 0, pages - 1);
-    L.querySelector('.eqf-hr small').textContent = C && !C.part ? 'em breve' : `${items.length} ${items.length === 1 ? 'estilo' : 'estilos'}`;
     this.markTabs(L);
     const box = L.querySelector('.eq-cells'); box.innerHTML = '';
     for (let i = 0; i < per; i++) {
@@ -8506,12 +8553,11 @@ class AppearanceUI extends EquipUI {
    pelas categorias de Config.SHOP.tabs, o saldo de ouro e o botão Comprar.
    Miniaturas: equipamentos/itens pelo Gear.iconURL, cosméticos pela PartThumb (peça isolada).          */
 class ShopUI extends EquipUI {
-  get text() { return { ribbon: 'Mercado', aria: 'Mercado da Vila', left: 'Prévia', right: 'Loja', cls: 'shop-layer', frame: 'eqf-bag eqf-shop' }; }
+  get text() { return { ribbon: 'Mercado', aria: 'Mercado da Vila', left: 'Prévia', right: 'Loja', gold: true, cls: 'shop-layer', frame: 'eqf-bag eqf-shop' }; }
   filters() { return Config.SHOP.tabs; }
   shows() { return false; }
   show() {
     super.show(); if (!this.L) return;
-    this.L.querySelector('.eqf-hr small').classList.add('gold');
     this.msg = '';
   }
   close() { this.preview = null; super.close(); }
@@ -8832,9 +8878,16 @@ class AccountUI {
       ch.render();
       const s = Math.min(h / (p.zoom || 112), w / 92), fx = w / 2, fy = h - 6 * dpr;
       c.fillStyle = 'rgba(30,14,6,0.4)'; c.beginPath(); c.ellipse(fx, fy, 22 * s, 4.5 * s, 0, 0, TAU); c.fill();
-      c.drawImage(ch.buf, fx - BUF.ox * s, fy - BUF.oy * s, BUF.w * s, BUF.h * s);
       ch.equipped = (ch.look && ch.look.weaponId) || null;   // arma equipada na mão (parado; andando ela some, como na batalha)
-      if (!p.walk && ch.equipped) { c.save(); c.translate(fx, fy); c.scale(s, s); c.translate(-ch.x, -ch.y); HeldWeapon.drawIdle(c, ch, performance.now() / 1000); c.restore(); }
+      const fig = g => {
+        g.drawImage(ch.buf, fx - BUF.ox * s, fy - BUF.oy * s, BUF.w * s, BUF.h * s);
+        if (!p.walk && ch.equipped) { g.save(); g.translate(fx, fy); g.scale(s, s); g.translate(-ch.x, -ch.y); HeldWeapon.drawIdle(g, ch, performance.now() / 1000); g.restore(); }
+      };
+      if (!p.rim) { fig(c); continue; }
+      // sobre a ilustração: ninja com contorno claro, para se destacar do fundo
+      if (!p.layer || p.layer.width !== w || p.layer.height !== h) p.layer = makeCanvas(w, h);
+      const g = p.layer.getContext('2d'); g.clearRect(0, 0, w, h); fig(g);
+      Rim.draw(c, p.layer, 0, 0, w, h, { width: 1.6 * dpr });
     }
   }
 
@@ -8869,7 +8922,8 @@ class AccountUI {
       lvl.querySelector('.coin').textContent = ch.gold;
       const vil = VillageCatalog.get(ch.villageId);
       const st = this.el(vil ? '<span class="tag green"></span>' : ch.tutorialCompleted ? '<span class="tag gold">Escolher vila</span>' : '<span class="tag gold">Tutorial pendente</span>');
-      if (vil) { st.textContent = vil.name; const cv = s.querySelector('canvas'); cv.classList.add('home'); cv.style.setProperty('--home', `url("${VillageCatalog.thumbSrc(ch.villageId)}")`); }   // fundo: a vila escolhida
+      if (vil) st.textContent = vil.name;
+      s.querySelector('canvas').style.setProperty('--home', `url("${VillageCatalog.backSrc(ch.villageId)}")`);   // fundo: a vila escolhida (antes dela, o Vale)
       lvl.appendChild(st);
       const play = s.querySelector('.play'); play.textContent = ch.tutorialCompleted ? 'Jogar' : 'Treinar';
       play.setAttribute('aria-label', (ch.tutorialCompleted ? 'Jogar com ' : 'Começar o tutorial com ') + ch.name);
@@ -8894,7 +8948,7 @@ class AccountUI {
       };
       setTimeout(() => L.querySelector('.no').focus(), 0);
     }
-    slots.forEach((ch, i) => { if (ch) this.addPreview(box.children[i].querySelector('canvas'), ch); });
+    slots.forEach((ch, i) => { if (ch) this.addPreview(box.children[i].querySelector('canvas'), ch, undefined, { rim: true }); });
   }
 
   /* ------------------------------ criar personagem ------------------------------
@@ -8961,7 +9015,8 @@ class AccountUI {
     };
     this.previews = [];
     this.mount(p);
-    preview = this.addPreview($('.big'), { body: 'male', hairId: 'none', eyeId: 'none', mouthId: 'none' }, Config.RS * 2.5);
+    $('.stage').style.setProperty('--home', `url("${VillageCatalog.backSrc(null)}")`);   // ainda sem vila: Vale Verdejante
+    preview = this.addPreview($('.big'), { body: 'male', hairId: 'none', eyeId: 'none', mouthId: 'none' }, Config.RS * 2.5, { rim: true });
     for (const b of ['male', 'female']) this.addPreview(p.querySelector(`[data-b=${b}] canvas`), rolls[b], Config.RS * 1.5, { zoom: 96 });
     $('.walk-t').onclick = e => {
       preview.walk = !preview.walk; e.currentTarget.setAttribute('aria-pressed', preview.walk);
@@ -8999,7 +9054,7 @@ class AccountUI {
       const s = MissionManager.status(ch, m.id), locked = s === 'locked' || s === 'soon';
       const label = { done: 'Concluída ✓', open: m.id === 'tutorial' ? 'Treinar' : 'Desbloqueada', locked: 'Bloqueada', soon: 'Em breve' }[s];
       const n = this.el(`<button type="button" class="node ${s}"><span class="num"></span><h3></h3><p class="area"></p><p class="desc"></p><span class="st"></span></button>`);
-      n.querySelector('.num').textContent = m.num; n.querySelector('h3').textContent = m.name;
+      n.querySelector('.num').textContent = m.rank; n.querySelector('h3').textContent = m.name;
       n.querySelector('.area').textContent = m.area; n.querySelector('.desc').textContent = m.desc;
       const tag = this.el(`<span class="tag ${s === 'done' ? 'green' : s === 'open' ? 'red' : 'gold'}"></span>`); tag.textContent = label; n.querySelector('.st').appendChild(tag);
       if (m.reward && !locked) { const r = this.el('<span class="hint" style="display:block;margin-top:4px"></span>'); r.textContent = `Recompensa: ${m.reward.xp} XP · ${m.reward.gold} ouro`; n.querySelector('.st').appendChild(r); }
@@ -9013,6 +9068,7 @@ class AccountUI {
     const tv = p.querySelector('#to-village'); if (tv) tv.onclick = () => { this.g.sound.click(); this.g.enterVillage(); };
     this.previews = [];
     this.mount(p);
+    p.querySelector('.hero canvas').style.setProperty('--home', `url("${VillageCatalog.backSrc(ch.villageId)}")`);
     this.addPreview(p.querySelector('.hero canvas'), ch, Config.RS, { portrait: true });
     setTimeout(() => (p.querySelector('.node.next') || p.querySelector('.node:not([disabled])')).focus(), 0);
   }
