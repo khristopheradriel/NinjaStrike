@@ -42,7 +42,7 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
   ok(D.novo > 0 && !D.bad, 'item novo entra sozinho, só nas cartas do ranking dele para cima', D); ok(D.gold.D[1] < D.gold.C[0] && D.gold.C[1] < D.gold.B[0] && D.gold.B[1] < D.gold.A[0] && D.gold.A[1] < D.gold.S[0] && D.gold.S[1] < D.gold.SS[0], 'quanto maior o ranking, maior o prêmio', D.gold);
 
   // ---- baralho conforme o adversário vencido ----
-  const F = await ev(() => { const C = _X.CardDraw, o = [], val = foe => { let v = 0; for (let i = 0; i < 1500; i++) for (const x of C.deal(foe)) if (x.kind === 'gold') v += x.qty; return +(v / 1500 / 27).toFixed(1); };
+  const F = await ev(() => { const C = _X.CardDraw, o = [], val = foe => { let v = 0; for (let i = 0; i < 12000; i++) for (const x of C.deal(foe)) if (x.kind === 'gold') v += x.qty; return +(v / 12000 / 27).toFixed(1); };
     for (const [rank, D] of Object.entries(_X.Config.RANK_DIFF)) for (const level of D.lv) { const T = C.table({ rank, level }); o.push([rank, level, Object.values(T.deck), +T.ss.toFixed(2), +T.mult.toFixed(2), val({ rank, level })]); }
     return { o, derrota: C.table({ rank: 'kage', level: 80, won: false }) }; });
   for (const l of F.o) console.log(JSON.stringify(l));

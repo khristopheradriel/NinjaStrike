@@ -473,8 +473,11 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
    menu de Itens (.im-win, medidas em EquipUI.box / JutsusUI.box). A grade 4 × 4 ocupa a área das células */
 .im-win.eqf-bag{background-image:url("./assets/ui/small/backpack_menu_frame_v2.png")}
 .im-win.eqf-look{background-image:url("./assets/ui/small/appearance_menu_frame.png")}
-/* Mercado (ShopUI): moldura da Mochila; faixa própria com 6 abas sobre as 4 desenhadas; preço em cada célula */
-.eqf-shop .eqf-hr small.gold{color:#ffd45a;opacity:1}
+/* Mercado (ShopUI): faixa própria com 6 abas sobre as 4 desenhadas; preço em cada célula */
+.im-win.eqf-shop{background-image:url("./assets/ui/small/shop_menu_frame.webp")}   /* moldura própria: só a prévia, com a placa do ouro em cima e a do nome embaixo */
+.eqf-shop .im-fig{background:none}.eqf-shop .im-fig canvas{height:100%}
+.eqf-gold{display:flex;align-items:center;justify-content:center;gap:.35em;font:600 max(11px,1.9cqw)/1 var(--font-title);color:#fff1cf;text-shadow:0 1px 0 #2a170a,0 0 2px #2a170a;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.eqf-gold b{font:inherit;color:#ffd45a}.eqf-gold .ryo{margin:0;width:1.35em;height:1.35em}
 .eqf-shop .eq-cell .price{position:absolute;left:50%;bottom:-.2cqw;transform:translateX(-50%);padding:.15cqw .7cqw;border-radius:99px;background:#2a170a;border:.15cqw solid #c99a3c;
   font:900 max(8px,1.1cqw)/1.2 var(--font-ui);font-style:normal;color:#ffd45a;white-space:nowrap}
 .eqf-shop .eq-cell .price.low{color:#e39a8a;border-color:#7a3a2a}
@@ -520,7 +523,7 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .st-bar:hover,.st-ic:hover{background:rgba(255,230,170,.08)}
 .st-pill{display:flex;align-items:center;justify-content:center;padding:0 1cqw;font:900 max(9px,1.35cqw)/1 var(--font-ui);color:#fff3d6;text-shadow:0 1px 0 #1c1208;white-space:nowrap;overflow:hidden}
 .st-pic{display:grid;place-items:center;font:900 max(8px,1.2cqw)/1 var(--font-ui);color:#ffe08a;text-shadow:0 1px 0 #1c1208}
-.st-pic svg{width:66%;height:66%}
+.st-pic svg{width:66%;height:66%}.st-pic .ryo{width:80%;height:80%;margin:0}
 .st-rank{padding:.25cqw .9cqw;border-radius:99px;border:1px solid rgba(255,240,200,.75);color:#fff}
 .st-wslot{display:grid;place-items:center;border-radius:1cqw}
 .st-wslot img{width:74%;height:74%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
@@ -638,7 +641,8 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .xp i{display:block;height:100%;background:linear-gradient(180deg,#9ff06a,#4f9a24)}
 .purse{display:grid;gap:6px;justify-items:end;font:800 14px var(--font-body)}
 .coin{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#fff3cc;border:2px solid var(--gold2);color:#6a4210}
-.coin::before{content:"";width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2a8,#e8a92c 60%,#8a5a10);border:1.5px solid #5a3a0a}
+.coin::before{content:"";width:18px;height:18px;margin:-1px 0 -1px -3px;background:var(--ryo) center/contain no-repeat}
+.ryo{display:inline-block;width:1.2em;height:1.2em;margin:0 .22em 0 0;vertical-align:-.24em;background:var(--ryo) center/contain no-repeat}   /* moeda (Coin.HTML) ao lado de todo valor em ouro */
 .trail{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.6dvh,16px);padding:4px}
 .node{position:relative;display:flex;flex-direction:column;gap:clamp(3px,.6dvh,6px);min-height:clamp(118px,19dvh,178px);padding:clamp(8px,1.3dvh,14px) 12px;border-radius:10px;text-align:left;cursor:pointer;
   background:linear-gradient(180deg,#fbf0d4,#e7cd98);border:3px solid var(--wood);box-shadow:0 0 0 2px var(--line);font:700 13px var(--font-body);color:var(--ink2)}
@@ -834,21 +838,21 @@ const Config = {
   SHURIKEN: { src: './assets/projectiles/shuriken_sheet.png', small: './assets/projectiles/small/shuriken_sheet.png', cols: 4, rows: 2, fps: 20, size: 40 },
   /* Registro de arte por arma: estado padrão e estado FÚRIA. sheet (cols × rows, fps) anima quadro a
      quadro; imagem única (sem cols) gira a `spin` rad/s. held = tamanho na mão; a Fúria voa com o
-     diâmetro proporcional ao raio da explosão (furyScale × raio).                                  */
+     diâmetro proporcional ao raio da explosão (furyScale × raio). `tip` = a arma voa de ponta.     */
   WEAPON_ART: {
     shuriken: {
       normal: { src: './assets/projectiles/shuriken_sheet.png', small: './assets/projectiles/small/shuriken_sheet.png', cols: 4, rows: 2, fps: 20, held: 20 },
       fury:   { src: './assets/projectiles/shuriken_fury.png', small: './assets/projectiles/small/shuriken_fury.png', spin: 16, held: 36, furyScale: 1.15 }   // furyScale × raio da explosão = diâmetro em voo (≈ 99 px)
     },
-    /* Kunai: a folha tem 8 posições exatas de 45° (sentido horário). pivots = meio da lâmina em cada célula (fração), para
-       girar sempre em torno do mesmo ponto; step = graus entre quadros: a sobra entre um e outro vira rotação, sem degraus.
-       size = altura da célula em voo · hand = miniatura na mão: ponto do cabo (fração) e giro (rad) que aponta a lâmina para a frente.
-       fury.shots = quantas Kunais maiores saem juntas (leque de `spread` graus); dmg = parte do dano da Fúria em cada uma        */
+    /* Kunai: voa de ponta, como uma flecha: a miniatura do item gira para acompanhar a direção do voo (Projectile.draw).
+       tip = ângulo da lâmina no desenho (graus, sentido horário a partir da direita) · len = comprimento em voo, `art` = o mesmo
+       comprimento em fração da largura da miniatura · hand = arma segurada pelo cabo: grip = ponto do cabo (fração), up = graus
+       da lâmina acima do horizonte. fury.shots = quantas saem juntas (leque de `spread` graus); dmg = parte do dano em cada uma */
     kunai: {
-      normal: { src: './assets/weapons/kunai_sheet.png', small: './assets/weapons/small/kunai_sheet.png', cols: 4, rows: 2, fps: 20, step: 45, size: 48, held: 38,
-        pivots: [[0.499, 0.5152], [0.489, 0.5107], [0.4918, 0.5017], [0.4873, 0.4895], [0.4997, 0.4894], [0.5136, 0.491], [0.5074, 0.5034], [0.5097, 0.5158]] },
-      fury: { shots: 3, spread: 8, dmg: 0.4, held: 50, furyScale: 1.05 },
-      hand: { grip: [0.66, 0.34], rot: -2.95 }
+      tip: 135, art: 1.127,
+      normal: { len: 40, held: 38 },
+      fury: { shots: 3, spread: 8, dmg: 0.4, held: 50, furyScale: 0.9 },   // furyScale × raio da explosão = comprimento em voo
+      hand: { grip: [0.7, 0.297], up: 74 }
     }
   },
   DEFAULT_WEAPON: 'shuriken',
@@ -862,11 +866,11 @@ const Config = {
     { id: 'legendary', name: 'Lendário', color: '#FACC15', light: '#FEF08A', dark: '#CA8A04', glow: true },
     { id: 'divine',    name: 'Divina',   color: '#F97316', light: '#FDBA74', dark: '#C2410C', glow: true }
   ],
-  /* Armas do inventário (atuais e futuras): nome, raridade, estilo de arremesso e arte.
+  /* Armas do inventário (atuais e futuras): nome, raridade, estilo de arremesso e arte (`stats` troca o perfil da raridade).
      A Shuriken inicial é Comum; novas armas entram aqui com a raridade da sua força.      */
   WEAPON_ITEMS: {
-    shuriken: { name: 'Shuriken', rarity: 'common', throw: 'flick', desc: 'Lâmina giratória leve e precisa.', fury: 'Shuriken gigante de chakra', passive: [], active: null },
-    kunai: { name: 'Kunai', rarity: 'common', throw: 'flick', desc: 'Lâmina de arremesso que gira cortando o vento.', fury: '3 Kunais gigantes de uma vez', passive: [], active: null,
+    shuriken: { name: 'Shuriken', rarity: 'common', throw: 'flick', stats: { atk: 8, vel: 6 }, desc: 'Lâmina giratória leve e rápida.', fury: 'Shuriken gigante de chakra', passive: [], active: null },
+    kunai: { name: 'Kunai', rarity: 'common', throw: 'flick', desc: 'Lâmina pontiaguda que corta o vento de ponta e bate mais forte.', fury: '3 Kunais gigantes de uma vez', passive: [], active: null,
       img: { src: './assets/weapons/thumbs/kunai_thumb.png', small: './assets/weapons/thumbs/small/kunai_thumb.png' } }
   },
   /* Equipamentos (roupa, chapéu e futuros). art = imagens por gênero no MESMO quadro de base_<g>.png
@@ -1217,13 +1221,13 @@ const Config = {
   /* [4] Barra lateral de ataques (teclas 1–9 ou clique). Valem para o próximo disparo do turno.
      cost = chakra, descontado NA HORA da escolha · a escolha é definitiva no turno (sem desfazer/trocar) ·
      dmg = ajuste de dano por projétil · extra = disparos extras (mesmo ângulo e força) ·
-     group 'count' = só um entre 1 e 3 · os bônus 4–8 somam entre si e podem ser repetidos no mesmo
+     1 e 3 podem sair juntos (+3 disparos, os dois ajustes de dano), se o chakra der · os bônus 4–8 somam entre si e podem ser repetidos no mesmo
      turno enquanto houver chakra · 9 = melhor combinação de 4–8 (com repetição) para o chakra disponível.
      img = arte do slot em ./assets/hud/ (cópia leve em ./assets/hud/small/).                     */
   ATTACKS: [
-    { id: 'a1', key: '1', img: 'atk_1_plus2',  label: '2x',   name: 'Ataque 2x',   desc: '+2 disparos extras · -40% de dano · não combina com a FÚRIA', cost: 110, extra: 2, dmg: -0.40, group: 'count' },
+    { id: 'a1', key: '1', img: 'atk_1_plus2',  label: '2x',   name: 'Ataque 2x',   desc: '+2 disparos extras · -40% de dano · soma com o Ataque 1x · não combina com a FÚRIA', cost: 110, extra: 2, dmg: -0.40 },
     { id: 'a2', key: '2', img: 'atk_2_triple', icon: 'triple', name: 'Tiro Triplo', desc: '3 lançamentos espalhados · -50% de dano · não combina com a FÚRIA', cost: 0, triple: true, dmg: -0.50 },
-    { id: 'a3', key: '3', img: 'atk_3_plus1',  label: '1x',   name: 'Ataque 1x',   desc: '+1 disparo extra · -10% de dano · não combina com a FÚRIA', cost: 110, extra: 1, dmg: -0.10, group: 'count' },
+    { id: 'a3', key: '3', img: 'atk_3_plus1',  label: '1x',   name: 'Ataque 1x',   desc: '+1 disparo extra · -10% de dano · soma com o Ataque 2x · não combina com a FÚRIA', cost: 110, extra: 1, dmg: -0.10 },
     { id: 'a4', key: '4', img: 'atk_4', label: '+50%', name: 'Dano +50%',   desc: '+50% de dano', cost: 85, boost: 0.50 },
     { id: 'a5', key: '5', img: 'atk_5', label: '+40%', name: 'Dano +40%',   desc: '+40% de dano', cost: 80, boost: 0.40 },
     { id: 'a6', key: '6', img: 'atk_6', label: '+30%', name: 'Dano +30%',   desc: '+30% de dano', cost: 70, boost: 0.30 },
@@ -1282,6 +1286,7 @@ const Config = {
     logo: { src: './assets/ui/ninja_story_logo.png', small: './assets/ui/small/ninja_story_logo.png' },   // logo Ninja Strike (abertura, login e telas da conta)
     statusFrame: { src: './assets/ui/status_menu_frame.png', small: './assets/ui/small/status_menu_frame.png' },
     bagFrame: { src: './assets/ui/backpack_menu_frame_v2.png', small: './assets/ui/small/backpack_menu_frame_v2.png' },   // Equipamentos + Mochila (EquipUI), slots laterais
+    shopFrame: { src: './assets/ui/shop_menu_frame.png', small: './assets/ui/small/shop_menu_frame.webp' },   // Mercado (ShopUI), sem slots
     lookFrame: { src: './assets/ui/appearance_menu_frame.png', small: './assets/ui/small/appearance_menu_frame.png' },  // Aparência (AppearanceUI)
     jutsuFrame: { src: './assets/ui/jutsus_menu_frame.png', small: './assets/ui/small/jutsus_menu_frame.png' },     // Jutsus (JutsusUI)
     slotLocked: { src: './assets/ui/jutsu_slot_locked.png', small: './assets/ui/small/jutsu_slot_locked.png' },
@@ -1317,12 +1322,14 @@ const Config = {
   },
   /* Corpos base PNG (fundo transparente, olhando para a DIREITA). Coordenadas em pixels da imagem:
      anchor = ponto entre os pés · pivot = ombro do braço estendido · muzzle = punho (saída do disparo)
+     palm = palma, onde fica o cabo das armas seguradas (WEAPON_ART.hand) · FINGERS = contorno dos dedos que passam na frente do cabo
      headTop = topo do crânio · headX = centro da cabeça · feetY = sola dos pés
      head = [cx, cy, lado] do quadrado do retrato · scale = unidades por pixel */
   BODIES: {
-    male:   { src: './assets/base_male.png',   label: 'Masculino', theme: 'aoi',     anchor: [650, 2250], pivot: [880, 1270], muzzle: [1335, 1190], headTop: 216, headX: 676, feetY: 2258, head: [690, 660, 1180], scale: 0.041 },
-    female: { src: './assets/base_female.png', label: 'Feminino',  theme: 'kurenai', anchor: [650, 2250], pivot: [880, 1270], muzzle: [1335, 1190], headTop: 216, headX: 676, feetY: 2258, head: [690, 660, 1180], scale: 0.041 }
+    male:   { src: './assets/base_male.png',   label: 'Masculino', theme: 'aoi',     anchor: [650, 2250], pivot: [880, 1270], muzzle: [1335, 1190], palm: [1228, 1262], headTop: 216, headX: 676, feetY: 2258, head: [690, 660, 1180], scale: 0.041 },
+    female: { src: './assets/base_female.png', label: 'Feminino',  theme: 'kurenai', anchor: [650, 2250], pivot: [880, 1270], muzzle: [1335, 1190], palm: [1228, 1262], headTop: 216, headX: 676, feetY: 2258, head: [690, 660, 1180], scale: 0.041 }
   },
+  FINGERS: [[1285, 1100], [1292, 1168], [1262, 1172], [1255, 1235], [1237, 1262], [1240, 1300], [1262, 1318], [1258, 1345], [1330, 1345], [1400, 1185], [1350, 1095]],
   /* Caminhada quadro a quadro: folha horizontal 4 colunas × 1 linha, quadros em loop da esquerda
      para a direita, personagem olhando para a DIREITA (o jogo espelha ao andar para a esquerda).
      ── Ajustes finos ──────────────────────────────────────────────────────────────────────────
@@ -1417,7 +1424,7 @@ const Config = {
     height: 90, brow: 0.2, face: [0.5, 0.02],
     /* como lutador (assets.npcSprite), em px com os pés na origem: ombro, saída do disparo e a mão erguida que segura a arma
        (gripRot = giro da arma nela). failClone = chance de o Jutsu de Clone dele sair falho */
-    fight: { pivot: [4, -41], muzzle: [25, -44], grip: [-11, -43], gripRot: -1.95, walkFps: 6, failClone: 0.7 }
+    fight: { pivot: [4, -41], muzzle: [25, -44], grip: [-11, -43], gripRot: -1.25, walkFps: 6, failClone: 0.7 }
   },
   /* clone falho do Neruto: imagem estática; width = largura na tela (deitado, de braços abertos) · pale = quanto as cores são lavadas para o branco */
   NERUTO_CLONE: { src: './assets/npcs/neruto_clone_failed.png', small: './assets/npcs/small/neruto_clone_failed.png', width: 104, pale: 0.3 },
@@ -1987,10 +1994,6 @@ class AssetManager {
     const jobs = Config.ATTACKS.map(a => [[`./assets/hud/small/${a.img}.png`, `./assets/hud/${a.img}.png`], img => { this.atkImg[a.id] = this.fit(img, 160); }]);
     const S = Config.SHURIKEN;
     jobs.push([[S.small, S.src], img => { Projectile.sheet = this.sliceSheet(img, S.cols, S.rows, 96); }]);
-    for (const [id, a] of Object.entries(Config.WEAPON_ART)) {   // demais armas com folha própria (Kunai…)
-      const N = a.normal; if (id === 'shuriken' || !N.cols) continue;
-      jobs.push([[N.small || N.src, N.src], img => { Projectile.sheets[id] = this.sliceSheet(img, N.cols, N.rows, 256, N.pivots); }]);
-    }
     const F = Config.WEAPON_ART.shuriken.fury;
     jobs.push([[F.small, F.src], img => { Projectile.fury = this.fit(img, 256); }]);
     const H = Config.SEALS;
@@ -2111,12 +2114,11 @@ class AssetManager {
     c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, cv.width, cv.height); return cv;
   }
   /* recorta uma sprite sheet cols × rows em quadros (mesmo padrão da caminhada: quadro i = coluna i % cols, linha i / cols) */
-  /* pivots (opcional): centro de cada quadro, em fração da célula → vai para o meio do recorte */
-  sliceSheet(img, cols, rows, size, pivots) {
+  sliceSheet(img, cols, rows, size) {
     const fw = img.width / cols, fh = img.height / rows, k = Math.min(1, size / Math.max(fw, fh)), out = [];
     for (let i = 0; i < cols * rows; i++) {
       const cv = makeCanvas(Math.round(fw * k), Math.round(fh * k)), c = cv.getContext('2d'); c.imageSmoothingQuality = 'high';
-      c.drawImage(img, (i % cols) * fw, Math.floor(i / cols) * fh, fw, fh, pivots ? (0.5 - pivots[i][0]) * cv.width : 0, pivots ? (0.5 - pivots[i][1]) * cv.height : 0, cv.width, cv.height); out.push(cv);
+      c.drawImage(img, (i % cols) * fw, Math.floor(i / cols) * fh, fw, fh, 0, 0, cv.width, cv.height); out.push(cv);
     }
     return out;
   }
@@ -2795,7 +2797,7 @@ class CharacterComposer {
     const hp = HairCatalog.place(L.body, L.hairId, this.A), top = hp ? Math.min(M.headTop, hp.y + hp.h * 0.03) : M.headTop;
     const imgs = new Map(), walks = new Map(), nF = (Config.WALK[L.body] || { frames: [] }).frames.length;
     const sp = {
-      key, left: (x0 - ax) * s, top: (y0 - ay) * s, w: w * s, h: h * s, pivot, muzzle,
+      key, left: (x0 - ax) * s, top: (y0 - ay) * s, w: w * s, h: h * s, pivot, muzzle, palm: M.palm && local(...M.palm), fingers: M.palm && Config.FINGERS.map(p => local(...p)),
       base: Math.atan2(-(muzzle[1] - pivot[1]), muzzle[0] - pivot[0]) / DEG,
       headTop: (ay - top) * s + 2,
       img: rs => {
@@ -3375,8 +3377,12 @@ class Character {
     if (sp) return this.toWorld(sp.muzzle[0], sp.muzzle[1], this.leanFor(a));   // boca do cano calibrada no PNG
     const sh = this.toWorld(1, -27), r = a * DEG; return { x: sh.x + Math.cos(r) * 38 * this.facing, y: sh.y - Math.sin(r) * 38 };
   }
+  /* respiração parado: o corpo estica e encolhe a partir dos pés */
+  breath() { const b = Math.sin(this.t * 2.6); return { sx: 1 - b * 0.008, sy: 1 + b * 0.018 }; }
+  /* ponto local do sprite no mundo, já com a respiração: a arma desenhada nele sobe e desce com a mão (o disparo usa muzzle, fixo) */
+  hand(p) { const b = this.breath(); return p && this.sprite ? this.toWorld(p[0] * b.sx, p[1] * b.sy, this.leanFor(this.angle)) : this.muzzle(this.angle); }
   /* mão que segura a arma parada (sem `grip` próprio é a mesma do disparo) */
-  grip() { const sp = this.sprite; return sp && sp.grip ? this.toWorld(sp.grip[0], sp.grip[1], this.leanFor(this.angle)) : this.muzzle(this.angle); }
+  grip() { const sp = this.sprite; return this.hand(sp && (sp.grip || sp.muzzle)); }
   get headTop() { const sp = this.sprite; return sp ? sp.headTop : 84; }
   solidAt(y) { const T = this.g.terrain; return T.solid(this.x - 4, y) || T.solid(this.x, y) || T.solid(this.x + 4, y); }
   animate(dt) {
@@ -3486,11 +3492,11 @@ class Character {
   }
   /* Sprite PNG + animação procedural (respiração, rampa, pulinho, recuo, flash) */
   renderSprite(sp) {
-    const b = this.bctx, RS = this.rs, t = this.t, br = Math.sin(t * 2.6);
+    const b = this.bctx, RS = this.rs, t = this.t;
     b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, this.buf.width, this.buf.height);
     b.setTransform(RS, 0, 0, RS, BUF.ox * RS, BUF.oy * RS);
     b.rotate(this.tilt);
-    let sy = 1 + br * 0.018, sx = 1 - br * 0.008, lift = 0, rot = this.leanFor(this.angle), push = 0, jx = 0, img = null, img2 = null, mix2 = 0, walkA = 0;
+    let { sx, sy } = this.breath(), lift = 0, rot = this.leanFor(this.angle), push = 0, jx = 0, img = null, img2 = null, mix2 = 0, walkA = 0;
     const W = sp.walkFps ? { fps: sp.walkFps } : this.look && Config.WALK[this.look.body] ? this.g.assets.composer.walkMeta(this.look.body, this.look.outfit) : null, mixW = this.walkMix;   // fps da folha da roupa
     if (mixW > 0.01) {
       // andando: quadros da folha de caminhada (fps × velocidade, no relógio do passo). Entre um quadro
@@ -3575,12 +3581,10 @@ class Projectile {
     this.age = 0; this.alive = true; this.trail = []; this.frame = 0; this.frameT = 0;
     this.color = wKey === 'pow' ? '#ffd45a' : wKey === 'heavy' ? '#ff9d4d' : wKey === 'rock' ? '#dfe5ea' : owner.skin.glow;
   }
-  static sheets = {};   // folhas das armas além da Shuriken: { kunai: [quadros] }
-  /* quadro + sobra de rotação: a folha dá as posições de `step` em `step` graus e o canvas gira o que falta até a próxima */
-  static spin(c, frames, art, t, H) {
-    const p = t * art.fps, i = Math.floor(p), f = frames[i % frames.length], w = H * f.width / f.height;
-    c.rotate((p - i) * (art.step || 0) * DEG); c.drawImage(f, -w / 2, -H / 2, w, H);
-  }
+  /* direção do voo (rad), a tangente da parábola naquele instante */
+  heading() { return Math.atan2(this.vy, this.vx); }
+  /* a arma voa de ponta (WEAPON_ART.tip) e a arte dela já carregou? */
+  point() { return (Config.WEAPON_ART[this.item] || {}).tip != null && !!HeldWeapon.art(this.item); }
   static integrate(s, dt, wind, grav) { s.vx += wind * Config.WIND_ACCEL * dt; s.vy += Config.GRAVITY * grav * dt; s.x += s.vx * dt; s.y += s.vy * dt; }
   draw(c, ps, t) {
     const tr = this.trail, n = tr.length / 2, sz = this.w.size;
@@ -3602,9 +3606,12 @@ class Projectile {
       AR.cel(c, AR.circ(0, 0, sz), '#4b4660', '#28243a', { lw: 1.6, off: [-2, -2], light: c => { c.fillStyle = 'rgba(255,255,255,0.55)'; c.beginPath(); c.ellipse(-3.5, -3, 3, 1.8, -0.6, 0, TAU); c.fill(); } });
       c.fillStyle = '#8e8aa0'; c.fillRect(-2.5, -sz - 3, 5, 4);
       AR.star(c, 0, -sz - 5, 3 + Math.random() * 2, '#fff1a8');
-    } else if (Projectile.sheets[this.item]) {   // arma com folha própria; na FÚRIA, a mesma arte maior (proporcional ao raio da explosão)
-      const A = Config.WEAPON_ART[this.item]; if (this.vx < 0) c.scale(-1, 1);
-      Projectile.spin(c, Projectile.sheets[this.item], A.normal, this.frameT, this.wKey === 'pow' ? this.w.radius * A.fury.furyScale : A.normal.size * (sz / 6));
+    } else if (this.point()) {   // arma de ponta (Kunai): a lâmina aponta sempre para onde vai; na FÚRIA, a mesma arte maior
+      const A = Config.WEAPON_ART[this.item], img = HeldWeapon.art(this.item), D = (this.wKey === 'pow' ? this.w.radius * A.fury.furyScale : A.normal.len * (sz / 6)) / A.art;
+      c.rotate(this.heading() - A.tip * DEG); c.drawImage(img, -D / 2, -D / 2, D, D * img.height / img.width);
+    } else if (this.item && !Config.WEAPON_ART[this.item] && HeldWeapon.art(this.item)) {   // arma nova sem animação própria: a miniatura dela, girando
+      const img = HeldWeapon.art(this.item), D = this.wKey === 'pow' ? this.w.radius * Config.WEAPON_ART.shuriken.fury.furyScale : Config.HELD_FALLBACK * (sz / 6);
+      c.rotate(this.angle); c.drawImage(img, -D / 2, -D / 2, D, D * img.height / img.width);
     } else if (this.wKey === 'pow' && Projectile.fury) {
       // Shuriken da FÚRIA: gira como a normal, com o diâmetro proporcional ao raio da explosão
       const A = Config.WEAPON_ART.shuriken.fury, D = this.w.radius * A.furyScale;
@@ -3802,7 +3809,8 @@ class AIController {
     if (me.fury >= 100 && me.furyOpen) g.togglePow();
     else if (Math.random() < 0.4) g.toggleAttack('a2');
     const r2 = Math.random();
-    if (r2 < 0.25 && !me.powOn) g.toggleAttack('a3'); else if (r2 < 0.5) {   // infusões 4–9 (também com a FÚRIA): 4 a 8 sorteados; o MAX só com pouca vida
+    if (r2 < 0.25 && !me.powOn) { g.toggleAttack(Math.random() < 0.6 ? 'a3' : 'a1'); for (const id of ['a1', 'a3']) if (Math.random() < 0.3 && g.quote(me, id).ok) g.toggleAttack(id); }   // disparos extras: 1 ou 3 e, às vezes, os dois
+    else if (r2 < 0.5) {   // infusões 4–9 (também com a FÚRIA): 4 a 8 sorteados; o MAX só com pouca vida
       const max = this.low() && Math.random() < 0.3, L = Config.SEALS.attacks.filter(id => (id === 'a9') === max && g.quote(me, id).ok);
       if (L.length) g.toggleAttack(L[(Math.random() * L.length) | 0]);
     }
@@ -4204,6 +4212,34 @@ const Gear = {
   }
 };
 
+/* ============================== Moeda (Ouro) ==============================
+   Moeda ninja de furo quadrado, no traço das moedas das cartas (CardDraw.coins). Um desenho só para tudo:
+     canvas  Coin.draw(c, x, y, diâmetro) ou o sinal COIN dentro de um texto de HUD.coinTxt
+     janelas Coin.HTML (ícone <i class="ryo">, imagem na variável CSS --ryo)                                */
+const COIN = '\u00a4';
+const Coin = {
+  HTML: '<i class="ryo" aria-hidden="true"></i>', cache: new Map(),
+  paint(c, r) {   // centrada na origem
+    c.save(); c.lineJoin = 'round';
+    c.beginPath(); const n = 40; for (let i = 0; i < n * 2; i++) { const a = i * Math.PI / n, q = r * (i % 2 ? 0.965 : 1); c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath();   // borda serrilhada
+    const g = c.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r); g.addColorStop(0, '#fff6c4'); g.addColorStop(0.55, '#f0b93a'); g.addColorStop(1, '#a86a12');
+    c.fillStyle = g; c.fill(); c.lineWidth = r * 0.13; c.strokeStyle = '#4a2a08'; c.stroke();
+    c.beginPath(); c.arc(0, 0, r * 0.74, 0, TAU); c.lineWidth = r * 0.07; c.strokeStyle = 'rgba(110,64,10,.65)'; c.stroke();
+    c.beginPath(); c.arc(0, r * 0.02, r * 0.68, Math.PI * 1.02, Math.PI * 1.75); c.lineWidth = r * 0.06; c.lineCap = 'round'; c.strokeStyle = 'rgba(255,250,220,.8)'; c.stroke();
+    c.lineWidth = r * 0.07; c.strokeStyle = 'rgba(110,64,10,.5)';   // trilhas gravadas entre o aro e o furo
+    for (let i = 0; i < 4; i++) { c.save(); c.rotate(i * Math.PI / 2 + Math.PI / 4); c.beginPath(); c.arc(0, 0, r * 0.52, -0.42, 0.42); c.stroke(); c.restore(); }
+    const h = r * 0.27; rr(c, -h * 1.3, -h * 1.3, h * 2.6, h * 2.6, h * 0.3); c.fillStyle = '#ffdc7a'; c.fill(); c.lineWidth = r * 0.05; c.strokeStyle = 'rgba(110,64,10,.7)'; c.stroke();
+    rr(c, -h * 0.85, -h * 0.85, h * 1.7, h * 1.7, h * 0.15); c.fillStyle = '#4a2408'; c.fill(); c.restore();
+  },
+  img(px) {
+    const k = Math.max(16, Math.ceil(px / 8) * 8); let v = this.cache.get(k);
+    if (!v) { v = makeCanvas(k, k); const c = v.getContext('2d'); c.translate(k / 2, k / 2); this.paint(c, k * 0.46); this.cache.set(k, v); }
+    return v;
+  },
+  draw(c, x, y, d) { const m = c.getTransform(), k = Math.hypot(m.a, m.b) || 1; c.drawImage(this.img(d * k), x - d / 2, y - d / 2, d, d); },
+  css() { document.documentElement.style.setProperty('--ryo', `url("${this.img(96).toDataURL()}")`); }
+};
+
 /* ============================ Arma na mão (weapon_anchor) ============================
    Mesma arte em todo lugar: batalha (Game.drawHeldWeapon, com fúria/carga/arremesso), Vale e as prévias
    das janelas (drawIdle). WEAPON_ART[id] dá sheet / imagem única e o tamanho `held`; arma nova sem arte
@@ -4211,10 +4247,10 @@ const Gear = {
 const HeldWeapon = {
   /* desenha na origem (já transladado para a mão e espelhado para o lado do ninja) */
   paint(c, id, D, t, o = {}) {
-    const HA = (Config.WEAPON_ART[id] || {}).hand, HI = HA && window.ninjaStrike && (ninjaStrike.assets.itemImg || {})[id];
+    const WA = Config.WEAPON_ART[id] || {}, HA = WA.hand, HI = HA && this.art(id);
     if (HI) {   // arma segurada pelo cabo (Kunai): a miniatura girada, com o cabo na mão
       const gl = o.fury && o.glow; if (gl) { c.save(); c.globalCompositeOperation = 'lighter'; c.drawImage(gl, -D * 0.8, -D * 0.8, D * 1.6, D * 1.6); c.restore(); }
-      c.rotate(HA.rot + (o.rot || 0)); c.drawImage(HI, -HA.grip[0] * D, -HA.grip[1] * D, D, D * HI.height / HI.width); return true;
+      c.rotate((-HA.up - WA.tip) * DEG + (o.rot || 0)); c.drawImage(HI, -HA.grip[0] * D, -HA.grip[1] * D, D, D * HI.height / HI.width); return true;
     }
     if (o.fury && Projectile.fury) {
       const gl = o.glow; if (gl) { c.save(); c.globalCompositeOperation = 'lighter'; c.drawImage(gl, -D, -D, D * 2, D * 2); c.restore(); }
@@ -4230,12 +4266,25 @@ const HeldWeapon = {
     const img = Gear.icon(id); if (!img) return false;
     const h = D * img.height / img.width; c.drawImage(img, -D / 2, -h / 2, D, h); return true;
   },
+  /* miniatura crua do item (sem o contorno das janelas) */
+  art(id) { return (window.ninjaStrike && (ninjaStrike.assets.itemImg || {})[id]) || null; },
+  /* segurada pelo cabo, na palma (hand), ou solta na ponta dos dedos? */
+  gripped(id) { return !!(Config.WEAPON_ART[id] || {}).hand; },
+  /* ponto da mão para esta arma, acompanhando a respiração do corpo (vale para qualquer arma, atual ou futura) */
+  at(ch, id) { const sp = ch.sprite; return ch.hand(this.gripped(id) && sp && sp.palm ? sp.palm : sp && sp.muzzle); },
+  /* os dedos passam na frente do cabo: redesenha só essa parte do corpo por cima da arma */
+  fingers(c, ch, id) {
+    const sp = ch.sprite; if (!this.gripped(id) || !sp || !sp.fingers) return;
+    c.save(); c.beginPath(); for (const p of sp.fingers) { const q = ch.hand(p); c.lineTo(q.x, q.y); } c.closePath(); c.clip();
+    c.drawImage(ch.buf, ch.x - BUF.ox, ch.y - BUF.oy, BUF.w, BUF.h); c.restore();
+  },
   size(id) { const a = Config.WEAPON_ART[id]; return a ? a.normal.held : Config.HELD_FALLBACK; },
-  /* boneco parado (janelas, Vale): na mão do braço estendido, no ângulo de mira do boneco */
+  /* boneco parado (janelas, Vale): na mão do braço estendido, no ângulo de mira do boneco e subindo e descendo com ele */
   drawIdle(c, ch, t) {
     const id = ch.equipped; if (!id || !ch.sprite) return;
-    const m = ch.muzzle(ch.angle);
+    const m = this.at(ch, id);
     c.save(); c.translate(m.x, m.y); if (ch.facing < 0) c.scale(-1, 1); this.paint(c, id, this.size(id), t); c.restore();
+    this.fingers(c, ch, id);
   }
 };
 
@@ -4310,6 +4359,8 @@ const Shop = {
   priceOf(rarity, kind, fixed) { if (fixed != null) return fixed; const S = Config.SHOP; return this.round((S.price[rarity] || S.price.common) * (S.weight[kind] ?? 1)); },
   tabOf(slot) { const T = Config.SHOP.tabs.find(t => t.slots && t.slots.includes(slot)); return T ? T.id : 'item'; },
   gearIds() { return [...Object.keys(Config.WEAPON_ITEMS), ...Object.keys(Config.GEAR_ITEMS)]; },
+  /* ordem de lançamento = posição no registro (WEAPON_ITEMS, GEAR_ITEMS): item novo entra depois dos antigos do mesmo ranking */
+  launch(id) { return this.gearIds().indexOf(id); },
   catalog(ch) {
     const body = ch && ch.body, out = [];
     for (const id of this.gearIds()) {
@@ -4323,7 +4374,7 @@ const Shop = {
     }
     const T = Config.SHOP.tabs.map(t => t.id);
     const P = ['hair', 'eyes', 'mouth'];
-    return out.sort((a, b) => T.indexOf(a.tab) - T.indexOf(b.tab) || P.indexOf(a.part) - P.indexOf(b.part) || Rarity.rank(a.rarity) - Rarity.rank(b.rarity) || a.price - b.price || a.key.localeCompare(b.key));
+    return out.sort((a, b) => T.indexOf(a.tab) - T.indexOf(b.tab) || P.indexOf(a.part) - P.indexOf(b.part) || Rarity.rank(a.rarity) - Rarity.rank(b.rarity));   // mesma categoria: ranking e, no empate, a ordem de lançamento (a do registro)
   },
   entry(ch, key) { return this.catalog(ch).find(e => e.key === key) || null; },
   /* já é do personagem? (pilhas nunca: dá para comprar mais) */
@@ -4421,6 +4472,15 @@ class HUD {
     const mw = o.maxWidth || undefined;
     if (o.sw) { c.lineJoin = 'round'; c.lineWidth = o.sw; c.strokeStyle = o.stroke || '#1c1424'; c.strokeText(s, x, y, mw); }
     c.fillStyle = color; c.fillText(s, x, y, mw);
+  }
+  /* texto com a moeda desenhada no lugar de cada COIN (o resto igual a txt) */
+  coinTxt(c, s, x, y, size, color, o = {}) {
+    s = String(s); if (!s.includes(COIN)) return this.txt(c, s, x, y, size, color, o);
+    c.save(); c.font = `${o.title ? Math.max(600, o.weight || 600) : o.weight || 800} ${size}px ${o.title ? Config.TITLE_FONT : Config.FONT}`;
+    const parts = s.split(COIN), d = size * 1.15, W = parts.map(p => c.measureText(p).width), tot = W.reduce((a, b) => a + b, 0) + d * (parts.length - 1), k = o.maxWidth ? Math.min(1, o.maxWidth / tot) : 1;
+    c.translate(x - (o.align === 'center' ? tot * k / 2 : o.align === 'right' ? tot * k : 0), y); c.scale(k, k); let px = 0;
+    parts.forEach((p, i) => { if (i) { Coin.draw(c, px + d / 2, -size * 0.35, d); px += d; } if (p) this.txt(c, p, px, 0, size, color, { ...o, align: 'left', maxWidth: undefined }); px += W[i]; });
+    c.restore();
   }
   /* pergaminho com borda de madeira fina e filete dourado */
   parchment(c, x, y, w, h, r = 8, alpha = 1) {
@@ -4561,7 +4621,7 @@ class HUD {
         const mx = bx + cw * i + cw / 2;
         if (i) { c.strokeStyle = 'rgba(138,85,40,.35)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(bx + cw * i, y + 34); c.lineTo(bx + cw * i, y + 6 + 30 + 36); c.stroke(); }
         this.txt(c, col.label, mx, y + 44, 10.5, '#8a6a44', { align: 'center', weight: 800 });
-        this.txt(c, col.value, mx, y + 68, 20, col.color || '#2e7d32', { align: 'center', title: true, weight: 400, maxWidth: cw - 16 });
+        this.coinTxt(c, col.value, mx, y + 68, 20, col.color || '#2e7d32', { align: 'center', title: true, weight: 400, maxWidth: cw - 16 });
       });
       if (itH) {   // itens ganhos: miniatura com a borda da raridade + nome + etiqueta da raridade
         const iy = y + 6 + 76, ts = 60, list = sm.items;
@@ -4588,7 +4648,7 @@ class HUD {
       if (sm.foot) this.txt(c, sm.foot, cx, y + 6 + smH - 10, 15, '#c8312a', { align: 'center', title: true, weight: 400 });
       y += smH + 18;
     }
-    if (o.note) { this.txt(c, o.note, cx, y + 14, o.noteColor ? 13 : 12, o.noteColor || '#8a6a44', { align: 'center', weight: o.noteColor ? 900 : 700, maxWidth: innerW }); y += 24; }
+    if (o.note) { this.coinTxt(c, o.note, cx, y + 14, o.noteColor ? 13 : 12, o.noteColor || '#8a6a44', { align: 'center', weight: o.noteColor ? 900 : 700, maxWidth: innerW }); y += 24; }
     c.restore();
     // botões: mesma largura, centralizados, rótulo em uma linha (encolhe para caber)
     const B = o.buttons || [], gap = 18, n = B.length;
@@ -4933,7 +4993,7 @@ class HUD {
       c.globalAlpha = a; c.font = `800 12px ${Config.FONT}`;
       let s = m.text; while (c.measureText(s).width > w - 22 && s.length > 4) s = s.slice(0, -2);
       if (s !== m.text) s = s.trimEnd() + '…';
-      this.txt(c, s, x + 11, yy, 12, m.color || '#3b2412', { weight: 800 });
+      this.coinTxt(c, s, x + 11, yy, 12, m.color || '#3b2412', { weight: 800 });
     });
     c.restore();
   }
@@ -5687,7 +5747,7 @@ class Tutorial2Controller extends TutorialController {
       { title: 'Combinação 3 + 2', text: 'Ative o Ataque 1x [3] e o Tiro Triplo [2] no mesmo disparo.', keys: [['3'], '+', ['2']],
         say: 'Ative o slot 3 (Ataque 1x, 110 de Chakra) e o slot 2 (Tiro Triplo) e dispare: são dois arremessos triplos!' },
       { title: 'Combinação 1 + 2', text: 'Ative o Ataque 2x [1] e o Tiro Triplo [2] no mesmo disparo.', keys: [['1'], '+', ['2']],
-        say: 'Agora o slot 1 (Ataque 2x, 110 de Chakra) com o slot 2 (Tiro Triplo): três arremessos triplos de uma vez!' }
+        say: 'Agora o slot 1 (Ataque 2x, 110 de Chakra) com o slot 2 (Tiro Triplo): três arremessos triplos de uma vez! Quer mais um? Some o slot 3.' }
     ];
   }
   flagStep() { return this.i === 1; }
@@ -5729,10 +5789,10 @@ class Tutorial2Controller extends TutorialController {
       tell('', { act: () => { this.unlock('a3'); } });
       tell('', { act: () => { this.unlock('a1'); } });
       tell('O slot 3 (Ataque 1x) dá um arremesso extra e o slot 1 (Ataque 2x) dá dois. Cada um custa 110 de Chakra.');
-      tell('Você tem 240 de Chakra por turno. Os dois juntos, não dá: os slots 1 e 3 são do mesmo tipo, então escolha só um por disparo.', { pose: 'idle' });
-      tell('Mas os dois combinam com o Tiro Triplo (slot 2), que não custa nada. E lembre: o Chakra que sobrar é o que você tem para andar.');
+      tell('Você tem 240 de Chakra por turno. Se o Chakra permitir, pode até usar os dois no mesmo disparo: são três arremessos extras por 220 de Chakra!', { pose: 'idle' });
+      tell('E os dois combinam com o Tiro Triplo (slot 2), que não custa nada. Mas lembre: o Chakra que sobrar é o que você tem para andar.');
     }
-    if (i === 4) tell('Ótimo! Viu como o Chakra caiu para 130? Agora a combinação mais forte.', { pose: 'talk' });
+    if (i === 4) tell('Ótimo! Viu como o Chakra caiu? Agora uma combinação ainda mais forte.', { pose: 'talk' });
     this.say(S.say);
   }
   /* BOT adversário: visual aleatório, Roupa Ninja + Shuriken + Shunshin, vida e dano reduzidos */
@@ -5791,11 +5851,11 @@ class Tutorial2Controller extends TutorialController {
       return;
     }
     if (this.i === 3) {
-      if (shot.triple && shot.extra === 1) { this.advance(); return; }
+      if (shot.triple && shot.mods.includes('a3')) { this.advance(); return; }
       this.hint = 'Use os slots 3 e 2 juntos.'; this.say('Quase! Ative o slot 3 (Ataque 1x) e o slot 2 (Tiro Triplo) antes de disparar.'); return;
     }
     if (this.i === 4) {
-      if (shot.triple && shot.extra === 2) { this.advance(); return; }
+      if (shot.triple && shot.mods.includes('a1')) { this.advance(); return; }
       this.hint = 'Use os slots 1 e 2 juntos.'; this.say('Faltou algo: slot 1 (Ataque 2x) + slot 2 (Tiro Triplo) no mesmo disparo.');
     }
   }
@@ -6975,8 +7035,7 @@ class VillageScene {
     // ouro: mesma pílula do nível
     const coinX = px + 46, rowY = y0 + 60, gt = String(ch.gold || 0); c.save(); c.font = `900 14px ${Config.FONT}`; const gw = Math.min(62, c.measureText(gt).width); c.restore();
     this.woodPill(c, coinX - 12, rowY - 15, 26 + gw + 10, 22);
-    c.save(); c.beginPath(); c.arc(coinX, rowY - 4, 8, 0, TAU); const cg = c.createRadialGradient(coinX - 3, rowY - 7, 1, coinX, rowY - 4, 8); cg.addColorStop(0, '#fff3b0'); cg.addColorStop(1, '#c8902a');
-    c.fillStyle = cg; c.fill(); c.strokeStyle = '#6a4210'; c.lineWidth = 1.4; c.stroke(); c.restore();
+    Coin.draw(c, coinX, rowY - 4, 19);
     hud.txt(c, gt, coinX + 13, rowY + 1, 14, '#ffe9b8', { weight: 900, maxWidth: 62 });
     // vila (símbolo + nome) encostada à direita, com a mesma folga que o ouro tem do retrato; ranking no meio dos dois
     const V = VillageCatalog.get(ch.villageId), E = VillageEmblem.get(ch.villageId), goldR = coinX + 24 + gw, endR = px + pw - 12; let vl = endR;
@@ -7019,7 +7078,7 @@ class VillageScene {
         ribbon: this.def.name, title: b.name, theme: this.def.win, close: 'v-close', alpha: a, rise: (1 - a) * 16,
         tag: { text: `${R.name.toUpperCase()} · NÍVEL ${b.level}`, color: R.color },
         text: `${V ? V.name : 'Ninja viajante'} · Dificuldade: ${D.label}. ${R.title}.`,
-        note: `Vitória: +${D.reward.xp} XP · +${D.reward.gold} ouro`,
+        note: `Vitória: +${D.reward.xp} XP · ${COIN} +${D.reward.gold} ouro`,
         buttons: [{ id: 'v-close', label: 'FECHAR' }, { id: 'v-duel', label: 'LUTAR', red: true }]
       });
     }
@@ -7287,7 +7346,7 @@ class CardDraw {
     if (pool.length && Math.random() < C.item[rank]) { const [id, it] = pool[(Math.random() * pool.length) | 0]; return { rank, kind: 'item', id, qty: C.qty[Math.min(C.qty.length - 1, lv - Rarity.rank(it.rarity))] }; }
     const [a, b] = C.gold[rank]; return { rank, kind: 'gold', id: 'gold', qty: Math.round(rand(a, b) * mult) };
   }
-  static label(x) { return x.kind === 'gold' ? `${x.qty} de ouro` : `${Gear.item(x.id).name}${x.qty > 1 ? ' x' + x.qty : ''}`; }
+  static label(x) { return x.kind === 'gold' ? `${COIN} ${x.qty} de ouro` : `${Gear.item(x.id).name}${x.qty > 1 ? ' x' + x.qty : ''}`; }
   color(x) { return Rarity.get(Jutsu.rarity(x.rank)); }
   /* soma do que foi ganho */
   total() {
@@ -7332,7 +7391,7 @@ class CardDraw {
     for (const i of order) this.drawCard(c, i, L.cards[i], a);
     const y = L.foot + 4;
     if (this.ready) {
-      hud.txt(c, 'VOCÊ GANHOU', L.x0 + 4, y + 16, 11, '#ffd45a', { sw: 3, weight: 900 }); hud.txt(c, this.total(), L.x0 + 4, y + 36, 17, '#fff6dc', { sw: 3.5, weight: 900, maxWidth: L.W - 240 });
+      hud.txt(c, 'VOCÊ GANHOU', L.x0 + 4, y + 16, 11, '#ffd45a', { sw: 3, weight: 900 }); hud.coinTxt(c, this.total(), L.x0 + 4, y + 36, 17, '#fff6dc', { sw: 3.5, weight: 900, maxWidth: L.W - 240 });
       g.woodButton(c, 'cards-ok', L.x0 + L.W - 210, y, 210, 44, 'CONTINUAR', null, true);
     } else hud.txt(c, this.left ? (this.time > 0 ? 'Clique nas cartas para virar. Quando o tempo acabar, as que faltarem viram sozinhas.' : 'Tempo esgotado!') : 'Veja o que havia nas outras cartas…', g.viewW / 2, y + 28, 14, '#fff1d0', { align: 'center', sw: 3.5, maxWidth: L.W });
     c.restore();
@@ -7856,7 +7915,7 @@ class Game {
       this.reward = { xp, gold, levelUp: after > before ? after : 0, tutorial: MissionManager.isTraining(M.id), unlocks, items, gifts: MissionManager.gives(M, this.selected.body), owned: !firstClear };
       for (const x of items) this.log(`${Jutsu.get(x.id) ? 'Aprendido' : 'Item recebido'}: ${Gear.item(x.id).name}${x.qty > 1 ? ' x' + x.qty : ''}`, '#6b4a2a');
       if (unlocks.length) this.log(`Novo ataque liberado: ${unlocks.join(', ')}`, '#1f5f8a');
-      this.log(`Recompensa: +${xp} XP · +${gold} ouro`, '#2e7d32');
+      this.log(`Recompensa: +${xp} XP · ${COIN} +${gold} ouro`, '#2e7d32');
     }
     if (this.match && this.match.kind === 'vale' && this.selected) {   // duelo no Vale: recompensa pelo ranking; o ninja derrotado sai do lugar
       const b = this.match.bot, D = Config.RANK_DIFF[b.rank] || Config.RANK_DIFF.gakusei;
@@ -7865,7 +7924,7 @@ class Game {
         this.saveCharacter({ xp: (this.selected.xp || 0) + D.reward.xp, gold: (this.selected.gold || 0) + D.reward.gold });
         const after = MissionManager.levelInfo(this.selected.xp).level, unlocks = [...Progress.unlockedAttacks(this.selected)].filter(id => !openBefore.has(id)).map(id => this.attack(id).name);
         this.reward = { xp: D.reward.xp, gold: D.reward.gold, levelUp: after > before ? after : 0, unlocks, items: [] };
-        this.log(`Recompensa: +${D.reward.xp} XP · +${D.reward.gold} ouro`, '#2e7d32');
+        this.log(`Recompensa: +${D.reward.xp} XP · ${COIN} +${D.reward.gold} ouro`, '#2e7d32');
       }
       ValeBots.defeat(this, b.id);
     }
@@ -8045,7 +8104,6 @@ class Game {
     const has = c.mods.has(id);
     if (has && !a.boost) return { ok: false, why: 'Já escolhido neste turno' };
     if ((a.triple || a.extra) && c.powOn) return { ok: false, why: 'Não combina com a FÚRIA (só 4 a 9)' };
-    if (a.group === 'count') { const o = Config.ATTACKS.find(x => x.group === 'count' && x.id !== id && c.mods.has(x.id)); if (o) return { ok: false, why: `${o.name} já escolhido` }; }
     let cost = a.cost || 0, pick = null;
     if (a.max) { pick = this.bestBoost(c.energy, c); cost = pick.cost; if (pick.boost <= 0) return { ok: false, why: 'Chakra insuficiente', pick }; }
     if (cost > c.energy + 1e-6) return { ok: false, why: 'Chakra insuficiente', pick };
@@ -8059,7 +8117,7 @@ class Game {
     for (const id of c.mods) {
       const a = this.attack(id); if (!a) continue;
       if (a.max) { if (c.maxPick) boost += c.maxPick.boost; continue; }
-      if (a.extra) { extra = a.extra; mul *= 1 + a.dmg; }
+      if (a.extra) { extra += a.extra; mul *= 1 + a.dmg; }
       if (a.triple && !c.powOn) { triple = true; mul *= 1 + a.dmg; }
       if (a.boost) boost += a.boost * (c.stack[id] || 1);
     }
@@ -8739,17 +8797,20 @@ class Game {
     if (thrown) ch.heldA = 0;
     if (TP && TP.phase !== 'recover') this.drawThrowArc(c, ch, TP);
     ch.heldA = clamp((ch.heldA ?? 1) + (show ? dt * 6 : -dt * 14), 0, 1); if (ch.heldA <= 0.01) return;
-    const fury = ch.powOn && Projectile.fury, A = fury ? art.fury : art.normal, sp = ch.sprite, own = sp && sp.grip;
-    let m = ch.muzzle(ch.angle), rot = own ? sp.gripRot || 0 : 0;
+    const fury = ch.powOn && Projectile.fury, A = fury ? art.fury : art.normal, sp = ch.sprite, own = sp && sp.grip, held = HeldWeapon.gripped(ch.equipped);
+    let m = ch.hand(sp && sp.muzzle), rot = own ? sp.gripRot || 0 : 0;
     if (TP) {   // preparação: a arma vai num arco por trás da cabeça, girando em volta do ombro
       const sh = ch.shoulder(), a = -TP.arm * TP.k * ch.throwAnim.st.arc * ch.facing, vx = m.x - sh.x, vy = m.y - sh.y;
       m = { x: sh.x + vx * Math.cos(a) - vy * Math.sin(a), y: sh.y + vx * Math.sin(a) + vy * Math.cos(a) };
     }
-    if (own) { const G = ch.grip(), k = TP ? TP.k : 0; m = { x: lerp(G.x, m.x, k), y: lerp(G.y, m.y, k) }; rot *= 1 - k; }   // NPC: da mão erguida para o arco do arremesso
+    if (own || held) {   // da mão que segura (NPC: a erguida; Kunai: a palma) para o arco do arremesso, com a ponta virando para a mira
+      const G = own ? ch.grip() : HeldWeapon.at(ch, ch.equipped), k = TP ? TP.k : 0; m = { x: lerp(G.x, m.x, k), y: lerp(G.y, m.y, k) };
+      rot *= 1 - k; if (held) rot += (art.hand.up - ch.angle) * DEG * k;
+    }
     const busy = this.charging && this.current === ch, D = A.held * (busy ? 1.12 : 1);
     c.save(); c.globalAlpha = ch.heldA; c.translate(m.x, m.y); if (ch.facing < 0) c.scale(-1, 1);
     HeldWeapon.paint(c, ch.equipped, D, this.time, { fury: !!fury, busy, rot, glow: fury ? this.particles.glowSprite('#6fe0ff') : null });
-    c.restore();
+    c.restore(); if (!TP) HeldWeapon.fingers(c, ch, ch.equipped);
   }
   /* rastro do arremesso: arco claro de trás da cabeça até a mão, no instante do lançamento */
   drawThrowArc(c, ch, TP) {
@@ -8870,7 +8931,7 @@ class Game {
     // bloco de resumo simétrico: recompensa (XP | ouro) ou desempenho (dano | acertos)
     const p = this.player;
     const gifts = R ? R.gifts || R.items || [] : [];   // as mesmas miniaturas do painel de Missões (MissionManager.gives), em qualquer missão
-    const summary = R ? { head: 'RECOMPENSA', cols: [{ label: 'EXPERIÊNCIA', value: `+${R.xp} XP`, color: '#2e7d32' }, { label: 'OURO', value: `+${R.gold}`, color: '#a8741c' }], foot: R.levelUp ? `Subiu para o nível ${R.levelUp}!` : null,
+    const summary = R ? { head: 'RECOMPENSA', cols: [{ label: 'EXPERIÊNCIA', value: `+${R.xp} XP`, color: '#2e7d32' }, { label: 'OURO', value: `${COIN} +${R.gold}`, color: '#a8741c' }], foot: R.levelUp ? `Subiu para o nível ${R.levelUp}!` : null,
       items: gifts.map(x => ({ ...x, body: this.selected && this.selected.body, owned: R.owned })) }
       : !tut && p ? { head: 'DESEMPENHO', cols: [{ label: 'DANO CAUSADO', value: String(p.stats.dmg), color: '#8a1a14' }, { label: 'ACERTOS', value: `${p.stats.hits}/${p.stats.shots}`, color: '#4a2a12' }] } : null;
     let buttons;
@@ -9140,7 +9201,7 @@ class MissionsUI {
         <div class="fwin-acts"><button type="button" class="btn gold ms-play"></button></div>`;
       c.querySelector('.ms-txt').after(this.gifts(m, 'open')); c.querySelector('.ms-num').innerHTML = RankMark.html(m.rank); c.querySelector('.ms-area').textContent = m.area;
       c.querySelector('.fwin-q').textContent = m.name; c.querySelector('.ms-desc').textContent = m.desc;
-      const b = c.querySelectorAll('.fwin-summary b'); b[0].textContent = `+${m.reward.xp} XP`; b[1].textContent = `+${m.reward.gold}`;
+      const b = c.querySelectorAll('.fwin-summary b'); b[0].textContent = `+${m.reward.xp} XP`; b[1].innerHTML = `${Coin.HTML}+${m.reward.gold}`;
       const pb = c.querySelector('.ms-play'), tr = MissionManager.isTraining(m.id); pb.textContent = tr ? 'Treinar' : 'Jogar'; pb.setAttribute('aria-label', `${pb.textContent} ${m.name}`);
       pb.onclick = () => this.play(m);
       box.appendChild(c);
@@ -9158,7 +9219,7 @@ class MissionsUI {
       }
       r.innerHTML = `<span class="ms-num"></span><div class="ms-txt"><b></b><small><span class="ms-tag"></span><span class="ms-sub"></span></small></div><button type="button" class="btn sm ms-play"></button>`;
       r.querySelector('.ms-txt').after(this.gifts(m, st)); r.querySelector('.ms-num').innerHTML = RankMark.html(m.rank); r.querySelector('b').textContent = m.name;
-      r.querySelector('.ms-sub').textContent = m.reward ? `${m.reward.xp} XP · ${m.reward.gold} ouro` : m.area;
+      if (m.reward) r.querySelector('.ms-sub').innerHTML = `${m.reward.xp} XP · ${Coin.HTML}${m.reward.gold} ouro`; else r.querySelector('.ms-sub').textContent = m.area;
       r.querySelector('b').title = `${m.name} · ${m.area}`;
       r.querySelector('.ms-tag').textContent = this.label(st, m);
       const btn = r.querySelector('.ms-play'), act = st === 'done' ? 'Repetir' : MissionManager.isTraining(m.id) ? 'Treinar' : 'Jogar';
@@ -9263,7 +9324,7 @@ const ItemTip = {
     const dl = el.querySelector('dl'); for (const [k, v, no] of D.rows) { const r = document.createElement('div'); r.innerHTML = `<dt></dt><dd${no ? ' class="no"' : ''}></dd>`; r.firstChild.textContent = k; r.lastChild.textContent = v; dl.appendChild(r); }
     if (!D.rows.length) dl.remove();
     const p = el.querySelector('p'); if (D.text) p.textContent = D.text; else p.remove();
-    const f = el.querySelector('.ft'); if (b.dataset.tipNote) f.textContent = b.dataset.tipNote; else f.remove();
+    const f = el.querySelector('.ft'); if (b.dataset.tipNote) { f.textContent = b.dataset.tipNote; if (/^\d+ ouro$/.test(b.dataset.tipNote)) f.insertAdjacentHTML('afterbegin', Coin.HTML); } else f.remove();
     // ao lado do item (direita; sem espaço, esquerda), sempre dentro da tela
     const r = b.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, x = r.right + 10 + w <= innerWidth - 6 ? r.right + 10 : r.left - 10 - w;
     el.style.left = clamp(x, 6, Math.max(6, innerWidth - w - 6)) + 'px'; el.style.top = clamp(r.top + r.height / 2 - h / 2, 6, Math.max(6, innerHeight - h - 6)) + 'px';
@@ -9271,6 +9332,50 @@ const ItemTip = {
   },
   hide() { this.from = null; if (this.el) this.el.classList.remove('on'); }
 };
+
+/* Troca de visual nas janelas (Mochila, Aparência, Mercado): fumaça rápida só na parte que mudou. diff compara o boneco antes
+   e depois, então serve sozinho para chapéu, roupa, arma, acessório, anel, bracelete, cabelo, olho, boca, asa, aura, pet e o
+   que vier depois. Cada célula que muda ganha um tufo opaco maior que ela, e a troca acontece com tudo coberto.               */
+class SwapSmoke {
+  static IN = 0.15; static HOLD = 0.05; static OUT = 0.4; static CELL = 6;
+  /* células (em unidades do boneco, pés na origem) onde o desenho muda */
+  static diff(ch, look) {
+    const w = BUF.w, h = BUF.h, D = SwapSmoke.CELL, out = [];
+    const shot = L => {
+      const cv = makeCanvas(w, h), c = cv.getContext('2d', { willReadFrequently: true }), l0 = ch.look, e0 = ch.equipped; ch.look = L; ch.equipped = L.weaponId || null; ch.render();
+      c.drawImage(ch.buf, 0, 0, w, h); c.translate(BUF.ox - ch.x, BUF.oy - ch.y); HeldWeapon.drawIdle(c, ch, 0); ch.look = l0; ch.equipped = e0; return c;
+    };
+    let a = null, b = null; try { a = shot(ch.look).getImageData(0, 0, w, h).data; b = shot(look).getImageData(0, 0, w, h).data; } catch (e) { a = null; }   // file:// não deixa ler o canvas: cobre o corpo todo
+    for (let y = 0; y < h; y += D) for (let x = 0; x < w; x += D) {
+      let hit = !a && x + D > BUF.ox - 30 && x < BUF.ox + 34 && y + D > BUF.oy - 90 && y < BUF.oy + 2;
+      for (let j = y; a && !hit && j < Math.min(h, y + D); j++) for (let i = x; i < Math.min(w, x + D); i++) { const k = (j * w + i) * 4; if (Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) + Math.abs(a[k + 3] - b[k + 3]) > 24) { hit = true; break; } }
+      if (hit) out.push([x + D / 2 - BUF.ox, y + D / 2 - BUF.oy]);
+    }
+    return out;
+  }
+  constructor(cells, next, prev) {
+    const D = SwapSmoke.CELL; this.next = next; this.t = 0; this.done = false;
+    this.puffs = cells.map(([x, y]) => ({ x, y, r: D * rand(1.05, 1.6), d: rand(0, 0.04), vx: rand(-9, 9), vy: rand(-16, -4) }));
+    if (prev && prev.next) { this.puffs.push(...prev.puffs); this.t = prev.t; }   // trocou de novo antes de a fumaça fechar: continua a mesma nuvem
+  }
+  update(dt, apply) {
+    this.t += dt; const S = SwapSmoke;
+    if (this.next && this.t >= S.IN + S.HOLD) { apply(this.next); this.next = null; this.t = S.IN + S.HOLD; }
+    if (this.t > S.IN + S.HOLD + S.OUT) this.done = true;
+  }
+  draw(c, fx, fy, s) {
+    const S = SwapSmoke, u = clamp((this.t - S.IN - S.HOLD) / S.OUT, 0, 1), cv = c.canvas;
+    if (!this.layer || this.layer.width !== cv.width || this.layer.height !== cv.height) this.layer = makeCanvas(cv.width, cv.height);
+    const g = this.layer.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(s, 0, 0, s, fx, fy);
+    const P = this.puffs.map(p => { const k = easeOutCubic(clamp((this.t - p.d) / (S.IN - 0.04), 0, 1)) * (1 + u * 0.25 - u * u * 0.55); return { x: p.x + p.vx * u, y: p.y + p.vy * u, r: p.r * k }; }).filter(p => p.r > 0.2);
+    g.fillStyle = '#c3ccd4'; g.beginPath(); for (const p of P) { g.moveTo(p.x + p.r, p.y); g.arc(p.x, p.y, p.r, 0, TAU); } g.fill();   // miolo opaco: é ele que esconde a troca
+    P.forEach((p, i) => {   // tufos com volume por cima, no traço da fumaça da batalha (Game.drawSmokes)
+      if (i % 3) return; const q = p.r * 1.7, x = p.x, y = p.y - 1, G = g.createRadialGradient(x - q * 0.25, y - q * 0.3, q * 0.05, x, y, q);
+      G.addColorStop(0, '#ffffff'); G.addColorStop(0.5, 'rgba(238,241,243,.96)'); G.addColorStop(0.82, 'rgba(206,213,219,.7)'); G.addColorStop(1, 'rgba(195,204,212,0)'); g.fillStyle = G; g.beginPath(); g.arc(x, y, q, 0, TAU); g.fill();
+    });
+    c.save(); c.globalAlpha = 1 - u * u; c.drawImage(this.layer, 0, 0); c.restore();
+  }
+}
 
 class EquipUI {
   constructor(game, auth, roster) {
@@ -9297,7 +9402,8 @@ class EquipUI {
       <div class="im-fig" style="${P(B.fig)}"><canvas aria-hidden="true"></canvas>${B.name ? '' : '<p></p>'}</div>
       ${B.name ? `<p class="eqf-name" style="${P(B.name)}"></p>` : ''}
       ${this.slotList().filter(S => B.slots[S.id]).map(S => `<button type="button" class="im-slot eqf-slot" data-slot="${S.id}" style="${P(B.slots[S.id])}"></button>`).join('')}
-      <h3 class="im-h eqf-hr" style="${P(B.hr)}">${T.right}${T.gold ? '<small class="gold"></small>' : ''}</h3>
+      <h3 class="im-h eqf-hr" style="${P(B.hr)}">${T.right}</h3>
+      ${B.gold ? `<p class="eqf-gold" style="${P(B.gold)}">${Coin.HTML}<span>Ouro</span><b></b></p>` : ''}
       ${this.tabsHTML()}
       <div class="eq-cells" style="${P(B.grid)}"></div>
       <button type="button" class="im-arrow prev" style="${P(B.prev)}" aria-label="Página anterior">◀</button>
@@ -9329,7 +9435,7 @@ class EquipUI {
     if (!this.open) return;
     this.open = false; ItemTip.hide(); cancelAnimationFrame(this.raf); this.g.sound.click();
     const ch = this.ch; if (ch && this.fresh.size) this.save({ inventory: ch.inventory.map(x => (this.fresh.has(x.uid) ? { ...x, seen: true } : x)) });
-    if (this.L) this.L.remove(); this.L = null; this.fig = null;
+    if (this.L) this.L.remove(); this.L = null; this.fig = null; this.swap = null;
     if (this.g.cv) this.g.cv.focus();
   }
   drawFig(cv, dt) {
@@ -9337,13 +9443,21 @@ class EquipUI {
     const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr));
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     const c = cv.getContext('2d'); c.clearRect(0, 0, w, h);
+    if (this.swap) this.swap.update(dt, look => { ch.look = look; });
     ch.animate(dt); ch.render();
     const s = Math.min(h / 104, w / 72), fx = w / 2, fy = h - 26 * dpr;
     c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(fx, fy, 22 * s, 4.5 * s, 0, 0, TAU); c.fill();
     c.drawImage(ch.buf, fx - BUF.ox * s, fy - BUF.oy * s, BUF.w * s, BUF.h * s);
-    // arma equipada na mão (weapon_anchor): a do look (prévia do Mercado) ou a do personagem
-    ch.equipped = (ch.look && ch.look.weaponId) || (this.ch && Gear.weaponLook(this.ch)) || null;
+    ch.equipped = (ch.look && ch.look.weaponId) || null;   // arma na mão (weapon_anchor): a do visual mostrado
     c.save(); c.translate(fx, fy); c.scale(s, s); c.translate(-ch.x, -ch.y); HeldWeapon.drawIdle(c, ch, performance.now() / 1000); c.restore();
+    if (this.swap) { this.swap.draw(c, fx, fy, s); if (this.swap.done) this.swap = null; }
+  }
+  /* veste o boneco com o personagem salvo (ou com `look`, na prévia da loja): a fumaça cobre só o que mudou e a troca acontece atrás dela */
+  wear(look = this.ch && Gear.dress({ ...HairCatalog.normLook(this.ch) }, this.ch)) {
+    if (!this.fig || !look) return;
+    const cells = SwapSmoke.diff(this.fig, look);
+    if (!cells.length) { if (this.swap) this.swap.next = null; this.fig.look = look; return; }
+    this.swap = new SwapSmoke(cells, look, this.swap);
   }
   /* categorias: linhas centradas de `cols` abas; em janelas pequenas, uma linha só que desliza (CSS) */
   tabsHTML() {
@@ -9408,7 +9522,7 @@ class EquipUI {
   list() {
     const ch = this.ch, F = this.filters().find(f => f.id === this.filter) || { id: 'all' };
     return ch.inventory.filter(x => { const sl = Gear.slotOf(x.id); return this.shows(x.id) && (F.id === 'all' || (F.slots ? F.slots.includes(sl) : sl === F.id)); })
-      .sort((a, b) => Rarity.rank(Gear.item(b.id).rarity) - Rarity.rank(Gear.item(a.id).rarity) || a.uid.localeCompare(b.uid));
+      .sort((a, b) => Rarity.rank(Gear.item(b.id).rarity) - Rarity.rank(Gear.item(a.id).rarity) || Shop.launch(a.id) - Shop.launch(b.id) || a.uid.localeCompare(b.uid));
   }
   renderBag() {
     const ch = this.ch, L = this.L; if (!ch || !L) return;
@@ -9468,7 +9582,7 @@ class EquipUI {
     const patch = on ? Gear.unequip(ch, S.id) : Gear.equip(ch, uid, slot); if (!patch) return;
     this.save(patch); this.sel = { uid };
     this.g.sound[on ? 'click' : 'select']();
-    const now = this.ch; if (this.fig) { Gear.dress(this.fig.look, now); this.fig.celebrate = !on; setTimeout(() => { if (this.fig) this.fig.celebrate = false; }, 650); }
+    this.wear();
     this.render();
   }
 }
@@ -9494,7 +9608,7 @@ class StatusUI extends EquipUI {
     pow: '<svg viewBox="0 0 24 24"><path d="M12 2l3 6.8 7.3.7-5.5 4.9 1.7 7.2L12 17.8l-6.5 3.8 1.7-7.2L1.7 9.5 9 8.8z" fill="#f97316" stroke="#5a2306" stroke-width="1.3" stroke-linejoin="round"/></svg>',
     lv: '<svg viewBox="0 0 24 24"><path d="M12 3l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L12 15.4 7 18.2l1.2-5.6L4 8.8l5.6-.6z" fill="#ffd45a"/></svg>',
     xp: '<svg viewBox="0 0 24 24"><path d="M5 19L12 4l7 15z" fill="#22a6d8" stroke="#0b3a52" stroke-width="1.3"/></svg>',
-    gold: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#f2c14e" stroke="#7a4e0a" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="#7a4e0a"/></svg>',
+    gold: Coin.HTML,
     rank: '<svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6z" fill="#c8312a" stroke="#3a0a08" stroke-width="1.3"/><path d="M8 11h8M12 7v10" stroke="#fff3d0" stroke-width="1.8"/></svg>'
   };
   /* referência para o preenchimento das barras (um Kage bem equipado fica perto do cheio) */
@@ -9586,7 +9700,7 @@ class ItemsUI extends EquipUI {
   shows(id) { const it = Gear.item(id); return !!it && it.slot === 'item'; }
   list() {
     return this.ch.inventory.filter(x => this.shows(x.id))
-      .sort((a, b) => Rarity.rank(Gear.item(b.id).rarity) - Rarity.rank(Gear.item(a.id).rarity) || a.uid.localeCompare(b.uid));
+      .sort((a, b) => Rarity.rank(Gear.item(b.id).rarity) - Rarity.rank(Gear.item(a.id).rarity) || Shop.launch(a.id) - Shop.launch(b.id) || a.uid.localeCompare(b.uid));
   }
   show() {
     const ch = this.ch; if (!ch || this.open) return;
@@ -9836,7 +9950,7 @@ class AppearanceUI extends EquipUI {
   pick(S, id) {
     const ch = this.ch; if (!ch || !S || !S.part || ch[S.key] === id) return;
     this.save({ [S.key]: id }); this.sel = { slot: S.id, id };
-    const now = this.ch; if (this.fig) { this.fig.look = Gear.dress({ ...HairCatalog.normLook(now) }, now); this.fig.celebrate = true; setTimeout(() => { if (this.fig) this.fig.celebrate = false; }, 650); }
+    this.wear();
     this.g.sound.select(); this.render();
   }
   renderDoll() {
@@ -9898,12 +10012,14 @@ class AppearanceUI extends EquipUI {
 }
 
 /* ============================== Mercado da Vila ==============================
-   Abre no local "Mercado" de qualquer vila. Mesma moldura da Mochila (backpack_menu_frame_v2): à esquerda
-   o ninja com o que está equipado (o item escolhido na grade aparece vestido na prévia); à direita a loja
-   pelas categorias de Config.SHOP.tabs, o saldo de ouro e o botão Comprar.
+   Abre no local "Mercado" de qualquer vila. Moldura shop_menu_frame: à esquerda só a prévia do ninja
+   (o item escolhido na grade aparece vestido), com o ouro na placa de cima e o nome na de baixo; à direita a
+   loja pelas categorias de Config.SHOP.tabs e o botão Comprar.
    Miniaturas: equipamentos/itens pelo Gear.iconURL, cosméticos pela PartThumb (peça isolada).          */
 class ShopUI extends EquipUI {
-  get text() { return { ribbon: 'Mercado', aria: 'Mercado da Vila', left: 'Prévia', right: 'Loja', gold: true, cls: 'shop-layer', frame: 'eqf-bag eqf-shop' }; }
+  get text() { return { ribbon: 'Mercado', aria: 'Mercado da Vila', left: 'Prévia', right: 'Loja', cls: 'shop-layer', frame: 'eqf-shop' }; }
+  /* só a prévia do avatar (sem os slots de equipamento): quadro largo entre a placa do ouro e a do nome */
+  get box() { return { ...super.box, slots: {}, fig: [118, 278, 295, 400], gold: [186, 230, 160, 40], name: [186, 670, 160, 40] }; }
   filters() { return Config.SHOP.tabs; }
   shows() { return false; }
   show() {
@@ -9931,27 +10047,14 @@ class ShopUI extends EquipUI {
     else if (e && e.slot === 'outfit') look.outfit = e.id;
     else if (e && e.slot === 'weapon') look.weaponId = e.id;
     else if (e && Gear.overlay(e.id, ch.body)) { look.wear = Gear.wearOf({ body: ch.body, wear: [...look.wear.filter(id => Gear.typeOf(id) !== e.slot), e.id] }); if (e.slot === 'acc') look.acc = e.id; }
-    this.fig.look = look; this.preview = e ? e.key : null;
+    this.wear(look); this.preview = e ? e.key : null;
   }
-  renderDoll() {
-    const ch = this.ch, L = this.L; if (!ch || !L) return;
-    this.setName(ch);
-    L.querySelectorAll('.eqf-slot').forEach(b => {
-      const S = Gear.slot(b.dataset.slot), uid = ch.equip[S.id], it = uid && ch.inventory.find(x => x.uid === uid);
-      b.className = 'im-slot eqf-slot' + (it ? ' full' : '');
-      b.setAttribute('style', ItemsUI.pos(this.box.slots[S.id]) + (it ? ';' + this.rarStyle(it.id) : ''));
-      b.innerHTML = it ? this.iconHTML(it.id, ch.body) : '';
-      b.setAttribute('aria-label', it ? `${S.name}: ${Gear.item(it.id).name}` : `${S.name}: vazio`);
-      ItemTip.set(b, it ? 'item' : '', it && it.id, 'Equipado'); b.title = it ? '' : `${S.name} · vazio`;
-      b.onclick = () => { this.g.sound.click(); this.filter = Shop.tabOf(S.type || S.id); this.page = 0; this.onFilter(); this.render(); };   // atalho para a aba do tipo
-      b.ondblclick = null;
-    });
-  }
+  renderDoll() { if (this.ch && this.L) this.setName(this.ch); }
   renderBag() {
     const ch = this.ch, L = this.L; if (!ch || !L) return;
     const B = Config.BAG, per = B.cols * B.rows, items = this.list(), pages = Math.max(1, Math.ceil(items.length / per));
     this.page = clamp(this.page, 0, pages - 1);
-    L.querySelector('.eqf-hr small').textContent = `${ch.gold || 0} ouro`;
+    L.querySelector('.eqf-gold b').textContent = (ch.gold || 0).toLocaleString('pt-BR');
     this.markTabs(L);
     const box = L.querySelector('.eq-cells'); box.innerHTML = '';
     for (let i = 0; i < per; i++) {
@@ -9960,7 +10063,7 @@ class ShopUI extends EquipUI {
       const own = Shop.owned(ch, e), R = Rarity.get(e.rarity);
       b.setAttribute('style', this.rarCss(e.rarity)); b.innerHTML = this.thumb(e, ch.body); b.dataset.key = e.key;
       if (e.type === 'part') b.classList.add('pt-cell');
-      b.insertAdjacentHTML('beforeend', own ? '<b class="on">✓</b>' : `<em class="price${(ch.gold || 0) < e.price ? ' low' : ''}">${e.price}</em>`);
+      b.insertAdjacentHTML('beforeend', own ? '<b class="on">✓</b>' : `<em class="price${(ch.gold || 0) < e.price ? ' low' : ''}">${Coin.HTML}${e.price}</em>`);
       if (this.sel && this.sel.key === e.key) b.classList.add('sel');
       b.setAttribute('aria-label', `${e.name} · ${R.name} · ${own ? 'adquirido' : e.price + ' ouro'}`);
       ItemTip.set(b, e.type === 'part' ? 'part' : 'item', e.type === 'part' ? e.part + ':' + e.id : e.id, own ? 'Adquirido' : `${e.price} ouro`, e.rarity);
@@ -9991,8 +10094,8 @@ class ShopUI extends EquipUI {
     box.querySelector('p').textContent = `${this.msg ? this.msg + ' · ' : ''}${kind} · ${extra}`;
     const btn = box.querySelector('button');
     if (own) { btn.textContent = 'Adquirido'; btn.disabled = true; }
-    else if (poor) { btn.textContent = `${e.price} ouro`; btn.disabled = true; btn.title = `Ouro insuficiente: faltam ${e.price - (ch.gold || 0)}`; }
-    else { btn.textContent = `Comprar · ${e.price}`; btn.onclick = () => this.purchase(e.key); }
+    else if (poor) { btn.innerHTML = `<span>${Coin.HTML}${e.price} ouro</span>`; btn.disabled = true; btn.title = `Ouro insuficiente: faltam ${e.price - (ch.gold || 0)}`; }
+    else { btn.innerHTML = `<span>Comprar · ${Coin.HTML}${e.price}</span>`; btn.onclick = () => this.purchase(e.key); }
   }
   purchase(key) {
     const ch = this.ch; if (!ch) return;
@@ -10000,7 +10103,6 @@ class ShopUI extends EquipUI {
     if (r.error) { this.msg = r.error; this.g.sound.click(); return this.render(); }
     this.save(r.patch); this.g.sound.select();
     this.msg = r.e.type === 'part' ? 'Comprado! Já disponível na Aparência' : Gear.isEquipment(r.e.id) ? 'Comprado! Equipe pela Mochila' : 'Comprado! Está no menu de Itens';
-    if (this.fig) { this.fig.celebrate = true; setTimeout(() => { if (this.fig) this.fig.celebrate = false; }, 650); }
     this.render();
   }
   toggle() {}
@@ -10406,7 +10508,7 @@ class AccountUI {
       n.querySelector('.num').textContent = m.rank; n.querySelector('h3').textContent = m.name;
       n.querySelector('.area').textContent = m.area; n.querySelector('.desc').textContent = m.desc;
       const tag = this.el(`<span class="tag ${s === 'done' ? 'green' : s === 'open' ? 'red' : 'gold'}"></span>`); tag.textContent = label; n.querySelector('.st').appendChild(tag);
-      if (m.reward && !locked) { const r = this.el('<span class="hint" style="display:block;margin-top:4px"></span>'); r.textContent = `Recompensa: ${m.reward.xp} XP · ${m.reward.gold} ouro`; n.querySelector('.st').appendChild(r); }
+      if (m.reward && !locked) { const r = this.el('<span class="hint" style="display:block;margin-top:4px"></span>'); r.innerHTML = `Recompensa: ${m.reward.xp} XP · ${Coin.HTML}${m.reward.gold} ouro`; n.querySelector('.st').appendChild(r); }
       if (locked) { n.disabled = true; n.setAttribute('aria-disabled', 'true'); }
       if (s === 'open' && m.id !== 'tutorial') n.classList.add('next');
       n.setAttribute('aria-label', `${m.name} — ${label}`);
@@ -10771,7 +10873,7 @@ const boot = async () => {
     { label: 'Campo de Treinamento', weight: 2, run: r => Loader.cap(Promise.all([game.assets.loadStage('training', r), game.assets.loadEbasu()]), 8000) },
     { label: 'Arte da batalha', weight: 1, run: r => Loader.cap(game.assets.loadBattleArt(r), 8000) },
     { label: 'Afinando os sons', weight: 1, run: () => game.sound.prepare() },
-    { label: 'Abrindo a vila oculta', weight: 1, run: () => { game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.appearance = new AppearanceUI(game, auth, roster); game.jutsus = new JutsusUI(game, auth, roster); game.items = new ItemsUI(game, auth, roster); game.shop = new ShopUI(game, auth, roster); game.status = new StatusUI(game, auth, roster); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
+    { label: 'Abrindo a vila oculta', weight: 1, run: () => { Coin.css(); game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.appearance = new AppearanceUI(game, auth, roster); game.jutsus = new JutsusUI(game, auth, roster); game.items = new ItemsUI(game, auth, roster); game.shop = new ShopUI(game, auth, roster); game.status = new StatusUI(game, auth, roster); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
   ], { minTime: 1100 });
   LoadingCatalog.preload();   // as 20 telas de carregamento chegam em segundo plano
   const A = game.assets, bodiesOk = Object.keys(Config.BODIES).every(b => A.bodyImg[b]);
