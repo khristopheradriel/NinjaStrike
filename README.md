@@ -348,7 +348,7 @@ O antigo "Dojo de Treino" de cada vila (Folha, Névoa, Nuvem, Pedra e Areia) vir
 ## Compositor universal do avatar
 Batalha, Vale, Mochila, Jutsus, Itens, Aparência, Mercado e as prévias montam o ninja com as mesmas camadas (`Config.AVATAR`, `CharacterComposer`), de trás para a frente:
 
-aura → asas → corpo/base → roupa → braceletes → anéis → olhos → boca → cabelo → chapéu → acessório → **arma na mão** → pet
+aura → asas → cabelo (camada de trás, se houver) → corpo/base → roupa → braceletes → anéis → olhos → boca → cabelo → chapéu → acessório → **arma na mão** → pet
 
 - O que aparece vem de `Gear.wearOf` (slots da Mochila + `cosmetics = { wings, aura, pet }` da Aparência, ou `look.wear` explícito em bots e prévias) e de `Gear.weaponLook` (arma equipada). As janelas usam uma cópia vestida: o personagem salvo não é alterado.
 - **Âncoras:** `head_anchor` (chapéu e acessório acompanham a cabeça na caminhada), `body_anchor` (asas; anéis e braceletes só aparecem parado), `aura_layer` (atrás do corpo), `pet_layer` (no chão, não balança) e `weapon_anchor` (mão do braço estendido, `BODIES[…].muzzle`).
@@ -362,6 +362,8 @@ Em batalha a câmera não desce abaixo da fase, então a faixa de fundo da frent
 A arte do terreno (grama, tufos, bordas) continua igual, mas a colisão usa uma linha de chão caminhável (`Terrain.walkify`, ajustes em `Config.TERRAIN_WALK`): saliências estreitas da superfície viram decoração, a linha é suavizada e as subidas viram rampas, então nada de grama trava o passo. Só são removidos pixels acima dessa linha; crateras de projéteis continuam abrindo buracos na máscara normalmente. Vale para o tutorial (PNG) e para os terrenos gerados das missões; fases futuras com `terrain` em PNG ganham o mesmo tratamento.
 
 ## Personagens (corpo + olhos + cabelo)
+**Cabelos avulsos** (`HairCatalog.EXTRA`, um registro por gênero, com `gender`, nome e raridade próprios): **Cabelo do Neruto** (`male:31`) e **Maria-chiquinhas do Neruto** (`female:31`), os dois raros. Originais em `assets/hairs/`; o jogo usa as cópias leves de `assets/hairs/small/`, já no quadro da base. A cópia feminina foi moldada à cabeça da base, com as pontas cortadas na borda do arquivo completadas, e tem uma camada `_back`, a maria-chiquinha do lado de longe, desenhada **atrás do corpo**. Um cabelo novo registrado aqui entra sozinho na Aparência, no Mercado (aba Cabelos) e no sorteio dos bots.
+
 O `CharacterComposer` desenha em camadas: **1)** corpo base (`base_*.png`) ou quadro de `walk_*.png` · **2)** olhos · **3)** cabelo.
 
 | Arquivo | Conteúdo |

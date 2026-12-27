@@ -265,7 +265,7 @@ async function startTool() {
     hairFine: {
       label: 'Este cabelo (fino)',
       needsHair: true,
-      scope: (b, g) => `Ajuste fino só do ${HairCatalog.label(st.hairId).toLowerCase()} (${g}): [offsetX, offsetY, scale]. Salvo em ns.hairCalib.`,
+      scope: (b, g) => `Ajuste fino só do ${HairCatalog.label(st.hairId, st.body).toLowerCase()} (${g}): [offsetX, offsetY, scale]. Salvo em ns.hairCalib.`,
       params: [['offsetX', -300, 300, 1], ['offsetY', -300, 300, 1], ['scale', 0.3, 2, 0.01]],
       get: b => { const f = HairCatalog.fine(b, st.hairId); return { offsetX: f[0], offsetY: f[1], scale: f[2] }; },
       set: (b, v) => { const f = HairCatalog.fine(b, st.hairId); HairCatalog.setFine(b, st.hairId, [v.offsetX ?? f[0], v.offsetY ?? f[1], v.scale ?? f[2]]); },
@@ -291,7 +291,7 @@ async function startTool() {
   const fillSelect = (sel, opts) => { sel.innerHTML = ''; for (const [v, t] of opts) { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); } };
   const starter = (kind, id) => PartCatalog.isStarter(kind, st.body, id) ? ' (inicial)' : '';
   const refreshPickers = () => {
-    fillSelect($('p-hair'), HairCatalog.ids().map(id => [id, HairCatalog.label(id) + (id === 'none' ? '' : starter('hair', id))]));
+    fillSelect($('p-hair'), HairCatalog.ids(st.body).map(id => [id, HairCatalog.label(id, st.body) + (id === 'none' ? '' : starter('hair', id))]));
     fillSelect($('p-eyes'), ['none', ...PartCatalog.ids()].map(id => [id, EyeCatalog.label(id) + (id === 'none' ? '' : starter('eyes', id))]));
     fillSelect($('p-mouth'), ['none', ...PartCatalog.ids()].map(id => [id, MouthCatalog.label(id) + (id === 'none' ? '' : starter('mouth', id))]));
     $('p-hair').value = st.hairId; $('p-eyes').value = st.eyeId; $('p-mouth').value = st.mouthId;
