@@ -125,6 +125,8 @@ Basta um dos requisitos (`mission` aceita uma ou várias missões, `level` o ní
 
 O fim da partida avisa quando um ataque novo é liberado. Bots e inimigos usam a barra inteira.
 
+**Vento:** uma **kunai** no topo aponta para onde ele sopra e cresce com a força (`HUD.kunai`); ela também marca o vento na faixa de turno e na linha da rodada anterior.
+
 **Aviso de turno:** a faixa *SUA VEZ!* / *VEZ DE …* fica cerca de 2,8 s na tela (`Config.TURN_BANNER.show`, também durante a mira; some ao disparar), e a mira libera depois de 1,1 s (`lock`).
 
 Cada turno começa com o **CHK** do ninja em Chakra (240 no nível 1 sem equipamentos; ver *Status Base*). Andar gasta 60/s. Ao escolher um slot, o botão faz a animação de chakra, um selo de mão aparece ao lado do ninja (só nos ataques 4 a 9) e o custo é **descontado na hora**. A escolha é **definitiva no turno**: não dá para desfazer nem trocar. Os slots **4–8 podem ser escolhidos várias vezes** no mesmo turno enquanto houver chakra (o slot mostra `x2`, `x3`…).
@@ -266,6 +268,19 @@ Cada jutsu mostra o seu ranking num selo (miniaturas, slots da HUD, menu e recom
 | S | Lendário |
 | SS | Divino |
 
+### Preço dos jutsus: Chakra máximo
+Jutsus **não têm limite de usos**. Além do custo do turno, cada uso corta o **Chakra máximo** do ninja (jogador ou bot) até o fim da partida (`Config.JUTSU_DRAIN`, `Game.drainChakra`). Corte = % do Chakra máximo inicial = Ranking × vantagem do efeito:
+
+| Ranking | D | C | B | A | S | SS |
+|---|---|---|---|---|---|---|
+| Base | 8% | 10% | 13% | 16% | 20% | 25% |
+
+- **Vantagem:** teleporte ×1, clone ×1,5 (faz o inimigo errar metade dos golpes, sem precisar mirar), outros ×1,25. Hoje: **Shunshin 8%** e **Jutsu de Clone 12%** por uso. Um jutsu novo já entra na conta; `power.drain` define um valor próprio.
+- **Piso:** o máximo nunca cai abaixo de metade do inicial, e o custo do turno nunca passa do máximo atual. Assim, sempre dá para lutar e usar jutsus.
+- **Na tela:** a parte consumida aparece riscada no fim da barra de Chakra; o corte também sai sobre o ninja e no registro.
+- **Bots:** pagam o mesmo preço e usam menos jutsus conforme o Chakra máximo deles diminui (`BOTS.use.jutsu.saver`).
+- **Treinos com o Ebasu e o Iruke:** sem corte.
+
 ### Shunshin (Ranking D)
 `Config.JUTSUS.shunshin`, arte `assets/jutsus/shunshin_d.png` (cópia leve, só o miolo da arte, em `assets/jutsus/small/`), ensinado pelo Ebasu no 2º treino.
 - Na batalha ele aparece no slot da HUD em que foi equipado. Apertar a tecla (ou clicar) gasta **100 de Chakra** e troca o próximo disparo pela **pedra** (`Config.WEAPONS.rock`): mesmo arremesso da Shuriken, sem dano e sem cratera. Não combina com os ataques 1–9 nem com a FÚRIA.
@@ -277,7 +292,7 @@ Cada jutsu mostra o seu ranking num selo (miniaturas, slots da HUD, menu e recom
 - **Idênticos:** o clone herda do próprio ninja (`Object.create`), então nome, ranking, vida, equipamentos e animações são sempre os mesmos. Enquanto o mistério dura (`hidden`), o guia de mira aparece nos dois, virar fora da vez vira os dois, o cartão do ninja alterna a câmera entre eles e o professor do treino não vai atrás de ninguém. A IA escolhe o alvo às cegas (50%).
 - **Revelação:** na vez do original, ou quando ele perde vida. Depois do jutsu não há rodada extra por VEL, que revelaria o verdadeiro na hora.
 - **O clone** não tem turno, não ataca, não conta para a vitória e some na fumaça com qualquer dano a partir de 1, inclusive do dono, ou se ficar sem chão. Usar o jutsu de novo troca o clone.
-- **Bots:** o jutsu entra no sorteio do `BotFactory`. A IA usa no máximo 2 vezes por partida, nunca no primeiro turno nem com um clone em campo (regras em `Config.BOTS.use`, ver *Bots aleatórios*).
+- **Bots:** o jutsu entra no sorteio do `BotFactory`. A IA não tem limite de usos (só o preço em Chakra máximo), mas nunca o usa no primeiro turno nem com um clone em campo (regras em `Config.BOTS.use`, ver *Bots aleatórios*).
 
 ### Bomba de Fumaça (Item consumível, Comum)
 `Config.GEAR_ITEMS.bomba_fumaca`, slot `item`, borda Comum (cinza claro/branco), arte `assets/items/bomba_fumaca_comum.png` (cópia leve sem fundo em `assets/items/small/`). Fica só no **menu de Itens** (não aparece na Mochila) e se equipa nos slots rápidos Z X C.
@@ -410,11 +425,11 @@ As artes são desenhadas em código. Vila nova: uma entrada em `Tombstone.STYLE`
 
 ### Símbolos das vilas (`VillageEmblem`)
 Cada vila tem um símbolo em traço vetorial e uma cor de fundo: Folha (Konoha) vermelho, Areia (Suna) cor de areia, Névoa (Kiri) azul, Nuvem (Kumo) branco e Pedra (Iwa) marrom. Ele aparece gravado na lápide e como selo colorido:
-- na batalha, ao lado do ranking no cartão grande e ao lado do nome no pequeno;
-- na vila, no título e junto ao nome da vila no cartão do jogador;
-- no Vale, embaixo do ranking de cada ninja.
+- na batalha, ao lado do nome nos dois cartões e, sem o fundo, na ponta direita da faixa *SUA VEZ!* / *VEZ DE …*;
+- na vila, no título e junto ao nome da vila no cartão do jogador (a barra de EXP usa a mesma cor; sem vila, verde);
+- no Vale, ao lado do nome de cada ninja. O título do Vale leva a folha da placa da trilha.
 
-Vila nova: uma entrada em `VillageEmblem.LIST`. `VillageEmblem.badge(c, vila, x, y, lado)` desenha o selo.
+Vila nova: uma entrada em `VillageEmblem.LIST`. `VillageEmblem.badge(c, vila, x, y, lado)` desenha o selo e `VillageEmblem.bare(c, vila, x, y, lado)`, só o símbolo.
 
 ## Bots aleatórios (pool dinâmico)
 `BotFactory` monta os bots da Arena de Treino e os ninjas do Vale a partir dos registros centrais, lidos a cada sorteio, então **qualquer conteúdo novo entra sozinho**: armas (`WEAPON_ITEMS`), equipamentos por slot (`GEAR_ITEMS`: chapéu, roupa, acessório, anéis, braceletes e, quando existirem, asas, auras e pets), cabelos, olhos e bocas (`PartCatalog`), itens usáveis e jutsus (`JUTSUS`). Para tirar um item do sorteio, use `bot: false` nele.
@@ -424,7 +439,7 @@ Vila nova: uma entrada em `VillageEmblem.LIST`. `VillageEmblem.badge(c, vila, x,
 - **Balanceamento:** os status do bot continuam os do ranking (Vale) ou os da Arena; o equipamento fica dentro desse orçamento e não soma por cima.
 - **Na batalha:** o bot segura a arma sorteada e leva os itens (Z X C) e jutsus (F R) sorteados. A IA usa os dois de verdade (`AIController.useItem` / `useJutsu`, regras em `Config.BOTS.use`):
   - **Itens** (ação livre, antes de atirar): sempre abaixo de 60% do HP; depois de levar dano, 30% por turno.
-  - **Jutsu de Clone:** 28% por turno (50% abaixo de 60% do HP). **Shunshin:** 24% (40%), reaparecendo a uma distância boa de tiro. Até 2 usos de cada por partida.
+  - **Jutsu de Clone:** 28% por turno (50% abaixo de 60% do HP). **Shunshin:** 24% (40%), reaparecendo a uma distância boa de tiro. Sem limite de usos; a chance cai conforme o Chakra máximo do bot é consumido (ver *Preço dos jutsus*).
   - Cada turno sem usar aumenta a chance, e nada é usado no primeiro turno do bot.
   - Um jutsu ou item de um tipo novo segue a regra `other`, então os bots já o usam; para um comportamento próprio, crie a regra do tipo.
   - **Ataques 4 a 9:** em 25% dos turnos a IA soma uma infusão sorteada de 4 a 8 (também com a FÚRIA); abaixo de 60% do HP pode usar o 9 (MAX).
