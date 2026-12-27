@@ -1016,12 +1016,13 @@ const Config = {
      base = ninja de nível 1 sem equipamento · perLevel = ganho por nível acima do 1.
      HP = HP máximo em jogo · ATK/DEF = comparação no dano (Stats.factor) · CHK = Chakra por turno
      VEL = ordem dos turnos e chance de rodada extra (Stats.extraChance).                          */
-  BASE_STATS: { base: { hp: 1000, atk: 100, def: 100, chk: 240, vel: 100 }, perLevel: { hp: 50, atk: 2, def: 2, chk: 0, vel: 1 } },
+  BASE_STATS: { base: { hp: 1000, atk: 100, def: 100, chk: 240, vel: 100 }, perLevel: { hp: 50, atk: 2, def: 2, chk: 1, vel: 1 } },
   /* ATK × DEF: dano × (ATK / DEF)^exp, limitado entre min e max (iguais = ×1) */
   ATK_DEF: { exp: 0.75, min: 0.5, max: 1.8 },
   /* VEL: rodada extra antes dos adversários = (VEL − VEL média dos adversários) / VEL deles × k,
-     no máximo `max`, nunca duas seguidas e nunca nos treinos do Ebasu                         */
-  SPEED: { k: 0.5, max: 0.25 },
+     no máximo `max`, nunca duas seguidas e nunca nos treinos do Ebasu.
+     O Chakra que sobra na jogada soma até `chakra` (sobra ÷ Chakra do início da partida); `cap` = teto das duas juntas */
+  SPEED: { k: 0.5, max: 0.25, chakra: 0.15, cap: 0.35 },
   /* Status dos equipamentos por raridade: perfil Comum do tipo (slot) × multiplicador da raridade.
      Equipamentos novos só dizem slot e raridade; `stats` no item substitui a conta, se precisar.
      Consumíveis (slot 'item') e jutsus não dão status.                                          */
@@ -1240,7 +1241,8 @@ const Config = {
     src: './assets/fx/hand_seals_sheet.png', small: './assets/fx/small/hand_seals_sheet.png', cols: 4, rows: 3,
     names: ['Dragão', 'Tigre', 'Cão', 'Rato', 'Carneiro', 'Cavalo', 'Macaco', 'Pássaro', 'Boi', 'Serpente', 'Lebre', 'Javali'],
     kanji: ['辰', '寅', '戌', '子', '未', '午', '申', '酉', '丑', '巳', '卯', '亥'],
-    attacks: ['a4', 'a5', 'a6', 'a7', 'a8', 'a9'], count: 1, step: 1.4, size: 92
+    attacks: ['a4', 'a5', 'a6', 'a7', 'a8', 'a9'], count: 1, step: 1.4, size: 92,
+    jutsu: { teleport: { seq: ['Carneiro'] }, clone: { seq: ['Tigre', 'Javali', 'Boi', 'Cão'], step: 0.7 } }   // selos próprios de cada jutsu, na ordem (step = s por selo)
   },
   /* [7] Itens (Z X C): os itens usáveis da Mochila entram nos slots em ordem, com o contador da pilha.
      [9] Jutsus (F R): os equipados no menu de Jutsus */
@@ -1369,6 +1371,7 @@ const Config = {
       'Andar gasta Chakra. Guarde um pouco para os ataques da barra lateral.',
       'Com a FÚRIA cheia, aperte B: ela só soma com as infusões de chakra (4 a 9).',
       'VEL alta: você começa a partida e pode ganhar rodadas extras.',
+      'Chakra que sobra na jogada aumenta a chance de uma rodada extra.',
       'ATK contra DEF: clique na sua foto na vila para ver o seu Status Base.',
       'Novos ataques da barra lateral são liberados conforme você sobe de nível.',
       'Armas têm raridade: Comum, Incomum, Raro, Mítico, Lendário e Divina.',
@@ -1400,8 +1403,8 @@ const Config = {
     walk: { src: './assets/animations/walk_npc_neruto.png', small: './assets/animations/small/walk_npc_neruto.png', cuts: [0, 0.2695, 0.4955, 0.7574, 1] },
     height: 90, brow: 0.2, face: [0.5, 0.02]
   },
-  /* clone falho do Neruto: imagem estática; width = largura na tela (deitado, de braços abertos) */
-  NERUTO_CLONE: { src: './assets/npcs/neruto_clone_failed.png', small: './assets/npcs/small/neruto_clone_failed.png', width: 104 },
+  /* clone falho do Neruto: imagem estática; width = largura na tela (deitado, de braços abertos) · pale = quanto as cores são lavadas para o branco */
+  NERUTO_CLONE: { src: './assets/npcs/neruto_clone_failed.png', small: './assets/npcs/small/neruto_clone_failed.png', width: 104, pale: 0.3 },
   get MENTORS() { return { ebasu: this.EBASU, iruke: this.IRUKE, neruto: this.NERUTO }; },
   STAGES: {
     /* pátio de treino da Academia Ninja: chão firme e plano com as cores da arte de cada vila (o fundo é a própria arte) */
@@ -2025,7 +2028,9 @@ class AssetManager {
   /* imagem estática do clone falho do Neruto, já sem a margem transparente (apoio = base, no centro) */
   loadNerutoClone() {
     const E = Config.NERUTO_CLONE;
-    return (this.nerutoCloneP ||= this.loadImageAny([E.small, E.src]).then(img => (this.nerutoClone = this.trimImage(img))).catch(() => { this.missing.push(E.src); return null; }));
+    return (this.nerutoCloneP ||= this.loadImageAny([E.small, E.src]).then(img => {
+      const o = this.nerutoClone = this.trimImage(img), c = o.getContext('2d'); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = E.pale; c.fillStyle = '#eef1f6'; c.fillRect(0, 0, o.width, o.height); return o;
+    }).catch(() => { this.missing.push(E.src); return null; }));
   }
   trimImage(img) {
     const w = img.width, h = img.height, cv = makeCanvas(w, h), c = cv.getContext('2d'); c.drawImage(img, 0, 0);
@@ -3346,7 +3351,7 @@ class Character {
   update(dt) {
     this.animate(dt);
     const T = this.g.terrain;
-    if (this.fellOut) return;
+    if (this.fellOut || this.hover) return;   // hover: surgindo da fumaça do Shunshin, ainda sem cair
     // anti-travamento: se o pé estiver dentro do solo, empurra para cima
     let n = 0; while (T.solid(this.x, this.y - 1) && n < 90) { this.y--; n++; }
     if (!this.solidAt(Math.floor(this.y))) {
@@ -3915,7 +3920,7 @@ const Stats = {
     hp:  { name: 'HP',  full: 'Vida',   desc: 'Aumenta o HP máximo em jogo. Sobe 50 por nível e com roupas e colares.' },
     atk: { name: 'ATK', full: 'Ataque', desc: 'Aumenta o dano das armas. Contra a DEF do alvo: ATK maior causa mais dano. Sobe com o nível, armas e anéis.' },
     def: { name: 'DEF', full: 'Defesa', desc: 'Reduz o dano recebido. Contra o ATK de quem ataca: DEF maior recebe menos dano. Sobe com o nível, roupas, chapéus e máscaras.' },
-    chk: { name: 'CHK', full: 'Chakra', desc: 'Chakra de cada turno em jogo (andar e os ataques 1 a 9 gastam Chakra). Sobe com chapéus, colares e anéis.' },
+    chk: { name: 'CHK', full: 'Chakra', desc: 'Chakra de cada turno em jogo (andar, ataques e jutsus gastam Chakra). O que sobra na jogada aumenta a chance de rodada extra. Sobe 1 por nível e com chapéus, colares e anéis.' },
     vel: { name: 'VEL', full: 'Velocidade', desc: 'Define a ordem dos turnos (o mais rápido começa) e dá uma chance de rodada extra antes dos adversários. Sobe com o nível, armas e máscaras.' }
   },
   zero() { return { hp: 0, atk: 0, def: 0, chk: 0, vel: 0 }; },
@@ -3938,8 +3943,8 @@ const Stats = {
     const level = MissionManager.levelInfo((c && c.xp) || 0).level, base = this.base(level), bonus = c ? this.bonus(c) : this.zero();
     return { ...this.add(base, bonus), level, base, bonus };
   },
-  /* bot do Vale pelo ranking */
-  rank(id) { const D = Config.RANK_DIFF[id] || Config.RANK_DIFF.gakusei; return { hp: D.hp, atk: D.atk, def: D.def, chk: D.chk, vel: D.vel }; },
+  /* bot do Vale pelo ranking (o Chakra também sobe a cada nível dentro da faixa) */
+  rank(id, level = 0) { const D = Config.RANK_DIFF[id] || Config.RANK_DIFF.gakusei; return { hp: D.hp, atk: D.atk, def: D.def, chk: D.chk + Math.max(0, level - D.lv[0]) * Config.BASE_STATS.perLevel.chk, vel: D.vel }; },
   power(st) { return Math.round(st.hp / 10 + st.atk + st.def + st.chk / 2 + st.vel); },
   /* ATK × DEF → multiplicador do dano */
   factor(atk = 100, def = 100) { const A = Config.ATK_DEF; return clamp(Math.pow(Math.max(1, atk) / Math.max(1, def), A.exp), A.min, A.max); },
@@ -3949,6 +3954,8 @@ const Stats = {
     const v = F.reduce((r, f) => r + (f.vel || 100), 0) / F.length, S = Config.SPEED;
     return clamp(((me.vel || 100) - v) / v * S.k, 0, S.max);
   },
+  /* parte da chance que vem do Chakra não usado na jogada */
+  chakraChance(me) { return clamp(me.energy / (me.maxEnergy0 || Config.VIGOR), 0, 1) * Config.SPEED.chakra; },
   /* ordem dos turnos: VEL maior primeiro (empate: jogador, depois a ordem de entrada) */
   order(chars) { return chars.map((c, i) => ({ c, i })).sort((a, b) => (b.c.vel || 100) - (a.c.vel || 100) || (b.c.isPlayer - a.c.isPlayer) || a.i - b.i).map(o => o.c); }
 };
@@ -7629,7 +7636,7 @@ class Game {
     this.match = { kind: 'vale', hub: 'vale', bot: b }; this.stageLabel = `Vale Verdejante · ${R.name}`; this.stageBg = imgs.bg || null; this.tutorial = null;
     const T = this.terrain;
     this.beginMatch();
-    const foe = new Character(this, 1, Config.BODIES[b.body].theme, T.spawns[1], true, { name: b.name, look: { ...b }, level: b.level, maxHp: D.hp, stats: Stats.rank(b.rank) });
+    const foe = new Character(this, 1, Config.BODIES[b.body].theme, T.spawns[1], true, { name: b.name, look: { ...b }, level: b.level, maxHp: D.hp, stats: Stats.rank(b.rank, b.level) });
     foe.rank = b.rank; BotFactory.arm(foe, b);   // dificuldade pelos status do ranking (ATK × DEF, VEL, CHK); arma, itens e jutsus do sorteio
     this.chars = [this.playerChar(T, T.spawns[0]), foe]; this.dummies = [];
     const M = this.valeMap(); this.placeCombatants(T, this.chars, { zones: M && M.spawns.duelZones });
@@ -7680,11 +7687,11 @@ class Game {
     if (alive.length < 2) { this.finish(alive[0] || null); return; }
     const cur = this.chars[this.turnIndex];
     if (cur && cur.alive && this.extraBy !== cur && !(this.lastShot && this.lastShot.clone)) {   // depois do Jutsu de Clone a vez passa (a rodada extra revelaria o verdadeiro na hora)
-      // VEL: chance de rodada extra antes dos adversários (nunca duas seguidas)
-      const foes = alive.filter(c => c !== cur && !(c.team && c.team === cur.team)), ch = Stats.extraChance(cur, foes);
-      if (ch > 0 && Math.random() < ch) {
+      // VEL + Chakra que sobrou: chance de rodada extra antes dos adversários (nunca duas seguidas; passar a vez não conta o Chakra)
+      const foes = alive.filter(c => c !== cur && !(c.team && c.team === cur.team)), vel = Stats.extraChance(cur, foes), ch = Math.min(Config.SPEED.cap, vel + (this.lastShot ? Stats.chakraChance(cur) : 0)), roll = Math.random();
+      if (roll < ch) {
         this.extraBy = cur; this.particles.text(cur.x, cur.y - 130, 'RODADA EXTRA!', { color: '#9ee8ff', size: 24 });
-        this.log(`${cur.isPlayer ? 'Você foi' : cur.name + ' foi'} mais rápido: rodada extra! (VEL ${cur.vel})`, '#1f5f8a'); this.startTurn(); return;
+        this.log(roll < vel ? `${cur.isPlayer ? 'Você foi' : cur.name + ' foi'} mais rápido: rodada extra! (VEL ${cur.vel})` : `${cur.isPlayer ? 'Você' : cur.name} poupou Chakra: rodada extra! (sobrou ${Math.round(cur.energy)})`, '#1f5f8a'); this.startTurn(); return;
       }
     }
     this.extraBy = null; this.turnIndex = this.nextTurnIndex(); this.startTurn();
@@ -7804,7 +7811,7 @@ class Game {
   update(dt) {
     this.time += dt;
     this.windShown = lerp(this.windShown, this.wind, ease(4, dt));
-    if (this.seals) { this.seals.t += dt; if (this.seals.t > Config.SEALS.step * this.seals.seq.length || this.mode !== 'play') this.seals = null; }
+    if (this.seals) { this.seals.t += dt; if (this.seals.t > (this.seals.step || Config.SEALS.step) * this.seals.seq.length || this.mode !== 'play') this.seals = null; }
     this.bg.update(dt, this.wind, this.viewW, this.viewH);
     this.shake = Math.max(0, this.shake - dt * 26); this.screenFlash = Math.max(0, this.screenFlash - dt * 2.4);
     if (this.mode === 'village') { if (this.village) this.village.update(dt); return; }   // sem cena = trocando de tela (loading)
@@ -7830,9 +7837,10 @@ class Game {
       case 'flying': this.updateProjectiles(dt); break;
       case 'resolve': {
         this.resolveT += dt;
+        if (this.lastShot && this.lastShot.smoke && !this.tp && !this._cur.grounded) this.lastBoom = { x: this._cur.x, y: this._cur.y - 34 };   // Shunshin no ar: a câmera acompanha a queda
         const settled = this.bodies().every(c => c.grounded || c.fellOut) && !this.tp;
         const down = !this.tutorial && this.chars.some(c => !c.alive && !(c.grave && c.grave.t > 1.5));   // alguém caiu: espera a lápide cravar
-        if ((this.resolveT > 1.0 && settled && !down) || this.resolveT > 6) this.afterResolve();
+        if ((this.resolveT > 1.0 && settled && !down) || (this.resolveT > 8 && !this.tp)) this.afterResolve();
         break;
       }
       case 'over': this.overT += dt; if (this.cardsOn) this.cards.update(dt); break;
@@ -7956,12 +7964,14 @@ class Game {
   }
   /* selo de mão sorteado sobre o ninja (1 por ataque de 4 a 9); só visual, nunca segura o disparo.
      Um 2º ataque escolhido logo depois troca por outro selo (diferente do atual)                   */
-  playSeals(c, name = null) {
-    if (name) { this.seals = { who: c, seq: [Math.max(0, Config.SEALS.names.indexOf(name))], t: 0 }; return; }   // selo certo (cenas)
+  playSeals(c, names = null, step = Config.SEALS.step) {
+    if (names) { this.seals = { who: c, seq: [].concat(names).map(n => Math.max(0, Config.SEALS.names.indexOf(n))), t: 0, step }; return; }   // selos certos (jutsus e cenas)
     const H = Config.SEALS, n = H.names.length, seq = [], prev = this.seals && this.seals.seq[this.seals.seq.length - 1];
     while (seq.length < H.count) { const k = Math.floor(Math.random() * n); if (k !== (seq.length ? seq[seq.length - 1] : prev)) seq.push(k); }
     this.seals = { who: c, seq, t: 0 };
   }
+  /* selos próprios do jutsu (sem sequência definida: um sorteado) → duração em s */
+  jutsuSeals(c, it) { const J = Config.SEALS.jutsu[it.power.kind]; this.playSeals(c, J && J.seq, J && J.step); return (this.seals.step || Config.SEALS.step) * this.seals.seq.length; }
   /* B: ativa a FÚRIA para o próximo disparo */
   togglePow() {
     const c = this._cur; if (this.charging) return;
@@ -7986,7 +7996,7 @@ class Game {
     c.energy -= cost; c.paid.special = cost; c.special = 'smoke'; c.specialSlot = slot; this.drainChakra(c, it);
     this.chakraFx(c, 'special', -cost); this.sound.select(); if (cost) this.sound.chakra();
     this.particles.text(c.x, c.y - 140, it.name + '!', { color: '#e6ecf0', size: 18 });
-    this.playSeals(c);
+    this.jutsuSeals(c, it);
     if (c.isPlayer) this.log(`${it.name} preparado: a pedra marca onde você vai reaparecer.`, '#1f5f8a');
   }
   /* preço do jutsu na partida: corta o Chakra máximo (Config.JUTSU_DRAIN); nos treinos com os professores, não */
@@ -8124,7 +8134,7 @@ class Game {
   }
   explode(x, y, p, direct) {
     p.alive = false;
-    if (p.w.teleport) { this.lastBoom = { x, y }; if (this.lastShot && !this.lastShot.boom) this.lastShot.boom = { x, y }; return this.startTeleport(p.owner, x, y); }
+    if (p.w.teleport) { this.lastBoom = { x, y }; if (this.lastShot && !this.lastShot.boom) this.lastShot.boom = { x, y }; return this.startTeleport(p.owner, x, y, p); }
     const W = p.w, R = W.radius, owner = p.owner, pow = p.wKey === 'pow';
     const Rc = R * (W.crater || 1);   // cratera menor nos ataques normais
     const cols = this.terrain.carve(x, y, Rc); this.craters.push([Math.round(x), Math.round(y), Rc]);
@@ -8157,19 +8167,31 @@ class Game {
     }
     if (direct && direct !== owner) this.particles.text(x, y - 130, pow ? 'JUTSU!!' : 'NA MOSCA!', { color: '#7fe6ff', size: pow ? 34 : 22 });
   }
-  /* ---------- teleporte da Bomba de Fumaça ----------
+  /* ---------- teleporte (Shunshin e Jutsu de Clone; este sem a bomba, só a fumaça) ----------
      0.00–0.30 s  a bomba cai da mão até os pés e estoura · cortina de fumaça cresce sobre o ninja
      0.30–0.60 s  o ninja some por completo dentro da fumaça
      0.75 s       nova cortina de fumaça onde a pedra caiu
      1.00–1.40 s  o ninja surge de dentro dela · 1.4–2.4 s a fumaça se desfaz            */
-  startTeleport(c, x, y) {
-    const T = this.terrain, x0 = clamp(x, 24, T.W - 24);
-    const ground = gx => { for (let gy = 0; gy < T.H; gy += 2) if (T.solid(gx, gy)) return true; return false; };
-    let tx = x0; for (let k = 0; k < 50 && !ground(tx); k++) tx = clamp(x0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 12, 24, T.W - 24);
-    const ty = T.surfaceTop(tx);
-    this.tp = { c, x0: c.x, y0: c.y, x1: tx, y1: ty, t: 0, step: 0 };
+  startTeleport(c, x, y, p = null) {
+    const at = this.landingSpot(x, y, p);
+    this.tp = { c, x0: c.x, y0: c.y, x1: at.x, y1: at.y, t: 0, step: 0 };
     c.hideK = 1;
     this.sound.click();
+  }
+  /* onde o ninja reaparece: no próprio ponto em que a pedra bateu, mesmo embaixo de uma plataforma, numa parede ou
+     dentro de um buraco (nunca sobe para a superfície). Sem chão ali, ele cai a partir desse ponto. */
+  landingSpot(x, y, p = null) {
+    const T = this.terrain, H = 66, v = p ? Math.hypot(p.vx, p.vy) || 1 : 1, bx = p ? -p.vx / v : 0, by = p ? -p.vy / v : -1;
+    let qx = x, qy = y; for (let k = 0; k < 40 && T.solid(qx, qy); k++) { qx += bx; qy += by; }   // volta pela trajetória até sair do terreno
+    qx = clamp(qx, 24, T.W - 24);
+    const drop = (gx, gy, n) => { for (let k = 0; k <= n; k++) if (T.solid(gx, gy + k)) return Math.floor(gy) + k; return null; };
+    let floor = drop(qx, qy, 12);
+    if (floor === null) {   // bateu numa parede ou embaixo de algo: afasta o corpo e deixa a cabeça abaixo do teto
+      for (const d of [1, -1]) if (T.solid(qx + d * 9, qy) && !T.solid(qx - d * 9, qy)) { qx -= d * 9; break; }
+      let up = 0; while (up < H && !T.solid(qx, qy - up)) up++;
+      const feet = qy + (H - up); floor = drop(qx, qy, Math.ceil(feet - qy)); if (floor === null) floor = feet;
+    }
+    return { x: qx, y: floor };
   }
   /* cortina translúcida da Bomba de Fumaça: anel de fumaça girando em volta do ninja + turnos restantes */
   drawVeils(c) {
@@ -8203,7 +8225,7 @@ class Game {
     if (P.t > 0.24 && P.t < 1) c.hideK = clamp(1 - (P.t - 0.3) / 0.3, 0, 1);
     if (P.step === 1 && P.t > 0.75) { P.step = 2; this.smokeCloud(P.x1, P.y1 - 30); if (P.clone) this.smokeCloud(P.clone.x, P.clone.y - 30); }   // Jutsu de Clone: as duas cortinas no mesmo instante
     if (P.step === 2 && P.t > 1.0) {
-      P.step = 3; c.x = P.x1; c.y = P.y1; c.vy = 0; c.grounded = true; c.fellOut = false;
+      P.step = 3; c.x = P.x1; c.y = P.y1; c.vy = 0; c.grounded = true; c.fellOut = false; c.hover = !P.clone;   // reaparece no ponto e só depois cai
       const both = P.clone ? [c, P.clone] : [c];
       if (P.clone) {
         this.clones.push(P.clone);
@@ -8212,7 +8234,7 @@ class Game {
       for (const o of both) this.particles.text(o.x + 34, o.y - 150, 'PUF!', { color: '#f2f5f7', size: 24 });
     }
     if (P.step >= 3) { c.hideK = clamp((P.t - 1.05) / 0.35, 0, 1); if (P.clone) P.clone.hideK = c.hideK; }
-    if (P.t > 1.6) { c.hideK = 1; this.tp = null; if (P.clone) { P.clone.hideK = 1; this.log(`${c.name} e um clone surgiram na fumaça!`, '#1f5f8a'); return; } this.log(`${c.name} reapareceu na fumaça!`, '#1f5f8a'); if (this.tutorial && this.tutorial.onTeleport) this.tutorial.onTeleport(c); }
+    if (P.t > 1.6) { c.hideK = 1; c.hover = false; this.tp = null; if (P.clone) { P.clone.hideK = 1; this.log(`${c.name} e um clone surgiram na fumaça!`, '#1f5f8a'); return; } this.log(`${c.name} reapareceu na fumaça!`, '#1f5f8a'); if (this.tutorial && this.tutorial.onTeleport) this.tutorial.onTeleport(c); }
   }
   /* ---------- Jutsu de Clone ----------
      O clone é um objeto que herda do ninja original (Object.create): nome, ranking, HP, aparência, arma, cortina e
@@ -8251,12 +8273,12 @@ class Game {
     this.chakraFx(c, 'special', -cost); this.sound.select(); this.sound.chakra();
     this.particles.text(c.x, c.y - 140, it.name + '!', { color: '#e6ecf0', size: 18 });
     this.log(`${c.isPlayer ? 'Você' : c.name} usou o ${it.name}: qual é o verdadeiro?`, '#1f5f8a');
-    this.playSeals(c);
+    const wait = this.jutsuSeals(c, it);
     const old = this.cloneOf(c), clone = this.makeClone(c, xs[1], T.surfaceTop(xs[1]));
     this.camHold = this.guess(this.chars.find(o => o !== c && o.alive && !(o.team && o.team === c.team))) || null;
     this.camFree = null; this.lastBoom = null;
     this.lastShot = { clone: true, who: c, boom: null, step: this.tutorial ? this.tutorial.i : -1, mods: [], boost: 0 };
-    this.tp = { c, clone, old, x0: c.x, y0: c.y, x1: xs[0], y1: T.surfaceTop(xs[0]), t: -0.9, step: 0 };   // o selo de mão aparece antes da fumaça
+    this.tp = { c, clone, old, x0: c.x, y0: c.y, x1: xs[0], y1: T.surfaceTop(xs[0]), t: 0.24 - wait, step: 0 };   // a sequência inteira de selos aparece antes da fumaça
     c.hideK = 1; this.phase = 'resolve'; this.resolveT = 0;
   }
   /* a vez do original chegou (ou ele perdeu vida): acabou o mistério */
@@ -8275,7 +8297,7 @@ class Game {
   bodies() { return this.clones.length ? this.chars.concat(this.clones).sort((a, b) => a.x - b.x) : this.chars; }
   /* bomba caindo até os pés (início do teleporte) */
   drawTeleportBomb(c) {
-    const P = this.tp; if (!P || P.t > 0.26) return;
+    const P = this.tp; if (!P || P.clone || P.t > 0.26) return;   // Jutsu de Clone: a fumaça é de chakra, sem bomba
     const u = clamp(P.t / 0.24, 0, 1), x = P.x0 + P.c.facing * (10 - u * 6), y = P.y0 - 44 + u * u * 42, s = 18;
     const img = Gear.icon('bomba_fumaca');
     c.save(); c.translate(x, y); c.rotate(u * 5);
@@ -8649,8 +8671,8 @@ class Game {
     c.restore();
   }
   drawSeals(c) {
-    const S = this.seals, H = Config.SEALS, who = S.who; if (!who || !who.alive) return;
-    const i = Math.min(S.seq.length - 1, Math.floor(S.t / H.step)), lt = (S.t - i * H.step) / H.step, k = S.seq[i];
+    const S = this.seals, H = Config.SEALS, who = S.who, st = S.step || H.step; if (!who || !who.alive) return;
+    const i = Math.min(S.seq.length - 1, Math.floor(S.t / st)), lt = (S.t - i * st) / st, k = S.seq[i];
     const pop = Math.min(1, lt * 8) * (lt < 0.85 ? 1 : (1 - lt) / 0.15);   // entra rápido, fica e some no fim
     const sz = H.size * (0.82 + 0.18 * Math.min(1, lt * 8)), cx = who.sealAbove ? who.x : who.x - who.facing * (H.size * 0.5 + 42), cy = who.y - (who.sealAbove ? 148 : 62);   // ao lado do ninja (atrás da mira), longe do HUD do topo
     c.save(); c.globalAlpha = clamp(pop, 0, 1);
