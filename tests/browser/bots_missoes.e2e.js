@@ -40,14 +40,15 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
   let M = await marks(); ok(M.vale && !M.academy && !M.market, 'com treino do Ebasu pendente, "!" só no Vale Verdejante', M); await shot('vila_vale');
   await ev(() => ninjaStrike.openMissions()); await p.click('[data-t=all]'); await p.waitForTimeout(300);
   const locked = await ev(() => [...document.querySelectorAll('.ms-row.locked')].map(r => r.outerHTML));
-  ok(locked.length === 2 && locked.every(h => !/Fúria|Clone|Iruke|Ebasu|Vale|Academia|XP|Ranking|<img|data-tip/.test(h)), 'missões futuras sem nenhum dado', locked); await shot('missoes'); await p.keyboard.press('Escape');
+  ok(locked.length === 3 && locked.every(h => !/Fúria|Clone|Iruke|Neruto|Ebasu|Vale|Academia|XP|Ranking|<img|data-tip/.test(h)), 'missões futuras sem nenhum dado', locked); await shot('missoes'); await p.keyboard.press('Escape');
   await village(undefined, ['tutorial2', 'tutorial3', 'tutorial4']); M = await marks(); ok(M.academy && !M.vale, 'depois de A Fúria, "!" só na Academia Ninja', M); await shot('vila_academia');
   await village('academia', ['tutorial2', 'tutorial3', 'tutorial4']); ok(await ev(() => ninjaStrike.village.spots.some(s => s.story && ninjaStrike.village.spotHasMission(s))), '"!" no Salão da Academia'); await shot('academia');
-  await village(undefined, ['tutorial2', 'tutorial3', 'tutorial4', 'tutorial5']); M = await marks(); ok(!M.academy && !M.vale, 'sem missão pendente, nenhum "!"', M);
+  await village(undefined, ['tutorial2', 'tutorial3', 'tutorial4', 'tutorial5']); M = await marks(); ok(M.academy && !M.vale, 'depois do Jutsu de Clone, "!" na Academia (desafio do Neruto)', M);
+  await village(undefined, ['tutorial2', 'tutorial3', 'tutorial4', 'tutorial5', 'neruto1']); M = await marks(); ok(!M.academy && !M.vale, 'sem missão pendente, nenhum "!"', M);
 
   // ---- fim da missão: as mesmas miniaturas do painel, na 1ª vez e ao repetir ----
-  const ids = await ev(() => _X.MissionManager.LIST.map(m => m.id));
-  for (const id of ids) for (const again of [false, true]) {
+  const ids = await ev(() => _X.MissionManager.LIST.map(m => m.id)), trainings = await ev(() => _X.MissionManager.LIST.filter(m => _X.MissionManager.isTraining(m.id)).map(m => m.id));   // a luta do Neruto tem o próprio teste (kunai_neruto)
+  for (const id of trainings) for (const again of [false, true]) {
     if (again && !['tutorial4', 'tutorial5'].includes(id)) continue;
     if (!again) await ev(id => ninjaStrike.saveCharacter({ missions: _X.MissionManager.LIST.map(m => m.id).slice(1).filter((x, i, L) => L.indexOf(x) < L.indexOf(id)) }), id);
     await ev(id => ninjaStrike.startTraining(id), id); await until(() => !nsLoading.active && ninjaStrike.mode === 'play' && ninjaStrike.tutorial); await p.waitForTimeout(200);
