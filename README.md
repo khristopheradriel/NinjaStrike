@@ -362,7 +362,43 @@ Em batalha a câmera não desce abaixo da fase, então a faixa de fundo da frent
 A arte do terreno (grama, tufos, bordas) continua igual, mas a colisão usa uma linha de chão caminhável (`Terrain.walkify`, ajustes em `Config.TERRAIN_WALK`): saliências estreitas da superfície viram decoração, a linha é suavizada e as subidas viram rampas, então nada de grama trava o passo. Só são removidos pixels acima dessa linha; crateras de projéteis continuam abrindo buracos na máscara normalmente. Vale para o tutorial (PNG) e para os terrenos gerados das missões; fases futuras com `terrain` em PNG ganham o mesmo tratamento.
 
 ## Personagens (corpo + olhos + cabelo)
-**Cabelos avulsos** (`HairCatalog.EXTRA`, um registro por gênero, com `gender`, nome e raridade próprios): **Cabelo do Neruto** (`male:31`) e **Maria-chiquinhas do Neruto** (`female:31`), os dois raros. Originais em `assets/hairs/`; o jogo usa as cópias leves de `assets/hairs/small/`, já no quadro da base. A cópia feminina foi moldada à cabeça da base, com as pontas cortadas na borda do arquivo completadas, e tem uma camada `_back`, a maria-chiquinha do lado de longe, desenhada **atrás do corpo**. Um cabelo novo registrado aqui entra sozinho na Aparência, no Mercado (aba Cabelos) e no sorteio dos bots.
+**Nomes dos cabelos** (`HairCatalog.NAMES`): estilo + tema da cor. O mesmo número tem o mesmo tema nos dois gêneros.
+
+| Nº | Masculino | Feminino |
+|---|---|---|
+| 01 | Rajada do Trovão | Rajada do Trovão |
+| 02 | Espetado do Sol | Rabo Espetado do Sol |
+| 03 | Ondulado do Musgo | Ondulado do Musgo |
+| 04 | Juba da Chama | Juba Longa da Chama |
+| 05 | Arrepiado da Ameixa | Chanel Ondulado da Ameixa |
+| 06 | Bandana da Maré | Gorro da Maré |
+| 07 | Repicado da Meia-noite | Longo Repicado da Meia-noite |
+| 08 | Rabo Baixo da Sombra | Longo Liso da Sombra |
+| 09 | Topete da Savana | Topete da Savana |
+| 10 | Arrepiado do Corvo | Curto Repicado do Corvo |
+| 11 | Repartido do Carvalho | Longo Ondulado do Carvalho |
+| 12 | Repartido da Noite | Médio Repicado da Noite |
+| 13 | Volumoso da Cinza | Chanel Volumoso da Cinza |
+| 14 | Rajada do Luar | Juba Longa do Luar |
+| 15 | Espetado do Trigo | Repicado do Trigo |
+| 16 | Rabo de Cavalo do Mel | Rabo de Cavalo do Mel |
+| 17 | Selvagem da Montanha | Ondulado da Montanha |
+| 18 | Franjado da Neblina | Franjado da Neblina |
+| 19 | Cuia do Ébano | Franja Reta do Ébano |
+| 20 | Bagunçado do Cacau | Chanel Bagunçado do Cacau |
+| 21 | Chanel da Prata | Longo Liso da Prata |
+| 22 | Espetado da Raposa | Bagunçado da Raposa |
+| 23 | Espetado da Neve | Cacheado da Neve |
+| 24 | Topete do Aço | Curto Liso do Aço |
+| 25 | Raspado da Castanha | Curto Liso da Castanha |
+| 26 | Repicado do Oceano | Longo Repicado do Oceano |
+| 27 | Arrepiado do Bambu | Curto Repicado do Bambu |
+| 28 | Espetado da Cerejeira | Arrepiado da Cerejeira |
+| 29 | Rajada da Geada | Juba Longa da Geada |
+| 30 | Bicolor do Eclipse | Bicolor do Eclipse |
+| 31 | Espetado do Neruto | Maria-chiquinhas do Neruto |
+
+**Cabelos avulsos** (`HairCatalog.EXTRA`, um registro por gênero, com `gender`, nome e raridade próprios): **Espetado do Neruto** (`male:31`) e **Maria-chiquinhas do Neruto** (`female:31`), os dois raros. Originais em `assets/hairs/`; o jogo usa as cópias leves de `assets/hairs/small/`, já no quadro da base. A cópia feminina é a arte original **espelhada na horizontal** e moldada à cabeça da base, com as pontas cortadas na borda do arquivo completadas, e tem uma camada `_back`, a maria-chiquinha do lado de longe, desenhada **atrás do corpo**. Um cabelo novo registrado aqui entra sozinho na Aparência, no Mercado (aba Cabelos) e no sorteio dos bots.
 
 O `CharacterComposer` desenha em camadas: **1)** corpo base (`base_*.png`) ou quadro de `walk_*.png` · **2)** olhos · **3)** cabelo.
 
