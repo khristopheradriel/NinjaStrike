@@ -487,6 +487,17 @@ Quanto mais forte o adversário vencido, melhor o baralho (`deck`, `wild`, `mult
 
  Todo item novo do slot `item` entra sozinho no sorteio, nas cartas do ranking dele para cima (`card: false` no item o deixa de fora).
 
+**Item do adversário** (`Drops`, valores em `Config.DROPS`): toda vitória na Arena, no Vale e nas missões de batalha rende 1 item, além das cartas e das recompensas da missão. A raridade parte da do Ranking do adversário (Gakusei = Comum … Kage = Divino) e pode vir acima:
+
+| Raridade | Mesmo Ranking | +1 | +2 | +3 | +4 | +5 |
+|---|---|---|---|---|---|---|
+| Chance | 73,1% | 18% | 6% | 2% | 0,7% | 0,2% |
+
+- **Diferença de Ranking:** vencer alguém acima de você aumenta as chances de cima em até 1,5×; vencer alguém abaixo reduz até 0,5×.
+- **Tipos** (peso): Tomoe 40, 2 a 4 fragmentos 34, consumível 16, material 14, equipamento pronto 8. Só entram os que existem naquela raridade e servem no corpo do jogador; itens novos entram sozinhos (`drop: false` ou `card: false` deixa de fora).
+
+Teste: `node tests/browser/drops.e2e.js`.
+
 ## Lápides e vila de cada ninja
 - **Vila:** todo ninja em batalha tem uma (`Character.village`). A do jogador é a vila natal; cada bot do Vale, da Arena e das missões sorteia uma das cinco (`VillageCatalog.random`). Ela define o fundo do retrato e a lápide.
 - **Retrato na batalha** (`Character.faceImg`, `HUD.faceBack`, valores em `Config.FACE`): ninja mais afastado, com contorno claro, sobre o marco da vila dele (`assets/villages/thumbs/retrato_<vila>.jpg`). Vale no cartão grande, no pequeno, na faixa de turno e no marcador de fora da tela.

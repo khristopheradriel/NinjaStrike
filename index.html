@@ -1102,6 +1102,10 @@ const Config = {
     frag:     { D: 0.10, C: 0.11, B: 0.12, A: 0.14, S: 0.15, SS: 0.17 }, fragQty: [2, 3, 4, 5, 7, 9],
     material: { D: 0.08, C: 0.08, B: 0.08, A: 0.08, S: 0.08, SS: 0.08 }
   },
+  /* Item deixado pelo adversário vencido (Arena, Vale e missões de batalha), 1 por vitória: raridade do Ranking dele (RANK_DIFF.gear)
+     ou, com sorte, acima. up = chance de vir 1, 2, 3… raridades acima (× RankGap, entre os limites de gapK); o resto é a do próprio Ranking.
+     kinds = peso de cada tipo; os que não existem naquela raridade saem do sorteio. `drop: false` no item o deixa de fora */
+  DROPS: { up: [0.18, 0.06, 0.02, 0.007, 0.002], gapK: [0.5, 1.5], kinds: { tomoe: 40, frag: 34, item: 16, material: 14, gear: 8 }, fragQty: [2, 4] },
   JUTSU_RANKS: [
     { id: 'D', rarity: 'common' }, { id: 'C', rarity: 'uncommon' }, { id: 'B', rarity: 'rare' },
     { id: 'A', rarity: 'mythic' }, { id: 'S', rarity: 'legendary' }, { id: 'SS', rarity: 'divine' }
@@ -4986,8 +4990,8 @@ class HUD {
     rr(c, x + 2, y + 2, s - 4, s - 4, 8); c.lineWidth = 4; c.strokeStyle = R.color; c.stroke(); rr(c, x - 0.5, y - 0.5, s + 1, s + 1, 10); c.lineWidth = 1.2; c.strokeStyle = '#1c1208'; c.stroke(); c.restore();
     return R;
   }
-  /* grade dos itens ganhos: 1 por linha, 2 colunas até 4 itens, depois 3; a altura da janela acompanha as linhas */
-  itemGrid(n, w) { const cols = n < 3 ? n : n < 5 ? 2 : 3, rows = Math.ceil(n / cols), ts = rows > 2 ? 46 : 60, rh = ts + 14; return { cols, rows, ts, rh, cw: (w - 20) / cols, h: rows * rh + 18 }; }
+  /* grade dos itens ganhos: 1 por linha, 2 colunas até 6 itens, depois 3; a altura da janela acompanha as linhas */
+  itemGrid(n, w) { const cols = n < 3 ? n : n < 7 ? 2 : 3, rows = Math.ceil(n / cols), ts = rows > 2 ? 46 : 60, rh = ts + 14; return { cols, rows, ts, rh, cw: (w - 20) / cols, h: rows * rh + 18 }; }
   menuPanel(c, o = {}) {
     const g = this.g, vw = g.viewW, vh = g.viewH, pw = Math.min(o.w || 560, vw - 40), U = 0.22, Wn = Config.WINDOW;
     const [cT, cR, cB, cL] = Wn.content, padT = cT * U + 22, padB = cB * U + 16, innerW = pw - (cL + cR) * U - 40;
@@ -7513,7 +7517,7 @@ class VillageScene {
       return g.hud.menuPanel(c, {
         ribbon: this.def.name, title: b.name, theme: this.def.win, close: 'v-close', alpha: a, rise: (1 - a) * 16,
         tag: { text: `${R.name.toUpperCase()} · NÍVEL ${b.level}`, color: R.color },
-        text: `${V ? V.name : 'Ninja viajante'} · Dificuldade: ${D.label}. ${R.title}.`,
+        text: `${V ? V.name : 'Ninja viajante'} · Dificuldade: ${D.label}. ${R.title}. Itens: ${Rarity.get(D.gear).name}${D.gear === Config.RARITY.at(-1).id ? '' : ' ou melhor'}.`,
         note: `Vitória: +${Math.round(D.reward.xp * k)} XP · ${COIN} +${Math.round(D.reward.gold * k)} ouro${gap ? ` · ${RankGap.text(gap)}` : ''}`,
         buttons: [{ id: 'v-close', label: 'FECHAR' }, { id: 'v-duel', label: 'LUTAR', red: true }]
       });
@@ -7704,6 +7708,27 @@ const RankGap = {
   steps(foe, me) { return foe && me ? this.idx(foe) - this.idx(me) : 0; },
   mult(d) { const G = Config.RANK_GAP; return clamp(1 + d * (d > 0 ? G.up : G.down), G.min, G.max); },
   text(d) { return d ? `Adversário ${Math.abs(d)} ${Math.abs(d) === 1 ? 'Ranking' : 'Rankings'} ${d > 0 ? 'acima' : 'abaixo'}: recompensa ${d > 0 ? '+' : '-'}${Math.round(Math.abs(this.mult(d) - 1) * 100)}%` : ''; }
+};
+
+/* ============================ Drops: item de quem foi vencido (Config.DROPS) ============================ */
+const Drops = {
+  /* quantas raridades acima da do adversário (0 = a mesma) */
+  step(k, gap = 0, roll = Math.random()) {
+    const D = Config.DROPS, q = clamp(RankGap.mult(gap), ...D.gapK), top = Config.RARITY.length - 1 - k;
+    for (let i = Math.min(D.up.length, top); i > 0; i--) if ((roll -= D.up[i - 1] * q) < 0) return i;
+    return 0;
+  },
+  base(rank) { return Rarity.rank((Config.RANK_DIFF[rank] || Config.RANK_DIFF.gakusei).gear); },
+  /* tudo o que pode sair numa raridade, por tipo: { tomoe: [ids], frag, item, material, gear } */
+  pool(k, body) {
+    const R = Config.RARITY[k].id, ok = it => it && it.rarity === R && it.drop !== false && it.card !== false && Gear.fits(it.id, body), all = Shop.gearIds().map(id => Gear.item(id)).filter(ok), gear = all.filter(it => it.slot !== 'item').map(it => it.id);
+    return { tomoe: Config.FORGE.elements.map(e => Forge.tomoe(e.id, k)), frag: gear.filter(id => Forge.canCraft(Gear.item(id))).map(id => Forge.frag(id)), item: all.filter(it => it.slot === 'item').map(it => it.id),
+      material: Object.keys(Config.MATERIALS).filter(id => { const m = Gear.item(id); return m.rarity === R && m.drop !== false && m.card !== false; }), gear };
+  },
+  roll(rank, body, gap = 0) {
+    const b = this.base(rank), up = this.step(b, gap), P = this.pool(b + up, body), D = Config.DROPS, kind = BotFactory.weighted(Object.keys(D.kinds).filter(x => P[x].length), x => D.kinds[x]);
+    return { kind: 'item', id: BotFactory.pick(P[kind]), qty: kind === 'frag' ? D.fragQty[0] + ((Math.random() * (D.fragQty[1] - D.fragQty[0] + 1)) | 0) : 1, up };
+  }
 };
 
 /* ============================ BattleGrade ============================
@@ -8396,6 +8421,12 @@ class Game {
         this.log(`Recompensa: +${xp} XP · ${COIN} +${gold} ouro`, '#2e7d32');
       }
       ValeBots.defeat(this, b.id);
+    }
+    this.drops = [];
+    if (won && his && this.selected && !this.tutorial && this.match && this.match.kind !== 'tutorial') {   // item deixado pelo adversário
+      const d = Drops.roll((hisR && hisR.id) || BotFactory.rankForLevel(his.level), this.selected.body, gap); this.drops.push(d);
+      this.saveCharacter(MissionManager.grant(this.selected, { reward: { items: [{ id: d.id, qty: d.qty }] } }).patch);
+      this.log(`${his.name} deixou: ${CardDraw.label(d)}${d.up ? ' (Ranking acima!)' : ''}`, d.up ? '#a8741c' : '#6b4a2a');
     }
     this.cards = CardDraw.open(this, w);   // nota da partida e cartas (treinos não têm)
     if (M && M.talk && M.enemy) this.talk = new DuelTalk(this, M.enemy.npc, won ? M.talk.won : M.talk.lost);   // fala de quem lutou, antes das cartas e do resultado
@@ -9428,10 +9459,10 @@ class Game {
     const G = this.cards && this.cards.grade;
     // bloco de resumo simétrico: recompensa (XP | ouro) ou desempenho (dano | acertos)
     const p = this.player;
-    const gifts = R ? R.gifts || R.items || [] : [];   // as mesmas miniaturas do painel de Missões (MissionManager.gives), em qualquer missão
+    const drops = (this.drops || []).map(x => ({ ...x, body: this.selected && this.selected.body })), gifts = [...(R ? R.gifts || R.items || [] : []).map(x => ({ ...x, body: this.selected && this.selected.body, owned: R.owned })), ...drops];   // drop da vitória + as mesmas miniaturas do painel de Missões (MissionManager.gives), em qualquer missão
     const summary = R ? { head: 'RECOMPENSA', cols: [{ label: 'EXPERIÊNCIA', value: `+${R.xp} XP`, color: '#2e7d32' }, { label: 'OURO', value: `${COIN} +${R.gold}`, color: '#a8741c' }], foot: R.levelUp ? `Subiu para o nível ${R.levelUp}!` : null,
-      items: gifts.map(x => ({ ...x, body: this.selected && this.selected.body, owned: R.owned })) }
-      : !tut && p ? { head: 'DESEMPENHO', cols: [{ label: 'DANO CAUSADO', value: String(p.stats.dmg), color: '#8a1a14' }, { label: 'ACERTOS', value: `${p.stats.hits}/${p.stats.shots}`, color: '#4a2a12' }] } : null;
+      items: gifts }
+      : !tut && p ? { head: 'DESEMPENHO', items: gifts, cols: [{ label: 'DANO CAUSADO', value: String(p.stats.dmg), color: '#8a1a14' }, { label: 'ACERTOS', value: `${p.stats.hits}/${p.stats.shots}`, color: '#4a2a12' }] } : null;
     let buttons;
     if (needVillage) { this.overPrimary = 'to-villages'; buttons = [{ id: 'to-villages', label: 'ESCOLHER VILA', red: true }]; }
     else if (tut && won && home) { this.overPrimary = 'to-village'; buttons = [{ id: 'to-village', label: this.match.hub === 'vale' ? 'VOLTAR AO VALE' : this.match.hub === 'academia' ? 'VOLTAR À ACADEMIA' : 'VOLTAR À VILA', red: true }]; }

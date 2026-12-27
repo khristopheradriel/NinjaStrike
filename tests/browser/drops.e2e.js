@@ -1,0 +1,37 @@
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = process.env.SHOTS;
+(async () => {
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: +(process.env.W || 1280), height: +(process.env.H || 720) }, deviceScaleFactor: +(process.env.DPR || 1) });
+  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !/404/.test(m.text()) && errs.push(m.text()));
+  const ok = (c, m, x = '') => { console.log(c ? 'ok    ' : 'FALHOU', m, c ? '' : JSON.stringify(x)); if (!c) process.exitCode = 1; };
+  const shot = n => SHOTS && p.screenshot({ path: `${SHOTS}/dr_${n}.png` });
+  const ev = (f, a) => p.evaluate(f, a), until = (f, t = 40000) => p.waitForFunction(f, null, { timeout: t });
+  const html = fs.readFileSync(path.join(__dirname, '../../index.html'), 'utf8').replace('class AccountUI {', 'window._X={Forge,Drops,RankGap,Rarity,Config,Shop,Gear,BotFactory,Projectile,MissionManager,Character,SwapSmoke,HeldWeapon,Coin,COIN,Stats,BUF,HairCatalog,ItemTip};\nclass AccountUI {');
+  await p.route('**/index.html', r => r.fulfill({ body: html, contentType: 'text/html; charset=utf-8' }));
+  await p.goto(URL); await until(() => window.nsLoading && !nsLoading.active, 60000);
+  await p.click('#t-reg'); await p.fill('#f-email', 'teste@exemplo.com'); await p.fill('#f-pass', 'segredo1'); await p.fill('#f-conf', 'segredo1'); await p.click('button[type=submit]');
+  await until(() => !nsLoading.active && ninjaStrike.ui.screen === 'roster');
+  await p.click('.slot.empty'); await p.waitForTimeout(300); await p.click('[data-b=male]'); await p.fill('#c-name', 'Teste'); await p.click('button[type=submit]'); await p.waitForTimeout(400);
+  await ev(() => { const g = ninjaStrike, u = g.ui.auth.user, [A] = g.ui.roster.slots(u).filter(Boolean);
+    g.ui.roster.progress(u, A.id, { tutorialCompleted: true, villageId: 'folha', xp: 380, gold: 900, missions: ['tutorial2', 'tutorial3', 'tutorial4'], jutsus: ['shunshin'], jutsuEquip: { f: 'shunshin' } }); g.ui.renderRoster(); });
+  await p.click('.slot.filled .play'); await until(() => !nsLoading.active && ninjaStrike.mode === 'village');
+
+  await until(() => window._X && ninjaStrike.assets.artReady);
+  const D = await ev(() => { const X = _X, R = Object.keys(X.Config.RANK_DIFF), o = {}, bad = [];
+    for (const r of R) for (const gap of [-2, 0, 2]) { const b = X.Drops.base(r), c = [0, 0, 0, 0, 0, 0], N = 6000; for (let i = 0; i < N; i++) { const d = X.Drops.roll(r, i % 2 ? 'male' : 'female', gap), it = X.Gear.item(d.id); if (!it || !X.Gear.fits(d.id, i % 2 ? 'male' : 'female') || X.Rarity.rank(it.rarity) !== b + d.up || !(d.qty >= 1)) bad.push([r, d]); else c[d.up]++; } o[r + gap] = c.map(v => v / N); } return { o, bad: bad.slice(0, 4), n: bad.length }; });
+  ok(!D.n, 'drop sempre existe, serve no corpo e tem a raridade sorteada', D.bad);
+  ok(D.o.gakusei0[0] > .69 && D.o.gakusei0[0] < .77 && Object.values(D.o).every(c => c.every((v, i) => !i || v <= c[i - 1] + .004)), 'mesmo Ranking é o normal; quanto maior a raridade, menor a chance', D.o);
+  ok(D.o.kage0[0] === 1 && D.o.genin2[0] < D.o.genin0[0] && D.o.genin0[0] < D.o['genin-2'][0], 'Kage só Divino; a diferença de Ranking mexe na sorte', D.o);
+  const win = async (start, name) => { await ev(start); await until(() => ninjaStrike.mode === 'play' && !nsLoading.active && (ninjaStrike.talk || ninjaStrike.phase === 'aim'), 45000); await ev(() => { const g = ninjaStrike; if (g.talk) g.talk.end(); });
+    const r = await ev(() => { const g = ninjaStrike, q = id => _X.Gear.qty(g.selected, id), inv = {}; for (const x of g.selected.inventory || []) inv[x.id] = q(x.id); g.finish(g.player); const d = g.drops[0]; return { d, n: g.drops.length, was: inv[d.id] || 0, now: q(d.id), foe: _X.Drops.base(g.hud.rankOfChar(g.focusFoe()).id), rar: _X.Rarity.rank(_X.Gear.item(d.id).rarity), mis: ((g.reward && g.reward.items) || []).filter(x => x.id === d.id).reduce((a, x) => a + x.qty, 0) }; });
+    ok(r.n === 1 && r.now - r.was === r.d.qty + r.mis && r.rar === r.foe + r.d.up, `${name}: vitória entrega 1 item do Ranking do adversário`, r);
+    await ev(() => { const g = ninjaStrike; g.talk = null; g.cards.takeAll(); g.cards.closed = true; g.overT = 3; }); await p.waitForTimeout(700); await shot(name); };
+  await win(() => ninjaStrike.startArena(), 'arena');
+  const L = await ev(() => { const g = ninjaStrike; g.phase = 'aim'; g.finish(g.focusFoe()); return g.drops.length; }); ok(L === 0, 'derrota não rende item');
+  await ev(() => ninjaStrike.saveCharacter({ missions: ['tutorial2', 'tutorial3', 'tutorial4', 'tutorial5'] }));
+  await win(() => ninjaStrike.startMission('neruto1'), 'missao');
+  await ev(() => ninjaStrike.enterVillage('vale')); await until(() => !nsLoading.active && ninjaStrike.mode === 'village', 45000); await p.waitForTimeout(500);
+  await ev(() => { const v = ninjaStrike.village; window._b = { ..._X.BotFactory.roll('jounin'), id: 'teste', level: 40, village: 'folha' }; v.modal = { duel: _b }; v.modalT = 1; }); await p.waitForTimeout(300); await shot('duelo');
+  await win(() => ninjaStrike.startValeDuel(_b), 'vale');
+  ok(!errs.length, 'sem erros na página', errs); await b.close();
+})();
