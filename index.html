@@ -499,6 +499,11 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .eqf-win .eq-cell img{width:78%;height:78%}
 .eqf-slot{box-shadow:inset 0 0 0 .25cqw var(--rc,transparent)}
 .eqf-slot>i{font-family:serif}
+.eqf-show{position:absolute;z-index:3;cursor:pointer}.eqf-show::before{content:"";position:absolute;inset:-35%}   /* área de toque maior que a caixinha */
+.eqf-show input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.eqf-show i{position:absolute;inset:0;display:grid;place-items:center;border-radius:.5cqw;background:#1c1208;border:.2cqw solid #d9a441;box-shadow:0 1px 3px rgba(0,0,0,.7);font-style:normal}
+.eqf-show input:checked+i::after{content:"✓";color:#7ee08a;font:900 max(9px,1.9cqw)/1 var(--font-ui)}
+.eqf-show input:focus-visible+i{outline:2px solid #ffe9b8;outline-offset:1px}
 .eqf-slot span{position:absolute;left:50%;bottom:0;transform:translate(-50%,62%);padding:0 .7cqw;border-radius:.6cqw;background:#1c1208;color:#e8d6b0;font:800 max(8px,1.15cqw)/1.5 var(--font-ui);white-space:nowrap}
 .eqf-name{display:grid;place-items:center;font:600 max(11px,1.9cqw)/1 var(--font-title);color:#fff1cf;text-shadow:0 1px 0 #2a170a,0 0 2px #2a170a;white-space:nowrap;overflow:hidden}
 .eqf-ju .im-fig canvas{height:100%}
@@ -1335,6 +1340,9 @@ const Config = {
     male:   { src: './assets/base_male.png',   label: 'Masculino', theme: 'aoi',     anchor: [650, 2250], pivot: [880, 1270], muzzle: [1335, 1190], palm: [1228, 1262], headTop: 216, headX: 676, feetY: 2258, head: [690, 660, 1180], scale: 0.041 },
     female: { src: './assets/base_female.png', label: 'Feminino',  theme: 'kurenai', anchor: [650, 2250], pivot: [880, 1270], muzzle: [1335, 1190], palm: [1228, 1262], headTop: 216, headX: 676, feetY: 2258, head: [690, 660, 1180], scale: 0.041 }
   },
+  /* nariz padrão de todos os ninjas (jogador, bots e prévias), no traço do Neruto: desenhado depois dos olhos e antes da boca, então
+     acompanha a cabeça na caminhada. x/y = ponta do nariz (px da base) · k = tamanho */
+  NOSE: { male: { x: 800, y: 948, k: 1 }, female: { x: 798, y: 952, k: 0.8 }, line: '#3a1c14', shade: 'rgba(205,104,78,.62)' },
   FINGERS: [[1285, 1100], [1292, 1168], [1262, 1172], [1255, 1235], [1237, 1262], [1240, 1300], [1262, 1318], [1258, 1345], [1330, 1345], [1400, 1185], [1350, 1095]],
   /* Caminhada quadro a quadro: folha horizontal 4 colunas × 1 linha, quadros em loop da esquerda
      para a direita, personagem olhando para a DIREITA (o jogo espelha ao andar para a esquerda).
@@ -2780,9 +2788,16 @@ class CharacterComposer {
     const p = HairCatalog.place(L.body, L.hairId, this.A);
     if (p && p.back) g.drawImage(p.back, p.sx, p.sy, p.sw, p.sh, (p.x + dx - x0) * R, (p.y + dy - y0) * R, p.w * R, p.h * R);
   }
+  drawNose(g, L, R, x0, y0) {
+    const N = Config.NOSE, P = N[L.body] || N.male, k = P.k * R; g.save(); g.translate((P.x - x0) * R, (P.y - y0) * R); g.scale(k, k);
+    g.fillStyle = N.shade; g.beginPath(); g.moveTo(-42, 9); g.quadraticCurveTo(-22, -1, 0, -2); g.quadraticCurveTo(9, 8, -6, 22); g.quadraticCurveTo(-26, 24, -42, 9); g.fill();   // sombra embaixo da ponta
+    g.strokeStyle = N.line; g.lineWidth = 7; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(-9, -36); g.quadraticCurveTo(2, -20, 5, -5); g.quadraticCurveTo(4, 8, -9, 17); g.stroke();
+    g.restore();
+  }
   drawFace(g, L, R, x0, y0, dx, dy) {
     const e = EyeCatalog.place(L.body, L.eyeId, this.A);
     if (e) g.drawImage(e.img, e.sx, e.sy, e.sw, e.sh, (e.x + dx - x0) * R, (e.y + dy - y0) * R, e.w * R, e.h * R);
+    this.drawNose(g, L, R, x0 - dx, y0 - dy);
     const m = MouthCatalog.place(L.body, L.mouthId, this.A);
     if (m) g.drawImage(m.img, m.sx, m.sy, m.sw, m.sh, (m.x + dx - x0) * R, (m.y + dy - y0) * R, m.w * R, m.h * R);
     const p = HairCatalog.place(L.body, L.hairId, this.A);
@@ -4148,9 +4163,13 @@ const Gear = {
   /* acessório visível: look.acc explícito (prévias; null = nenhum) ou o equipado no slot Acessório */
   accOf(c) {
     if (!c) return null;
-    const id = Object.prototype.hasOwnProperty.call(c, 'acc') ? c.acc : this.equippedId(c, 'acc');
+    const id = Object.prototype.hasOwnProperty.call(c, 'acc') ? c.acc : this.shown(c, 'acc') ? this.equippedId(c, 'acc') : null;
     return typeof id === 'string' && this.overlay(id, c.body) ? id : null;
   },
+  /* categorias que o jogador pode esconder do avatar (caixinhas da Mochila e da Aparência): só o desenho some, os status continuam.
+     personagem.hide = { hat: true, … }; sem a chave, aparece */
+  HIDEABLE: ['hat', 'acc', 'wings', 'aura', 'pet'],
+  shown(c, type) { return !(c && c.hide && c.hide[type]); },
   /* tipo do item (ring1/ring2 → ring) */
   typeOf(id) { return this.slotOf(id); },
   /* camada do compositor (Config.AVATAR) de um item visual */
@@ -4162,6 +4181,7 @@ const Gear = {
     if (!c) return [];
     let ids = Array.isArray(c.wear) ? c.wear.slice()
       : [...Config.EQUIP_SLOTS.map(S => this.equippedId(c, S.id)), ...Config.AVATAR.cosmetics.map(k => (c.cosmetics || {})[k])];
+    if (!Array.isArray(c.wear) && c.hide) ids = ids.filter(id => this.shown(c, this.typeOf(id)));
     if (!Array.isArray(c.wear) && !Array.isArray(c.inventory) && Object.prototype.hasOwnProperty.call(c, 'acc')) { ids = ids.filter(id => this.typeOf(id) !== 'acc'); if (c.acc) ids.push(c.acc); }
     const Z = Config.AVATAR.zOrder, out = [];
     for (const id of ids) if (typeof id === 'string' && !out.includes(id) && !['outfit', 'weapon'].includes(this.typeOf(id)) && this.overlay(id, c.body)) out.push(id);
@@ -5232,7 +5252,7 @@ class HUD {
         if (hv) this.tip(x + s / 2, y - 10, it.name, `Jutsu Ranking ${it.rank} · ${Jutsu.text(it)}`);
       }
       this.btn(id, x, y, s, s);
-      this.txt(c, d.key, x + s / 2, y + s + 13, 12, '#fff3d0', { align: 'center', sw: 3, weight: 900 });   // só a letra do atalho
+      c.save(); c.shadowColor = '#000'; c.shadowBlur = 5; c.shadowOffsetY = 1; this.txt(c, d.key, x + s / 2, y + s + 14, 15, '#ffffff', { align: 'center', sw: 5, stroke: '#000', weight: 900 }); c.restore();   // só a letra do atalho, em destaque
     });
   }
   /* ---------- [8] base central: barra de força (segure ESPAÇO ou a barra) ---------- */
@@ -5251,7 +5271,7 @@ class HUD {
       bits.push(plan.smoke ? 'teleporte (Shunshin)' : `dano ${Math.round(plan.mul * 100)}%`);
       s = bits.join(' · ');
     }
-    if (s) this.txt(c, s, x + w, y - 9, 11, mine ? '#ffe3a8' : '#ffb4a4', { align: 'right', sw: 3 });
+    if (s) this.txt(c, s.toLocaleUpperCase('pt-BR'), x + w, y - 9, 11, mine ? '#ffe3a8' : '#ffb4a4', { align: 'right', sw: 3 });
     if (this.hovered('fire') && !g.charging) this.tip(x + w / 2, y - 22, 'Força', 'Segure esta barra para carregar e solte para disparar');
   }
   drawDial(c, cx, cy, R, ch) {
@@ -8712,6 +8732,7 @@ class Game {
       this.cards.takeAll(); this.cards.closed = true;   // sair no meio não perde as cartas que faltam
     }
     if (id === 'to-villages') { this.sound.click(); return this.leaveTo('villages'); }
+    if (id.startsWith('cam:off:')) return this.focusCam([...this.chars, ...this.dummies][+id.slice(8)]);
     if (id === 'cam:me' || id === 'cam:foe') return this.focusCam(id === 'cam:me' ? this.player : this.focusFoe());
     if (id === 'exit') { if (this.phase === 'over') return this.onButton('to-map'); this.sound.click(); this.confirmExit = true; if (this.charging) { this.charging = false; this.mouseCharging = false; this.sound.stopCharge(); } return; }
     if (id === 'exit-no') { this.sound.click(); this.confirmExit = false; return; }
@@ -8838,7 +8859,7 @@ class Game {
     c.save(); c.translate(x, y);
     c.fillStyle = 'rgba(200,49,42,0.9)'; c.beginPath(); c.moveTo(Math.cos(a) * 38, Math.sin(a) * 38); c.lineTo(Math.cos(a + 0.45) * 24, Math.sin(a + 0.45) * 24); c.lineTo(Math.cos(a - 0.45) * 24, Math.sin(a - 0.45) * 24); c.closePath(); c.fill();
     c.restore();
-    this.hud.portrait(c, o, x, y, 22);
+    this.hud.portrait(c, o, x, y, 22); this.hud.btn('cam:off:' + [...this.chars, ...this.dummies].indexOf(o.owner || o), x - 28, y - 28, 56, 74);   // clicar leva a câmera até ele (focusCam recusa se houver clone em campo)
     if (!this.hiddenClone(this.player)) this.hud.txt(c, `${Math.round(Math.abs(o.x - this.player.x))}px`, x, y + 40, 11, '#fff', { align: 'center', sw: 3 });
   }
   /* arma equipada na mão (padrão: shuriken). Na FÚRIA ativa mostra a arte da Fúria. */
@@ -9458,6 +9479,7 @@ class EquipUI {
       <div class="im-fig" style="${P(B.fig)}"><canvas aria-hidden="true"></canvas>${B.name ? '' : '<p></p>'}</div>
       ${B.name ? `<p class="eqf-name" style="${P(B.name)}"></p>` : ''}
       ${this.slotList().filter(S => B.slots[S.id]).map(S => `<button type="button" class="im-slot eqf-slot" data-slot="${S.id}" style="${P(B.slots[S.id])}"></button>`).join('')}
+      ${this.showBoxes()}
       <h3 class="im-h eqf-hr" style="${P(B.hr)}">${T.right}</h3>
       ${B.gold ? `<p class="eqf-gold" style="${P(B.gold)}">${Coin.HTML}<span>Ouro</span><b></b></p>` : ''}
       ${this.tabsHTML()}
@@ -9469,6 +9491,7 @@ class EquipUI {
     L.querySelector('.im-x').onclick = () => this.close();
     L.addEventListener('mousedown', e => { if (e.target === L) this.close(); });
     L.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); this.close(); } });
+    L.querySelectorAll('.eqf-show input').forEach(i => { i.onchange = () => this.setShown(i.dataset.show, i.checked); });
     L.querySelector('.prev').onclick = () => { this.g.sound.click(); this.page--; this.renderBag(); };
     L.querySelector('.next').onclick = () => { this.g.sound.click(); this.page++; this.renderBag(); };
     L.querySelectorAll('.im-tab').forEach(b => { b.onclick = () => { this.g.sound.click(); this.filter = b.dataset.f; this.page = 0; this.onFilter(); this.render(); }; });
@@ -9515,6 +9538,19 @@ class EquipUI {
     if (!cells.length) { if (this.swap) this.swap.next = null; this.fig.look = look; return; }
     this.swap = new SwapSmoke(cells, look, this.swap);
   }
+  /* caixinha no canto do slot: marcada = a categoria aparece no avatar, em todo lugar; desmarcada = some só o desenho */
+  showBoxes() {
+    const ch = this.ch, B = this.box; if (!B.show) return '';
+    return this.slotList().filter(S => B.slots[S.id] && Gear.HIDEABLE.includes(S.id)).map(S => {
+      const [x, y, w] = B.slots[S.id], n = S.tab || S.name;
+      return `<label class="eqf-show" style="${ItemsUI.pos([x + w - 15, y - 9, 26, 26])}" title="Mostrar no avatar (os status continuam valendo)"><input type="checkbox" data-show="${S.id}" aria-label="Mostrar ${n} no avatar"${Gear.shown(ch, S.id) ? ' checked' : ''}><i aria-hidden="true"></i></label>`;
+    }).join('');
+  }
+  setShown(type, on) {
+    const ch = this.ch; if (!ch || !Gear.HIDEABLE.includes(type)) return;
+    const hide = { ...(ch.hide || {}) }; if (on) delete hide[type]; else hide[type] = true;
+    this.save({ hide }); this.g.sound.click(); this.wear(); this.render();
+  }
   /* categorias: linhas centradas de `cols` abas; em janelas pequenas, uma linha só que desliza (CSS) */
   tabsHTML() {
     const F = this.filters(), n = F.length, cols = n > 8 ? 5 : 4;
@@ -9544,7 +9580,7 @@ class EquipUI {
      centro com a placa do nome e 4 slots de cada lado; ícones e nomes dos slots já estão na arte (baked)       */
   get box() {
     const I = ItemsUI.BOX, L = 87, R = 377, Y = [273, 380, 486, 594], Z = 66, sq = (x, y) => [x, y, Z, Z];
-    return { ...I, grid: [I.cols[0], I.rows[0], I.cols[3] + I.cell - I.cols[0], I.rows[3] + I.cell - I.rows[0]], baked: true,
+    return { ...I, grid: [I.cols[0], I.rows[0], I.cols[3] + I.cell - I.cols[0], I.rows[3] + I.cell - I.rows[0]], baked: true, show: true,
       fig: [171, 254, 189, 400], name: [186, 659, 160, 34],
       slots: { hat: sq(L, Y[0]), outfit: sq(L, Y[1]), weapon: sq(L, Y[2]), acc: sq(L, Y[3]), ring1: sq(R, Y[0]), ring2: sq(R, Y[1]), brace1: sq(R, Y[2]), brace2: sq(R, Y[3]) } };
   }
@@ -9976,7 +10012,7 @@ class AppearanceUI extends EquipUI {
   get text() { return { ribbon: 'Aparência', aria: 'Aparência', left: 'Aparência', right: 'Visual', cls: 'look-layer', frame: 'eqf-look' }; }
   get box() {
     const L = 86, R = 374, Y = [311, 429, 546], Z = 71, sq = (x, y) => [x, y, Z, Z];
-    return { ...super.box, baked: true,   // quadro do ninja e placa do nome: os mesmos da Mochila (super.box)
+    return { ...super.box, baked: true, show: true,   // quadro do ninja e placa do nome: os mesmos da Mochila (super.box)
       slots: { hair: sq(L, Y[0]), eyes: sq(L, Y[1]), mouth: sq(L, Y[2]), wings: sq(R, Y[0]), aura: sq(R, Y[1]), pet: sq(R, Y[2]) } };
   }
   slotList() { return Config.LOOK_SLOTS; }
