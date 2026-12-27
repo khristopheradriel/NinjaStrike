@@ -1111,6 +1111,7 @@ const Config = {
     /* Ranking do item: o do adversário (Arena e Vale) ou o da missão; up = chance de vir 1, 2, 3… Rankings acima, sempre caindo
        (× RankGap, entre os limites de gapK). kinds = peso de cada tipo; o que não existe naquele Ranking sai do sorteio */
     up: [0.18, 0.06, 0.02, 0.007, 0.002], gapK: [0.5, 1.5], kinds: { tomoe: 45, frag: 30, item: 25, material: 20 }, fragQty: [2, 4],
+    valeKinds: { tomoe: 1 },   // ninjas do Vale Verdejante: só Tomoes (e ouro)
     /* antes de escolher (s): cartas abertas na mesa, viram para baixo e são embaralhadas */
     intro: { show: 2.8, flip: 0.65, mix: 1.7 }
   },
@@ -7873,7 +7874,7 @@ class CardDraw {
     const I = Config.CARDS.intro; this.pre = I.show + I.flip + I.mix; this.mixed = false;   // t < 0 = apresentação e embaralhamento; t ≥ 0 = pode escolher
     this.g = g; this.grade = grade; this.left = grade.picks; this.t = -1.5 - this.pre; this.time = Config.CARDS.time; this.closed = false; this.doneT = null; this.won = [];
     const foe = g.chars.find(c => c !== g.player), rk = foe && g.hud.rankOfChar(foe), lv = (foe && foe.level) || 1;
-    this.foe = { rank: (rk && rk.id) || BotFactory.rankForLevel(lv), level: lv, won: !!g.winner && g.winner === g.player, gap: g.gap || 0 };
+    this.foe = { vale: g.match.kind === 'vale', rank: (rk && rk.id) || BotFactory.rankForLevel(lv), level: lv, won: !!g.winner && g.winner === g.player, gap: g.gap || 0 };
     const M = g.match.kind === 'mission' && MissionManager.get(g.match.id); if (M && M.rank) this.foe.item = Config.JUTSU_RANKS.findIndex(x => x.id === M.rank);   // missão: itens do Ranking dela
     this.deck = CardDraw.deal(this.foe, g.selected.body).map(x => ({ ...x, picked: false, at: null }));
     g.log(`Nota da partida: ${grade.id} (${grade.score} pontos).`, '#6b4a2a');
@@ -7894,7 +7895,7 @@ class CardDraw {
     const Q = this.table(foe), L = []; for (const [k, n] of Object.entries(Q.deck)) for (let i = 0; i < n; i++) L.push(k);
     L.push(Math.random() < Q.ss ? 'SS' : 'S');
     for (let i = L.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [L[i], L[j]] = [L[j], L[i]]; }
-    const o = { base: this.itemBase(foe), gap: foe && foe.won !== false ? foe.gap || 0 : 0 }; return L.map(k => this.prize(k, Q.mult, body, o));
+    const o = { base: this.itemBase(foe), gap: foe && foe.won !== false ? foe.gap || 0 : 0, kinds: foe && foe.vale ? Config.CARDS.valeKinds : undefined }; return L.map(k => this.prize(k, Q.mult, body, o));
   }
   /* Ranking (0…5) normal dos itens desta mesa; derrota = o mais baixo */
   static itemBase({ rank = 'gakusei', won = true, item = -1 } = {}) { return !won ? 0 : item >= 0 ? item : Rarity.rank((Config.RANK_DIFF[rank] || Config.RANK_DIFF.gakusei).gear); }
@@ -7907,10 +7908,10 @@ class CardDraw {
     const R = Config.RARITY[k].id, ok = it => !!it && it.rarity === R && it.card !== false && Gear.fits(it.id, body), all = Shop.gearIds().map(id => Gear.item(id)).filter(ok);
     return { tomoe: Config.FORGE.elements.map(e => Forge.tomoe(e.id, k)), frag: all.filter(it => Forge.canCraft(it)).map(it => Forge.frag(it.id)), item: all.filter(it => it.slot === 'item').map(it => it.id), material: Object.keys(Config.MATERIALS).filter(id => ok(Gear.item(id))) };
   }
-  static prize(rank, mult = 1, body, { base = 0, gap = 0 } = {}) {
+  static prize(rank, mult = 1, body, { base = 0, gap = 0, kinds = Config.CARDS.kinds } = {}) {
     const C = Config.CARDS;
     if (Math.random() < C.item) {   // carta de item: a cor passa a ser a do Ranking do item
-      const k = base + this.step(base, gap), P = this.pool(k, body), kind = BotFactory.weighted(Object.keys(C.kinds).filter(x => P[x].length), x => C.kinds[x]), F = C.fragQty;
+      const k = base + this.step(base, gap), P = this.pool(k, body), kind = BotFactory.weighted(Object.keys(kinds).filter(x => P[x].length), x => kinds[x]), F = C.fragQty;
       return { rank: Config.JUTSU_RANKS[k].id, kind: 'item', id: BotFactory.pick(P[kind]), qty: kind === 'frag' ? F[0] + ((Math.random() * (F[1] - F[0] + 1)) | 0) : 1 };
     }
     const [a, b] = C.gold[rank]; return { rank, kind: 'gold', id: 'gold', qty: Math.round(rand(a, b) * mult) };
@@ -8046,14 +8047,35 @@ class CardDraw {
   drawFront(c, x, w, h) {
     const hud = this.g.hud, R = this.color(x), lv = Rarity.rank(R.id);
     rr(c, 1.5, 1.5, w - 3, h - 3, 9); const bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#f8e6c0'); bg.addColorStop(1, '#d9a56c'); c.fillStyle = bg; c.fill(); c.lineWidth = 3; c.strokeStyle = '#1c1208'; c.stroke();
+    const frag = this.isFrag(x);
+    if (frag) {   // fragmentos: fundo noturno com raios, em vez do pergaminho das outras cartas
+      c.save(); rr(c, 3, 3, w - 6, h - 6, 8); c.clip(); const fg = c.createRadialGradient(w / 2, 43, 6, w / 2, 43, 86); fg.addColorStop(0, '#a58cff'); fg.addColorStop(0.45, '#4b2f9a'); fg.addColorStop(1, '#1b1040'); c.fillStyle = fg; c.fillRect(0, 0, w, h);
+      c.fillStyle = 'rgba(190,240,255,.2)'; for (let i = 0; i < 12; i++) { const a = i * TAU / 12; c.beginPath(); c.moveTo(w / 2, 43); c.arc(w / 2, 43, 110, a, a + TAU / 24); c.closePath(); c.fill(); } c.restore();
+    }
     const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, R.light); gr.addColorStop(0.5, R.color); gr.addColorStop(1, R.dark); rr(c, 5, 5, w - 10, h - 10, 6); c.lineWidth = 3.5; c.strokeStyle = gr; c.stroke();
     const s = 52, ix = w / 2 - s / 2, iy = 17; Rarity.frame(c, ix, iy, s, R.id, { t: this.g.time, bg0: '#5a4030', bg1: '#2a1a14' });
     if (x.kind === 'gold') this.coins(c, w / 2, iy + s / 2, s, lv + 1);
-    else { const img = Gear.icon(x.id); if (img) { const b = s * (Gear.item(x.id).framed ? 0.84 : 0.74), k = Math.min(b / img.width, b / img.height); c.drawImage(img, w / 2 - img.width * k / 2, iy + s / 2 - img.height * k / 2, img.width * k, img.height * k); } }
+    else { const img = Gear.icon(x.id); if (img) { const b = s * (Gear.item(x.id).framed || frag ? 0.84 : 0.74), k = Math.min(b / img.width, b / img.height); c.drawImage(img, w / 2 - img.width * k / 2, iy + s / 2 - img.height * k / 2, img.width * k, img.height * k); } }
     rr(c, 10, 76, w - 20, 32, 5); c.fillStyle = 'rgba(58,30,14,.82)'; c.fill();
-    hud.txt(c, x.kind === 'gold' ? 'Ouro' : Gear.item(x.id).short || Gear.item(x.id).name, w / 2, 89, 10.5, '#ffe9b8', { align: 'center', weight: 900, maxWidth: w - 26 });
+    if (frag) { rr(c, 14, 63, w - 28, 15, 7.5); const tg = c.createLinearGradient(14, 0, w - 14, 0); tg.addColorStop(0, '#5fe3ff'); tg.addColorStop(0.5, '#c9b8ff'); tg.addColorStop(1, '#ff9be6'); c.fillStyle = tg; c.fill(); c.lineWidth = 1.6; c.strokeStyle = '#1b1040'; c.stroke(); c.font = `900 9.5px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#1b1040'; c.fillText('FRAGMENTOS', w / 2, 71); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; }
+    hud.txt(c, x.kind === 'gold' ? 'Ouro' : frag ? Gear.item(Gear.item(x.id).of).name : Gear.item(x.id).short || Gear.item(x.id).name, w / 2, 89, 10.5, '#ffe9b8', { align: 'center', weight: 900, maxWidth: w - 26 });
     hud.txt(c, x.kind === 'gold' ? `+${x.qty}` : `x${x.qty}`, w / 2, 104, 13, '#ffffff', { align: 'center', weight: 900 });
     const bw = x.rank.length > 1 ? 34 : 26; rr(c, 3, 3, bw, 24, 7); c.fillStyle = 'rgba(20,12,26,.94)'; c.fill(); c.lineWidth = 1.8; c.strokeStyle = R.color; c.stroke(); this.letter(c, x.rank, 3 + bw / 2, 15, 17);
+  }
+  isFrag(x) { return x.kind === 'item' && Gear.slotOf(x.id) === 'fragment'; }
+  /* destaque dos fragmentos, sempre que a carta está aberta: clarão pulsando atrás; por cima, borda de cores que giram, reflexo e brilhos */
+  fragGlow(c, w, h, i, k) {
+    const g = this.g, P = 0.75 + 0.25 * Math.sin(g.time * 4 + i); c.save(); c.globalAlpha *= k * P;
+    c.shadowColor = '#8fe6ff'; c.shadowBlur = 20 * g.scale * g.dpr; rr(c, 0, 0, w, h, 10); c.fillStyle = '#7a5cff'; c.fill(); c.shadowColor = '#d58bff'; c.shadowBlur = 10 * g.scale * g.dpr; c.fill(); c.restore();
+  }
+  fragShine(c, w, h, i, k) {
+    const t = this.g.time + i * 0.37, a = t * 1.6, dx = Math.cos(a) * w * 0.6, dy = Math.sin(a) * h * 0.6, gr = c.createLinearGradient(w / 2 - dx, h / 2 - dy, w / 2 + dx, h / 2 + dy);
+    ['#5fe3ff', '#ffffff', '#b79bff', '#ff9be6', '#5fe3ff'].forEach((q, n) => gr.addColorStop(n / 4, q));
+    c.save(); c.globalAlpha *= k; rr(c, 0, 0, w, h, 10); c.lineWidth = 3; c.strokeStyle = gr; c.stroke();
+    rr(c, 3, 3, w - 6, h - 6, 8); c.clip(); c.globalCompositeOperation = 'lighter';
+    const x = ((t * 0.55) % 1.6) * (w + 90) - 60; c.fillStyle = 'rgba(255,255,255,.22)'; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 20, 0); c.lineTo(x - 22, h); c.lineTo(x - 42, h); c.closePath(); c.fill();
+    c.fillStyle = '#eafcff'; for (const [n, px, py] of [[0, 88, 20], [1, 20, 58], [2, 84, 60], [3, 34, 22]]) { const r = 6.5 * Math.max(0, Math.sin(t * 2.6 + n * 1.7)); if (r < 0.6) continue; c.beginPath(); c.moveTo(px, py - r); c.quadraticCurveTo(px, py, px + r, py); c.quadraticCurveTo(px, py, px, py + r); c.quadraticCurveTo(px, py, px - r, py); c.quadraticCurveTo(px, py, px, py - r); c.fill(); }
+    c.restore();
   }
   /* aura da carta escolhida, na cor do ranking: clarão, chamas subindo pelas bordas e faíscas (mais forte nos rankings altos) */
   drawAura(c, x, w, h, k) {
@@ -8084,11 +8106,12 @@ class CardDraw {
     const L = pile > 0 ? this.layout() : null, spin = pile * (Math.sin(g.time * 13 + i * 2.4) * 0.35 + ((i * 37) % 11 - 5) * 0.03), mx = L ? lerp(0, g.viewW / 2 + Math.sin(g.time * 15 + i * 1.7) * 70 - (q.x + q.w / 2), pile) : 0, my = L ? lerp(0, (L.timer.y + L.foot) / 2 + Math.cos(g.time * 12 + i * 2.9) * 26 - (q.y + q.h / 2), pile) : 0;
     const open = !x.picked && this.left && this.t >= 0 && this.time > 0, id = 'card:' + i, hv = open && g.hud.hovered(id); if (open) g.hud.btn(id, q.x, q.y, q.w, q.h);
     const cx = q.x + q.w / 2, cy = q.y + q.h / 2 + (1 - deal) * 60, sx = Math.max(0.02, Math.abs(Math.cos(f * Math.PI))), up = x.picked ? 1 + 0.12 * Math.sin(f * Math.PI) : hv ? 1.05 : 1;
+    const frag = f > 0.5 && this.isFrag(x), fk = (f - 0.5) * 2 * (x.picked || this.t < 0 ? 1 : 0.7);
     c.save(); c.globalAlpha *= deal; c.translate(cx + mx, cy + my - (hv ? 4 : 0)); if (spin) c.rotate(spin); c.scale(up, up); c.translate(-q.w / 2, -q.h / 2);
     if (x.picked) this.drawAura(c, x, q.w, q.h, f);
     else if (hv) { c.save(); c.shadowColor = '#ffd45a'; c.shadowBlur = 18 * g.scale * g.dpr; rr(c, 1, 1, q.w - 2, q.h - 2, 9); c.fillStyle = '#6a1f1c'; c.fill(); c.restore(); }
     c.translate(q.w / 2, 0); c.scale(sx, 1); c.translate(-q.w / 2, 0);
-    if (f > 0.5) { this.front(c, x, q.w, q.h); if (!x.picked && this.t >= 0) { rr(c, 0, 0, q.w, q.h, 9); c.fillStyle = 'rgba(18,10,26,.55)'; c.fill(); } }
+    if (f > 0.5) { if (frag) this.fragGlow(c, q.w, q.h, i, fk); this.front(c, x, q.w, q.h); if (!x.picked && this.t >= 0) { rr(c, 0, 0, q.w, q.h, 9); c.fillStyle = `rgba(18,10,26,${frag ? 0.3 : 0.55})`; c.fill(); } if (frag) this.fragShine(c, q.w, q.h, i, fk); }
     else c.drawImage(CardDraw.back(), 0, 0, q.w, q.h);
     c.restore();
   }
@@ -8417,7 +8440,9 @@ class Game {
     this.volleysLeft = 0; this.camFree = null; this.camHold = null;
     if (this.revealClone(c)) this.log(`${c.isPlayer ? 'Você é' : c.name + ' é'} o verdadeiro! O outro é o clone.`, '#1f5f8a');
     { const k = this.cloneOf(c); if (k && k.failed && this.turnNo - k.born > 1) this.popClone(k); }   // o clone falho dura a vez do adversário e se desfaz na seguinte do dono (na rodada extra ainda está lá)
-    this.turnPassives(c);
+    if (first) for (const o of this.chars) { this.turnPassives(o); o.openRoll = o !== c; }   // abertura da luta: todos sorteiam a 1ª rodada, mesmo quem joga depois
+    else { if (this._last && this._last !== c) this._last.passT = Math.min(this._last.passT || 0, 0.5); this.turnPassives(c, c.openRoll); c.openRoll = false; }
+    this._last = c;
     if (!first) {
       this.windPrev = this.wind;   // histórico: vento da rodada anterior
       if (c.furyOpen) c.fury = Math.min(100, c.fury + 8);
@@ -8430,10 +8455,12 @@ class Game {
     if (c.fury >= 100 && !c.isAI && c.furyOpen) { this.particles.text(c.x, c.y - 112, 'FÚRIA CHEIA!', { color: '#ffd45a', size: 20 }); this.sound.pow(); }
   }
   /* passivas de início de rodada (jogador, adversário ou bot): cada efeito é sorteado sozinho e entra no máximo uma vez.
-     Os da rodada anterior do ninja terminam aqui. Nos treinos com os professores não há sorteio.        */
-  turnPassives(c) {
-    c.buffs = []; if (this.tutorial || !c.alive || !c.passives) return;
+     Os da rodada anterior do ninja terminam aqui. Nos treinos com os professores não há sorteio.
+     keep = 1ª vez de quem não começou: ATK e DEF já saíram na abertura e continuam; falta só a cura.        */
+  turnPassives(c, keep = false) {
+    const old = keep ? (c.buffs || []).length : 0; if (!keep) c.buffs = []; if (this.tutorial || !c.alive || !c.passives) return;
     for (const P of c.passives) for (const p of P.procs || []) {
+      if (keep && p.buff !== 'heal') continue;
       if (c.buffs.some(b => b.id === p.buff) || (p.buff === 'heal' && c.hp >= c.maxHp) || Math.random() >= p.chance) continue;
       const b = { id: p.buff, value: p.value, by: P.name }; c.buffs.push(b);
       if (p.buff === 'heal') { b.got = Math.min(c.maxHp - c.hp, Math.round(c.maxHp * p.value)); c.hp += b.got; }
@@ -8441,8 +8468,10 @@ class Game {
     if (!c.buffs.length) return;
     c.passT = 3; c.passA = 0; this.sound.chakra();
     c.buffs.forEach((b, i) => this.particles.text(c.x, c.y - 128 - i * 26, this.buffText(b), { color: Config.BUFFS[b.id].color, size: 22 }));
-    this.log(`${c.name}: ${c.buffs.map(b => this.buffText(b)).join(', ')}`, '#b4560f');
+    const N = c.buffs.slice(old); if (N.length) this.log(`${c.name}: ${N.map(b => this.buffText(b)).join(', ')}`, '#b4560f');
   }
+  /* a aura laranja fica no ninja da vez até a ação dele terminar (o Jutsu de Clone a apaga na hora: ela entregaria o verdadeiro) */
+  passHold(c) { return c === this._cur && c.alive && this.phase !== 'over' && !!(c.buffs || []).length && !(this.lastShot && this.lastShot.clone) && !this.hiddenClone(c); }
   buffText(b) { return b.id === 'heal' ? `+${b.got} HP` : `${b.id === 'atk' ? 'ATK' : 'DEF'} +${Math.round(b.value * 100)}%`; }
   windText() { return Math.abs(this.wind) < 0.05 ? 'calmo' : `${this.wind < 0 ? '←' : '→'} ${Math.abs(this.wind).toFixed(1)}`; }
   afterResolve() {
@@ -8459,7 +8488,7 @@ class Game {
       const foes = alive.filter(c => c !== cur && !(c.team && c.team === cur.team)), vel = Stats.extraChance(cur, foes), ch = Math.min(Config.SPEED.cap, vel + (this.lastShot ? Stats.chakraChance(cur) : 0)), roll = Math.random();
       if (roll < ch) {
         this.extraBy = cur; this.particles.text(cur.x, cur.y - 130, 'RODADA EXTRA!', { color: '#9ee8ff', size: 24 });
-        this.log(roll < vel ? `${cur.isPlayer ? 'Você foi' : cur.name + ' foi'} mais rápido: rodada extra! (VEL ${cur.vel})` : `${cur.isPlayer ? 'Você' : cur.name} poupou Chakra: rodada extra! (sobrou ${Math.round(cur.energy)})`, '#1f5f8a'); this.startTurn(); return;
+        this.log(`${cur.isPlayer ? 'Você' : cur.name} ganhou uma rodada extra!`, '#1f5f8a'); this.startTurn(); return;
       }
     }
     this.extraBy = null; this.turnIndex = this.nextTurnIndex(); this.startTurn();
@@ -8595,7 +8624,7 @@ class Game {
     if (this.confirmExit) return;
     for (const c of this.chars) c.update(dt);
     for (const d of this.dummies) d.update(dt);
-    for (const c of this.chars) { c.auraK = clamp((c.auraK || 0) + (c.powOn && c.alive ? dt / 0.25 : -dt / 0.45), 0, 1); if (c.auraK) c.auraT += dt; if (c.passT > 0) { c.passT -= dt; c.passA += dt; } }   // redemoinho da FÚRIA e o laranja das passivas
+    for (const c of this.chars) { c.auraK = clamp((c.auraK || 0) + (c.powOn && c.alive ? dt / 0.25 : -dt / 0.45), 0, 1); if (c.auraK) c.auraT += dt; if (c.passT > 0) { c.passT -= dt; c.passA += dt; if (this.passHold(c)) c.passT = Math.max(c.passT, 0.5); else if (c === this._cur) c.passT = Math.min(c.passT, 0.5); } }   // redemoinho da FÚRIA e o laranja das passivas
     this.updateClones(dt); this.updateTeleport(dt); this.updateGraves(dt);
     if (this.canAimIdle()) this.idleInput(dt);
     this.particles.update(dt, this.terrain);
@@ -9074,7 +9103,7 @@ class Game {
     const clone = bad ? this.makeFailedClone(c, xs[1], T.surfaceTop(xs[1])) : this.makeClone(c, xs[1], T.surfaceTop(xs[1]));
     this.camHold = this.guess(this.chars.find(o => o !== c && o.alive && !(o.team && o.team === c.team))) || null;
     this.camFree = null; this.lastBoom = null;
-    this.lastShot = { clone: true, who: c, boom: null, step: this.tutorial ? this.tutorial.i : -1, mods: [], boost: 0 };
+    c.passT = 0; this.lastShot = { clone: true, who: c, boom: null, step: this.tutorial ? this.tutorial.i : -1, mods: [], boost: 0 };
     this.tp = { c, clone, old, x0: c.x, y0: c.y, x1: xs[0], y1: T.surfaceTop(xs[0]), t: 0.24 - wait, step: 0 };   // a sequência inteira de selos aparece antes da fumaça
     c.hideK = 1; this.phase = 'resolve'; this.resolveT = 0;
   }
