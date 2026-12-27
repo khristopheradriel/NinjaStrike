@@ -953,6 +953,14 @@ const Config = {
       desc: 'Jutsu de movimento: arremesse uma pedra; onde ela cair, você some numa cortina de fumaça e reaparece lá.',
       img: { src: './assets/jutsus/shunshin_d.png', small: './assets/jutsus/small/shunshin_d.png' },
       power: { kind: 'teleport', cost: 100 }
+    },
+    /* Jutsu de Clone: ação imediata que gasta o turno (Game.castClone). O ninja some na fumaça e reaparece num lugar
+       sorteado junto com um clone idêntico; o clone não ataca e some com qualquer dano */
+    clone_jutsu: {
+      name: 'Jutsu de Clone', rank: 'D',
+      desc: 'Você some na fumaça e reaparece em um lugar sorteado do mapa junto com um clone idêntico. O clone não ataca e some ao sofrer qualquer dano. Usar o jutsu gasta o turno.',
+      img: { src: './assets/jutsus/clone_jutsu_thumb.jpg', small: './assets/jutsus/small/clone_jutsu_thumb.jpg' },
+      power: { kind: 'clone', cost: 120 }
     }
   },
   JUTSU_RANKS: [
@@ -1072,8 +1080,13 @@ const Config = {
   BOTS: {
     chance: { outfit: 0.9, hat: 0.5, acc: 0.45, ring: 0.35, bracelet: 0.35, wings: 0.15, aura: 0.2, pet: 0.2, item: 0.6, jutsu: 0.5 },
     budget: { common: 500, uncommon: 1400, rare: 3600, mythic: 8500, legendary: 19000, divine: 42000 },
-    itemQty: [1, 2]
+    itemQty: [1, 2],
+    /* uso do Jutsu de Clone pela IA: chance por turno (low = abaixo de 60% do HP), no máximo `max` vezes por partida,
+       nunca no 1º turno do bot nem com um clone ainda em campo */
+    clone: { chance: 0.18, low: 0.4, max: 2 }
   },
+  /* Jutsu de Clone: distância mínima entre ninja e clone (fração da largura) e dos outros combatentes (px) */
+  CLONE: { minDist: 0.14, clear: 130 },
   LOOK_SLOTS: [
     { id: 'hair',  name: 'Cabelo', tab: 'Cabelos', side: 'L', part: 'hair',  key: 'hairId',  glyph: '髪' },
     { id: 'eyes',  name: 'Olhos',  side: 'L', part: 'eyes',  key: 'eyeId',   glyph: '目' },
@@ -1321,11 +1334,31 @@ const Config = {
   /* Professor Ebasu (tutorial): sheet 2 × 3 com o mesmo traço e proporção do base_male.
      poses: célula de cada pose (coluna, linha) · height = altura na tela (= ninja do jogador) */
   EBASU: {
-    name: 'Ebasu', src: './assets/characters/ebasu_sheet.png', small: './assets/characters/small/ebasu_sheet.png', cols: 2, rows: 3,
+    name: 'Ebasu', role: 'Professor da Vila da Folha', src: './assets/characters/ebasu_sheet.png', small: './assets/characters/small/ebasu_sheet.png', cols: 2, rows: 3,
     poses: { talk: [0, 0], idle: [1, 0], walkA: [0, 1], walkB: [1, 1], seal: [0, 2], throw: [1, 2] },
     height: 86
   },
+  /* Professor Iruke (Academia Ninja): mesma sheet 2 × 3, poses, ritmo e escala do Ebasu, montada a partir do sprite
+     iruke.png (reserva: o sprite vira a pose única). O rabo de cavalo passa da altura da cabeça: height maior deixa o
+     corpo na mesma escala, brow diz em que altura medir o centro da cabeça e face ajusta o retrato */
+  IRUKE: {
+    name: 'Iruke', role: 'Professor da Academia Ninja', src: './assets/npcs/iruke_sheet.png', small: './assets/npcs/small/iruke_sheet.png', sprite: './assets/npcs/iruke.png', cols: 2, rows: 3,
+    poses: { talk: [0, 0], idle: [1, 0], walkA: [0, 1], walkB: [1, 1], seal: [0, 2], throw: [1, 2] },
+    height: 92, brow: 0.26, face: [0.56, 0.05]
+  },
+  get MENTORS() { return { ebasu: this.EBASU, iruke: this.IRUKE }; },
   STAGES: {
+    /* pátio de treino da Academia Ninja: chão firme e plano com as cores da arte de cada vila (o fundo é a própria arte) */
+    academy: {
+      name: 'Academia Ninja', world: [2200, 1100], spawn: 0.3, seed: 77,
+      palettes: {
+        folha: { edge: [58, 84, 40], top: [176, 214, 104], gr: [128, 176, 72], grd: [104, 128, 62], moss: [140, 122, 78], dirt: [170, 136, 88], dirt2: [198, 164, 110], dirtd: [118, 90, 60], rock: [138, 126, 112], rockd: [90, 80, 74], blades: ['#b9e07c', '#94c862', '#74a850'] },
+        areia: { edge: [122, 82, 38], top: [246, 212, 132], gr: [226, 178, 92], grd: [198, 146, 70], moss: [188, 138, 70], dirt: [196, 146, 82], dirt2: [220, 172, 104], dirtd: [142, 98, 54], rock: [160, 124, 86], rockd: [108, 80, 58], blades: ['#f4d987', '#dcb45c', '#c2974a'] },
+        nevoa: { edge: [44, 66, 66], top: [158, 190, 170], gr: [112, 150, 134], grd: [84, 116, 108], moss: [96, 110, 104], dirt: [116, 118, 114], dirt2: [140, 144, 140], dirtd: [76, 80, 82], rock: [104, 110, 120], rockd: [66, 72, 84], blades: ['#a8cdb8', '#86ae9a', '#688f80'] },
+        nuvem: { edge: [104, 122, 142], top: [252, 254, 255], gr: [222, 232, 240], grd: [186, 202, 214], moss: [168, 172, 170], dirt: [160, 150, 138], dirt2: [186, 176, 162], dirtd: [112, 104, 100], rock: [138, 142, 154], rockd: [90, 94, 108], blades: ['#ffffff', '#dfeaf2', '#a9cf8c'] },
+        pedra: { edge: [76, 66, 42], top: [204, 190, 124], gr: [164, 150, 92], grd: [134, 118, 74], moss: [138, 116, 80], dirt: [154, 128, 94], dirt2: [180, 154, 116], dirtd: [104, 84, 64], rock: [132, 122, 114], rockd: [86, 78, 74], blades: ['#d2c47e', '#b0a062', '#94844e'] }
+      }
+    },
     /* o Campo de Treinamento é o mapa do Vale Verdejante: vem do módulo único src/maps/valeVerdejanteMap.js
        (o mesmo do duelo contra os ninjas do Vale). Sem o módulo, o formato antigo de reserva. */
     get training() {
@@ -1902,14 +1935,16 @@ class AssetManager {
       .finally(() => onProgress && onProgress(++done / jobs.length))))
       .then(() => { const p = this.parts.get('ui:icon_simple'); Projectile.single = p ? p.img : null; });   // reserva: imagem única girando
   }
-  /* Professor Ebasu: recorta as 6 poses da sheet 2 × 3 e mede cada uma (topo da cabeça,
+  /* Professores (Config.MENTORS: Ebasu, Iruke): recorta as 6 poses da sheet 2 × 3 e mede cada uma (topo da cabeça,
      centro da cabeça e sola dos pés) para todas ficarem na mesma escala e no mesmo chão. */
-  loadEbasu() {
-    if (this.ebasuP) return this.ebasuP;
-    const E = Config.EBASU;
-    return (this.ebasuP = this.loadImageAny([E.small, E.src]).then(img => {
-      const cw = img.width / E.cols, ch = img.height / E.rows, poses = {};
-      for (const [name, [col, row]] of Object.entries(E.poses)) {
+  loadEbasu() { return this.loadMentor('ebasu'); }
+  loadMentor(id) {
+    const P = this.mentorP ||= {}, E = Config.MENTORS[id];
+    if (P[id]) return P[id];
+    const sheet = this.loadImageAny([E.small, E.src]).then(img => ({ img, cols: E.cols, rows: E.rows, cells: E.poses }));
+    return (P[id] = (E.sprite ? sheet.catch(() => this.loadImageAny([E.sprite]).then(img => ({ img, cols: 1, rows: 1, cells: { idle: [0, 0], talk: [0, 0] } }))) : sheet).then(({ img, cols, rows, cells }) => {
+      const cw = img.width / cols, ch = img.height / rows, poses = {};
+      for (const [name, [col, row]] of Object.entries(cells)) {
         const cv = makeCanvas(Math.round(cw), Math.round(ch)), c = cv.getContext('2d');
         c.drawImage(img, col * cw, row * ch, cw, ch, 0, 0, cv.width, cv.height);
         let top = 0, bot = cv.height - 1, hx = cv.width / 2;
@@ -1918,16 +1953,15 @@ class AssetManager {
           const rowOn = y => { for (let x = 0; x < W; x += 2) if (on(x, y)) return true; return false; };
           while (top < H - 1 && !rowOn(top)) top++;
           while (bot > top && !rowOn(bot)) bot--;
-          let a = W, b = 0; const yh = top + Math.round((bot - top) * 0.18);   // linha da testa: centro da cabeça
+          let a = W, b = 0; const yh = top + Math.round((bot - top) * (E.brow || 0.18));   // linha da testa: centro da cabeça
           for (let x = 0; x < W; x++) if (on(x, yh)) { a = Math.min(a, x); b = Math.max(b, x); }
           if (b > a) hx = (a + b) / 2;
         } catch (e) { /* file:// → usa a célula inteira */ }
         poses[name] = { img: cv, top, feet: bot, hx };
       }
       const ref = poses.idle || Object.values(poses)[0];
-      this.ebasu = { poses, k: E.height / Math.max(1, ref.feet - ref.top) };
-      return this.ebasu;
-    }).catch(() => { this.missing.push(E.src); console.warn('[Ninja Strike] sheet do Ebasu não encontrada: ' + E.src); return null; }));
+      return ((this.mentors ||= {})[id] = { poses, k: E.height / Math.max(1, ref.feet - ref.top) });
+    }).catch(() => { this.missing.push(E.src); console.warn('[Ninja Strike] sheet do professor não encontrada: ' + E.src); return null; }));
   }
   /* moldura da janela flutuante já com o tema aplicado (cache por tema) */
   windowFrame(theme = 'classic') {
@@ -2850,7 +2884,7 @@ class Terrain {
       if (h < 0.3) continue;
       blades[Math.min(2, (h * 3) | 0)].push(x, y, 3 + hash2(x, 3) * 6, (hash2(x, 5) - 0.5) * 4);
     }
-    const bc = ['#b9ee7c', '#8fd263', '#6cb85a'];
+    const bc = C.blades || ['#b9ee7c', '#8fd263', '#6cb85a'];
     for (let k = 0; k < 3; k++) {
       c.strokeStyle = bc[k]; c.lineWidth = 1.2; c.beginPath();
       const b = blades[k]; for (let i = 0; i < b.length; i += 4) { const x = b[i], y = b[i + 1], l = b[i + 2], ln = b[i + 3]; c.moveTo(x, y + 2); c.quadraticCurveTo(x + ln * 0.3, y - l * 0.5, x + ln, y - l); }
@@ -3553,6 +3587,11 @@ class AIController {
   /* a IA usa as mesmas regras do jogador (FÚRIA e slots, gastando chakra) */
   chooseWeapon() {
     const me = this.me, g = this.g;
+    if (me.simple && me.castClone) { me.castClone = false; g.toggleSpecial('f'); if (g.phase !== 'aim') return 'simple'; }   // treino do Iruke
+    if (!me.simple) {   // Jutsu de Clone sorteado para o bot
+      const B = Config.BOTS.clone, S = Config.JUTSU_SLOTS.find(S => { const J = me.jutsu && Jutsu.get(me.jutsu[S.id]); return J && J.power.kind === 'clone'; });
+      if (S && !g.cloneOf(me) && (me.cloneUses || 0) < B.max && g.turnNo > g.chars.length && Math.random() < (me.hp < me.maxHp * 0.6 ? B.low : B.chance)) { g.toggleSpecial(S.id); if (g.phase !== 'aim') return 'simple'; }
+    }
     if (me.simple) {   // BOT do 2º treino: alterna Shunshin (teleporte) e o ataque básico (Shuriken)
       me.useJutsu = !me.useJutsu && !!(me.jutsu && me.jutsu.f);
       if (me.useJutsu) {
@@ -3606,6 +3645,7 @@ class AIController {
         this.t -= dt;
         if (this.t <= 0) {
           me.weapon = this.chooseWeapon();
+          if (g.phase !== 'aim') { this.state = 'done'; break; }   // usou o Jutsu de Clone: o turno acabou
           if (me.weapon === 'rock') me.facing = this.aimFacing();
           if (!me.simple && Math.random() < 0.4) { const toward = this.foe.x > me.x ? 1 : -1; this.walkDir = Math.random() < 0.6 ? toward : -toward; this.walkT = rand(0.4, 1.2); this.state = 'walk'; }
           else this.startPlan();
@@ -4911,7 +4951,9 @@ const MissionManager = {
     { id: 'tutorial3', rank: 'D', name: 'Itens e Chakra', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial2', training: true,
       desc: 'Ebasu entrega a Bomba de Fumaça, mostra o efeito dela contra um adversário e ensina a infundir chakra nas armas (ataques 4 a 9).', reward: { xp: 100, gold: 150, items: [{ id: 'bomba_fumaca', qty: 3 }] } },
     { id: 'tutorial4', rank: 'D', name: 'A Fúria', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial3', training: true,
-      desc: 'O último encontro com o Ebasu, por enquanto: ele ensina a Fúria contra um adversário e libera a Fúria e os ataques que faltarem.', reward: { xp: 150, gold: 250 } }
+      desc: 'O último encontro com o Ebasu, por enquanto: ele ensina a Fúria contra um adversário e libera a Fúria e os ataques que faltarem.', reward: { xp: 150, gold: 250 } },
+    { id: 'tutorial5', rank: 'D', name: 'Jutsu de Clone', area: 'Academia Ninja · Iruke', npc: 'iruke', place: 'academia', after: 'tutorial4', training: true,
+      desc: 'O professor Iruke entrega o Jutsu de Clone (Ranking D) na Academia Ninja e ensina a usar o jutsu e a descobrir qual ninja é o verdadeiro.', reward: { xp: 180, gold: 300, items: ['clone_jutsu'] } }
   ],
   get(id) { return this.LIST.find(m => m.id === id) || null; },
   /* recompensas da missão → [{ kind: 'item' | 'perk', id, qty }] */
@@ -4949,7 +4991,7 @@ const MissionManager = {
     const prevOk = prev.id === 'tutorial' ? !!(ch && ch.tutorialCompleted) : done.includes(prev.id);
     return prevOk ? 'open' : 'locked';
   },
-  /* treinos com o Ebasu (tutorial e tutorial2) não são missões de combate */
+  /* treinos com os professores (Ebasu e Iruke) não são missões de combate */
   isTraining(id) { const m = this.get(id); return !!m && (id === 'tutorial' || !!m.training); },
   /* NPC com missão disponível ligada a ele → "!" sobre a cabeça */
   npcHasMission(ch, npc) { return this.LIST.some(m => m.npc === npc && this.status(ch, m.id) === 'open'); },
@@ -4970,14 +5012,15 @@ const MissionManager = {
    Falas `block` seguram o jogo até clique / Enter; as outras aparecem enquanto o
    jogador age. Sem tempo de turno e sem inimigo: só o jogador, Ebasu e os espantalhos.     */
 class Mentor {
-  constructor(game, x) { this.g = game; this.x = x; this.y = 0; this.facing = 1; this.t = 0; this.pose = 'idle'; this.hold = 0; this.walking = false; this.name = Config.EBASU.name; }
+  constructor(game, x, who = 'ebasu') { this.g = game; this.who = who; this.cfg = Config.MENTORS[who]; this.x = x; this.y = 0; this.facing = 1; this.t = 0; this.pose = 'idle'; this.hold = 0; this.walking = false; this.name = this.cfg.name; }
+  get sheet() { return (this.g.assets.mentors || {})[this.who] || null; }
   setPose(p, hold = 0) { this.pose = p; this.hold = hold; }
   update(dt, talking) {
     this.t += dt; this.hold = Math.max(0, this.hold - dt);
     const g = this.g, T = g.terrain, p = g.player;
     // acompanha o aluno de longe (anda com os quadros de caminhada da sheet)
     this.walking = false;
-    if (p && !this.hold) {
+    if (p && !this.hold && !g.hiddenClone(p)) {   // com o aluno escondido entre os clones, o professor não vai atrás (seria uma dica)
       const goal = p.x - 120 * (p.facing || 1), dx = goal - this.x;
       if (Math.abs(dx) > 150) { this.x += Math.sign(dx) * Math.min(Math.abs(dx), 80 * dt); this.facing = Math.sign(dx); this.walking = true; }
       else this.facing = p.x >= this.x ? 1 : -1;
@@ -4986,9 +5029,9 @@ class Mentor {
     if (!this.hold) this.pose = this.walking ? (Math.floor(this.t * 6) % 2 ? 'walkB' : 'walkA') : talking ? (Math.floor(this.t * 3.2) % 3 === 2 ? 'idle' : 'talk') : 'idle';
   }
   /* pose atual: { img, top, feet, hx } (null sem a sheet) */
-  art(pose = this.pose) { const E = this.g.assets.ebasu; return E ? E.poses[pose] || E.poses.idle : null; }
+  art(pose = this.pose) { const E = this.sheet; return E ? E.poses[pose] || E.poses.idle : null; }
   draw(c) {
-    const E = this.g.assets.ebasu, P = this.art(), x = this.x, y = this.y;
+    const E = this.sheet, P = this.art(), x = this.x, y = this.y;
     c.fillStyle = 'rgba(20,10,30,0.35)'; c.beginPath(); c.ellipse(x, y + 1, 16, 3.8, 0, 0, TAU); c.fill();
     if (!P) {   // reserva: silhueta simples com a bandana da Folha
       c.save(); c.fillStyle = '#2b3450'; rr(c, x - 12, y - 58, 24, 58, 9); c.fill(); c.beginPath(); c.arc(x, y - 70, 15, 0, TAU); c.fillStyle = '#f2c9a0'; c.fill();
@@ -5001,7 +5044,7 @@ class Mentor {
   /* retrato (recorte da cabeça) para a caixa de diálogo */
   portrait(c, cx, cy, size) {
     const P = this.art('talk'); if (!P) return false;
-    const side = (P.feet - P.top) * 0.5, sx = P.hx - side / 2, sy = P.top - side * 0.04;
+    const [k, dy] = this.cfg.face || [0.5, -0.04], side = (P.feet - P.top) * k, sx = P.hx - side / 2, sy = P.top + side * dy;   // face: lado do recorte e recuo do topo
     c.drawImage(P.img, sx, sy, side, side, cx - size / 2, cy - size / 2, size, size); return true;
   }
 }
@@ -5097,7 +5140,7 @@ class TutorialController {
   }
   advance() {
     const g = this.g; g.sound.heal();
-    g.particles.text(g.player.x, g.player.y - 110, 'Muito bem!', { color: '#9ff06a', size: 24 });
+    if (!g.hiddenClone(g.player)) g.particles.text(g.player.x, g.player.y - 110, 'Muito bem!', { color: '#9ff06a', size: 24 });   // entre os clones, o aviso entregaria o verdadeiro
     if (this.i + 1 >= this.STEPS.length) this.complete(); else this.enter(this.i + 1);
   }
   /* fim do treino: Ebasu se despede (falas que seguram o jogo) e só então abre o "Treino Concluído" */
@@ -5184,7 +5227,7 @@ class TutorialController {
     if (this.toast) this.drawToast(c);
     if (this.line && this.line.text) this.drawDialog(c);
   }
-  /* caixa de diálogo na base da UI: retrato do Ebasu, nome, fala digitada e "continuar" */
+  /* caixa de diálogo na base da UI: retrato do professor, nome, fala digitada e "continuar" */
   drawDialog(c) {
     const g = this.g, H = g.hud, L = H.layout(), vw = g.viewW, line = this.line;
     const side = L.log.x + L.log.w + 12, w = Math.min(700, vw - side * 2, vw - 2 * (L.atk.s + 40)), h = 96, x = vw / 2 - w / 2, y = L.power.y - 24 - h;
@@ -5195,14 +5238,14 @@ class TutorialController {
     const ps = 72, px = x + 14, py = y + h / 2 - ps / 2;
     H.wood(c, px - 3, py - 3, ps + 6, ps + 6, 8);
     c.save(); rr(c, px, py, ps, ps, 6); c.clip(); const bg = c.createLinearGradient(0, py, 0, py + ps); bg.addColorStop(0, '#cfe6f7'); bg.addColorStop(1, '#8fb4d6'); c.fillStyle = bg; c.fillRect(px, py, ps, ps);
-    if (!this.mentor.portrait(c, px + ps / 2, py + ps / 2 + 4, ps * 1.15)) H.txt(c, 'E', px + ps / 2, py + ps / 2 + 10, 30, '#2b3450', { align: 'center', title: true, weight: 400 });
+    if (!this.mentor.portrait(c, px + ps / 2, py + ps / 2 + 4, ps * 1.15)) H.txt(c, this.mentor.name[0], px + ps / 2, py + ps / 2 + 10, 30, '#2b3450', { align: 'center', title: true, weight: 400 });
     c.restore();
     // nome
     const tx = px + ps + 14, tw = x + w - 16 - tx;
-    c.save(); c.font = `900 12px ${Config.FONT}`; const nw = c.measureText('EBASU').width + 22; c.restore();
+    const who = this.mentor.name.toUpperCase(); c.save(); c.font = `900 12px ${Config.FONT}`; const nw = c.measureText(who).width + 22; c.restore();
     rr(c, tx, y - 11, nw, 22, 11); c.fillStyle = '#c8312a'; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 1.6; c.stroke();
-    H.txt(c, 'EBASU', tx + nw / 2, y + 4, 12, '#fff3d8', { align: 'center', weight: 900 });
-    H.txt(c, 'Professor da Vila da Folha', tx + nw + 8, y + 4, 11, '#fff1d0', { sw: 3, weight: 800 });
+    H.txt(c, who, tx + nw / 2, y + 4, 12, '#fff3d8', { align: 'center', weight: 900 });
+    H.txt(c, this.mentor.cfg.role, tx + nw + 8, y + 4, 11, '#fff1d0', { sw: 3, weight: 800 });
     // fala (digitada)
     const font = `800 14px ${Config.FONT}`, lines = H.wrap(c, line.text.slice(0, Math.floor(this.typed)), tw, font).slice(0, 3);
     lines.forEach((l, i) => H.txt(c, l, tx, y + 32 + i * 19, 14, '#3b2412'));
@@ -5544,7 +5587,7 @@ class Tutorial3Controller extends Tutorial2Controller {
     if (this.locked()) return;
     for (const c of g.chars) {   // ninguém sai derrotado no treino
       if (c.fellOut) { const T = g.terrain, x = clamp(c.homeX ?? c.x, 60, T.W - 60); c.fellOut = false; c.defeat = false; c.x = x; c.y = T.surfaceTop(x); c.vy = 0; c.grounded = true; c.hp = Math.max(c.hp, c.maxHp * 0.5); g.smokeCloud(c.x, c.y - 30, 48); }
-      if (c.hp < c.maxHp * 0.3 && g.phase === 'aim') { c.hp = c.maxHp; c.defeat = false; g.particles.text(c.x, c.y - 120, 'Ebasu curou!', { color: '#9ff06a', size: 20 }); g.sound.heal(); g.log(`Ebasu curou ${c.isPlayer ? 'você' : c.name}.`, '#2e7d32'); }
+      if (c.hp < c.maxHp * 0.3 && g.phase === 'aim' && !g.hiddenClone(c)) { c.hp = c.maxHp; c.defeat = false; g.particles.text(c.x, c.y - 120, `${this.mentor.name} curou!`, { color: '#9ff06a', size: 20 }); g.sound.heal(); g.log(`${this.mentor.name} curou ${c.isPlayer ? 'você' : c.name}.`, '#2e7d32'); }
     }
   }
   onResolved(shot) {
@@ -5648,7 +5691,111 @@ class Tutorial4Controller extends Tutorial3Controller {
     tell('Perfeito! Essa é a Fúria. Use na hora certa: ela leva tempo para encher.', { pose: 'talk' });
     tell('Agora você já sabe tudo o que eu podia te ensinar por enquanto. A Fúria e todos os seus ataques estão liberados.', { pose: 'idle' });
     tell('Chegou a hora de eu partir. Continue treinando aqui no Vale Verdejante: os ninjas das vilas vão seguir aparecendo para batalhar.', { pose: 'talk' });
-    tell('Até o nosso próximo encontro, ninja!', { pose: 'idle' });
+    tell('O professor Iruke espera por você na Academia Ninja, com um jutsu novo. Até o nosso próximo encontro, ninja!', { pose: 'idle' });
+    tell('', { act: () => { this.finished = true; this.line = null; this.lines = []; this.g.finish(this.g.player, { tutorial: true }); } });
+  }
+}
+
+/* ======================= 5º treino: Jutsu de Clone (professor Iruke) =======================
+   Pátio da Academia Ninja, missão 'tutorial5' (depois de A Fúria). A primeira ação é a entrega do Jutsu de
+   Clone (mesma animação do Shunshin); depois Iruke se apresenta e explica cada parte: usar o jutsu, ver o
+   adversário atacar o clone, voltar a jogar com o verdadeiro e, por fim, achar o verdadeiro entre dois.    */
+class Tutorial5Controller extends Tutorial3Controller {
+  constructor(game) {
+    super(game);
+    const p = game.player, S = Config.JUTSU_SLOTS.find(S => p.jutsu && p.jutsu[S.id] === 'clone_jutsu') || Config.JUTSU_SLOTS.find(S => !(p.jutsu && p.jutsu[S.id])) || Config.JUTSU_SLOTS[1];
+    this.slot = S.id; const K = this.key = S.key;
+    this.STEPS = [
+      { title: 'Jutsu de Clone', text: `Aperte ${K} (ou clique no slot ${K}) para usar o Jutsu de Clone.`, keys: [[K]],
+        say: `Aperte ${K} para usar o Jutsu de Clone. Não precisa mirar.` },
+      { title: 'Qual é o verdadeiro?', text: 'Observe: o adversário precisa escolher em quem atirar.', keys: [],
+        say: 'Observe o ataque dele.' },
+      { title: 'Contra-ataque', text: 'É a sua vez: o verdadeiro se revelou. Acerte o adversário.', keys: [['ESPAÇO']],
+        say: 'Agora acerte o adversário com a sua arma.' },
+      { title: 'Ache o verdadeiro', text: 'O adversário vai usar o jutsu. Escolha um dos dois e acerte.', keys: [['ESPAÇO']],
+        say: 'Um dos dois é o verdadeiro. Escolha um alvo e acerte!' }
+    ];
+  }
+  begin() {
+    const g = this.g, p = g.player;
+    p.angle = p.angleAcc = 30; p.guard = true; p.jutsu = { ...p.jutsu, [this.slot]: null };   // entra no slot na entrega
+    this.mentor = new Mentor(g, Math.max(60, p.x - 92), 'iruke'); this.mentor.facing = 1; this.mentor.update(0, false);
+    const look = g.rollBot(), cost = Config.JUTSUS.clone_jutsu.power.cost;
+    const tell = (t, o = {}) => this.say(t, { block: true, ...o });
+    tell('', { act: () => this.startGift('clone_jutsu') });
+    tell('Bem-vindo à Academia Ninja! Eu sou Iruke, professor daqui, e vou conduzir o seu treino de hoje.', { pose: 'talk' });
+    tell('O Ebasu falou muito bem de você. Por isso já entreguei o seu novo jutsu: o Jutsu de Clone, de Ranking D.', { pose: 'idle' });
+    tell(`Ele está no seu slot ${this.key} e custa ${cost} de Chakra. Ao usar, você estoura uma bomba de fumaça aos seus pés e desaparece.`, { pose: 'talk' });
+    tell('Em seguida, você e um clone surgem exatamente ao mesmo tempo, cada um em um ponto aleatório do mapa, envoltos em fumaça.', { pose: 'idle' });
+    tell('O clone é idêntico: mesmo nome, mesma vida e mesmos equipamentos. Nem você vai saber qual é o verdadeiro até chegar a sua vez.', { pose: 'talk' });
+    tell('Mas atenção: o clone não ataca e desaparece com qualquer dano, por menor que seja. E usar o jutsu gasta o seu turno.', { pose: 'idle' });
+    tell('Vamos praticar! Chamei um adversário para o treino.', { pose: 'talk', act: () => this.addBot(look) });
+    tell(`Combinado com ${look.name}: o primeiro movimento é seu. Mostre o seu Jutsu de Clone!`, { pose: 'idle', act: () => { this.queueStart = true; } });
+  }
+  addBot(look) { super.addBot(look); const b = this.bot; b.aimClone = true; b.aimErr = 0.35; }   // na demonstração ele escolhe o clone
+  /* o jutsu entregue já fica aprendido e equipado no personagem (não espera o fim do treino) */
+  onGiftCaught() {
+    const g = this.g, p = g.player;
+    if (g.selected && !Jutsu.learned(g.selected).includes('clone_jutsu')) g.saveCharacter(Jutsu.learn(g.selected, 'clone_jutsu', { equip: true }));
+    p.jutsu = { ...p.jutsu, [this.slot]: 'clone_jutsu' };
+    this.toast = { title: `JUTSU · SLOT ${this.key}`, text: 'Jutsu de Clone · Ranking D', t: 0, power: true, key: 'clone_jutsu' };
+  }
+  onItemUsed() {}
+  enter(i) {
+    this.i = i; this.t = 0; this.hint = ''; const g = this.g, S = this.STEPS[i], b = this.bot; if (!S) return;
+    g.sound.select();
+    const tell = (t, o = {}) => this.say(t, { block: true, ...o });
+    if (i === 1) {
+      tell('Isso! Os dois surgiram juntos. Repare que a câmera ficou no adversário: ninguém vê quem apareceu onde.', { pose: 'talk' });
+      tell(`Agora é a vez de ${b.name}. Quem atira precisa adivinhar qual dos dois é você.`, { pose: 'idle' });
+    }
+    if (i === 2) {
+      tell('Quando chega a sua vez, o jogo mostra quem é o verdadeiro: é só ele que anda, mira e ataca.', { pose: 'talk' });
+      tell('Se o clone sobreviver, ele continua no campo e ainda pode receber um golpe no seu lugar. Se você usar o jutsu de novo, ele é trocado por outro.', { pose: 'idle' });
+    }
+    if (i === 3) {
+      tell('Boa! Só falta o outro lado: enfrentar alguém que também usa o Jutsu de Clone.', { pose: 'talk' });
+      tell(`${b.name} vai usar o jutsu agora. Se você acertar o clone, ele some na fumaça. Se tirar vida, achou o verdadeiro!`, { pose: 'idle' });
+      b.jutsu = { f: 'clone_jutsu' }; b.castClone = true;
+    }
+    this.say(S.say);
+  }
+  nextTurn(cur) { if (!this.bot || this.ending || this.finished || this.i < 1) return 0; return cur === 0 ? 1 : 0; }
+  onResolved(shot) {
+    const g = this.g, p = g.player, b = this.bot;
+    for (const c of g.chars) if (c.hp <= 0 && !c.fellOut) { c.hp = c.maxHp; c.defeat = false; }   // treino: ninguém sai derrotado
+    if (this.finished || !shot) return;
+    const tell = (t, o = {}) => this.say(t, { block: true, ...o });
+    if (shot.who === b) {
+      if (this.i === 1) {
+        tell(shot.cloneHit ? 'Viu? Ele acertou o clone! Um único golpe, por mais fraco que seja, faz o clone desaparecer na fumaça.' : 'Desta vez ele não acertou o clone. Mas basta um golpe, por mais fraco que seja, para o clone desaparecer na fumaça.', { pose: 'talk' });
+        this.advance();
+      } else if (this.i === 3 && !shot.clone && !g.cloneOf(b)) b.castClone = true;
+      return;
+    }
+    if (shot.who !== p || shot.step !== this.i) return;
+    if (this.i === 0) {
+      if (shot.clone) { this.advance(); return; }
+      this.hint = `Use o Jutsu de Clone: tecla ${this.key}.`; this.say(`Antes de atacar, aperte ${this.key} para usar o Jutsu de Clone.`); return;
+    }
+    if (shot.clone) { this.hint = 'Agora ataque com a sua arma.'; this.say('Bom jutsu! Mas agora preciso que você acerte o adversário com a sua arma.'); return; }
+    const near = shot.boom && b && Math.hypot(b.x - shot.boom.x, b.y - 34 - shot.boom.y) < 90;
+    if (this.i === 2) {
+      if (near) { this.advance(); return; }
+      this.hint = 'Quase! Acerte o adversário.'; this.say('Faltou pouco. Ajuste o ângulo e a força e tente de novo.'); return;
+    }
+    if (this.i === 3) {
+      if (shot.cloneHit) { tell('Era o clone! Ele sumiu na fumaça e agora você sabe onde está o verdadeiro.', { pose: 'talk' }); this.complete(); return; }
+      if (near) { tell('Ele perdeu vida: você achou o verdadeiro de primeira!', { pose: 'talk' }); this.complete(); return; }
+      this.hint = 'Acerte um dos dois ninjas.'; this.say('Não pegou em nenhum dos dois. Escolha um alvo e tente de novo!'); b.castClone = !g.cloneOf(b);
+    }
+  }
+  complete() {
+    if (this.finished || this.ending) return; this.ending = true; this.i = this.STEPS.length; this.hint = '';
+    const tell = (t, o = {}) => this.say(t, { block: true, ...o });
+    tell('Excelente! Você já domina o Jutsu de Clone: sabe usar e sabe enfrentar.', { pose: 'talk' });
+    tell('Ele fica equipado no seu slot, e você pode trocar no menu de Jutsus. Fique atento: outros ninjas também conhecem esse jutsu.', { pose: 'idle' });
+    tell('A Academia Ninja está sempre aberta para você. Até a próxima aula!', { pose: 'talk' });
     tell('', { act: () => { this.finished = true; this.line = null; this.lines = []; this.g.finish(this.g.player, { tutorial: true }); } });
   }
 }
@@ -5882,7 +6029,9 @@ const VillageCatalog = {
      Arte: recorte da Academia em villages_academy_sheet.jpeg → academia_ninja_hub.jpg                          */
   ACADEMY: { id: 'academia', name: 'Academia Ninja', shared: true, open: true, sky: '#bcdcf2', win: 'classic',
     tagline: 'Espaço compartilhado pelas cinco vilas · missões da história',
-    order: ['hall', 'dojo'], hub: { hall: [300, 270, 190, 120], dojo: [560, 520, 230, 100] }, npcs: [],
+    order: ['hall', 'dojo'], hub: { hall: [300, 270, 190, 120], dojo: [560, 520, 230, 100] },
+    /* Iruke fica no pátio de treino; antes de A Fúria ele só conversa */
+    npcs: [{ id: 'iruke', name: 'Iruke', role: 'Professor', fx: 0.69, fy: 0.8, h: 0.31, facing: -1 }],
     /* a arte segue a vila natal do ninja: academia_<vila>.jpg (horizonte, telhados, vegetação, chão e luz de cada uma) */
     src: ['./assets/villages/small/academia_ninja_hub.jpg', './assets/villages/academia_ninja_hub.jpg'],
     /* partículas da ambientação: folhas, areia, neblina, nuvens baixas, poeira */
@@ -6064,7 +6213,7 @@ class VillageScene {
     this.near = null;   // local destacado pelo teclado (Tab / W / S)
     game.terrain = null; game.chars = [];
     VillageCatalog.load(id).then(img => { this.img = img; this.loaded = true; this.vw = 0; });
-    if ((this.def.npcs || []).some(n => n.id === 'ebasu')) game.assets.loadEbasu().catch(() => {});
+    for (const n of this.def.npcs || []) if (Config.MENTORS[n.id]) game.assets.loadMentor(n.id).catch(() => {});
     this.bubble = null;   // fala curta de um NPC sem missão
   }
   /* NPCs visíveis (os que o personagem já liberou) */
@@ -6077,8 +6226,12 @@ class VillageScene {
   talk(n) {
     const g = this.g, ch = g.selected; if (!n) return;
     const m = MissionManager.LIST.find(x => x.npc === n.id && MissionManager.status(ch, x.id) === 'open');
-    if (m) { g.sound.click(); if (m.id === 'tutorial2') return g.startTutorial2(); if (m.id === 'tutorial3') return g.startTutorial3(); if (m.id === 'tutorial4') return g.startTutorial4(); return g.startMission(m.id); }
+    if (m) { g.sound.click(); if (MissionManager.isTraining(m.id)) return g.startTraining(m.id); return g.startMission(m.id); }
     g.sound.click();
+    if (n.id === 'iruke') {
+      this.bubble = { n, t: 0, text: (ch && ch.missions || []).includes('tutorial5') ? 'Bom te ver na Academia! Continue treinando o Jutsu de Clone na Arena.' : 'Bem-vindo à Academia Ninja! Termine os treinos com o Ebasu no Vale e volte: tenho um jutsu para te ensinar.' };
+      return;
+    }
     const done = (ch && ch.missions || []).includes('tutorial2'), all = (ch && ch.missions || []).includes('tutorial3');
     this.bubble = { n, t: 0, text: all ? 'Bom te ver! Ninjas de várias vilas passam pelo Vale: desafie quem aparecer. Quando estiver pronto, venha aprender a Fúria.'
       : done ? 'Na próxima aula vou te mostrar como infundir chakra nas armas e te ensinar sobre os itens. Volte em breve!' : 'Bom te ver! Continue treinando.' };
@@ -6249,10 +6402,10 @@ class VillageScene {
     const narrow = this.vw < 700;
     g.hud.txt(c, `Novos ninjas em ${m}:${String(sec).padStart(2, '0')}`, narrow ? this.vw / 2 : Math.min(this.vw / 2, this.vw - 360), narrow ? 108 : 96, narrow ? 12.5 : 13.5, '#fff6e0', { align: 'center', weight: 900, sw: 3.5, stroke: '#1c1208' });
   }
-  /* NPC no mapa: arte do Ebasu (pose parada, respirando), placa com o nome e "!" quando há missão */
+  /* NPC no mapa: arte do professor (pose parada, respirando), placa com o nome e "!" quando há missão */
   drawNpc(c, n) {
     const g = this.g, x = n.fx * this.W - this.cam.x, y = n.fy * this.H - this.cam.y, H = Math.max(90, n.h * this.H), t = this.t;
-    const id = 'npc:' + n.id, hov = g.hoverId === id && !this.modal, E = n.id === 'ebasu' && g.assets.ebasu, P = E && (E.poses.idle || E.poses.talk);
+    const id = 'npc:' + n.id, hov = g.hoverId === id && !this.modal, E = (g.assets.mentors || {})[n.id], P = E && (E.poses.idle || E.poses.talk);
     c.save(); c.fillStyle = 'rgba(10,30,5,.38)'; c.beginPath(); c.ellipse(x, y + 2, H * 0.2, H * 0.045, 0, 0, TAU); c.fill(); c.restore();
     let top = y - H;
     if (P) {
@@ -6496,7 +6649,7 @@ class Game {
     this.time = 0; this.acc = 0; this.last = performance.now();
     this.cam = { x: 0, y: 0 }; this.shake = 0; this.screenFlash = 0; this.flashColor = '#ffffff';
     this.wind = 0; this.windShown = 0; this.mode = 'menu'; this.phase = 'menu'; this.turnNo = 0;
-    this.charging = false; this.mouseCharging = false; this.projectiles = []; this.chars = []; this.dummies = []; this.craters = [];
+    this.charging = false; this.mouseCharging = false; this.projectiles = []; this.chars = []; this.dummies = []; this.clones = []; this.craters = [];
     this.selected = null; this.uiScreen = 'auth'; this.logLines = []; this.match = null; this.tutorial = null; this.stageBg = null; this.confirmExit = false;
     this.onReward = null;   // definido pelo AccountUI: salva XP/ouro/progresso no personagem
     this.resize(); addEventListener('resize', () => this.resize());
@@ -6513,7 +6666,7 @@ class Game {
   get current() { return this._cur; }
   set current(v) { this._cur = v; }
   get player() { return this.chars[0] || null; }
-  targets() { return this.dummies.length ? this.chars.concat(this.dummies) : this.chars; }
+  targets() { return this.dummies.length || this.clones.length ? this.chars.concat(this.dummies, this.clones) : this.chars; }
   focusFoe() { return this.dummies.find(d => d.alive) || this.chars.find(c => c !== this.player && c.alive) || null; }
   log(text, color) { this.logLines.push({ text, color, t: this.time }); if (this.logLines.length > 40) this.logLines.shift(); }
 
@@ -6606,7 +6759,7 @@ class Game {
   }
   beginMatch() {
     this.mode = 'play'; this.turnNo = 0; this.winner = null; this.pendingRelease = false; this.logLines = []; this.confirmExit = false; this.reward = null;
-    this.craters = []; this.projectiles = []; this.particles.clear(); this.turnIndex = 0;
+    this.craters = []; this.projectiles = []; this.clones = []; this.tp = null; this.smokes = []; this.camHold = null; this.particles.clear(); this.turnIndex = 0;
     if (this.ui) this.ui.show('play');
   }
   /* ---------- tutorial: Campo de Treinamento ---------- */
@@ -6657,18 +6810,32 @@ class Game {
       { label: 'Chamando o adversário', weight: 1, run: () => this.setupTutorial(S, imgs, 4) }
     ]);
   }
+  /* 5º treino: Jutsu de Clone (missão 'tutorial5'), com o Iruke no pátio da Academia Ninja */
+  startTutorial5() {
+    if (!this.selected || this.busy) return;
+    this.sound.init(); this.sound.click();
+    const S = Config.STAGES.academy, pal = S.palettes[this.selected.villageId] || S.palettes.folha; let imgs = {};
+    return this.transition('Treino · Jutsu de Clone', [
+      { label: 'Atravessando o portão da Academia', weight: 3, run: r => Promise.all([VillageCatalog.load('academia', r), this.assets.loadMentor('iruke')]).then(([bg]) => { imgs = { bg }; }) },
+      { label: 'Iruke prepara o pergaminho', weight: 1, run: () => Loader.wait(120) },
+      { label: 'Preparando o pátio de treino', weight: 2, run: () => { this.leaveVillage(); this.terrain = new Terrain(S.seed, { world: S.world, style: 'training', palette: pal }); } },
+      { label: 'Chamando o adversário', weight: 1, run: () => this.setupTutorial(S, imgs, 5) }
+    ]);
+  }
+  /* treino pelo id da missão ('tutorial', 'tutorial2'…) */
+  startTraining(id) { return this[id.replace('tutorial', 'startTutorial')](); }
   setupTutorial(S, imgs, n = 1) {
-    this.match = { kind: 'tutorial', id: ['tutorial', 'tutorial', 'tutorial2', 'tutorial3', 'tutorial4'][n], hub: n >= 2 ? 'vale' : null }; this.stageLabel = n >= 2 ? 'Vale Verdejante · Treino' : S.name;
+    this.match = { kind: 'tutorial', id: n < 2 ? 'tutorial' : 'tutorial' + n, hub: n === 5 ? 'academia' : n >= 2 ? 'vale' : null }; this.stageLabel = n === 5 ? 'Academia Ninja · Treino' : n >= 2 ? 'Vale Verdejante · Treino' : S.name;
     this.stageBg = imgs.bg || null;
     const T = this.terrain;
     this.beginMatch();
     this.chars = [this.playerChar(T, Math.round(T.W * S.spawn))];
     this.dummies = n >= 2 ? [] : S.dummies.map((f, i) => new Dummy(this, Math.round(T.W * f), i));   // 2º treino: só contra o BOT
     for (const c of this.targets()) { c.y = T.surfaceTop(c.x); c.grounded = true; }
-    this.player.facing = 1; this.markX = Math.round(T.W * (n >= 2 ? S.mark2 : S.mark));
+    this.player.facing = 1; this.markX = Math.round(T.W * ((n >= 2 ? S.mark2 : S.mark) || 0.5));
     this.timed = false; this.wind = 0; this.windShown = 0; this.windPrev = null;
-    this.tutorial = n === 4 ? new Tutorial4Controller(this) : n === 3 ? new Tutorial3Controller(this) : n === 2 ? new Tutorial2Controller(this) : new TutorialController(this);
-    this.player.unlockedAtk = n === 4 ? new Set(['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9']) : n === 3 ? new Set(['a1', 'a2', 'a3']) : n === 2 ? new Set(['a2']) : new Set();   // 1º treino começa sem ataques (Tiro Triplo no passo 4); no 2º o Tiro Triplo já vem
+    this.tutorial = n === 5 ? new Tutorial5Controller(this) : n === 4 ? new Tutorial4Controller(this) : n === 3 ? new Tutorial3Controller(this) : n === 2 ? new Tutorial2Controller(this) : new TutorialController(this);
+    if (n < 5) this.player.unlockedAtk = n === 4 ? new Set(['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9']) : n === 3 ? new Set(['a1', 'a2', 'a3']) : n === 2 ? new Set(['a2']) : new Set();   // 1º treino começa sem ataques (Tiro Triplo no passo 4); no 2º o Tiro Triplo já vem
     this.startTurn(true); this.tutorial.begin(); this.updateCamera(10);
   }
   /* ---------- missão contra a IA ---------- */
@@ -6757,7 +6924,7 @@ class Game {
     this.log(`${b.name} (${R.name}, ${V ? V.name : 'viajante'}) aceitou o desafio!`, '#4a2a12');
     this.startTurn(true); this.updateCamera(10);
   }
-  restartMatch() { if (!this.match) return; if (this.match.kind === 'tutorial') return this.match.id === 'tutorial4' ? this.startTutorial4() : this.match.id === 'tutorial3' ? this.startTutorial3() : this.match.id === 'tutorial2' ? this.startTutorial2() : this.startTutorial(); else if (this.match.kind === 'vale') return this.leaveTo('map'); else if (this.match.kind === 'arena') this.startArena(); else this.startMission(this.match.id); }
+  restartMatch() { if (!this.match) return; if (this.match.kind === 'tutorial') return this.startTraining(this.match.id); else if (this.match.kind === 'vale') return this.leaveTo('map'); else if (this.match.kind === 'arena') this.startArena(); else this.startMission(this.match.id); }
   /* VEL: ordem dos turnos fora dos treinos (o mais rápido começa; vale para 2 ou mais bonecos) */
   setTurnOrder() { this.order = Stats.order(this.chars); this.turnIndex = this.chars.indexOf(this.order[0]); this.extraBy = null; }
   nextTurnIndex() {
@@ -6774,7 +6941,8 @@ class Game {
     for (const o of this.chars) o.power = 0;   // força de carregamento é só do turno: troca de turno não deixa barra/anel residual (o último tiro fica no marcador lastPower)
     c.energy = c.maxEnergy || Config.VIGOR; c.power = 0; c.weapon = 'simple'; c.angleAcc = c.angle;
     c.mods.clear(); c.special = null; c.powOn = false; c.reserved = 0; c.shield = false; c.paid = {}; c.maxPick = null; c.stack = {}; this.seals = null;
-    this.volleysLeft = 0; this.camFree = null;
+    this.volleysLeft = 0; this.camFree = null; this.camHold = null;
+    if (this.revealClone(c)) this.log(`${c.isPlayer ? 'Você é' : c.name + ' é'} o verdadeiro! O outro é o clone.`, '#1f5f8a');
     if (!first) {
       this.windPrev = this.wind;   // histórico: vento da rodada anterior
       if (c.furyOpen) c.fury = Math.min(100, c.fury + 8);
@@ -6796,7 +6964,8 @@ class Game {
     const alive = this.chars.filter(c => c.alive);
     if (alive.length < 2) { this.finish(alive[0] || null); return; }
     const cur = this.chars[this.turnIndex];
-    if (cur && cur.alive && this.extraBy !== cur) {   // VEL: chance de rodada extra antes dos adversários (nunca duas seguidas)
+    if (cur && cur.alive && this.extraBy !== cur && !(this.lastShot && this.lastShot.clone)) {   // depois do Jutsu de Clone a vez passa (a rodada extra revelaria o verdadeiro na hora)
+      // VEL: chance de rodada extra antes dos adversários (nunca duas seguidas)
       const foes = alive.filter(c => c !== cur && !(c.team && c.team === cur.team)), ch = Stats.extraChance(cur, foes);
       if (ch > 0 && Math.random() < ch) {
         this.extraBy = cur; this.particles.text(cur.x, cur.y - 130, 'RODADA EXTRA!', { color: '#9ee8ff', size: 24 });
@@ -6812,6 +6981,7 @@ class Game {
     this.sound.stopWhistle(); this.sound.stopCharge();
     for (const c of this.chars) { const win = c === w || (!!w && !!c.team && c.team === w.team); c.celebrate = win; c.defeat = !win; }
     const won = !!w && w.isPlayer, M = this.match && MissionManager.get(this.match.id);
+    for (const k of this.clones) this.popClone(k);
     this.reward = null;
     if (won && M && this.selected) {
       const before = MissionManager.levelInfo(this.selected.xp || 0).level, R = M.reward || { xp: 0, gold: 0 }, openBefore = Progress.unlockedAttacks(this.selected), furyBefore = Progress.furyOpen(this.selected);
@@ -6834,6 +7004,10 @@ class Game {
       if (M.id === 'tutorial3' && firstClear) {   // +2 Bombas de Fumaça extras (a 1ª veio na entrega do Ebasu), já nos slots de itens
         const cur = { ...this.selected, ...patch }, inv = Gear.give(cur, ['bomba_fumaca', 'bomba_fumaca']).inventory;
         Object.assign(patch, { inventory: inv }, ItemSlots.autoEquip({ ...cur, inventory: inv }, 'bomba_fumaca')); items.push({ id: 'bomba_fumaca', qty: 2 });
+      }
+      if (M.id === 'tutorial5' && firstClear) {   // Jutsu de Clone (já salvo na entrega do Iruke)
+        if (!Jutsu.learned(this.selected).includes('clone_jutsu')) Object.assign(patch, Jutsu.learn(this.selected, 'clone_jutsu', { equip: true }));
+        items.push('clone_jutsu');
       }
       if (firstClear && !MissionManager.isTraining(M.id)) {   // missões de batalha: a entrega segue reward.items (os treinos com o Ebasu têm a sua, acima)
         const G = MissionManager.grant({ ...this.selected, ...patch }, M); Object.assign(patch, G.patch); items.push(...G.items);
@@ -6862,7 +7036,7 @@ class Game {
     }
     if (won) this.sound.victory(); else this.sound.defeat();
   }
-  onFellOut(c) { this.particles.text(c.x, Math.min(c.y, this.terrain.H) - 60, 'CAIU!', { color: '#ff8a7a', size: 30 }); this.sound.hurt(); this.log(`${c.name} caiu do mapa!`, '#8a1a14'); }
+  onFellOut(c) { if (c.isClone) { this.popClone(c); return; } this.particles.text(c.x, Math.min(c.y, this.terrain.H) - 60, 'CAIU!', { color: '#ff8a7a', size: 30 }); this.sound.hurt(); this.log(`${c.name} caiu do mapa!`, '#8a1a14'); }
   onDummyDown(d) {
     this.particles.explosion(d.x, d.y - 34, 26, '#ffd27a', ['#e8c36a', '#c89a5a', '#9a6232'], false);
     this.particles.text(d.x, d.y - 90, 'DESTRUÍDO!', { color: '#ffd45a', size: 26 });
@@ -6890,7 +7064,7 @@ class Game {
     if (this.confirmExit) return;
     for (const c of this.chars) c.update(dt);
     for (const d of this.dummies) d.update(dt);
-    this.updateTeleport(dt);
+    this.updateClones(dt); this.updateTeleport(dt);
     if (this.canAimIdle()) this.idleInput(dt);
     this.particles.update(dt, this.terrain);
     if (this.tutorial && this.phase !== 'over') this.tutorial.update(dt);
@@ -6900,14 +7074,14 @@ class Game {
         this.phase = 'aim';
         if (this._cur.isAI) {   // companheiro do mesmo time miraria nos espantalhos; adversário mira no jogador
           const foe = this._cur.team && this.other && this._cur.team === this.other.team ? this.dummies.find(d => d.alive) : this.other;
-          if (foe) this.ai.begin(this._cur, foe); else this.passTurn();
+          if (foe) this.ai.begin(this._cur, this._cur.aimClone && this.hiddenClone(foe) || this.guess(foe)); else this.passTurn();
         }
       } break;
       case 'aim': this.bannerT += dt; this.updateAim(dt); break;   // a faixa de turno segue na tela por um tempo
       case 'flying': this.updateProjectiles(dt); break;
       case 'resolve': {
         this.resolveT += dt;
-        const settled = this.chars.every(c => c.grounded || c.fellOut) && !this.tp;
+        const settled = this.bodies().every(c => c.grounded || c.fellOut) && !this.tp;
         if ((this.resolveT > 1.0 && settled) || this.resolveT > 6) this.afterResolve();
         break;
       }
@@ -6960,9 +7134,11 @@ class Game {
   }
   idleInput(dt) {
     const p = this.player, k = this.keys, L = k.has('KeyA') || k.has('ArrowLeft'), R = k.has('KeyD') || k.has('ArrowRight');
-    if (L !== R) p.facing = L ? -1 : 1;
+    if (L !== R) this.faceIdle(L ? -1 : 1);
     this.holdAngle(p, dt); p.angleAcc = clamp(p.angleAcc, 0, 90);
   }
+  /* fora da vez, o clone escondido vira junto (virar só um deles entregaria o verdadeiro) */
+  faceIdle(d) { const p = this.player, k = this.hiddenClone(p); p.facing = d; if (k) k.facing = d; }
   stepAngle(d, c = this._cur) { c.angleAcc = clamp(Math.round(c.angleAcc) + d, 0, 90); c.angle = c.angleAcc; this.angleHold = 0; this.sound.click(); }
   canAct() { return this.mode === 'play' && this.phase === 'aim' && !this._cur.isAI && !this.confirmExit && !(this.tutorial && this.tutorial.locked()); }
   startCharge() { if (this.mode !== 'play' || this.phase !== 'aim' || this.charging) return; this.charging = true; this._cur.power = 0; this.sound.startCharge(); }
@@ -7046,7 +7222,7 @@ class Game {
     if (combo) return this.deny(c, `${this.attack(combo).name} não combina com a FÚRIA`);
     c.powOn = true; c.special = null; this.sound.pow();
   }
-  /* F / R: Jutsu equipado no slot (Shunshin) → o próximo disparo é a pedra do teleporte.
+  /* F / R: Jutsu equipado no slot. Jutsu de Clone → castClone (gasta o turno). Shunshin → o próximo disparo é a pedra do teleporte.
      Como os ataques, o Chakra sai na hora e a escolha vale para o turno; não combina com 1–9 nem com a FÚRIA. */
   toggleSpecial(slot = 'f') {
     const c = this._cur; if (this.charging) return;
@@ -7055,6 +7231,7 @@ class Game {
     if (c.special) return this.deny(c, 'Já escolhido neste turno');
     if (c.mods.size || c.powOn) return this.deny(c, 'Não combina com ataques');
     const cost = it.power.cost || 0; if (cost > c.energy + 1e-6) return this.deny(c, 'Chakra insuficiente');
+    if (it.power.kind === 'clone') return this.castClone(c, it, cost);
     c.energy -= cost; c.paid.special = cost; c.special = 'smoke'; c.specialSlot = slot;
     this.chakraFx(c, 'special', -cost); this.sound.select(); if (cost) this.sound.chakra();
     this.particles.text(c.x, c.y - 112, it.name + '!', { color: '#e6ecf0', size: 18 });
@@ -7199,7 +7376,7 @@ class Game {
     this.sound.explosion(R); this.lastBoom = { x, y }; if (this.lastShot && !this.lastShot.boom) this.lastShot.boom = { x, y };
     for (const ch of this.targets()) {
       if (!ch.alive || ch.fellOut) continue;
-      if (ch !== owner && ch.team && ch.team === owner.team) continue;   // companheiro de equipe não se fere
+      if (ch !== owner && ch.team && ch.team === owner.team && !ch.isClone) continue;   // companheiro de equipe não se fere
       const d = ch.distTo(x, y).d, reach = R + 14; if (d >= reach) continue;
       let dmg = W.dmg * (p.dmgMul || 1) * (0.3 + 0.7 * (1 - d / reach)), crit = !!W.crit;
       if (ch === direct && !crit && Math.random() < 0.3) crit = true;
@@ -7213,7 +7390,8 @@ class Game {
       if (ch !== owner) dmg *= Stats.factor(owner.atk, ch.def);   // ATK de quem ataca × DEF do alvo
       if (ch.shield) dmg *= 0.5;   // Pergaminho de Escudo
       dmg = Math.round(dmg * rand(0.95, 1.05)); if (dmg <= 0) continue;
-      ch.damage(dmg);
+      if (ch.isClone) { this.popClone(ch, owner); if (this.lastShot) this.lastShot.cloneHit = true; continue; }   // qualquer dano (≥ 1) desfaz o clone
+      ch.damage(dmg); this.revealClone(ch);   // perdeu vida: é o verdadeiro
       if (ch !== owner) { if (owner.furyOpen) owner.fury = Math.min(100, owner.fury + dmg * 0.08); owner.stats.dmg += dmg; owner.stats.hits++; }
       this.particles.text(ch.x + rand(-8, 8), ch.y - ch.headTop - 16, '-' + dmg, { color: crit ? '#ffc531' : '#ff6464', size: crit ? 42 : 30, crit });
       this.log(`${ch === owner ? owner.name + ' se atingiu' : owner.name + ' acertou ' + ch.name}: -${dmg}${crit ? ' (crítico!)' : ''}`, ch.isPlayer ? '#8a1a14' : '#3b2412');
@@ -7238,7 +7416,7 @@ class Game {
   /* cortina translúcida da Bomba de Fumaça: anel de fumaça girando em volta do ninja + turnos restantes */
   drawVeils(c) {
     const t = this.time;
-    for (const ch of this.chars) {
+    for (const ch of this.bodies()) {
       const V = ch.veil; if (!V || !ch.alive || (ch.hideK ?? 1) <= 0.3) continue;
       const cx = ch.x, cy = ch.y - 34, R = 52, a = Math.min(1, (V.t = (V.t || 0) + 1 / 60) * 2);
       c.save(); c.globalAlpha = 0.55 * a;
@@ -7263,16 +7441,80 @@ class Game {
     if (this.smokes) { for (const s of this.smokes) s.t += dt; this.smokes = this.smokes.filter(s => s.t < s.life); }
     const P = this.tp; if (!P) return;
     const c = P.c; P.t += dt;
-    if (P.step === 0 && P.t > 0.24) { P.step = 1; this.smokeCloud(P.x0, P.y0 - 30); }
+    if (P.step === 0 && P.t > 0.24) { P.step = 1; this.smokeCloud(P.x0, P.y0 - 30); if (P.clone) { this.seals = null; if (P.old) this.popClone(P.old); } }
     if (P.t > 0.24 && P.t < 1) c.hideK = clamp(1 - (P.t - 0.3) / 0.3, 0, 1);
-    if (P.step === 1 && P.t > 0.75) { P.step = 2; this.smokeCloud(P.x1, P.y1 - 30); }
+    if (P.step === 1 && P.t > 0.75) { P.step = 2; this.smokeCloud(P.x1, P.y1 - 30); if (P.clone) this.smokeCloud(P.clone.x, P.clone.y - 30); }   // Jutsu de Clone: as duas cortinas no mesmo instante
     if (P.step === 2 && P.t > 1.0) {
       P.step = 3; c.x = P.x1; c.y = P.y1; c.vy = 0; c.grounded = true; c.fellOut = false;
-      this.particles.text(c.x + 34, c.y - 150, 'PUF!', { color: '#f2f5f7', size: 24 });
+      const both = P.clone ? [c, P.clone] : [c];
+      if (P.clone) {
+        this.clones.push(P.clone);
+        for (const o of both) { const foe = this.chars.find(e => e !== c && e.alive); if (foe) o.facing = foe.x < o.x ? -1 : 1; }   // cada um olha para o adversário a partir do próprio lugar
+      }
+      for (const o of both) this.particles.text(o.x + 34, o.y - 150, 'PUF!', { color: '#f2f5f7', size: 24 });
     }
-    if (P.step >= 3) c.hideK = clamp((P.t - 1.05) / 0.35, 0, 1);
-    if (P.t > 1.6) { c.hideK = 1; this.tp = null; this.log(`${c.name} reapareceu na fumaça!`, '#1f5f8a'); if (this.tutorial && this.tutorial.onTeleport) this.tutorial.onTeleport(c); }
+    if (P.step >= 3) { c.hideK = clamp((P.t - 1.05) / 0.35, 0, 1); if (P.clone) P.clone.hideK = c.hideK; }
+    if (P.t > 1.6) { c.hideK = 1; this.tp = null; if (P.clone) { P.clone.hideK = 1; this.log(`${c.name} e um clone surgiram na fumaça!`, '#1f5f8a'); return; } this.log(`${c.name} reapareceu na fumaça!`, '#1f5f8a'); if (this.tutorial && this.tutorial.onTeleport) this.tutorial.onTeleport(c); }
   }
+  /* ---------- Jutsu de Clone ----------
+     O clone é um objeto que herda do ninja original (Object.create): nome, ranking, HP, aparência, arma, cortina e
+     animação são sempre os mesmos, sem cópia que possa divergir. Só posição, física e lado são próprios dele.
+     Enquanto `hidden` é true nada na tela, nem a IA, distingue os dois; a vez do original revela (revealClone).
+     O clone não entra em `chars`: não tem turno, não ataca e não conta para a vitória.                    */
+  cloneOf(c) { return this.clones.find(k => k.owner === c) || null; }
+  hiddenClone(c) { const k = this.cloneOf(c); return k && k.hidden ? k : null; }
+  /* alvo visto por quem não sabe qual é o verdadeiro: sorteia entre original e clone */
+  guess(c) { const k = c && this.hiddenClone(c); return k && Math.random() < 0.5 ? k : c; }
+  makeClone(c, x, y) {
+    return Object.assign(Object.create(c), { owner: c, isClone: true, hidden: true, x, y, vy: 0, grounded: true, fellOut: false, tilt: 0, hideK: 0, facing: c.facing, walking: 0, walkMix: 0, speedK: 0, moved: false, lastDir: 0, throwAnim: null, recoil: 0, flash: 0,
+      animate() {} });   // as animações já vêm do original
+  }
+  /* duas posições válidas, distintas e longe dos outros combatentes; quem fica com cada uma é sorteado */
+  cloneSpots(c) {
+    const T = this.terrain, K = Config.CLONE, others = this.targets().filter(o => o !== c && o.owner !== c && o.alive && !o.fellOut), firm = x => T.surfaceTop(x) < T.H - 20;
+    const room = xs => Math.min(Math.abs(xs[0] - xs[1]), ...xs.flatMap(x => others.map(o => Math.abs(o.x - x))));
+    let best = null, bestR = -1;
+    for (let i = 0; i < 40; i++) {
+      const xs = T.randomSpawns(2, { minDist: T.W * K.minDist }); if (!xs.every(firm)) continue;
+      const q = room(xs); if (q > bestR) { best = xs; bestR = q; }
+      if (q >= K.clear) { best = xs; break; }
+    }
+    if (!best || bestR < 40) {   // mapa muito destruído: qualquer chão que sobrou
+      const xs = []; for (let x = 40; x <= T.W - 40; x += 20) if (firm(x)) xs.push(x);
+      for (let i = 0; i < 80 && xs.length > 1; i++) { const q = [xs[(Math.random() * xs.length) | 0], xs[(Math.random() * xs.length) | 0]], v = room(q); if (q[0] !== q[1] && v > bestR) { best = q; bestR = v; } }
+    }
+    if (!best) return null;
+    return Math.random() < 0.5 ? best : [best[1], best[0]];
+  }
+  /* F / R com o Jutsu de Clone: ação imediata que gasta o turno. A câmera fica no adversário até o próximo turno. */
+  castClone(c, it, cost) {
+    const T = this.terrain, xs = this.cloneSpots(c); if (!xs) return this.deny(c, 'Sem espaço para o clone');
+    c.energy -= cost; c.cloneUses = (c.cloneUses || 0) + 1;
+    this.chakraFx(c, 'special', -cost); this.sound.select(); this.sound.chakra();
+    this.particles.text(c.x, c.y - 112, it.name + '!', { color: '#e6ecf0', size: 18 });
+    this.log(`${c.isPlayer ? 'Você' : c.name} usou o ${it.name}: qual é o verdadeiro?`, '#1f5f8a');
+    if (c.isPlayer) this.playSeals(c);
+    const old = this.cloneOf(c), clone = this.makeClone(c, xs[1], T.surfaceTop(xs[1]));
+    this.camHold = this.guess(this.chars.find(o => o !== c && o.alive && !(o.team && o.team === c.team))) || null;
+    this.camFree = null; this.lastBoom = null;
+    this.lastShot = { clone: true, who: c, boom: null, step: this.tutorial ? this.tutorial.i : -1, mods: [], boost: 0 };
+    this.tp = { c, clone, old, x0: c.x, y0: c.y, x1: xs[0], y1: T.surfaceTop(xs[0]), t: -0.45, step: 0 };   // o selo de mão aparece antes da fumaça
+    c.hideK = 1; this.phase = 'resolve'; this.resolveT = 0;
+  }
+  /* a vez do original chegou (ou ele perdeu vida): acabou o mistério */
+  revealClone(c) { const k = this.hiddenClone(c); if (k) Object.assign(k, { hidden: false, angle: c.angle, angleAcc: c.angleAcc }); return k; }
+  /* clone atingido (ou sem chão): some na fumaça */
+  popClone(k, by = null) {
+    if (!this.clones.includes(k)) return;
+    this.clones = this.clones.filter(o => o !== k);
+    this.smokeCloud(k.x, k.y - 30, 56);
+    if (!by) return;
+    this.particles.text(k.x, k.y - k.headTop - 16, 'ERA UM CLONE!', { color: '#e6ecf0', size: 26 });
+    this.log(`${by === k.owner ? by.name + ' desfez o próprio clone' : `${by.name} acertou o clone de ${k.name}`}: ele sumiu na fumaça.`, '#1f5f8a');
+  }
+  updateClones(dt) { for (const k of this.clones) if (k.hideK > 0.99) k.update(dt); }   // só a física (gravidade e inclinação do chão)
+  /* ninjas e clones na ordem de desenho: por posição, para a sobreposição não entregar quem é quem */
+  bodies() { return this.clones.length ? this.chars.concat(this.clones).sort((a, b) => a.x - b.x) : this.chars; }
   /* bomba caindo até os pés (início do teleporte) */
   drawTeleportBomb(c) {
     const P = this.tp; if (!P || P.t > 0.26) return;
@@ -7307,6 +7549,7 @@ class Game {
   updateCamera(dt) {
     const vw = this.viewW, vh = this.viewH, T = this.terrain, WW = T ? T.W : Config.WORLD_W, WH = T ? T.H : Config.WORLD_H; let tx, ty, k = 3.2;
     if (this.mode === 'menu') { tx = WW / 2 - vw / 2 + Math.sin(this.time * 0.07) * (WW / 2 - vw / 2) * 0.9; ty = WH * 0.6 - vh * 0.62; k = 2; }
+    else if (this.camHold && this.phase === 'resolve') { tx = this.camHold.x - vw / 2; ty = this.camHold.y - vh * 0.56; k = 4.5; }   // Jutsu de Clone: câmera no adversário
     else if (this.phase === 'flying' && this.projectiles.length) {
       let sx = 0, sy = 0; for (const p of this.projectiles) { sx += p.x; sy += p.y; }
       tx = sx / this.projectiles.length - vw / 2; ty = sy / this.projectiles.length - vh * 0.45; k = 4.5;
@@ -7371,6 +7614,8 @@ class Game {
     if (!ch || this.mode !== 'play') return;
     this.sound.click();
     if (ch === this._cur && ch === this.player) { this.camFree = null; return; }   // na sua vez, volta a seguir você
+    const k = this.hiddenClone(ch);   // escondido entre os clones: alterna entre os dois, da esquerda para a direita
+    if (k) { this.camAlt = !this.camAlt; ch = [ch, k].sort((a, b) => a.x - b.x)[this.camAlt ? 0 : 1]; }
     this.camFree = { x: ch.x - this.viewW / 2, y: ch.y - this.viewH * 0.56 };
   }
   /* [3] minimapa interativo: clicar/arrastar centraliza a câmera no ponto (até o jogador andar ou disparar) */
@@ -7390,7 +7635,7 @@ class Game {
       if (!V.modal && k === 'KeyN') return this.onButton('v-missions');
       if (V.def.open) {   // Vale: volta para casa e conversa com os NPCs
         if (k === 'Escape' || k === 'KeyH') return this.onButton('v-home');
-        const n = V.npcs()[0]; if (n && (k === 'Enter' || k === 'KeyE' || k === 'Space')) return this.onButton('npc:' + n.id);
+        const n = !V.modal && !V.near && V.npcs()[0]; if (n && (k === 'Enter' || k === 'KeyE' || k === 'Space')) return this.onButton('npc:' + n.id);
         if (!V.spots.length) return;   // Academia: os locais (Salão, pátio) seguem o teclado normal
         return V.onKey(k);
       }
@@ -7411,8 +7656,8 @@ class Game {
     if (this.canAimIdle()) {   // vez do adversário: só vira e mira
       if (k === 'KeyW' || k === 'ArrowUp') this.stepAngle(1, this.player);
       else if (k === 'KeyS' || k === 'ArrowDown') this.stepAngle(-1, this.player);
-      else if (k === 'KeyA' || k === 'ArrowLeft') this.player.facing = -1;
-      else if (k === 'KeyD' || k === 'ArrowRight') this.player.facing = 1;
+      else if (k === 'KeyA' || k === 'ArrowLeft') this.faceIdle(-1);
+      else if (k === 'KeyD' || k === 'ArrowRight') this.faceIdle(1);
       return;
     }
     if (!this.canAct()) return;
@@ -7479,7 +7724,7 @@ class Game {
       if (this.tutorial) this.tutorial.drawWorld(c);
       if (this.phase === 'aim' || this.phase === 'banner' || this.canAimIdle()) this.drawAimGuide(c);
       for (const d of this.dummies) d.draw(c);
-      for (const ch of this.chars) { if ((ch.hideK ?? 1) <= 0) continue; c.save(); c.globalAlpha = ch.hideK ?? 1; ch.draw(c); this.drawHeldWeapon(c, ch); c.restore(); }
+      for (const ch of this.bodies()) { if ((ch.hideK ?? 1) <= 0) continue; c.save(); c.globalAlpha = ch.hideK ?? 1; ch.draw(c); this.drawHeldWeapon(c, ch); c.restore(); }
       this.drawTeleportBomb(c);
       this.drawSmokes(c);
       this.drawVeils(c);
@@ -7509,7 +7754,7 @@ class Game {
      • jogador fora do turno (mira local, canAimIdle): o mesmo guia mais apagado, sem anel nem leitura  */
   drawAimGuide(c) {
     const cur = this._cur, aiming = this.phase === 'aim' || this.phase === 'banner';
-    if (this.canAimIdle() && this.player !== cur) this.drawAimFor(c, this.player, { dim: true });
+    if (this.canAimIdle() && this.player !== cur) for (const o of [this.player, this.hiddenClone(this.player)]) if (o && (o.hideK ?? 1) > 0.5) this.drawAimFor(c, o, { dim: true });   // com clone escondido, o guia aparece nos dois
     if (aiming && cur && cur.alive && !cur.fellOut && !cur.isDummy) this.drawAimFor(c, cur, { ring: this.charging && this.phase === 'aim', label: true });
   }
   drawAimFor(c, ch, o = {}) {
@@ -7541,7 +7786,10 @@ class Game {
   }
   drawOffscreen(c, cam) {
     if (this.phase !== 'aim' && this.phase !== 'banner') return;
-    const o = this.focusFoe(); if (!o || !o.alive || o.fellOut) return;
+    const f = this.focusFoe(); if (!f || !f.alive || f.fellOut) return;
+    for (const o of [f, this.hiddenClone(f)]) if (o) this.drawOffscreenFor(c, cam, o);
+  }
+  drawOffscreenFor(c, cam, o) {
     const vw = this.viewW, vh = this.viewH, sx = o.x - cam.x, sy = o.y - 40 - cam.y;
     const rx = vw - (this.hud.layout().atk.s + 24) - 44;   // à esquerda da barra de ataques
     if (sx > 30 && sx < vw - 30 && sy > 120 && sy < vh - 160) return;
@@ -7550,7 +7798,7 @@ class Game {
     c.fillStyle = 'rgba(200,49,42,0.9)'; c.beginPath(); c.moveTo(Math.cos(a) * 38, Math.sin(a) * 38); c.lineTo(Math.cos(a + 0.45) * 24, Math.sin(a + 0.45) * 24); c.lineTo(Math.cos(a - 0.45) * 24, Math.sin(a - 0.45) * 24); c.closePath(); c.fill();
     c.restore();
     this.hud.portrait(c, o, x, y, 22);
-    this.hud.txt(c, `${Math.round(Math.abs(o.x - this.player.x))}px`, x, y + 40, 11, '#fff', { align: 'center', sw: 3 });
+    if (!this.hiddenClone(this.player)) this.hud.txt(c, `${Math.round(Math.abs(o.x - this.player.x))}px`, x, y + 40, 11, '#fff', { align: 'center', sw: 3 });
   }
   /* arma equipada na mão (padrão: shuriken). Na FÚRIA ativa mostra a arte da Fúria. */
   drawHeldWeapon(c, ch) {
@@ -7651,8 +7899,8 @@ class Game {
     const w = this.winner, won = !!w && w.isPlayer, R = this.reward, tut = this.match && this.match.kind === 'tutorial', arena = this.match && this.match.kind === 'arena';
     const title = tut && won ? 'TREINO CONCLUÍDO!' : !w ? 'EMPATE' : won ? 'VITÓRIA!' : 'DERROTA';
     const needVillage = tut && won && this.selected && !VillageCatalog.valid(this.selected.villageId), home = this.selected && VillageCatalog.get(this.selected.villageId);
-    const t2 = tut && this.match.id === 'tutorial2', t3 = tut && this.match.id === 'tutorial3', t4 = tut && this.match.id === 'tutorial4', vale = this.match && this.match.kind === 'vale';
-    const sub = t2 && won ? 'O Shunshin está no seu slot F. Troque no menu de Jutsus da vila.' : t3 && won ? 'Equipe itens nos slots Z, X e C pelo menu de Itens. Ninjas vão aparecer no Vale!' : t4 && won ? 'FÚRIA liberada! O Ebasu partiu: continue treinando contra os ninjas do Vale.' : vale && won ? `Você venceu ${this.match.bot.name} (${ValeBots.rankOf(this.match.bot.rank).name})!` : vale ? `${this.match.bot.name} venceu. Treine e volte ao Vale!` : needVillage ? 'Agora escolha a vila onde seu ninja vai viver!' : tut && won && home ? `Hora de voltar para a ${home.name}. Vista a Roupa Ninja na Mochila!` : tut && won ? 'A Missão 1 te espera no painel de Missões da vila!' : won ? `${w.name} venceu o duelo!` : w ? `${w.name} venceu. Treine e tente de novo!` : 'Os dois caíram ao mesmo tempo!';
+    const t2 = tut && this.match.id === 'tutorial2', t3 = tut && this.match.id === 'tutorial3', t4 = tut && this.match.id === 'tutorial4', t5 = tut && this.match.id === 'tutorial5', vale = this.match && this.match.kind === 'vale';
+    const sub = t2 && won ? 'O Shunshin está no seu slot F. Troque no menu de Jutsus da vila.' : t3 && won ? 'Equipe itens nos slots Z, X e C pelo menu de Itens. Ninjas vão aparecer no Vale!' : t4 && won ? 'FÚRIA liberada! Agora procure o professor Iruke na Academia Ninja.' : t5 && won ? 'O Jutsu de Clone é seu. Troque os slots no menu de Jutsus da vila.' : vale && won ? `Você venceu ${this.match.bot.name} (${ValeBots.rankOf(this.match.bot.rank).name})!` : vale ? `${this.match.bot.name} venceu. Treine e volte ao Vale!` : needVillage ? 'Agora escolha a vila onde seu ninja vai viver!' : tut && won && home ? `Hora de voltar para a ${home.name}. Vista a Roupa Ninja na Mochila!` : tut && won ? 'A Missão 1 te espera no painel de Missões da vila!' : won ? `${w.name} venceu o duelo!` : w ? `${w.name} venceu. Treine e tente de novo!` : 'Os dois caíram ao mesmo tempo!';
     // bloco de resumo simétrico: recompensa (XP | ouro) ou desempenho (dano | acertos)
     const p = this.player;
     const summary = R ? { head: 'RECOMPENSA', cols: [{ label: 'EXPERIÊNCIA', value: `+${R.xp} XP`, color: '#2e7d32' }, { label: 'OURO', value: `+${R.gold}`, color: '#a8741c' }], foot: R.levelUp ? `Subiu para o nível ${R.levelUp}!` : null,
@@ -7660,7 +7908,7 @@ class Game {
       : !tut && p ? { head: 'DESEMPENHO', cols: [{ label: 'DANO CAUSADO', value: String(p.stats.dmg), color: '#8a1a14' }, { label: 'ACERTOS', value: `${p.stats.hits}/${p.stats.shots}`, color: '#4a2a12' }] } : null;
     let buttons;
     if (needVillage) { this.overPrimary = 'to-villages'; buttons = [{ id: 'to-villages', label: 'ESCOLHER VILA', red: true }]; }
-    else if (tut && won && home) { this.overPrimary = 'to-village'; buttons = [{ id: 'to-village', label: this.match.hub === 'vale' ? 'VOLTAR AO VALE' : 'VOLTAR À VILA', red: true }]; }
+    else if (tut && won && home) { this.overPrimary = 'to-village'; buttons = [{ id: 'to-village', label: this.match.hub === 'vale' ? 'VOLTAR AO VALE' : this.match.hub === 'academia' ? 'VOLTAR À ACADEMIA' : 'VOLTAR À VILA', red: true }]; }
     else if (tut && won) { this.overPrimary = 'to-map'; buttons = [{ id: 'to-map', label: 'CONTINUAR', red: true }]; }
     else if (vale) { this.overPrimary = 'to-village'; buttons = [{ id: 'to-village', label: 'VOLTAR AO VALE', red: true }]; }
     else if (arena) { this.overPrimary = 'again'; buttons = [{ id: 'to-map', label: this.match.hub === 'academia' ? 'VOLTAR À ACADEMIA' : 'VOLTAR À VILA' }, { id: 'again', label: 'NOVO OPONENTE', red: true }]; }
@@ -7888,7 +8136,7 @@ class MissionsUI {
   close() { if (!this.open) return; this.open = false; ItemTip.hide(); this.g.sound.click(); if (this.L) this.L.remove(); this.L = null; if (this.g.cv) this.g.cv.focus(); }
   play(m) {
     this.close();
-    if (m.id === 'tutorial') this.g.startTutorial(); else if (m.id === 'tutorial2') this.g.startTutorial2(); else if (m.id === 'tutorial3') this.g.startTutorial3(); else if (m.id === 'tutorial4') this.g.startTutorial4(); else this.g.startMission(m.id);
+    if (MissionManager.isTraining(m.id)) this.g.startTraining(m.id); else this.g.startMission(m.id);
   }
   /* missão "atual": a primeira liberada e ainda não concluída (o 1º treino fica só na lista) */
   current() { const ch = this.ch; return MissionManager.LIST.find(m => MissionManager.status(ch, m.id) === 'open' && m.id !== 'tutorial') || null; }
@@ -7914,7 +8162,7 @@ class MissionsUI {
       const m = this.current(), done = (ch.missions || []).length;
       if (!m) {
         box.innerHTML = `<div class="ms-empty"><p class="fwin-q">Tudo em dia!</p><p class="fwin-sub"></p></div>`;
-        box.querySelector('.fwin-sub').textContent = `${done} missão(ões) concluída(s). Novas missões chegam em breve. Enquanto isso, treine na Arena ou com o Ebasu no Vale Verdejante.`;
+        box.querySelector('.fwin-sub').textContent = `${done} missão(ões) concluída(s). Novas missões chegam em breve. Enquanto isso, treine na Arena ou desafie os ninjas do Vale Verdejante.`;
         return;
       }
       const c = document.createElement('div'); c.className = 'ms-cur';
@@ -7940,7 +8188,7 @@ class MissionsUI {
       r.querySelector('.ms-tag').textContent = this.label(st, m);
       const btn = r.querySelector('.ms-play'), act = st === 'done' ? 'Repetir' : st === 'open' ? (MissionManager.isTraining(m.id) ? 'Treinar' : 'Jogar') : st === 'soon' ? 'Em breve' : 'Bloqueada';
       btn.textContent = act; btn.classList.add(st === 'open' ? 'gold' : 'wood');
-      if (m.npc && st === 'open') r.querySelector('b').insertAdjacentHTML('beforeend', '<span class="ms-npc" title="Fale com o Ebasu no Vale Verdejante">!</span>');
+      if (m.npc && st === 'open') r.querySelector('b').insertAdjacentHTML('beforeend', `<span class="ms-npc" title="${m.npc === 'iruke' ? 'Fale com o Iruke na Academia Ninja' : 'Fale com o Ebasu no Vale Verdejante'}">!</span>`);
       btn.disabled = !can; btn.setAttribute('aria-label', `${m.name}: ${act}`); btn.onclick = () => this.play(m);
       list.appendChild(r);
     }
