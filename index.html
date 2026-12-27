@@ -879,6 +879,14 @@ function segDist(ax, ay, bx, by, px, py) {
 }
 
 /* ------------------------------- Config ------------------------------- */
+/* Tintas: todas usam o mesmo pote (materials/tinta_pote.png) com o líquido pintado na cor (tinta_cor.png). Tinta nova = uma linha aqui:
+   vira o material tinta_<id>, com miniatura pronta. */
+const DYES = {
+  vermelha: { name: 'Tinta Vermelha', color: '#d3262b' }, amarela: { name: 'Tinta Amarela', color: '#f5c51d' }, azul: { name: 'Tinta Azul', color: '#2a6fe0' }, verde: { name: 'Tinta Verde', color: '#2f9e44' },
+  laranja: { name: 'Tinta Laranja', color: '#f47a1c' }, roxa: { name: 'Tinta Roxa', color: '#8a3fd1' }, branca: { name: 'Tinta Branca', color: '#f7f4ec' }, preta: { name: 'Tinta Preta', color: '#33323c' },
+  rosa: { name: 'Tinta Rosa', color: '#f57fb2' }, marrom: { name: 'Tinta Marrom', color: '#8a5230' }
+};
+const material = (id, name, rarity, desc) => ({ [id]: { name, rarity, desc, card: false, img: { src: `./assets/items/materials/framed/${id}.webp`, small: `./assets/items/materials/${id}.png` } } });
 /* passiva das Bochechas do Neruto (os dois corpos): três chances separadas a cada início de rodada do portador */
 const CHEEKS_PASSIVE = {
   id: 'chakra_laranja', name: 'Chakra Laranja', when: 'turnStart',
@@ -1083,9 +1091,8 @@ const Config = {
      deck = quantas cartas de cada ranking entram na mesa (26), por ranking do adversário vencido: quanto mais
      forte, menos cartas D e mais A e S. Dentro da faixa de nível do ranking, o baralho caminha para o seguinte.
      wild = a 27ª carta: chance de ela ser SS (senão, S). Na derrota vale sempre o primeiro baralho.
-     gold = ouro [mín, máx] por ranking × mult do adversário (também sobe com o nível). item = chance de a carta
-     ser um item (qualquer um do slot 'item' com raridade até a do ranking da carta; um item novo entra sozinho).
-     qty = unidades conforme a distância entre o ranking da carta e a raridade do item.                    */
+     gold = ouro [mín, máx] por ranking × mult do adversário (também sobe com o nível). Os itens têm
+     sorteio próprio, preso ao Ranking do adversário ou da missão (item, up, kinds); itens novos entram sozinhos. */
   CARDS: {
     time: 10,
     deck: {
@@ -1095,12 +1102,13 @@ const Config = {
     wild: { gakusei: 0.4, genin: 0.48, chuunin: 0.56, jounin: 0.66, anbu: 0.78, kage: 0.9 },
     gold: { D: [5, 10], C: [12, 20], B: [25, 40], A: [60, 90], S: [150, 200], SS: [400, 500] },
     mult: { gakusei: 1, genin: 1.3, chuunin: 1.7, jounin: 2.2, anbu: 2.8, kage: 3.5 },
-    item: { D: 0.10, C: 0.15, B: 0.25, A: 0.30, S: 0.35, SS: 0.40 },
-    qty: [1, 1, 2, 3, 4, 6],
-    /* Ferreiro: chance de a carta ser um Tomoe (do Ranking da carta), fragmentos ou, quando existirem, materiais */
-    tomoe:    { D: 0.15, C: 0.16, B: 0.18, A: 0.20, S: 0.22, SS: 0.25 },
-    frag:     { D: 0.10, C: 0.11, B: 0.12, A: 0.14, S: 0.15, SS: 0.17 }, fragQty: [2, 3, 4, 5, 7, 9],
-    material: { D: 0.08, C: 0.08, B: 0.08, A: 0.08, S: 0.08, SS: 0.08 }
+    /* chance de uma carta ser item, seja qual for a cor dela (senão, ouro) */
+    item: 0.4,
+    /* Ranking do item: o do adversário (Arena e Vale) ou o da missão; up = chance de vir 1, 2, 3… Rankings acima, sempre caindo
+       (× RankGap, entre os limites de gapK). kinds = peso de cada tipo; o que não existe naquele Ranking sai do sorteio */
+    up: [0.18, 0.06, 0.02, 0.007, 0.002], gapK: [0.5, 1.5], kinds: { tomoe: 45, frag: 30, item: 25, material: 20 }, fragQty: [2, 4],
+    /* antes de escolher (s): cartas abertas na mesa, viram para baixo e são embaralhadas */
+    intro: { show: 2.8, flip: 0.65, mix: 1.7 }
   },
   JUTSU_RANKS: [
     { id: 'D', rarity: 'common' }, { id: 'C', rarity: 'uncommon' }, { id: 'B', rarity: 'rare' },
@@ -1195,9 +1203,26 @@ const Config = {
     frags: { common: 10, uncommon: 15, rare: 20, mythic: 30, legendary: 45, divine: 60 }, craftGold: 0.4,
     matQty: [3, 6, 9, 12, 15, 20]   // unidades de cada material, pela distância entre a raridade do item e a dele
   },
-  /* Materiais de criação: { ferro: { name, rarity, desc, img: { src, small } } }. Ainda não há nenhum; ao entrar aqui, o material já
-     vale nas receitas (craft.materials), nas recompensas de missão e nas cartas (card: false tira das cartas). */
-  MATERIALS: {},
+  /* Materiais de criação (arte no traço da Bomba de Fumaça: `src` com moldura, `small` recortada). Entram nas receitas pelo campo
+     craft: { frags, gold, materials: [{ id, qty }] } do item. `card: false` = ainda não caem nas cartas; tirar isso libera. */
+  MATERIALS: {
+    ...material('pano', 'Pano', 'common', 'Tecido limpo e dobrado, base de roupas e faixas.'),
+    ...material('couro', 'Couro', 'uncommon', 'Couro curtido, firme e flexível.'),
+    ...material('vidro', 'Vidro', 'uncommon', 'Placa de vidro para lentes e frascos.'),
+    ...material('barra_ferro', 'Barra de Ferro', 'uncommon', 'Ferro fundido, pronto para a bigorna.'),
+    ...material('barra_aco', 'Barra de Aço', 'rare', 'Aço temperado, o preferido para lâminas.'),
+    ...material('barra_cobre', 'Barra de Cobre', 'common', 'Cobre macio, bom para detalhes e rebites.'),
+    ...material('barra_ouro', 'Barra de Ouro', 'mythic', 'Ouro puro para peças de grande valor.'),
+    ...Object.fromEntries(Object.entries(DYES).map(([id, D]) => ['tinta_' + id, { name: D.name, rarity: 'common', dye: D.color, desc: 'Tinta para dar cor aos equipamentos.', card: false }])),
+    ...material('selo_magico', 'Selo Mágico', 'legendary', 'Papel com um selo carregado de chakra.'),
+    ...material('linha', 'Linha', 'common', 'Carretel de linha resistente para costura.'),
+    ...material('bambu', 'Bambu', 'common', 'Hastes leves e fortes de bambu.'),
+    ...material('madeira', 'Madeira', 'common', 'Toras secas, boas para cabos e estruturas.'),
+    ...material('plastico', 'Plástico', 'uncommon', 'Rolo de plástico leve e à prova d’água.'),
+    ...material('carvao', 'Carvão', 'common', 'Combustível da forja do Ferreiro.'),
+    ...material('trapos', 'Trapos', 'common', 'Restos de tecido que ainda servem para algo.'),
+    ...material('elastico', 'Elástico', 'uncommon', 'Tiras elásticas para prender e ajustar.')
+  },
   /* Dojutsus: estilos de olhos que têm status (os demais são só visual): { '<eyeId>': { name, rarity, body?, stats?, passive?, active? } } */
   DOJUTSUS: {},
   /* Efeitos das passivas de início de rodada (passive[].when: 'turnStart', procs: [{ buff, chance, value }]). Cada um é sorteado sozinho
@@ -1231,7 +1256,7 @@ const Config = {
   ],
   /* Mochila: só equipamentos (consumíveis ficam no menu de Itens), 4 × 4 por página; uma aba por tipo de item */
   BAG: { cols: 4, rows: 4, filters: [{ id: 'all', name: 'Todos' }, { id: 'hat', name: 'Chapéus' }, { id: 'outfit', name: 'Roupas' }, { id: 'weapon', name: 'Armas' },
-    { id: 'acc', name: 'Acessórios' }, { id: 'ring', name: 'Anéis' }, { id: 'bracelet', name: 'Braceletes' }] },
+    { id: 'acc', name: 'Acessórios' }, { id: 'ring', name: 'Anéis' }, { id: 'bracelet', name: 'Braceletes' }, { id: 'other', name: 'Outros', slots: ['fragment', 'tomoe', 'material'] }] },   // Outros = tudo do Ferreiro
   /* Aparência (moldura appearance_menu_frame): esquerda Cabelo, Olhos, Bocas; direita Asas, Auras, Pets.
      part = peça do PartCatalog (troca hairId / eyeId / mouthId); gear = equipamento de verdade (status, passiva e ativa): fica no
      inventário e em equip.wings / aura / pet, como os da Mochila, e pode ser fortalecido no Ferreiro */
@@ -4478,7 +4503,8 @@ const Gear = {
   markSeen(c, uid) { return (c.inventory || []).map(x => (x.uid === uid || uid === '*' ? { ...x, seen: true } : x)); },
   /* equipamento = tudo que se veste (armas, roupas, chapéus, máscaras, colares, anéis e futuros) */
   isEquipment(id) { const it = this.item(id); return !!it && it.slot !== 'eyes' && !this.NO_STATS.includes(it.slot); },
-  inBag(id) { return this.isEquipment(id) && !this.isLook(id); },   // Mochila; Asas, Auras e Pets ficam na Aparência
+  isForge(id) { return ['fragment', 'tomoe', 'material'].includes(this.slotOf(id)); },   // peças do Ferreiro
+  inBag(id) { return (this.isEquipment(id) && !this.isLook(id)) || this.isForge(id); },   // Mochila; Asas, Auras e Pets ficam na Aparência
   unseen(c) { return (c && c.inventory || []).filter(x => !x.seen && this.inBag(x.id)).length; },   // selo da Mochila
   /* miniatura (canvas, em cache): arma = 1º quadro da sheet; roupa = recorte da arte do gênero */
   icons: new Map(),
@@ -4490,7 +4516,7 @@ const Gear = {
   },
   icon(id, body = 'male') {
     const it = this.item(id); if (!it) return null;
-    if (it.slot === 'tomoe' || it.slot === 'fragment') return Forge.icon(it, body);
+    if (it.slot === 'tomoe' || it.slot === 'fragment' || it.dye) return Forge.icon(it, body);
     if (it.slot === 'weapon') { const F = Projectile.sheet, A = window.ninjaStrike && ninjaStrike.assets; return id === 'shuriken' ? (F && F[0]) || Projectile.single || null : this.rimmed(id, A && A.itemImg && A.itemImg[id]); }
     const A = window.ninjaStrike && ninjaStrike.assets, k = id + ':' + body; if (this.icons.has(k)) return this.icons.get(k);
     if (it.img) { const im = A && A.itemImg && A.itemImg[id]; if (im || !A || !A.artReady || !it.art) return im || null; }   // poderes/itens com miniatura própria
@@ -4671,17 +4697,16 @@ const Forge = {
   },
   /* fragmentos e materiais do personagem, na ordem da lista de criação */
   stock(ch) { return ((ch && ch.inventory) || []).filter(x => ['fragment', 'material'].includes(Gear.slotOf(x.id))).sort((a, b) => { const A = Gear.item(a.id), B = Gear.item(b.id); return (A.slot === 'material') - (B.slot === 'material') || (A.of && B.of ? this.bySlot(A.of, B.of) : this.idx(B) - this.idx(A)); }); },
-  /* prêmio do Ferreiro numa carta do Ranking k (0…5): Tomoe, fragmento ou material; null = a carta segue como ouro */
-  drop(k, body, roll = Math.random()) {
-    const C = Config.CARDS, id = Config.JUTSU_RANKS[k].id, pick = L => L[(Math.random() * L.length) | 0];
-    if ((roll -= C.tomoe[id]) < 0) return { id: this.tomoe(pick(Config.FORGE.elements).id, k), qty: 1 };
-    if ((roll -= C.frag[id]) < 0) { const f = BotFactory.weighted(this.craftables(body).filter(x => Gear.item(x).card !== false && this.idx(Gear.item(x)) <= k), x => 1 + this.idx(Gear.item(x))); return f ? { id: this.frag(f), qty: C.fragQty[k - this.idx(Gear.item(f))] } : null; }
-    if (roll < C.material[id]) { const m = pick(Object.keys(Config.MATERIALS).filter(x => Config.MATERIALS[x].card !== false && this.idx(Gear.item(x)) <= k)); return m ? { id: m, qty: C.qty[k - this.idx(Gear.item(m))] } : null; }
-    return null;
-  },
   /* ---- arte ---- */
-  artJobs() { return Config.FORGE.elements.map(e => ['tomoe_' + e.id, { img: { src: `./assets/items/tomoe/tomoe_${e.id}.png`, small: `./assets/items/tomoe/small/tomoe_${e.id}.webp` } }]); },
+  artJobs() { return Config.FORGE.elements.map(e => ['tomoe_' + e.id, { img: { src: `./assets/items/tomoe/tomoe_${e.id}.png`, small: `./assets/items/tomoe/small/tomoe_${e.id}.webp` } }]).concat(['cor', 'pote'].map(k => ['tinta_' + k, { img: { src: `./assets/items/materials/tinta_${k}.png` } }])); },
+  /* tinta: líquido em cinza × cor + pote por cima */
+  dye(it) {
+    const k = 'dye:' + it.dye, H = Gear.icons.get(k), I = (window.ninjaStrike && ninjaStrike.assets.itemImg) || {}, L = I.tinta_cor, P = I.tinta_pote; if (H || !L || !P) return H || null;
+    const cv = makeCanvas(L.width, L.height), c = cv.getContext('2d'); c.drawImage(L, 0, 0); c.globalCompositeOperation = 'multiply'; c.fillStyle = it.dye; c.fillRect(0, 0, cv.width, cv.height);
+    c.globalCompositeOperation = 'destination-in'; c.drawImage(L, 0, 0); c.globalCompositeOperation = 'source-over'; c.drawImage(P, 0, 0); Gear.icons.set(k, cv); return cv;
+  },
   icon(it, body) {
+    if (it.dye) return this.dye(it);
     if (it.slot === 'tomoe') return (window.ninjaStrike && (ninjaStrike.assets.itemImg || {})['tomoe_' + it.el]) || null;
     const k = 'frag:' + it.of + ':' + body, H = Gear.icons.get(k); if (H) return H;
     const src = Gear.icon(it.of, body); if (!src) return null;
@@ -7841,9 +7866,11 @@ class CardDraw {
     return new CardDraw(g, BattleGrade.match(g, w));
   }
   constructor(g, grade) {
-    this.g = g; this.grade = grade; this.left = grade.picks; this.t = -1.5; this.time = Config.CARDS.time; this.closed = false; this.doneT = null; this.won = [];
+    const I = Config.CARDS.intro; this.pre = I.show + I.flip + I.mix; this.mixed = false;   // t < 0 = apresentação e embaralhamento; t ≥ 0 = pode escolher
+    this.g = g; this.grade = grade; this.left = grade.picks; this.t = -1.5 - this.pre; this.time = Config.CARDS.time; this.closed = false; this.doneT = null; this.won = [];
     const foe = g.chars.find(c => c !== g.player), rk = foe && g.hud.rankOfChar(foe), lv = (foe && foe.level) || 1;
     this.foe = { rank: (rk && rk.id) || BotFactory.rankForLevel(lv), level: lv, won: !!g.winner && g.winner === g.player, gap: g.gap || 0 };
+    const M = g.match.kind === 'mission' && MissionManager.get(g.match.id); if (M && M.rank) this.foe.item = Config.JUTSU_RANKS.findIndex(x => x.id === M.rank);   // missão: itens do Ranking dela
     this.deck = CardDraw.deal(this.foe, g.selected.body).map(x => ({ ...x, picked: false, at: null }));
     g.log(`Nota da partida: ${grade.id} (${grade.score} pontos).`, '#6b4a2a');
   }
@@ -7863,13 +7890,25 @@ class CardDraw {
     const Q = this.table(foe), L = []; for (const [k, n] of Object.entries(Q.deck)) for (let i = 0; i < n; i++) L.push(k);
     L.push(Math.random() < Q.ss ? 'SS' : 'S');
     for (let i = L.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [L[i], L[j]] = [L[j], L[i]]; }
-    return L.map(k => this.prize(k, Q.mult, body));
+    const o = { base: this.itemBase(foe), gap: foe && foe.won !== false ? foe.gap || 0 : 0 }; return L.map(k => this.prize(k, Q.mult, body, o));
   }
-  static prize(rank, mult = 1, body) {
-    const C = Config.CARDS, lv = Rarity.rank(Jutsu.rarity(rank));
-    const pool = Object.entries(Config.GEAR_ITEMS).filter(([, it]) => it.slot === 'item' && it.card !== false && Rarity.rank(it.rarity) <= lv);
-    if (pool.length && Math.random() < C.item[rank]) { const [id, it] = pool[(Math.random() * pool.length) | 0]; return { rank, kind: 'item', id, qty: C.qty[Math.min(C.qty.length - 1, lv - Rarity.rank(it.rarity))] }; }
-    const F = Forge.drop(lv, body); if (F) return { rank, kind: 'item', ...F };   // Tomoe, fragmentos ou material (Ferreiro)
+  /* Ranking (0…5) normal dos itens desta mesa; derrota = o mais baixo */
+  static itemBase({ rank = 'gakusei', won = true, item = -1 } = {}) { return !won ? 0 : item >= 0 ? item : Rarity.rank((Config.RANK_DIFF[rank] || Config.RANK_DIFF.gakusei).gear); }
+  /* quantos Rankings acima do normal (0 = o mesmo) */
+  static step(base, gap = 0, roll = Math.random()) {
+    const C = Config.CARDS, q = clamp(RankGap.mult(gap), ...C.gapK); for (let i = Math.min(C.up.length, Config.RARITY.length - 1 - base); i > 0; i--) if ((roll -= C.up[i - 1] * q) < 0) return i; return 0;
+  }
+  /* o que pode sair num Ranking, por tipo → { tomoe: [ids], frag, item, material }; `card: false` deixa de fora */
+  static pool(k, body) {
+    const R = Config.RARITY[k].id, ok = it => !!it && it.rarity === R && it.card !== false && Gear.fits(it.id, body), all = Shop.gearIds().map(id => Gear.item(id)).filter(ok);
+    return { tomoe: Config.FORGE.elements.map(e => Forge.tomoe(e.id, k)), frag: all.filter(it => Forge.canCraft(it)).map(it => Forge.frag(it.id)), item: all.filter(it => it.slot === 'item').map(it => it.id), material: Object.keys(Config.MATERIALS).filter(id => ok(Gear.item(id))) };
+  }
+  static prize(rank, mult = 1, body, { base = 0, gap = 0 } = {}) {
+    const C = Config.CARDS;
+    if (Math.random() < C.item) {   // carta de item: a cor passa a ser a do Ranking do item
+      const k = base + this.step(base, gap), P = this.pool(k, body), kind = BotFactory.weighted(Object.keys(C.kinds).filter(x => P[x].length), x => C.kinds[x]), F = C.fragQty;
+      return { rank: Config.JUTSU_RANKS[k].id, kind: 'item', id: BotFactory.pick(P[kind]), qty: kind === 'frag' ? F[0] + ((Math.random() * (F[1] - F[0] + 1)) | 0) : 1 };
+    }
     const [a, b] = C.gold[rank]; return { rank, kind: 'gold', id: 'gold', qty: Math.round(rand(a, b) * mult) };
   }
   static label(x) { return x.kind === 'gold' ? `${COIN} ${x.qty} de ouro` : `${Gear.item(x.id).name}${x.qty > 1 ? ' x' + x.qty : ''}`; }
@@ -7896,11 +7935,18 @@ class CardDraw {
   /* todas escolhidas e as outras já reveladas */
   get ready() { return this.doneT != null && this.t > this.doneT + 1.5; }
   update(dt) {
-    const old = Math.ceil(this.time); this.t += dt; if (this.t < 0 || !this.left) return;
+    const old = Math.ceil(this.time), t0 = this.t, I = Config.CARDS.intro, at = x => t0 < x && this.t >= x; this.t += dt;
+    if (at(-I.mix - I.flip)) this.g.sound.select();
+    if (!this.mixed && this.t >= -I.mix * 0.5) { this.mixed = true; this.shuffle(); }   // no monte, com todas viradas: ninguém consegue seguir uma carta
+    for (const k of [0.8, 0.65, 0.5, 0.35]) if (at(-I.mix * k)) this.g.sound.tick();
+    if (this.t < 0 || !this.left) return;
     this.time = Math.max(0, this.time - dt); const now = Math.ceil(this.time);
     if (now !== old && now > 0 && now <= 5) this.g.sound.tick();
     if (this.time <= 0 && (this.nextAuto = (this.nextAuto || 0) - dt) <= 0) { this.auto(); this.nextAuto = 0.28; }
   }
+  shuffle() { const D = this.deck; for (let i = D.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [D[i], D[j]] = [D[j], D[i]]; } }
+  /* tempo desde que a mesa aparece (as entradas usam este; a escolha usa t) */
+  get s() { return this.t + this.pre; }
   /* mesa 7 × 4: o contador fica no meio da 1ª fila, como uma carta a mais */
   layout() {
     const g = this.g, w = 104, h = 122, gx = 10, gy = 8, W = 7 * w + 6 * gx, x0 = g.viewW / 2 - W / 2, top = g.viewH / 2 - 336, y0 = top + 108;
@@ -7908,7 +7954,7 @@ class CardDraw {
     return { W, x0, top, foot: y0 + 4 * (h + gy), timer: cell(3), cards: this.deck.map((_, i) => cell(i < 3 ? i : i + 1)) };
   }
   draw(c) {
-    const g = this.g, hud = g.hud, a = clamp((this.t + 0.9) / 0.4, 0, 1); if (a <= 0) return;   // primeiro a comemoração (ou a derrota) na fase
+    const g = this.g, hud = g.hud, a = clamp((this.s + 0.9) / 0.4, 0, 1); if (a <= 0) return;   // primeiro a comemoração (ou a derrota) na fase
     const L = this.layout();
     c.save(); c.globalAlpha = a; c.fillStyle = 'rgba(18,10,26,.8)'; c.fillRect(0, 0, g.viewW, g.viewH);
     hud.btn('cards-bg', L.x0 - 10, L.top - 6, L.W + 20, L.foot - L.top + 6);   // a mesa cobre os botões que ficam atrás dela
@@ -7919,7 +7965,7 @@ class CardDraw {
     if (this.ready) {
       hud.txt(c, 'VOCÊ GANHOU', L.x0 + 4, y + 16, 11, '#ffd45a', { sw: 3, weight: 900 }); hud.coinTxt(c, this.total(), L.x0 + 4, y + 36, 17, '#fff6dc', { sw: 3.5, weight: 900, maxWidth: L.W - 240 });
       g.woodButton(c, 'cards-ok', L.x0 + L.W - 210, y, 210, 44, 'CONTINUAR', null, true);
-    } else hud.txt(c, this.left ? (this.time > 0 ? 'Clique nas cartas para virar. Quando o tempo acabar, as que faltarem viram sozinhas.' : 'Tempo esgotado!') : 'Veja o que havia nas outras cartas…', g.viewW / 2, y + 28, 14, '#fff1d0', { align: 'center', sw: 3.5, maxWidth: L.W });
+    } else hud.txt(c, this.t < -Config.CARDS.intro.mix ? 'Estas são as cartas da mesa. Elas vão virar e ser embaralhadas!' : this.t < 0 ? 'Embaralhando…' : this.left ? (this.time > 0 ? 'Clique nas cartas para virar. Quando o tempo acabar, as que faltarem viram sozinhas.' : 'Tempo esgotado!') : 'Veja o que havia nas outras cartas…', g.viewW / 2, y + 28, 14, '#fff1d0', { align: 'center', sw: 3.5, maxWidth: L.W });
     c.restore();
   }
   letter(c, id, x, y, size) {   // letra da nota/ranking na cor dele
@@ -7932,14 +7978,14 @@ class CardDraw {
     hud.parchment(c, x, y, L.W, h, 9, 0.98);
     // nota
     rr(c, x + 9, y + 9, 118, h - 18, 8); c.fillStyle = '#2a1a22'; c.fill(); c.lineWidth = 2; c.strokeStyle = R.color; c.stroke();
-    const pop = easeOutBack(clamp((this.t + 0.7) / 0.45, 0, 1)); c.save(); c.translate(x + 68, cy - 6); c.scale(pop, pop);
+    const pop = easeOutBack(clamp((this.s + 0.7) / 0.45, 0, 1)); c.save(); c.translate(x + 68, cy - 6); c.scale(pop, pop);
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.55 + 0.15 * Math.sin(g.time * 3); c.drawImage(g.particles.glowSprite(R.color), -52, -42, 104, 84); c.restore();
     this.letter(c, G.id, 0, 0, 52); c.restore();
     hud.txt(c, `NOTA · ${G.score} PONTOS`, x + 68, y + h - 16, 10, '#fff1d0', { align: 'center', weight: 900 });
     // critérios
     const bx = x + 142, bw = 74;
     G.parts.forEach((q, i) => {
-      const mx = bx + i * bw + bw / 2, k = clamp((this.t + 0.5 - i * 0.08) / 0.4, 0, 1);
+      const mx = bx + i * bw + bw / 2, k = clamp((this.s + 0.5 - i * 0.08) / 0.4, 0, 1);
       hud.txt(c, q.name.toUpperCase(), mx, y + 30, 9.5, '#7a5a34', { align: 'center', weight: 900 });
       hud.txt(c, `${Math.round(q.got * k)}`, mx, y + 56, 21, q.got >= q.max * 0.8 ? '#2e7d32' : q.got >= q.max * 0.4 ? '#8a5a12' : '#8a1a14', { align: 'center', title: true, weight: 700, ns: false });
       hud.txt(c, `de ${q.max}`, mx, y + 72, 9.5, '#8a6a44', { align: 'center', weight: 800 });
@@ -8026,15 +8072,19 @@ class CardDraw {
   }
   drawCard(c, i, q) {
     const x = this.deck[i], g = this.g, n = this.deck.length;
-    const deal = easeOutCubic(clamp((this.t + 0.75 - i * 0.018) / 0.35, 0, 1)); if (deal <= 0) return;
-    const at = x.picked ? x.at : this.doneT != null ? this.doneT + 0.7 + (i / n) * 0.35 : Infinity, f = clamp((this.t - at) / 0.42, 0, 1);   // 0 = verso, 1 = frente
+    const deal = easeOutCubic(clamp((this.s + 0.75 - i * 0.018) / 0.35, 0, 1)); if (deal <= 0) return;
+    const at = x.picked ? x.at : this.doneT != null ? this.doneT + 0.7 + (i / n) * 0.35 : Infinity, I = Config.CARDS.intro;
+    const f = this.t < 0 && !x.picked ? 1 - clamp((this.t + I.mix + I.flip - (i / n) * (I.flip - 0.4)) / 0.4, 0, 1) : clamp((this.t - at) / 0.42, 0, 1);   // 0 = verso, 1 = frente
+    // embaralhar: todas vão para o monte no meio, giram e voltam a se espalhar
+    const mt = clamp((this.t + I.mix) / I.mix, 0, 1), pile = this.t < 0 ? easeOutCubic(clamp(mt / 0.35, 0, 1)) * (1 - easeOutCubic(clamp((mt - 0.62 - i * 0.004) / 0.27, 0, 1))) : 0;
+    const L = pile > 0 ? this.layout() : null, spin = pile * (Math.sin(g.time * 13 + i * 2.4) * 0.35 + ((i * 37) % 11 - 5) * 0.03), mx = L ? lerp(0, g.viewW / 2 + Math.sin(g.time * 15 + i * 1.7) * 70 - (q.x + q.w / 2), pile) : 0, my = L ? lerp(0, (L.timer.y + L.foot) / 2 + Math.cos(g.time * 12 + i * 2.9) * 26 - (q.y + q.h / 2), pile) : 0;
     const open = !x.picked && this.left && this.t >= 0 && this.time > 0, id = 'card:' + i, hv = open && g.hud.hovered(id); if (open) g.hud.btn(id, q.x, q.y, q.w, q.h);
     const cx = q.x + q.w / 2, cy = q.y + q.h / 2 + (1 - deal) * 60, sx = Math.max(0.02, Math.abs(Math.cos(f * Math.PI))), up = x.picked ? 1 + 0.12 * Math.sin(f * Math.PI) : hv ? 1.05 : 1;
-    c.save(); c.globalAlpha *= deal; c.translate(cx, cy - (hv ? 4 : 0)); c.scale(up, up); c.translate(-q.w / 2, -q.h / 2);
+    c.save(); c.globalAlpha *= deal; c.translate(cx + mx, cy + my - (hv ? 4 : 0)); if (spin) c.rotate(spin); c.scale(up, up); c.translate(-q.w / 2, -q.h / 2);
     if (x.picked) this.drawAura(c, x, q.w, q.h, f);
     else if (hv) { c.save(); c.shadowColor = '#ffd45a'; c.shadowBlur = 18 * g.scale * g.dpr; rr(c, 1, 1, q.w - 2, q.h - 2, 9); c.fillStyle = '#6a1f1c'; c.fill(); c.restore(); }
     c.translate(q.w / 2, 0); c.scale(sx, 1); c.translate(-q.w / 2, 0);
-    if (f > 0.5) { this.front(c, x, q.w, q.h); if (!x.picked) { rr(c, 0, 0, q.w, q.h, 9); c.fillStyle = 'rgba(18,10,26,.55)'; c.fill(); } }
+    if (f > 0.5) { this.front(c, x, q.w, q.h); if (!x.picked && this.t >= 0) { rr(c, 0, 0, q.w, q.h, 9); c.fillStyle = 'rgba(18,10,26,.55)'; c.fill(); } }
     else c.drawImage(CardDraw.back(), 0, 0, q.w, q.h);
     c.restore();
   }
@@ -10092,7 +10142,7 @@ class EquipUI {
   }
   slotList() { return Config.EQUIP_SLOTS; }
   filters() { return Config.BAG.filters; }
-  shows(id) { return Gear.inBag(id); }   // Mochila: só equipamentos (consumíveis → menu de Itens; Asas, Auras e Pets → Aparência)
+  shows(id) { return Gear.inBag(id); }   // Mochila: equipamentos e peças do Ferreiro (consumíveis → menu de Itens; Asas, Auras e Pets → Aparência)
   emptyText(ch) { const F = this.filters().find(f => f.id === this.filter); return F && F.id !== 'all' && !this.list().length ? `${F.name}: nenhum item na Mochila ainda.` : ch.inventory.length ? 'Selecione um item. Duplo clique equipa ou desequipa.' : 'A Mochila está vazia. Complete o treino para ganhar seus primeiros itens.'; }
   render() { this.renderDoll(); this.renderBag(); this.renderInfo(); }
   /* nome do ninja: na placa da moldura (Jutsus) ou embaixo do boneco */
@@ -10118,9 +10168,9 @@ class EquipUI {
     });
   }
   list() {
-    const ch = this.ch, F = this.filters().find(f => f.id === this.filter) || { id: 'all' };
+    const ch = this.ch, F = this.filters().find(f => f.id === this.filter) || { id: 'all' }, kind = x => ['fragment', 'tomoe', 'material'].indexOf(Gear.slotOf(x.id));   // equipamentos primeiro; depois fragmentos, Tomoes e materiais
     return ch.inventory.filter(x => { const sl = Gear.slotOf(x.id); return this.shows(x.id) && (F.id === 'all' || (F.slots ? F.slots.includes(sl) : sl === F.id)); })
-      .sort((a, b) => Rarity.rank(Gear.item(b.id).rarity) - Rarity.rank(Gear.item(a.id).rarity) || Shop.launch(a.id) - Shop.launch(b.id) || a.uid.localeCompare(b.uid));
+      .sort((a, b) => kind(a) - kind(b) || Rarity.rank(Gear.item(b.id).rarity) - Rarity.rank(Gear.item(a.id).rarity) || Shop.launch(a.id) - Shop.launch(b.id) || a.uid.localeCompare(b.uid));
   }
   renderBag() {
     const ch = this.ch, L = this.L; if (!ch || !L) return;
@@ -10165,10 +10215,11 @@ class EquipUI {
     box.querySelector('b').textContent = it.name;
     box.querySelector('b').insertAdjacentHTML('beforeend', `<span class="tag" style="background:${R.color};border:1px solid ${R.dark}">${R.name.toUpperCase()}</span>`);
     const gst = Gear.isEquipment(x.id) ? Stats.gear(x.id, x.up) : null, gtx = gst ? Stats.KEYS.filter(k => gst[k]).map(k => `${Stats.INFO[k].name} +${gst[k]}`).join(' · ') : '';
-    box.querySelector('p').textContent = `${S ? S.name : it.use ? `Item consumível · ${x.qty || 1} na pilha` : it.slot === 'item' ? 'Item' : ''}${gtx ? ' · ' + gtx : ''}${x.up ? ` · Fortalecido: Ranking ${Forge.rank(x.up).id}` : ''} · ${it.desc || ''}`;   // status do equipamento (tabela por raridade)
+    box.querySelector('p').textContent = `${S ? S.name : it.use ? `Item consumível · ${x.qty || 1} na pilha` : { item: 'Item', fragment: 'Fragmento · Ferreiro', tomoe: 'Tomoe · Ferreiro', material: 'Material · Ferreiro' }[it.slot] || ''}${gtx ? ' · ' + gtx : ''}${x.up ? ` · Fortalecido: Ranking ${Forge.rank(x.up).id}` : ''} · ${it.desc || ''}`;   // status do equipamento (tabela por raridade)
     if (it.stack) box.querySelector('.eq-cell').insertAdjacentHTML('beforeend', `<em class="qty">${x.qty || 1}</em>`);
     const btn = box.querySelector('button');
     if (!S && it.use) { btn.textContent = 'Menu de Itens'; btn.disabled = false; btn.className = 'btn sm gold'; btn.title = 'Equipe nos slots Z, X e C pelo menu de Itens'; btn.onclick = () => { this.close(); if (this.g.items) this.g.items.show(); }; }
+    else if (Gear.isForge(x.id)) { btn.textContent = 'Ferreiro'; btn.disabled = true; btn.title = it.slot === 'tomoe' ? 'Use no Fortalecimento, no Ferreiro da vila' : 'Use na Criação, no Ferreiro da vila'; }
     else if (!S) { btn.textContent = it.use ? 'Teclas Z X C' : 'Item'; btn.disabled = true; btn.title = it.use ? 'Use durante a batalha nos slots de item (Z X C)' : 'Itens não se equipam'; }   // itens só ficam na Mochila
     else if (on && !Gear.canUnequip(S.id)) { btn.textContent = 'Equipado'; btn.disabled = true; btn.title = 'Sempre há uma arma equipada: troque por outra arma'; }
     else { btn.textContent = on ? 'Desequipar' : 'Equipar'; btn.onclick = () => this.toggle(x.uid); }
