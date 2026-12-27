@@ -403,6 +403,8 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .eq-cell{--rc:#5a4a66;--rl:#7a6a86;position:relative;display:grid;place-items:center;padding:0;cursor:pointer;border-radius:10px;
   background:linear-gradient(180deg,#3a2e46,#14101c);border:3px solid var(--rc);box-shadow:inset 0 0 0 1px var(--rl),0 0 0 1px #1c1208;color:#8a7a9a}
 .eq-cell img{width:76%;height:76%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+/* ícone com moldura própria (materiais): o maior tamanho em que a moldura cabe inteira dentro da borda da raridade */
+img.framed{width:88%!important;height:88%!important;object-fit:contain;filter:none!important}.fg-slot img.framed{width:72%!important;height:72%!important}
 .eq-cell.sel{outline:3px solid #ffcf4a;outline-offset:2px}
 .eq-cell:focus-visible,.im-tab:focus-visible,.im-slot:focus-visible{outline:3px solid #ffcf4a;outline-offset:2px}
 .eq-cell:disabled{cursor:default;opacity:.45}
@@ -879,14 +881,16 @@ function segDist(ax, ay, bx, by, px, py) {
 }
 
 /* ------------------------------- Config ------------------------------- */
-/* Tintas: todas usam o mesmo pote (materials/tinta_pote.png) com o líquido pintado na cor (tinta_cor.png). Tinta nova = uma linha aqui:
-   vira o material tinta_<id>, com miniatura pronta. */
+/* Ícones dos materiais: recortes de assets/materials/materials_sheet_v2.jpeg (8 × 4), já com a moldura de bronze e aço (framed: enchem a célula). */
+const material = (id, name, rarity, desc) => ({ [id]: { name, rarity, desc, card: false, framed: true, img: { src: `./assets/items/materials/${id}.webp` } } });
+/* Tintas: sempre o mesmo frasco com rolha, líquido, gota e poça. As de `art` têm recorte na folha; uma cor nova é só uma linha aqui
+   ({ name, color }): vira o material tinta_<id>, e o jogo pinta o molde (tinta_cor.webp × cor + tinta_pote.webp). */
 const DYES = {
-  vermelha: { name: 'Tinta Vermelha', color: '#d3262b' }, amarela: { name: 'Tinta Amarela', color: '#f5c51d' }, azul: { name: 'Tinta Azul', color: '#2a6fe0' }, verde: { name: 'Tinta Verde', color: '#2f9e44' },
-  laranja: { name: 'Tinta Laranja', color: '#f47a1c' }, roxa: { name: 'Tinta Roxa', color: '#8a3fd1' }, branca: { name: 'Tinta Branca', color: '#f7f4ec' }, preta: { name: 'Tinta Preta', color: '#33323c' },
-  rosa: { name: 'Tinta Rosa', color: '#f57fb2' }, marrom: { name: 'Tinta Marrom', color: '#8a5230' }
+  vermelha: { name: 'Tinta Vermelha', color: '#d3262b', art: true }, amarela: { name: 'Tinta Amarela', color: '#f5c51d', art: true }, azul: { name: 'Tinta Azul', color: '#2a6fe0', art: true }, verde: { name: 'Tinta Verde', color: '#2f9e44', art: true },
+  laranja: { name: 'Tinta Laranja', color: '#f47a1c', art: true }, roxa: { name: 'Tinta Roxa', color: '#8a3fd1', art: true }, branca: { name: 'Tinta Branca', color: '#f7f4ec', art: true }, preta: { name: 'Tinta Preta', color: '#33323c', art: true },
+  rosa: { name: 'Tinta Rosa', color: '#f57fb2', art: true }, marrom: { name: 'Tinta Marrom', color: '#8a5230', art: true }
 };
-const material = (id, name, rarity, desc) => ({ [id]: { name, rarity, desc, card: false, img: { src: `./assets/items/materials/framed/${id}.webp`, small: `./assets/items/materials/${id}.png` } } });
+const dyeMaterial = (id, D) => { const k = 'tinta_' + id, M = material(k, D.name, 'common', 'Tinta para dar cor aos equipamentos.'); if (!D.art) { delete M[k].img; M[k].dye = D.color; } return M; };
 /* passiva das Bochechas do Neruto (os dois corpos): três chances separadas a cada início de rodada do portador */
 const CHEEKS_PASSIVE = {
   id: 'chakra_laranja', name: 'Chakra Laranja', when: 'turnStart',
@@ -1203,7 +1207,7 @@ const Config = {
     frags: { common: 10, uncommon: 15, rare: 20, mythic: 30, legendary: 45, divine: 60 }, craftGold: 0.4,
     matQty: [3, 6, 9, 12, 15, 20]   // unidades de cada material, pela distância entre a raridade do item e a dele
   },
-  /* Materiais de criação (arte no traço da Bomba de Fumaça: `src` com moldura, `small` recortada). Entram nas receitas pelo campo
+  /* Materiais de criação (arte com moldura, ver material() e DYES). Entram nas receitas pelo campo
      craft: { frags, gold, materials: [{ id, qty }] } do item. `card: false` = ainda não caem nas cartas; tirar isso libera. */
   MATERIALS: {
     ...material('pano', 'Pano', 'common', 'Tecido limpo e dobrado, base de roupas e faixas.'),
@@ -1213,7 +1217,7 @@ const Config = {
     ...material('barra_aco', 'Barra de Aço', 'rare', 'Aço temperado, o preferido para lâminas.'),
     ...material('barra_cobre', 'Barra de Cobre', 'common', 'Cobre macio, bom para detalhes e rebites.'),
     ...material('barra_ouro', 'Barra de Ouro', 'mythic', 'Ouro puro para peças de grande valor.'),
-    ...Object.fromEntries(Object.entries(DYES).map(([id, D]) => ['tinta_' + id, { name: D.name, rarity: 'common', dye: D.color, desc: 'Tinta para dar cor aos equipamentos.', card: false }])),
+    ...Object.assign({}, ...Object.entries(DYES).map(([id, D]) => dyeMaterial(id, D))),
     ...material('selo_magico', 'Selo Mágico', 'legendary', 'Papel com um selo carregado de chakra.'),
     ...material('linha', 'Linha', 'common', 'Carretel de linha resistente para costura.'),
     ...material('bambu', 'Bambu', 'common', 'Hastes leves e fortes de bambu.'),
@@ -4203,12 +4207,12 @@ const Rarity = {
   },
   /* miniatura de um item (arma, roupa…) dentro da moldura da sua raridade. o.body = gênero da arte da roupa */
   thumb(c, key, x, y, s, o = {}) {
-    const it = Gear.item(key), jt = it && it.slot === 'jutsu', R = this.frame(c, x, y, s, it && it.rarity, o), pad = s * (jt ? 0.07 : 0.16);
+    const it = Gear.item(key), jt = it && it.slot === 'jutsu', R = this.frame(c, x, y, s, it && it.rarity, o), pad = s * (jt ? 0.07 : it && it.framed ? 0.085 : 0.16);
     const img = Gear.icon(key, o.body);
     if (img) {
       const box = s - pad * 2, k = Math.min(box / img.width, box / img.height), w = img.width * k, h = img.height * k;
-      // jutsus (arte com moldura própria) nunca inclinam
-      c.save(); if (o.up) Forge.shade(c, o.up, s * 0.16); if (o.spin && !jt) { c.translate(x + s / 2, y + s / 2); c.rotate(o.spin); c.drawImage(img, -w / 2, -h / 2, w, h); } else c.drawImage(img, x + s / 2 - w / 2, y + s / 2 - h / 2, w, h); c.restore();
+      // artes com moldura própria (jutsus e materiais) nunca inclinam
+      c.save(); if (o.up) Forge.shade(c, o.up, s * 0.16); if (o.spin && !jt && !(it && it.framed)) { c.translate(x + s / 2, y + s / 2); c.rotate(o.spin); c.drawImage(img, -w / 2, -h / 2, w, h); } else c.drawImage(img, x + s / 2 - w / 2, y + s / 2 - h / 2, w, h); c.restore();
     }
     if (it && it.rank && s >= 30 && !o.noRank) {   // jutsu: selo do ranking (D…SS) na cor da raridade
       const Rr = this.get(it.rarity), fs = Math.max(9, s * 0.2), bw = fs * (it.rank.length > 1 ? 1.9 : 1.35), bh = fs * 1.3, bx = x + s - bw - s * 0.04, by = y + s - bh - s * 0.04;
@@ -4698,7 +4702,7 @@ const Forge = {
   /* fragmentos e materiais do personagem, na ordem da lista de criação */
   stock(ch) { return ((ch && ch.inventory) || []).filter(x => ['fragment', 'material'].includes(Gear.slotOf(x.id))).sort((a, b) => { const A = Gear.item(a.id), B = Gear.item(b.id); return (A.slot === 'material') - (B.slot === 'material') || (A.of && B.of ? this.bySlot(A.of, B.of) : this.idx(B) - this.idx(A)); }); },
   /* ---- arte ---- */
-  artJobs() { return Config.FORGE.elements.map(e => ['tomoe_' + e.id, { img: { src: `./assets/items/tomoe/tomoe_${e.id}.png`, small: `./assets/items/tomoe/small/tomoe_${e.id}.webp` } }]).concat(['cor', 'pote'].map(k => ['tinta_' + k, { img: { src: `./assets/items/materials/tinta_${k}.png` } }])); },
+  artJobs() { return Config.FORGE.elements.map(e => ['tomoe_' + e.id, { img: { src: `./assets/items/tomoe/tomoe_${e.id}.png`, small: `./assets/items/tomoe/small/tomoe_${e.id}.webp` } }]).concat(['cor', 'pote'].map(k => ['tinta_' + k, { img: { src: `./assets/items/materials/tinta_${k}.webp` } }])); },
   /* tinta: líquido em cinza × cor + pote por cima */
   dye(it) {
     const k = 'dye:' + it.dye, H = Gear.icons.get(k), I = (window.ninjaStrike && ninjaStrike.assets.itemImg) || {}, L = I.tinta_cor, P = I.tinta_pote; if (H || !L || !P) return H || null;
@@ -8045,7 +8049,7 @@ class CardDraw {
     const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, R.light); gr.addColorStop(0.5, R.color); gr.addColorStop(1, R.dark); rr(c, 5, 5, w - 10, h - 10, 6); c.lineWidth = 3.5; c.strokeStyle = gr; c.stroke();
     const s = 52, ix = w / 2 - s / 2, iy = 17; Rarity.frame(c, ix, iy, s, R.id, { t: this.g.time, bg0: '#5a4030', bg1: '#2a1a14' });
     if (x.kind === 'gold') this.coins(c, w / 2, iy + s / 2, s, lv + 1);
-    else { const img = Gear.icon(x.id); if (img) { const b = s * 0.74, k = Math.min(b / img.width, b / img.height); c.drawImage(img, w / 2 - img.width * k / 2, iy + s / 2 - img.height * k / 2, img.width * k, img.height * k); } }
+    else { const img = Gear.icon(x.id); if (img) { const b = s * (Gear.item(x.id).framed ? 0.84 : 0.74), k = Math.min(b / img.width, b / img.height); c.drawImage(img, w / 2 - img.width * k / 2, iy + s / 2 - img.height * k / 2, img.width * k, img.height * k); } }
     rr(c, 10, 76, w - 20, 32, 5); c.fillStyle = 'rgba(58,30,14,.82)'; c.fill();
     hud.txt(c, x.kind === 'gold' ? 'Ouro' : Gear.item(x.id).short || Gear.item(x.id).name, w / 2, 89, 10.5, '#ffe9b8', { align: 'center', weight: 900, maxWidth: w - 26 });
     hud.txt(c, x.kind === 'gold' ? `+${x.qty}` : `x${x.qty}`, w / 2, 104, 13, '#ffffff', { align: 'center', weight: 900 });
@@ -9803,7 +9807,7 @@ class MissionsUI {
       const D = ItemTip.info(x.kind, x.id), R = D.rarity && Rarity.get(D.rarity), url = D.img || Gear.iconURL(x.id, this.ch.body), e = document.createElement('span');
       e.className = 'ms-gift' + (x.kind === 'perk' ? ' perk' : ''); e.style.setProperty('--rc', R ? R.color : '#ff8a2a');
       e.setAttribute('role', 'img'); e.setAttribute('aria-label', `Recompensa: ${D.name}${x.qty > 1 ? ' x' + x.qty : ''}`);
-      e.innerHTML = (url ? `<img src="${url}" alt="">` : '<i>?</i>') + (x.qty > 1 ? `<b>${x.qty}</b>` : '') + (st === 'done' ? '<em>✓</em>' : '');
+      e.innerHTML = (url ? `<img src="${url}" alt=""${(Gear.item(x.id) || {}).framed ? ' class="framed"' : ''}>` : '<i>?</i>') + (x.qty > 1 ? `<b>${x.qty}</b>` : '') + (st === 'done' ? '<em>✓</em>' : '');
       ItemTip.set(e, x.kind, x.id, (x.qty > 1 ? `x${x.qty} · ` : '') + (st === 'done' ? 'Recebido' : 'Recompensa da missão')); box.appendChild(e);
     }
     return box;
@@ -10128,7 +10132,7 @@ class EquipUI {
   /* up = Ranking do fortalecimento (0…5): muda só a cor da sombra do desenho */
   iconHTML(id, body, up) {
     const url = Gear.iconURL(id, body), it = Gear.item(id);
-    return url ? `<img src="${url}" alt=""${up > 0 ? ` class="up" style="--uc:${Forge.color(up).color}"` : ''}>` : `<i>${(Gear.slotsFor(it.slot)[0] || {}).glyph || '?'}</i>`;
+    return url ? `<img src="${url}" alt=""${it && it.framed ? ' class="framed"' : ''}${up > 0 ? ` class="up" style="--uc:${Forge.color(up).color}"` : ''}>` : `<i>${(Gear.slotsFor(it.slot)[0] || {}).glyph || '?'}</i>`;
   }
   /* textos e conjuntos da janela (o menu de Poderes troca só isto) */
   get text() { return { ribbon: 'Equipamentos', aria: 'Equipamentos e Mochila', left: 'Equipamentos', right: 'Mochila', frame: 'eqf-bag' }; }
