@@ -58,7 +58,7 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
   await end({ win: true, hits: 9, dmg: 1, turns: 3, hp: 1 }); ok(await ev(() => ninjaStrike.cards.grade.id === 'SS' && ninjaStrike.cards.left === 4), 'nota SS libera 4 cartas');
   await until(() => ninjaStrike.cards.t > 0.6); await shot('mesa'); const b0 = await bag();
   // um prêmio de cada tipo: item comum, fragmentos, Tomoe (Ferreiro) e ouro
-  await ev(() => { const D = ninjaStrike.cards.deck, put = (i, rank, id, qty) => { D[i] = { rank, kind: id === 'gold' ? 'gold' : 'item', id, qty, picked: false, at: null }; }; put(9, 'C', 'bomba_fumaca', 2); put(11, 'B', 'frag_bomba_fumaca', 3); put(17, 'A', 'tomoe_fogo_a', 1); put(19, 'SS', 'gold', 150); });
+  await ev(() => { const D = ninjaStrike.cards.deck, put = (i, rank, id, qty) => { D[i] = { rank, kind: id === 'gold' ? 'gold' : 'item', id, qty, picked: false, at: null }; }; put(9, 'C', 'bomba_fumaca', 2); put(11, 'B', 'frag_kunai', 3); put(17, 'A', 'tomoe_fogo_a', 1); put(19, 'SS', 'gold', 150); });
   for (const i of [9, 11, 17, 19]) await click(i); await click(3); await click(9);
   const W = await ev(() => { const c = ninjaStrike.cards; return { left: c.left, won: c.won.map(x => [x.id, x.qty]), pick: c.deck.filter(x => x.picked).length }; }), b1 = await bag();
   ok(W.left === 0 && W.pick === 4, 'só as 4 cartas viram, sem repetir', W);
