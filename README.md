@@ -398,15 +398,23 @@ Quanto mais forte o adversário vencido, melhor o baralho (`deck`, `wild`, `mult
 - **Retrato na batalha** (`Character.faceImg`, `HUD.faceBack`, valores em `Config.FACE`): ninja mais afastado, com contorno claro, sobre o marco da vila dele (`assets/villages/thumbs/retrato_<vila>.jpg`). Vale no cartão grande, no pequeno, na faixa de turno e no marcador de fora da tela.
 - **Lápide** (`Tombstone`, `Game.updateGraves`): quem é derrotado some na fumaça e a lápide da vila dele cai no lugar. Quem cai do mapa ganha a lápide no chão firme mais próximo. As cartas só aparecem depois. Os treinos não têm derrota, então não têm lápide.
 
-| Vila | Pedra e topo | Símbolo | Em volta |
-|---|---|---|---|
-| Folha | calcário com topo em arco | folha | musgo, trepadeira e grama |
-| Névoa | pedra azulada com topo em ondas | ondas | água escorrendo, poça e neblina |
-| Nuvem | mármore branco com topo em nuvem | nuvem dourada | nuvens |
-| Pedra | rocha lascada | montanhas | pedregulhos e rebites |
-| Areia | arenito reto | ampulheta | dunas |
+| Vila | Pedra e topo | Em volta |
+|---|---|---|
+| Folha | calcário com topo em arco | musgo, trepadeira e grama |
+| Névoa | pedra azulada com topo em ondas | água escorrendo, poça e neblina |
+| Nuvem | mármore branco com topo em nuvem | filete dourado e nuvens |
+| Pedra | rocha lascada | pedregulhos e rebites |
+| Areia | arenito reto | dunas |
 
 As artes são desenhadas em código. Vila nova: uma entrada em `Tombstone.STYLE` (sem ela, usa a lápide neutra).
+
+### Símbolos das vilas (`VillageEmblem`)
+Cada vila tem um símbolo em traço vetorial e uma cor de fundo: Folha (Konoha) vermelho, Areia (Suna) cor de areia, Névoa (Kiri) azul, Nuvem (Kumo) branco e Pedra (Iwa) marrom. Ele aparece gravado na lápide e como selo colorido:
+- na batalha, ao lado do ranking no cartão grande e ao lado do nome no pequeno;
+- na vila, no título e junto ao nome da vila no cartão do jogador;
+- no Vale, embaixo do ranking de cada ninja.
+
+Vila nova: uma entrada em `VillageEmblem.LIST`. `VillageEmblem.badge(c, vila, x, y, lado)` desenha o selo.
 
 ## Bots aleatórios (pool dinâmico)
 `BotFactory` monta os bots da Arena de Treino e os ninjas do Vale a partir dos registros centrais, lidos a cada sorteio, então **qualquer conteúdo novo entra sozinho**: armas (`WEAPON_ITEMS`), equipamentos por slot (`GEAR_ITEMS`: chapéu, roupa, acessório, anéis, braceletes e, quando existirem, asas, auras e pets), cabelos, olhos e bocas (`PartCatalog`), itens usáveis e jutsus (`JUTSUS`). Para tirar um item do sorteio, use `bot: false` nele.
@@ -587,7 +595,7 @@ Os 4 tutoriais e os duelos contra os ninjas do Vale usam sempre o **mesmo mapa, 
 
 O terreno é montado por `game.makeValeTerrain()`; cada modo muda só as entidades. `Config.STAGES.training` vem de `NSMaps.vale.stageConfig()`.
 
-**Testes:** `npm test` (Node, sem dependências) confere a fonte do mapa. `node tests/browser/vale_maps.e2e.js` (Playwright, com a pasta servida em `:8765`) confere no jogo que os 4 tutoriais e os duelos têm a mesma colisão, o mesmo desenho e o mesmo fundo. `node tests/browser/clone_jutsu.e2e.js` confere a missão do Iruke e a mecânica do Jutsu de Clone, e `node tests/browser/bots_missoes.e2e.js`, os bots, o painel e o fim das missões, os avisos nos locais e o pátio da Academia. `node tests/browser/turno_adversario.e2e.js` confere os cartões invertidos, os selos de mão do bot e o redemoinho da FÚRIA. `node tests/browser/cartas.e2e.js` confere a nota, as cartas e o ranking nos cartões (`SIM=24` simula partidas completas e mostra as notas). `node tests/browser/lapides.e2e.js` confere a vila dos bots, os retratos e as lápides.
+**Testes:** `npm test` (Node, sem dependências) confere a fonte do mapa. `node tests/browser/vale_maps.e2e.js` (Playwright, com a pasta servida em `:8765`) confere no jogo que os 4 tutoriais e os duelos têm a mesma colisão, o mesmo desenho e o mesmo fundo. `node tests/browser/clone_jutsu.e2e.js` confere a missão do Iruke e a mecânica do Jutsu de Clone, e `node tests/browser/bots_missoes.e2e.js`, os bots, o painel e o fim das missões, os avisos nos locais e o pátio da Academia. `node tests/browser/turno_adversario.e2e.js` confere os cartões invertidos, os selos de mão do bot e o redemoinho da FÚRIA. `node tests/browser/cartas.e2e.js` confere a nota, as cartas e o ranking nos cartões (`SIM=24` simula partidas completas e mostra as notas). `node tests/browser/lapides.e2e.js` confere a vila dos bots, os retratos e as lápides. `node tests/browser/simbolos.e2e.js` confere os símbolos das vilas.
 
 ## Títulos (fonte Oswald)
 Todos os títulos usam uma fonte pronta e livre, a **Oswald** 700 (Google Fonts, licença OFL, `assets/fonts/oswald.woff2`). É uma sans-serif condensada e pesada, no estilo da letra do banner de créditos, em dourado com contorno escuro e sombra. As fontes geradas das folhas Ninja Story foram removidas do jogo.

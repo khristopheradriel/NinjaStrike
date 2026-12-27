@@ -4666,16 +4666,17 @@ class HUD {
     } else { this.slotFrame(c, wx, wy, ws, false); this.txt(c, '—', wx + ws / 2, wy + ws / 2 + 5, 14, '#8a7a9a', { align: 'center', weight: 900 }); }
     rr(c, tx, y + 38, 52, 18, 9); c.fillStyle = '#c8312a'; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 1.5; c.stroke();
     this.txt(c, `Nv. ${ch.level}`, tx + 26, y + 51, 11, '#fff3d8', { align: 'center' });
-    const rk = this.rankOfChar(ch); if (rk) this.rankPill(c, rk, rk.name.toUpperCase(), tx, g.phase === 'over' ? y + 64 : y + 78, x + w - 8, 13);
+    const rk = this.rankOfChar(ch), pr = !rk ? 0 : this.rankPill(c, rk, rk.name.toUpperCase(), tx, g.phase === 'over' ? y + 66 : y + 75, x + w - 30, 14);
+    if (rk) VillageEmblem.badge(c, ch.village, pr + 5, g.phase === 'over' ? y + 63.5 : y + 72.5, 19);   // vila do ninja ao lado do ranking
     const mine = g.current === ch && !isFoe, st = g.phase === 'over' ? '' : mine ? 'SUA VEZ' : isFoe ? 'VEZ DO ADVERSÁRIO' : `VEZ DE ${(g.current && g.current.name || '').toUpperCase()}`;
-    if (st) this.txt(c, st, tx, y + 74, 11, mine ? '#2e7d32' : '#8a1a14', { weight: 900, maxWidth: w - 106 });
-    if (ch.shield) this.txt(c, 'ESCUDO ATIVO', tx, y + 88, 9.5, '#8a5a12', { weight: 900 });
+    if (st) this.txt(c, st, tx, y + 69, 11, mine ? '#2e7d32' : '#8a1a14', { weight: 900, maxWidth: w - 106 });
+    if (ch.shield) this.txt(c, 'ESCUDO', x + w - 10, y + 86, 9.5, '#8a5a12', { weight: 900, align: 'right' });
   }
   /* etiqueta com a cor do ranking */
   rankPill(c, R, t, x, y, right, h) {
     c.save(); c.font = `900 9px ${Config.FONT}`; const tw = c.measureText(t).width + 10, px = Math.min(x, right - tw);
     rr(c, px, y, tw, h, 6); c.fillStyle = R.color; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,240,200,.8)'; c.stroke();
-    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, px + tw / 2, y + h / 2 + 0.3); c.restore();
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, px + tw / 2, y + h / 2 + 0.3); c.restore(); return px + tw;   // borda direita
   }
   /* cartão compacto logo abaixo do grande */
   drawSmallCard(c, foe) {
@@ -4684,12 +4685,12 @@ class HUD {
     rr(c, x, fy, fw, 38, 8); c.fillStyle = fhv ? 'rgba(60,30,12,0.75)' : 'rgba(28,14,6,0.62)'; c.fill(); c.strokeStyle = fhv ? '#ffd45a' : 'rgba(242,199,92,0.55)'; c.lineWidth = 1.2; c.stroke();
     this.btn(id, x, fy, fw, 38);   // clicar no HP: câmera vai até o ninja
     this.portrait(c, foe, x + 20, fy + 19, 14);
-    const rk = this.rankOfChar(foe), rt = rk && `${rk.name.toUpperCase()} · NV ${foe.level}`; let nameW = fw - 48;
+    const rk = this.rankOfChar(foe), rt = rk && `${rk.name.toUpperCase()} · NV ${foe.level}`; const nx = x + 40 + (VillageEmblem.badge(c, foe.village, x + 39, fy + 3, 15) ? 18 : 0); let nameW = fw - 48 - (nx - x - 40);
     if (rk) {   // ranking e nível também no cartão pequeno (jogador e adversário)
       c.save(); c.font = `900 9px ${Config.FONT}`; const tw = c.measureText(rt).width + 10; c.font = `800 12px ${Config.FONT}`; const nw = c.measureText(foe.name).width; c.restore();
-      nameW = fw - 52 - tw; this.rankPill(c, rk, rt, x + 46 + Math.min(nw, nameW), fy + 5, x + fw - 6, 12);
+      nameW -= tw + 4; this.rankPill(c, rk, rt, nx + 6 + Math.min(nw, nameW), fy + 5, x + fw - 6, 12);
     }
-    this.txt(c, foe.name, x + 40, fy + 15, 12, '#fff1d0', { sw: 3, maxWidth: nameW });
+    this.txt(c, foe.name, nx, fy + 15, 12, '#fff1d0', { sw: 3, maxWidth: nameW });
     const f = foe.shownHp / foe.maxHp; this.bar(c, x + 40, fy + 20, fw - 50, 11, f, '#ff6a5a', '#a8201a', foe.lagHp / foe.maxHp);
     this.txt(c, `${Math.ceil(foe.hp)} / ${foe.maxHp}`, x + 40 + (fw - 50) / 2, fy + 29, 8.5, '#fff', { align: 'center', sw: 2.5 });
   }
@@ -6546,11 +6547,12 @@ class VillageScene {
       // placa: nome + selo do ranking (como no cartão do jogador)
       c.save(); c.font = `900 ${hov ? 13.5 : 12.5}px ${Config.FONT}`;
       const rk = `${R.name.toUpperCase()} · NV ${b.level}`, nw = c.measureText(b.name).width, c2 = c.measureText(rk); c.font = `900 10.5px ${Config.FONT}`; const rw = c.measureText(rk).width + 14;
-      const w = Math.max(nw + 20, rw + 10), ph = 38, px = x - w / 2, py = top - ph - 4;
+      const w = Math.max(nw + 20, rw + 10), es = VillageEmblem.get(b.village) ? 22 : 0, ph = 38 + (es ? es + 4 : 0), px = x - w / 2, py = Math.max(2, top - ph - 4);
       rr(c, px, py, w, ph, 9); c.fillStyle = hov ? 'rgba(60,30,12,.95)' : 'rgba(42,23,10,.82)'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = hov ? '#ffe08a' : 'rgba(242,199,92,.7)'; c.stroke();
       c.fillStyle = '#fff3d0'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${hov ? 13.5 : 12.5}px ${Config.FONT}`; c.fillText(b.name, x, py + 11);
       rr(c, x - rw / 2, py + 19, rw, 15, 7.5); c.fillStyle = R.color; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,240,200,.7)'; c.stroke();
       c.fillStyle = '#fff'; c.font = `900 10.5px ${Config.FONT}`; c.fillText(rk, x, py + 27);
+      if (es) VillageEmblem.badge(c, b.village, x - es / 2, py + 37, es);   // símbolo da vila embaixo do ranking
       c.restore();
       if (V) g.hud.txt(c, V.name, x, y + 16, 11, '#fff6e0', { align: 'center', weight: 900, sw: 3, stroke: '#1c1208' });
       if (hov) g.hud.txt(c, 'Desafiar', x, y + 32, 12, '#ffe08a', { align: 'center', weight: 900, sw: 3.5, stroke: '#1c1208' });
@@ -6653,13 +6655,18 @@ class VillageScene {
     const g = this.g, hud = g.hud;
     this.drawCharCard(c, g.selected);
     // placa com o nome da vila / do vale (centro do topo)
-    const name = this.def.name, pw = Math.min(300, vw * 0.3), cardL = vw - 352;
+    const name = this.def.name, pw = Math.min(300, vw * 0.3), cardL = vw - 376;
     const pcx = vw / 2 + pw / 2 + 10 > cardL ? Math.max(pw / 2 + 12, (cardL - 10) / 2) : vw / 2, px = pcx - pw / 2, py = 10;
     c.save(); rr(c, px, py, pw, 46, 10); const wg = c.createLinearGradient(0, py, 0, py + 46); wg.addColorStop(0, '#9a6232'); wg.addColorStop(1, '#4a2a12');
     c.fillStyle = wg; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#2a170a'; c.stroke();
     rr(c, px + 4, py + 4, pw - 8, 38, 7); c.lineWidth = 1.4; c.strokeStyle = 'rgba(242,199,92,.85)'; c.stroke(); c.restore();
-    if (NinjaType.on) NinjaType.draw(c, name, pcx, py + 31, { size: 24, align: 'center', maxWidth: pw - 24 });
-    else NSFont.uiDraw(c, name, pcx, py + 32, { size: 23, align: 'center', maxWidth: pw - 24, outline: { color: '#1c1208', width: 1.2 } });
+    const es = VillageEmblem.get(this.id) ? 32 : 0, room = pw - 24 - (es ? es + 10 : 0); let tcx = pcx;
+    if (es) {   // símbolo e nome centrados juntos
+      c.save(); c.font = `700 24px ${NinjaType.on ? NinjaType.STACK : Config.FONT}`; if (NinjaType.on && 'letterSpacing' in c) c.letterSpacing = `${(24 * NinjaType.TRACK).toFixed(2)}px`; const tw = Math.min(room, c.measureText(name).width); c.restore();
+      const left = pcx - (es + 10 + tw) / 2; VillageEmblem.badge(c, this.id, left, py + 23 - es / 2, es); tcx = left + es + 10 + tw / 2;
+    }
+    if (NinjaType.on) NinjaType.draw(c, name, tcx, py + 31, { size: 24, align: 'center', maxWidth: room });
+    else NSFont.uiDraw(c, name, tcx, py + 32, { size: 23, align: 'center', maxWidth: room, outline: { color: '#1c1208', width: 1.2 } });
     if (this.def.neutral || this.def.shared) hud.txt(c, this.def.neutral ? 'Campo aberto de treino · acesso das 5 vilas' : this.def.tagline, pcx, py + 65, vw < 700 ? 11.5 : 13, '#fff3d0', { align: 'center', weight: 900, sw: 3 });
     // botões em ícones coloridos (canto inferior direito); no Vale só a volta para a vila natal
     const snd = { id: 'mute', icon: 'sound', label: 'Som', muted: g.sound.muted };
@@ -6732,7 +6739,7 @@ class VillageScene {
     if (!ch) return;
     const g = this.g, hud = g.hud, L = MissionManager.levelInfo(ch.xp || 0), R = MissionManager.rank(ch.xp || 0);
     // canto superior direito: o esquerdo das ilustrações guarda as trilhas para o Vale Verdejante
-    const x0 = this.vw - 348, y0 = 10, cx = x0 + 50, cy = y0 + 52, r = 46, px = cx + 22, pw = 264;
+    const x0 = this.vw - 372, y0 = 10, cx = x0 + 50, cy = y0 + 52, r = 46, px = cx + 22, pw = 288;
     // faixa creme
     c.save(); rr(c, px, y0 + 8, pw, 74, 12); const gr = c.createLinearGradient(0, y0 + 8, 0, y0 + 82); gr.addColorStop(0, '#fff8e2'); gr.addColorStop(1, '#ecd3a0');
     c.shadowColor = 'rgba(20,8,0,.35)'; c.shadowBlur = 8; c.shadowOffsetY = 3; c.fillStyle = gr; c.fill(); c.shadowColor = 'transparent';
@@ -6754,11 +6761,11 @@ class VillageScene {
     c.fillStyle = cg; c.fill(); c.strokeStyle = '#6a4210'; c.lineWidth = 1.4; c.stroke(); c.restore();
     hud.txt(c, gt, coinX + 13, rowY + 1, 14, '#ffe9b8', { weight: 900, maxWidth: 62 });
     // ranking
-    c.font = `900 11px ${Config.FONT}`; const rt = `${R.name.toUpperCase()}`, rw = c.measureText(rt).width + 18, rx = px + 138;
+    c.font = `900 11px ${Config.FONT}`; const rt = `${R.name.toUpperCase()}`, rw = c.measureText(rt).width + 18, rx = px + Math.min(138, 82 + gw);
     rr(c, rx, rowY - 13, rw, 18, 9); c.fillStyle = R.color; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 1.3; c.stroke();
     hud.txt(c, rt, rx + rw / 2, rowY, 11, '#fff6e0', { align: 'center', weight: 900 });
     const V = VillageCatalog.get(ch.villageId);
-    if (V) hud.txt(c, V.name.replace('Vila da ', ''), rx + rw + 8, rowY, 11, '#6b4a2a', { weight: 800, maxWidth: px + pw - rx - rw - 14 });
+    if (V) { const es = VillageEmblem.badge(c, ch.villageId, rx + rw + 8, rowY - 15, 22), vx = rx + rw + 13 + es; hud.txt(c, V.name.replace('Vila da ', ''), vx, rowY + 0.5, 12, '#6b4a2a', { weight: 900, maxWidth: px + pw - vx - 10 }); }
     // EXP
     const ex = px + 30, ey = y0 + 90, ew = pw - 50;
     rr(c, ex - 4, ey - 1, 38, 14, 7); c.fillStyle = '#2e7d32'; c.fill(); c.strokeStyle = '#10300f'; c.lineWidth = 1.2; c.stroke();
@@ -6806,6 +6813,35 @@ class VillageScene {
   }
 }
 
+/* ======================== Símbolos das vilas ========================
+   Um traçado vetorial por vila (sem arquivo de imagem), usado em todo lugar: lápide, cartões da batalha,
+   cartão do jogador, título da vila e ninjas do Vale. `badge` = selo com o fundo na cor da vila.
+   Vila nova: basta uma entrada em LIST { bg, ink, box: [x, y, largura, altura], w: traço, d: SVG }. */
+const VillageEmblem = {
+  LIST: {
+    folha: { bg: '#c8261e', ink: '#ffffff', box: [38, 88, 287, 215], w: 15, d: 'M325 88L277 132C240 100 215 98 185 98C125 98 82 145 82 200C82 258 125 302 180 302C228 302 266 268 266 225C266 182 232 151 194 151C160 151 138 175 138 203C138 232 156 250 180 250C198 250 207 237 207 224C207 214 202 208 195 204M80 188L38 303L180 303' },
+    areia: { bg: '#e2bd7f', ink: '#4a2a12', box: [488, 88, 149, 215], w: 13, d: 'M490 88H635V119H490ZM490 138H635C638 165 625 178 610 192C594 207 596 222 612 237C628 250 636 262 635 303H490C489 262 497 250 513 237C530 222 531 207 515 192C500 178 487 165 490 138Z' },
+    nevoa: { bg: '#2468c4', ink: '#ffffff', box: [811, 92, 267, 206], w: 19, d: 'M842 173C872 160 880 148 888 132C896 114 906 102 928 92M992 173C1022 160 1030 148 1038 132C1046 114 1056 102 1078 92M811 298C841 285 849 273 857 257C865 239 875 227 897 217M961 298C991 285 999 273 1007 257C1015 239 1025 227 1047 217' },
+    nuvem: { bg: '#ffffff', ink: '#1d2738', box: [1184, 151, 284, 115], w: 14, d: 'M1206 151H1256A21 21 0 0 1 1256 193H1206A21 21 0 0 1 1206 151ZM1326 151H1447A20 20 0 0 1 1447 191H1390A16 16 0 0 0 1390 224H1395A21 21 0 0 1 1395 266H1268A21 21 0 0 1 1268 224H1330A16 16 0 0 0 1330 191H1326A20 20 0 0 1 1326 151Z' },
+    pedra: { bg: '#7a4726', ink: '#ffffff', box: [1555, 88, 308, 215], w: 12, d: 'M1558 274H1640C1644 240 1650 220 1668 212C1680 207 1690 210 1698 200C1710 172 1730 162 1755 160L1789 158C1785 130 1768 113 1745 111C1725 110 1712 108 1703 102C1690 90 1675 88 1662 88C1630 90 1605 115 1600 140C1598 158 1590 165 1580 180C1562 205 1554 235 1558 274ZM1654 303H1845C1860 302 1864 296 1862 285C1860 262 1850 252 1838 244C1826 236 1828 222 1820 208C1810 188 1790 174 1765 174C1740 176 1722 190 1712 208C1706 222 1698 226 1684 228C1664 232 1656 245 1654 303Z' }
+  },
+  get(v) { return typeof v === 'string' && Object.prototype.hasOwnProperty.call(this.LIST, v) ? this.LIST[v] : null; },
+  /* só o traço, centrado em (x, y), dentro de w × h; thick engrossa a linha nos tamanhos pequenos */
+  draw(c, v, x, y, w, h, color, thick = 1) {
+    const E = this.get(v); if (!E) return false;
+    const P = E.path ||= new Path2D(E.d), [bx, by, bw, bh] = E.box, lw = E.w * thick, k = Math.min(w / (bw + lw), h / (bh + lw));
+    c.save(); c.translate(x, y); c.scale(k, k); c.translate(-bx - bw / 2, -by - bh / 2); c.lineWidth = lw; c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = color || E.ink; c.stroke(P); c.restore(); return true;
+  },
+  /* selo: quadrado arredondado na cor da vila com o símbolo; (x, y) = canto superior esquerdo, s = lado */
+  badge(c, v, x, y, s) {
+    const E = this.get(v); if (!E) return 0;
+    c.save(); rr(c, x, y, s, s, s * 0.26); c.fillStyle = E.bg; c.fill();
+    const g = c.createLinearGradient(0, y, 0, y + s); g.addColorStop(0, 'rgba(255,255,255,.22)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.16)'); c.fillStyle = g; c.fill();
+    c.lineWidth = Math.max(1.2, s * 0.07); c.strokeStyle = '#2a170a'; c.stroke(); c.restore();
+    this.draw(c, v, x + s / 2, y + s / 2, s * 0.8, s * 0.76, E.ink, s < 26 ? 1.35 : 1.1); return s;
+  }
+};
+
 /* ============================== Lápides ==============================
    Quem é derrotado numa batalha vira a lápide da própria vila (Character.village): fumaça, a pedra cai do
    alto e crava no chão. Uma arte por vila, desenhada uma vez em código (sem arquivo): mesma família, com
@@ -6813,7 +6849,7 @@ class VillageScene {
    e o que cresce ou se junta em volta. Vila nova: basta uma entrada em STYLE (sem ela, usa a neutra).   */
 const Tombstone = {
   W: 220, H: 250, OX: 116, OY: 214,   // área de desenho e ponto do chão (centro da base)
-  SIZE: 0.5,                          // unidades do mapa por unidade de desenho (≈ altura de um ninja)
+  SIZE: 0.42,                         // unidades do mapa por unidade de desenho (um pouco menor que um ninja)
   STYLE: {
     folha: { stone: ['#c9c2ae', '#9d9682', '#5d5a4c'], top: '#e6e0cc', base: ['#c4bca2', '#8b836b'], ink: '#3a4a2a', accent: '#4f8f35', puff: '#e9f2dc' },
     nevoa: { stone: ['#a9bcc6', '#768d9b', '#3f535f'], top: '#d3e2e8', base: ['#93a7b2', '#5d727e'], ink: '#1f3e50', accent: '#3f8fae', puff: '#e6f0f4' },
@@ -6877,7 +6913,7 @@ const Tombstone = {
     c.save(); c.transform(1, sk, 0, 1, fx, fy);
     const carve = (draw, w = 1.6, col = S.ink) => { c.save(); c.translate(0.9, 1); c.lineWidth = w; c.strokeStyle = 'rgba(255,250,232,.6)'; draw(); c.stroke(); c.restore(); c.lineWidth = w; c.strokeStyle = col; draw(); c.stroke(); };
     const sink = draw => { draw(); c.fillStyle = 'rgba(40,22,14,.13)'; c.fill(); carve(draw, 1.4, 'rgba(38,22,14,.85)'); };
-    sink(() => rr(c, 9, 12, 70, 36, 3));
+    sink(() => rr(c, 8, 9, 72, 42, 3));
     sink(() => { c.beginPath(); c.moveTo(14, 55); c.lineTo(74, 55); c.quadraticCurveTo(70, 62, 70, 74); c.quadraticCurveTo(70, 94, 80, 101); c.lineTo(80, 141); c.lineTo(8, 141); c.lineTo(8, 101); c.quadraticCurveTo(18, 94, 18, 74); c.quadraticCurveTo(18, 62, 14, 55); c.closePath(); });
     c.save(); c.translate(44, 30); this.emblem(c, k, S); c.restore();
     // escrita gravada: traços soltos, sem palavra nenhuma
@@ -6890,21 +6926,10 @@ const Tombstone = {
     this.dress(c, k, S, { cx, by, ty, rx, ry, th, fx, fy, sk, D, INK, rnd: rr2, grad });
     return cv;
   },
-  /* símbolo gravado no painel de cima (−30..30 × −15..15) */
+  /* símbolo da vila (VillageEmblem) gravado no painel de cima; a neutra leva só um anel */
   emblem(c, k, S) {
-    const pair = f => { c.save(); c.translate(1, 1.1); c.strokeStyle = c.fillStyle = 'rgba(255,250,232,.65)'; f(); c.restore(); c.strokeStyle = c.fillStyle = S.ink; f(); }; c.lineWidth = 2.6;
-    if (k === 'folha') pair(() => {   // folha com nervuras
-      c.beginPath(); c.moveTo(-15, 8); c.bezierCurveTo(-13, -10, 3, -15, 17, -11); c.bezierCurveTo(16, 5, 2, 15, -15, 8); c.stroke(); c.lineWidth = 1.8;
-      c.beginPath(); c.moveTo(-21, 12); c.quadraticCurveTo(-4, 2, 12, -7); c.moveTo(-7, 4); c.lineTo(-5, -5); c.moveTo(1, 0); c.lineTo(4, -9); c.moveTo(-5, 4); c.lineTo(4, 8); c.moveTo(3, -1); c.lineTo(11, 1); c.stroke(); c.lineWidth = 2.6; });
-    else if (k === 'nevoa') pair(() => { for (const y of [-8, 1, 10]) { c.beginPath(); c.moveTo(-23, y); c.bezierCurveTo(-15, y - 9, -9, y - 9, -7, y - 1); c.bezierCurveTo(-1, y + 5, 3, y - 9, 9, y - 1); c.bezierCurveTo(13, y + 5, 18, y - 4, 23, y - 2); c.stroke(); } });
-    else if (k === 'nuvem') pair(() => {   // nuvem com espirais
-      c.beginPath(); c.moveTo(-22, 10); c.lineTo(20, 10); c.bezierCurveTo(29, 8, 26, -4, 16, -3); c.bezierCurveTo(14, -15, -3, -16, -6, -5); c.bezierCurveTo(-16, -9, -21, 1, -14, 4); c.stroke();
-      c.beginPath(); c.arc(4, 0, 5, 0.6, 5.2); c.stroke(); });
-    else if (k === 'pedra') pair(() => { c.beginPath(); c.moveTo(-24, 11); c.lineTo(-7, -12); c.lineTo(1, -1); c.lineTo(8, -7); c.lineTo(23, 11); c.closePath(); c.stroke(); c.lineWidth = 1.8; c.beginPath(); c.moveTo(-7, -11); c.lineTo(-9, 0); c.lineTo(-4, 8); c.moveTo(8, -6); c.lineTo(9, 3); c.stroke(); c.lineWidth = 2.6; });
-    else if (k === 'areia') pair(() => {   // ampulheta
-      c.beginPath(); c.moveTo(-12, -13); c.lineTo(12, -13); c.moveTo(-12, 13); c.lineTo(12, 13); c.moveTo(-9, -13); c.bezierCurveTo(-9, -3, -2, -2, -2, 0); c.bezierCurveTo(-2, 2, -9, 3, -9, 13); c.moveTo(9, -13); c.bezierCurveTo(9, -3, 2, -2, 2, 0); c.bezierCurveTo(2, 2, 9, 3, 9, 13); c.stroke();
-      c.beginPath(); c.moveTo(-6, 12); c.quadraticCurveTo(0, 4, 6, 12); c.closePath(); c.moveTo(-5, -7); c.lineTo(5, -7); c.lineTo(0, -2); c.closePath(); c.fill(); });
-    else pair(() => { c.beginPath(); c.arc(0, 0, 11, 0.5, 5.9); c.stroke(); c.beginPath(); c.arc(0, 0, 3, 0, TAU); c.fill(); });
+    const cut = (dx, dy, col) => { if (!VillageEmblem.draw(c, k, dx, dy, 60, 34, col, 1.15)) { c.lineWidth = 3; c.strokeStyle = col; c.beginPath(); c.arc(dx, dy, 11, 0.5, 5.9); c.stroke(); } };
+    cut(1.1, 1.2, 'rgba(255,250,232,.7)'); cut(0, 0, S.ink);
   },
   /* o que há em volta da pedra, conforme o lugar */
   dress(c, k, S, B) {
@@ -6924,13 +6949,13 @@ const Tombstone = {
       blob(cx - 40, ty + 10, [22, 5.5], grad(0, ty, 0, ty + 16, '#d8f2fa', '#4f9ab6'), '#1d4454', 1.5); blob(cx - 44, ty + 8.6, [8, 1.5], 'rgba(255,255,255,.85)', '', 0);
       for (const [x, y, r] of [[-66, 4, 21], [-46, 9, 15], [58, 7, 20], [74, 4, 13], [-84, 9, 11], [36, 13, 11]]) { const g = c.createRadialGradient(cx + x, floor + y, 1, cx + x, floor + y, r); g.addColorStop(0, 'rgba(236,246,250,.95)'); g.addColorStop(0.55, 'rgba(222,236,243,.6)'); g.addColorStop(1, 'rgba(222,236,243,0)'); c.save(); c.translate(0, (floor + y) * 0.45); c.scale(1.25, 0.55); c.translate(cx * -0.2, 0); c.fillStyle = g; c.fillRect(cx + x - r, floor + y - r, r * 2, r * 2); c.restore(); }
     } else if (k === 'nuvem') {
-      c.save(); c.transform(1, B.sk, 0, 1, fx, fy); c.lineWidth = 2; c.strokeStyle = '#d9a52e'; rr(c, 11.5, 14.5, 65, 31, 2); c.stroke(); c.restore();   // filete dourado
+      c.save(); c.transform(1, B.sk, 0, 1, fx, fy); c.lineWidth = 2; c.strokeStyle = '#d9a52e'; rr(c, 10.5, 11.5, 67, 37, 2); c.stroke(); c.restore();   // filete dourado
       const cloud = (x, y, s) => { const P = [[-20, 0, 8], [-9, -6, 11], [6, -8, 12], [19, -1, 9], [0, 2, 10]]; for (const [m, f] of [[2, '#5f6d8a'], [0, '#ffffff']]) for (const [a, b, r] of P) { c.beginPath(); c.arc(x + a * s, y + b * s, r * s + m, 0, TAU); c.fillStyle = f; c.fill(); } c.save(); c.beginPath(); c.rect(x - 40 * s, y + 3 * s, 80 * s, 14 * s); c.clip(); for (const [a, b, r] of P) { c.beginPath(); c.arc(x + a * s, y + b * s, r * s, 0, TAU); c.fillStyle = '#d3ddee'; c.fill(); } c.restore(); c.lineWidth = 1.5; c.strokeStyle = '#8f9dba'; c.beginPath(); c.arc(x + 5 * s, y - 7 * s, 5 * s, 2.6, 6.4); c.stroke(); };
       cloud(cx - 66, floor + 2, 1); cloud(cx + 68, floor + 5, 0.9); cloud(cx - 28, floor + 14, 0.6);
     } else if (k === 'pedra') {
       const rock = (x, y, s, f) => { c.save(); c.translate(x, y); c.scale(s * f, s); c.beginPath(); [[-14, 6], [-11, -5], [-3, -11], [7, -8], [14, 1], [12, 7]].forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.fillStyle = S.stone[1]; c.fill(); c.lineWidth = 2 / s; c.strokeStyle = INK; c.stroke(); c.beginPath(); c.moveTo(-10, -4.5); c.lineTo(-3, -10); c.lineTo(6, -7); c.lineTo(1, -2); c.closePath(); c.fillStyle = S.top; c.fill(); c.restore(); };
       rock(cx - 74, floor + 3, 1.15, 1); rock(cx - 54, floor + 13, 0.75, -1); rock(cx + 72, floor + 5, 1.25, -1); rock(cx + 88, floor + 11, 0.6, 1); rock(cx + 50, floor + 15, 0.55, 1);
-      c.save(); c.transform(1, B.sk, 0, 1, fx, fy); for (const x of [13, 75]) for (const y of [16, 44]) { blob(x, y, [2.2, 2.2], '#c9b299', INK, 1.1); } c.restore();   // rebites
+      c.save(); c.transform(1, B.sk, 0, 1, fx, fy); for (const x of [12, 76]) for (const y of [13, 47]) { blob(x, y, [2.2, 2.2], '#c9b299', INK, 1.1); } c.restore();   // rebites
     } else if (k === 'areia') {
       const dune = (x, w, h, y, a, b) => { c.beginPath(); c.moveTo(x - w, y); c.bezierCurveTo(x - w * 0.5, y - h * 0.2, x - w * 0.3, y - h, x, y - h); c.bezierCurveTo(x + w * 0.3, y - h, x + w * 0.6, y - h * 0.1, x + w, y); c.quadraticCurveTo(x, y + 6, x - w, y); c.closePath(); c.fillStyle = grad(0, y - h, 0, y + 4, a, b); c.fill(); c.lineWidth = 1.8; c.strokeStyle = '#7a4a22'; c.stroke(); };
       dune(fx + 78, 30, 17, ty + 7, '#ffe6b4', '#dcae6c'); dune(cx - 70, 36, 20, floor + 9, '#ffe3ae', '#d9a868'); dune(cx + 74, 32, 15, floor + 10, '#fbdda4', '#d3a060');
@@ -7616,7 +7641,7 @@ class Game {
     for (const ch of this.chars) {
       const G = ch.grave; if (!G) continue; Tombstone.draw(c, G);
       const a = clamp((G.t - G.fall - 0.45) / 0.3, 0, 1); if (a <= 0) continue;
-      c.save(); c.globalAlpha = a; this.hud.txt(c, ch.name, G.x, G.y - 108, 13, '#fff1d0', { align: 'center', sw: 3.5, weight: 900 }); c.restore();
+      c.save(); c.globalAlpha = a; this.hud.txt(c, ch.name, G.x, G.y - 92, 13, '#fff1d0', { align: 'center', sw: 3.5, weight: 900 }); c.restore();
     }
   }
   onFellOut(c) { if (c.isClone) { this.popClone(c); return; } this.particles.text(c.x, Math.min(c.y, this.terrain.H) - 60, 'CAIU!', { color: '#ff8a7a', size: 30 }); this.sound.hurt(); this.log(`${c.name} caiu do mapa!`, '#8a1a14'); }
