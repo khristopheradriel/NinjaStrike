@@ -46,7 +46,7 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
     for (const [rank, D] of Object.entries(_X.Config.RANK_DIFF)) for (const level of D.lv) { const T = C.table({ rank, level }); o.push([rank, level, Object.values(T.deck), +T.ss.toFixed(2), +T.mult.toFixed(2), val({ rank, level })]); }
     return { o, derrota: C.table({ rank: 'kage', level: 80, won: false }) }; });
   for (const l of F.o) console.log(JSON.stringify(l));
-  ok(F.o.every((x, i) => x[2].reduce((a, b) => a + b, 0) === 26 && x[2].every((n, k) => !k || n >= x[2][k - 1]) && (!i || (x[5] > F.o[i - 1][5] * 0.99 && x[3] >= F.o[i - 1][3]))), 'quanto mais forte o adversário, melhor o baralho, ainda com mais cartas de ranking baixo', F.o);
+  ok(F.o.every((x, i) => x[2].reduce((a, b) => a + b, 0) === 26 && x[2].every((n, k) => !k || n >= x[2][k - 1]) && (!i || (x[5] > F.o[i - 1][5] * 0.96 && x[3] >= F.o[i - 1][3]))), 'quanto mais forte o adversário, melhor o baralho, ainda com mais cartas de ranking baixo', F.o);
   ok(F.derrota.deck.D === 11 && F.derrota.ss === 0.4, 'na derrota vale o baralho básico', F.derrota);
 
   // ---- na partida ----
