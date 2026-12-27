@@ -83,7 +83,9 @@
 :is(.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title)[data-ns-wrap]{-webkit-text-stroke:0;text-shadow:none!important}
 :is(.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title)[data-ns-wrap]::after{content:none}
 :is(.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title,.ns-tt) small{-webkit-text-stroke:0;text-shadow:none}
-.ns-tt{display:inline-block;font:inherit}
+/* nas janelas todo título vai no span: a caixa do dourado fica do tamanho da linha, e o degradê não se
+   repete no meio da letra quando a placa é mais alta que o texto */
+.ns-tt{display:inline-block;font:inherit;line-height:1.3!important}
 /* contadores (ouro, XP, quantidades, status): algarismos de largura fixa, o número não "pula" ao mudar */
 #ui :is(.gold,.xp,.qty,.count,.num,.ms-num),#load .ld-pct{font-variant-numeric:tabular-nums}
 html,body{margin:0;height:100%;background:#1e1230;overflow:hidden}
@@ -106,10 +108,11 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:
    trilho de madeira/bronze com o miolo de pergaminho (.ld-bar), preenchimento de chakra revelado da esquerda
    (.ld-bar i, recorte por clip-path com transição suave), ponteiras de bronze por cima e a shuriken girando
    na ponta (.ld-head, com o rastro de energia). Só a % aparece, no meio da barra. Medidas = % do trilho
-   (1141 × 88): miolo x 8,63%…91,4%, y 23,9%…78,4%; ponteiras com 12,14% de largura.
+   (1141 × 88): miolo x 7%…93%, y 23%…76,5%; ponteiras com 12,14% de largura e o miolo vazado,
+   para o preenchimento aparecer desde o começo do trilho.
    Preenchimentos: data-fill="gold" (abertura), "teal" (chakra), "fire" (batalhas) e "full" (vilas).    */
 #load .ld-bar{position:relative;width:100%;aspect-ratio:1141/88;background:url("./assets/ui/small/ldbar_track.png") center/100% 100% no-repeat;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
-#load .ld-bar .ld-fillbox{position:absolute;left:8.63%;width:82.8%;top:23.9%;height:54.5%;overflow:hidden;border-radius:3px}
+#load .ld-bar .ld-fillbox{position:absolute;left:7%;width:86%;top:23%;height:53.5%;overflow:hidden}
 #load .ld-bar i{position:absolute;inset:0;background:var(--ldfill,url("./assets/ui/small/ldbar_fill_gold.png")) 0 0/100% 100% no-repeat;clip-path:inset(0 100% 0 0);
   transition:clip-path .45s cubic-bezier(.25,.8,.3,1);will-change:clip-path}
 #load .ld-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35) 50%,transparent) -40% 0/40% 100% no-repeat;animation:ldshine 2.2s linear infinite}
@@ -117,8 +120,8 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:
 #load .ld-bar b{position:absolute;top:0;height:100%;width:12.14%;background:url("./assets/ui/small/ldbar_cap_l.png") center/100% 100% no-repeat;pointer-events:none}
 #load .ld-bar b.r{left:auto;right:0;background-image:url("./assets/ui/small/ldbar_cap_r.png")}
 #load .ld-bar b.l{left:0}
-#load .ld-head{position:absolute;top:50%;left:8.63%;height:118%;aspect-ratio:1;transform:translate(-50%,-50%);transition:left .45s cubic-bezier(.25,.8,.3,1);pointer-events:none;z-index:2}
-#load .ld-head::before{content:"";position:absolute;left:-71.8%;top:-11%;width:127%;height:122%;background:url("./assets/ui/small/ldbar_trail.png") center/100% 100% no-repeat;opacity:var(--trail,0);transition:opacity .3s}
+#load .ld-head{position:absolute;top:50%;left:7%;height:118%;aspect-ratio:1;transform:translate(-50%,-50%);transition:left .45s cubic-bezier(.25,.8,.3,1);pointer-events:none;z-index:2}
+#load .ld-head::before{content:"";position:absolute;inset:-22%;background:radial-gradient(closest-side,rgba(255,244,200,.95),rgba(255,214,110,.5) 45%,rgba(255,190,80,0));opacity:var(--trail,0);transition:opacity .3s}
 #load .ld-head::after{content:"";position:absolute;inset:0;background:url("./assets/ui/small/ldbar_star.png") center/100% 100% no-repeat;animation:ldspin .9s linear infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 @keyframes ldspin{to{transform:rotate(360deg)}}
 #load[data-fill=teal]{--ldfill:url("./assets/ui/small/ldbar_fill_teal.png")}
@@ -415,6 +418,26 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .im-slot:hover,.im-cell:not(:disabled):hover{background:rgba(255,230,170,.10)}
 .im-tab{border:0;border-radius:99px;padding:0;background:transparent;cursor:pointer;font:800 max(9px,1.35cqw)/1 var(--font-ui);color:#f3dcb0}
 .im-tab[aria-selected=true]{background:linear-gradient(180deg,#f0573f,#a8251c);color:#fff;box-shadow:0 0 0 .2cqw #ffd45a}
+.im-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:.4cqw .5cqw;padding:.3cqw 0;background:#322435}   /* mesma cor do painel */
+.im-tabs .im-tab{flex:0 0 calc((100% - (var(--n) - 1) * .5cqw) / var(--n));min-width:0;border:.18cqw solid #8a6a3a;background:rgba(20,14,28,.55);font-size:1.25cqw;white-space:nowrap}
+.im-tabs .im-tab:hover{border-color:#c99a3c;color:#fff3d0}
+.im-tabs .im-tab[aria-selected=true]{background:linear-gradient(180deg,#f0573f,#a8251c);border-color:#ffd45a;box-shadow:none;color:#fff}
+@container (max-width:620px){.im-tabs{flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none}.im-tabs::-webkit-scrollbar{display:none}
+  .im-tabs .im-tab{flex:0 0 auto;padding:0 9px;height:min(100%,24px);font-size:10px;border-width:1px}.im-tabs .im-tab:first-child{margin-left:auto}.im-tabs .im-tab:last-child{margin-right:auto}}
+/* dica dos itens (ItemTip): janela quadrada com a moldura de bronze dos slots */
+.itip{--rc:#5a4a66;--rl:#e8d6b0;position:fixed;left:0;top:0;z-index:400;width:236px;min-height:236px;display:flex;flex-direction:column;gap:7px;padding:14px;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .12s;
+  border-radius:9px;color:#f3e6c8;font:700 12px/1.35 var(--font-body);border:3px solid #a8763c;box-shadow:0 0 0 2px #1c1208,inset 0 0 0 2px #1c1208,inset 0 0 0 3px #5b4660,0 10px 24px rgba(0,0,0,.55);
+  background:linear-gradient(135deg,#c08a48 9px,transparent 9.5px) 0 0/50% 50% no-repeat,linear-gradient(225deg,#c08a48 9px,transparent 9.5px) 100% 0/50% 50% no-repeat,linear-gradient(45deg,#8a5a2c 9px,transparent 9.5px) 0 100%/50% 50% no-repeat,linear-gradient(315deg,#8a5a2c 9px,transparent 9.5px) 100% 100%/50% 50% no-repeat,linear-gradient(180deg,#372840,#231829)}
+.itip.on{visibility:visible;opacity:1}
+.itip .hd{display:grid;grid-template-columns:46px minmax(0,1fr);gap:9px;align-items:center}
+.itip .ic{width:46px;height:46px;display:grid;place-items:center;border-radius:7px;background:#1d1424;box-shadow:inset 0 0 0 2px var(--rc)}
+.itip .ic img{width:84%;height:84%;object-fit:contain}.itip .ic .ju-rank{display:none}
+.itip .hd b{display:block;font:700 16px/1.15 var(--font-title);color:var(--rl)}
+.itip .hd small{display:block;margin-top:2px;font:800 11px var(--font-ui);color:#cdb88e}
+.itip dl{margin:0;padding:6px 0;border:solid rgba(201,154,60,.45);border-width:1px 0;display:grid;gap:3px}
+.itip dl div{display:flex;justify-content:space-between}.itip dt{color:#e8d6b0}.itip dd{margin:0;font:900 13px var(--font-ui);color:#7ee08a}.itip dd.no{color:#a893b4;font-weight:800}
+.itip p{margin:0;font-size:11.5px;color:#d9c8a4}
+.itip .ft{margin-top:auto;text-align:center;font:900 11.5px var(--font-ui);color:#ffd45a}
 .im-arrow{border:0;padding:0;background:transparent;cursor:pointer;border-radius:.6cqw;color:transparent;font-size:0}
 .im-arrow:disabled{opacity:.35;cursor:default}.im-arrow:not(:disabled):hover{box-shadow:0 0 0 .25cqw rgba(255,214,110,.8)}
 .im-page{display:grid;place-items:center;font:900 max(10px,1.45cqw)/1 var(--font-ui);color:#f3dcb0}
@@ -436,9 +459,6 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .im-win.eqf-bag{background-image:url("./assets/ui/small/backpack_menu_frame_v2.png")}
 .im-win.eqf-look{background-image:url("./assets/ui/small/appearance_menu_frame.png")}
 /* Mercado (ShopUI): moldura da Mochila; faixa própria com 6 abas sobre as 4 desenhadas; preço em cada célula */
-.eqf-shop .shop-strip{border-radius:1.4cqw;background:#2b2236;box-shadow:inset 0 0 0 .2cqw #5b4630}
-.eqf-shop .im-tab{font-size:max(7.5px,1.04cqw);letter-spacing:-.01em;border:.18cqw solid #8a6a3a;background:rgba(20,14,28,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.eqf-shop .im-tab[aria-selected=true]{border-color:#ffd45a}
 .eqf-shop .eqf-hr small.gold{color:#ffd45a;opacity:1}
 .eqf-shop .eq-cell .price{position:absolute;left:50%;bottom:-.2cqw;transform:translateX(-50%);padding:.15cqw .7cqw;border-radius:99px;background:#2a170a;border:.15cqw solid #c99a3c;
   font:900 max(8px,1.1cqw)/1.2 var(--font-ui);font-style:normal;color:#ffd45a;white-space:nowrap}
@@ -447,11 +467,10 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .eqf-shop .eq-cell img.pt-img{width:84%;height:84%}
 .eqf-shop .eq-cell img{width:72%;height:72%}
 .eqf-slot.full{background:#2a1d33}   /* slot com item cobre o ícone desenhado na moldura */
-.eqf-slot.soon{cursor:default}
 /* miniaturas isoladas da Aparência (PartThumb): peça centrada com margem, nítida, sem avatar */
 .eqf-look .eqf-slot img.pt-img,.eqf-look .eq-cell img.pt-img{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
-.eqf-look .pt-ico{position:absolute;inset:0;display:grid;place-items:center;opacity:.8}.eqf-look .pt-ico svg{width:62%;height:62%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
-.eqf-look .eqf-slot.soon{background:#2a1d33}
+.eqf-look .eqf-slot.full{background:transparent}.eqf-look .eqf-slot.full img.pt-img{width:72%;height:72%}   /* a moldura do slot continua à vista */
+.eqf-look .pt-ico{position:absolute;inset:0;display:grid;place-items:center}.eqf-look .pt-ico svg{width:64%;height:64%}
 .im-win.eqf-ju{background-image:url("./assets/ui/small/jutsus_menu_frame.png")}
 .eqf-win .eq-cells{display:grid;grid-template-columns:repeat(4,22.08%);grid-template-rows:repeat(4,22.03%);justify-content:space-between;align-content:space-between;gap:0}
 .eqf-win .eq-cells .eq-cell{width:100%;height:100%;max-height:none;aspect-ratio:auto;border:0;border-radius:1cqw;background:transparent;box-shadow:inset 0 0 0 .25cqw var(--rc);color:#fff}
@@ -562,6 +581,7 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6dvh,18px)}
 .slot{position:relative;display:flex;flex-direction:column;min-height:clamp(230px,42dvh,350px);padding:clamp(8px,1.4dvh,14px);border-radius:8px;background:linear-gradient(180deg,#fbf0d4,#ead39f);border:3px solid var(--wood);box-shadow:0 0 0 2px var(--line),inset 0 0 22px rgba(140,90,40,.25)}
 .slot canvas{position:static;width:100%;height:clamp(96px,22dvh,190px);border-radius:6px;background:radial-gradient(ellipse at 50% 85%,rgba(111,174,60,.45),rgba(111,174,60,0) 55%),linear-gradient(180deg,#8f6aa8,#e3a284 70%,#f3cf98);border:2px solid var(--line)}
+.slot canvas.home{background:linear-gradient(180deg,rgba(30,18,48,.04) 50%,rgba(30,18,48,.42)),var(--home) 50% 62%/auto 165% no-repeat,#8f6aa8}
 .slot .nm{margin:clamp(4px,1dvh,10px) 0 0;font:600 clamp(17px,2.6dvh,22px)/1.1 var(--font-title);color:var(--wood2);overflow-wrap:anywhere}
 .slot .cl{margin:2px 0 4px;font:800 13px var(--font-body);color:var(--muted)}
 .slot .lvl{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:clamp(6px,1.2dvh,12px);font:800 13px var(--font-body);color:var(--ink2)}
@@ -884,14 +904,14 @@ const Config = {
       icon: [270, 1120, 1130, 1180]
     },
     neruto_goggles_male: {
-      name: 'Óculos do Neruto', slot: 'acc', rarity: 'rare', body: 'male', passive: [], active: null,
+      name: 'Óculos do Neruto', slot: 'hat', rarity: 'rare', body: 'male', passive: [], active: null,
       desc: 'Óculos de proteção verde-petróleo com lentes redondas e aro metálico, usados na testa.',
       art: { male: { src: './assets/items/neruto_goggles_male_layer.png', small: './assets/items/small/neruto_goggles_male_layer.png', box: [0, 0, 1728, 2304],
         fallback: { src: './assets/items/neruto_goggles_male.png', small: './assets/items/small/neruto_goggles_male.png', box: [220, 520, 920, 260] } } },
       img: { src: './assets/items/thumbs/neruto_goggles_thumb.png', small: './assets/items/thumbs/small/neruto_goggles_thumb.png', fallback: './assets/items/icons/neruto_goggles_male.png' }
     },
     neruto_goggles_female: {
-      name: 'Óculos do Neruto', slot: 'acc', rarity: 'rare', body: 'female', passive: [], active: null,
+      name: 'Óculos do Neruto', slot: 'hat', rarity: 'rare', body: 'female', passive: [], active: null,
       desc: 'Óculos de proteção verde-petróleo com lentes redondas esverdeadas e aro metálico, usados na testa.',
       art: { female: { src: './assets/items/neruto_goggles_female_layer.png', small: './assets/items/small/neruto_goggles_female_layer.png', box: [0, 0, 1728, 2304],
         fallback: { src: './assets/items/neruto_goggles_female.png', small: './assets/items/small/neruto_goggles_female.png', box: [220, 520, 920, 260] } } },
@@ -959,13 +979,22 @@ const Config = {
     price:  { common: 120, uncommon: 350, rare: 900, mythic: 2200, legendary: 5200, divine: 12000 },
     weight: { weapon: 1.25, outfit: 1, hat: 0.8, acc: 0.85, ring: 0.9, bracelet: 0.9, item: 0.5, cosmetic: 0.6 },
     cosmeticTiers: [{ upTo: 12, rarity: 'common' }, { upTo: 22, rarity: 'uncommon' }, { upTo: 30, rarity: 'rare' }],
-    tabs: [
+    tabs: [   // ordem das categorias da loja; slots = tipos de item, part = peça de aparência
       { id: 'all',      name: 'Todos' },
+      { id: 'hat',      name: 'Chapéus',    slots: ['hat'] },
+      { id: 'outfit',   name: 'Roupas',     slots: ['outfit'] },
       { id: 'weapon',   name: 'Armas',      slots: ['weapon'] },
-      { id: 'outfit',   name: 'Roupas',     slots: ['outfit', 'hat'] },
-      { id: 'acc',      name: 'Acessórios', slots: ['acc', 'ring', 'bracelet'] },
+      { id: 'acc',      name: 'Acessórios', slots: ['acc'] },
+      { id: 'ring',     name: 'Anéis',      slots: ['ring'] },
+      { id: 'bracelet', name: 'Braceletes', slots: ['bracelet'] },
+      { id: 'hair',     name: 'Cabelos',    part: 'hair' },
+      { id: 'eyes',     name: 'Olhos',      part: 'eyes' },
+      { id: 'mouth',    name: 'Bocas',      part: 'mouth' },
+      { id: 'wings',    name: 'Asas',       slots: ['wings'] },
+      { id: 'aura',     name: 'Auras',      slots: ['aura'] },
+      { id: 'pet',      name: 'Pets',       slots: ['pet'] },
       { id: 'item',     name: 'Itens',      slots: ['item'] },
-      { id: 'cosmetic', name: 'Cosméticos' }
+      { id: 'jutsu',    name: 'Jutsus',     slots: ['jutsu'], empty: 'Pergaminhos de Jutsu chegam em breve ao Mercado.' }
     ]
   },
   /* Estrutura reservada para habilidades de equipamentos e itens (nenhum tem ainda):
@@ -987,8 +1016,9 @@ const Config = {
     { id: 'brace1', name: 'Bracelete', side: 'R', glyph: '腕', type: 'bracelet' },
     { id: 'brace2', name: 'Bracelete', side: 'R', glyph: '腕', type: 'bracelet' }
   ],
-  /* Mochila: só equipamentos (consumíveis ficam no menu de Itens), 4 × 4 por página e as 4 abas da moldura */
-  BAG: { cols: 4, rows: 4, filters: [{ id: 'all', name: 'Todos' }, { id: 'weapon', name: 'Armas' }, { id: 'outfit', name: 'Roupas', slots: ['outfit', 'hat'] }, { id: 'acc', name: 'Acessórios', slots: ['acc', 'ring', 'bracelet'] }] },
+  /* Mochila: só equipamentos (consumíveis ficam no menu de Itens), 4 × 4 por página; uma aba por tipo de item */
+  BAG: { cols: 4, rows: 4, filters: [{ id: 'all', name: 'Todos' }, { id: 'hat', name: 'Chapéus' }, { id: 'outfit', name: 'Roupas' }, { id: 'weapon', name: 'Armas' },
+    { id: 'acc', name: 'Acessórios' }, { id: 'ring', name: 'Anéis' }, { id: 'bracelet', name: 'Braceletes' }] },
   /* Aparência (moldura appearance_menu_frame): esquerda Cabelo, Olhos, Bocas; direita Asas, Auras, Pets.
      part = peça do PartCatalog (troca hairId / eyeId / mouthId); soon = categoria prevista, ainda sem peças */
   /* ============ Compositor universal do avatar ============
@@ -1029,7 +1059,7 @@ const Config = {
     itemQty: [1, 2]
   },
   LOOK_SLOTS: [
-    { id: 'hair',  name: 'Cabelo', side: 'L', part: 'hair',  key: 'hairId',  glyph: '髪' },
+    { id: 'hair',  name: 'Cabelo', tab: 'Cabelos', side: 'L', part: 'hair',  key: 'hairId',  glyph: '髪' },
     { id: 'eyes',  name: 'Olhos',  side: 'L', part: 'eyes',  key: 'eyeId',   glyph: '目' },
     { id: 'mouth', name: 'Bocas',  side: 'L', part: 'mouth', key: 'mouthId', glyph: '口' },
     { id: 'wings', name: 'Asas',   side: 'R', soon: true, glyph: '翼' },
@@ -2105,11 +2135,14 @@ const PartThumb = {
     o.drawImage(c, box[0], box[1], box[2], box[3], (size - box[2] * k) / 2, (size - box[3] * k) / 2, box[2] * k, box[3] * k);
     return out;
   },
-  /* ícones isolados das categorias ainda sem peças (SVG, cor do ouro da moldura) */
+  /* desenhos de fundo dos slots vazios da Aparência, no padrão dos da Mochila (silhueta bronze apagada, vinco escuro) */
   ICONS: {
-    wings: '<svg viewBox="0 0 64 64"><path d="M32 40C26 26 14 16 3 14c3 6 4 12 9 17-3 0-6 1-8 3 6 1 11 4 15 8-2 1-4 3-5 6 7-1 13-2 18-8zM32 40c6-14 18-24 29-26-3 6-4 12-9 17 3 0 6 1 8 3-6 1-11 4-15 8 2 1 4 3 5 6-7-1-13-2-18-8z" fill="#e9c66a" stroke="#5a3a12" stroke-width="1.8" stroke-linejoin="round"/></svg>',
-    aura:  '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="#7fd8ff" stroke-width="4" opacity=".55"/><circle cx="32" cy="32" r="14" fill="none" stroke="#bff0ff" stroke-width="3"/><path d="M32 6c3 8 3 12 0 18-3-6-3-10 0-18zM32 58c-3-8-3-12 0-18 3 6 3 10 0 18zM6 32c8-3 12-3 18 0-6 3-10 3-18 0zM58 32c-8 3-12 3-18 0 6-3 10-3 18 0z" fill="#e9c66a" stroke="#5a3a12" stroke-width="1.2"/></svg>',
-    pet:   '<svg viewBox="0 0 64 64"><g fill="#e9c66a" stroke="#5a3a12" stroke-width="1.8"><ellipse cx="32" cy="42" rx="13" ry="11"/><ellipse cx="15" cy="27" rx="6" ry="8"/><ellipse cx="26" cy="16" rx="6" ry="8"/><ellipse cx="38" cy="16" rx="6" ry="8"/><ellipse cx="49" cy="27" rx="6" ry="8"/></g></svg>'
+    hair:  '<svg viewBox="0 0 64 64"><path d="M10 40C6 28 11 16 20 13l-3-6 10 4 3-7 6 7 9-4-1 7c9 3 14 13 10 26l-5-3-3 6-5-7-6 5-5-7-6 6-5-6-4 8z" fill="#72584a"/><path d="M20 13c-3 6-4 12-3 18M33 11c-3 6-3 12-1 18M45 14c2 6 2 11 0 16" fill="none" stroke="#261b2b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    eyes:  '<svg viewBox="0 0 64 64"><g><path d="M4 33c4-9 18-10 24-1-3 11-19 13-24 1z" fill="#72584a"/><circle cx="17" cy="33" r="5.500" fill="#261b2b"/><circle cx="19" cy="31" r="1.700" fill="#80624f"/><path d="M3 27c6-7 17-8 25-1" fill="none" stroke="#72584a" stroke-width="2.500" stroke-linecap="round"/></g><g transform="matrix(-1 0 0 1 64 0)"><path d="M4 33c4-9 18-10 24-1-3 11-19 13-24 1z" fill="#72584a"/><circle cx="17" cy="33" r="5.500" fill="#261b2b"/><circle cx="15" cy="31" r="1.700" fill="#80624f"/><path d="M3 27c6-7 17-8 25-1" fill="none" stroke="#72584a" stroke-width="2.500" stroke-linecap="round"/></g></svg>',
+    mouth: '<svg viewBox="0 0 64 64"><path d="M8 27c8 3 16-3 24 1 8-4 16 2 24-1-4 13-13 20-24 20S12 40 8 27z" fill="#72584a"/><path d="M13 31c12 4 26 4 38 0" fill="none" stroke="#261b2b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    wings: '<svg viewBox="0 0 64 64"><path d="M31 47C29 32 21 17 4 11c0 6 2 11 6 15-2 0-3 0-5 .5 2 5 6 8 10 9-1.5.500-2.500 1-3.500 2C16 43 23 47 31 47z" fill="#72584a"/><path d="M4 11c10 2 19 9 23 20C19 24 12 20 7.500 19 5.500 16.500 4.200 14 4 11z" fill="#80624f"/><path d="M10 26c6 0 12 3 16 8M15 35.500c5 0 9 2 12 5" fill="none" stroke="#261b2b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><g transform="matrix(-1 0 0 1 64 0)"><path d="M31 47C29 32 21 17 4 11c0 6 2 11 6 15-2 0-3 0-5 .5 2 5 6 8 10 9-1.5.500-2.500 1-3.500 2C16 43 23 47 31 47z" fill="#72584a"/><path d="M4 11c10 2 19 9 23 20C19 24 12 20 7.500 19 5.500 16.500 4.200 14 4 11z" fill="#80624f"/><path d="M10 26c6 0 12 3 16 8M15 35.500c5 0 9 2 12 5" fill="none" stroke="#261b2b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
+    aura:  '<svg viewBox="0 0 64 64"><path d="M32 60C17 60 7 52 8 40c1-8 7-11 8-18 .5-5-2-8-6-10 9-1 15 5 15 12 3-6 1-13 7-20 0 9 8 12 8 21 3-3 3-7 1-11 8 4 8 12 9 17 4 4 7 8 6 14-2 10-11 15-24 15z" fill="#72584a"/><path d="M32 4c0 9 8 12 8 21 0 6-5 8-4 14-6-5-3-11-6-16-1-2-3-3-5 1 3-6 1-13 7-20z" fill="#80624f"/><path d="M27 55c-10-2-14-11-8-17 5-4 12-1 12 5 0 5-7 6-8 2M38 54c9-2 11-11 6-16-3-3-8-1-8 3 0 3 4 4 5 1M16 28c-1 3-3 4-4 7" fill="none" stroke="#261b2b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M53 13c3 1 4 4 2 7-3-1-4-4-2-7zM7 24c2 2 2 4 0 6-2-2-2-4 0-6z" fill="#5f4a58"/></svg>',
+    pet:   '<svg viewBox="0 0 64 64"><path d="M11 8c7 1 12 5 15 10 4-1 8-1 12 0 3-5 8-9 15-10 2 9 1 17-3 23 2 9-3 17-9 20-2 4-6 6-9 6s-7-2-9-6c-6-3-11-11-9-20C10 25 9 17 11 8z" fill="#72584a"/><path d="M15 14c4 1 6 4 8 7-3 2-5 4-6 7-2-4-3-9-2-14zM49 14c-4 1-6 4-8 7 3 2 5 4 6 7 2-4 3-9 2-14z" fill="#5a4554"/><path d="M32 37c6 0 10 4 9 10-2 4-6 6-9 6s-7-2-9-6c-1-6 3-10 9-10z" fill="#80624f"/><path d="M28 40c2-1.500 6-1.500 8 0 0 3-2 4.500-4 4.500S28 43 28 40z" fill="#261b2b"/><path d="M32 44.500V48c-1 2-4 2-5 1M32 48c1 2 4 2 5 1" fill="none" stroke="#261b2b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 32c2-2.500 5-2.500 7 0-2 2-5 2-7 0zM44 32c-2-2.500-5-2.500-7 0 2 2 5 2 7 0z" fill="#261b2b"/></svg>'
   }
 };
 
@@ -3695,6 +3728,8 @@ const Gear = {
     if (!Array.isArray(c.inventory) && c.tutorialCompleted) inv.push({ uid: 'shuriken#1', id: 'shuriken', seen: true }, { uid: 'roupa_ninja#1', id: 'roupa_ninja', seen: false });
     const src = c.equip && typeof c.equip === 'object' ? c.equip : {}, equip = {};
     for (const S of Config.EQUIP_SLOTS) { const it = inv.find(x => x.uid === src[S.id]); if (it && this.slotOf(it.id) === (S.type || S.id) && !Object.values(equip).includes(it.uid)) equip[S.id] = it.uid; }
+    // item que mudou de categoria (Óculos do Neruto: Acessório → Chapéu) continua vestido, agora no slot certo
+    for (const u of Object.values(src)) { const it = inv.find(x => x.uid === u); if (!it || Object.values(equip).includes(u)) continue; const S = this.slotsFor(this.slotOf(it.id)).find(x => !equip[x.id]); if (S) equip[S.id] = u; }
     if (!equip.weapon && c.tutorialCompleted) { const w = inv.find(x => this.slotOf(x.id) === 'weapon'); if (w) equip.weapon = w.uid; }
     return { inventory: inv, equip };
   },
@@ -3923,7 +3958,7 @@ const Shop = {
     for (const part of ['hair', 'eyes', 'mouth']) for (const p of PartCatalog.list(part, body)) {
       if (p.unlocked) continue;   // estilos iniciais: já liberados para todos
       const r = this.cosmeticRarity(p.id);
-      out.push({ key: `part:${part}:${p.id}`, type: 'part', part, id: p.id, rarity: r, name: `${this.PART_NAMES[part]} ${p.id}`, tab: 'cosmetic', price: this.priceOf(r, 'cosmetic') });
+      out.push({ key: `part:${part}:${p.id}`, type: 'part', part, id: p.id, rarity: r, name: `${this.PART_NAMES[part]} ${p.id}`, tab: part, price: this.priceOf(r, 'cosmetic') });
     }
     const T = Config.SHOP.tabs.map(t => t.id);
     const P = ['hair', 'eyes', 'mouth'];
@@ -5622,7 +5657,7 @@ class LoadingScreen {
     const k = clamp(f, 0, 1), pc = Math.round(k * 100);
     if (instant) { this.barEl.style.transition = this.headEl.style.transition = 'none'; }
     this.barEl.style.clipPath = `inset(0 ${(100 - k * 100).toFixed(2)}% 0 0)`;          // revela o chakra da esquerda
-    this.headEl.style.left = (8.63 + 82.8 * k).toFixed(2) + '%';                        // shuriken na ponta
+    this.headEl.style.left = (7 + 86 * k).toFixed(2) + '%';                        // shuriken na ponta
     this.headEl.style.setProperty('--trail', Math.min(1, k * 8).toFixed(2));
     if (instant) { void this.barEl.offsetWidth; this.barEl.style.transition = this.headEl.style.transition = ''; }
     const bh = this.barEl.parentNode.parentNode.offsetHeight; if (bh) this.el.style.setProperty('--barh', bh + 'px');
@@ -5681,8 +5716,7 @@ const VillageCatalog = {
     leader:   { name: 'Sede do Líder', short: 'Sede', soon: 'Fale com o líder da vila: capítulos da história, promoções de rank e recompensas de progresso.' },
     dojo:     { name: 'Arena de Treino', short: 'Arena', arena: true, soon: 'Duelos de treino contra ninjas bots com aparência sorteada. Sem recompensa: treine a mira, o vento e os ataques à vontade.' },
     forge:    { name: 'Forja', short: 'Forja', soon: 'Forje e aprimore kunais, shurikens e bombas com os materiais trazidos das missões.' },
-    market:   { name: 'Mercado', short: 'Mercado', shop: true, soon: 'Armas, roupas, acessórios, itens e cosméticos à venda pelo ouro ganho nas batalhas.' },
-    missions: { name: 'Quadro de Missões', short: 'Missões', board: true, soon: 'Pedidos dos moradores e missões diárias, com recompensas extras de XP e ouro.' },
+    market:   { name: 'Mercado', short: 'Mercado', shop: true, soon: 'Armas, roupas, acessórios, itens e visuais à venda pelo ouro ganho nas batalhas.' },
     // ponta da trilha desenhada na ilustração: leva ao mapa aberto do Vale Verdejante
     vale:     { name: 'Vale Verdejante', short: 'Vale', trail: true, soon: 'Trilha até o Vale Verdejante, o campo aberto entre as cinco vilas.' },
     // portão da Academia Ninja: o mesmo espaço compartilhado (cena 'academia'), qualquer que seja a vila natal
@@ -5690,19 +5724,19 @@ const VillageCatalog = {
     // dentro da Academia: o salão onde começam as próximas missões da história
     hall:     { name: 'Salão da Academia', short: 'Salão', story: true, soon: 'Aqui começam as próximas missões da história. Ninjas das cinco vilas se reúnem neste salão para receber as missões dos instrutores.' }
   },
-  ORDER: ['leader', 'academy', 'dojo', 'forge', 'market', 'missions', 'vale'],
+  ORDER: ['leader', 'academy', 'dojo', 'forge', 'market', 'vale'],
   /* posições medidas sobre as ilustrações (1200 × 675 → fração) */
   LIST: {
     folha: { name: 'Vila da Folha', tagline: 'Florestas, rios e o grande monte esculpido dos líderes.', sky: '#8fc6ef', win: 'classic',
-      hub: { academy: [440, 300, 70, 70], leader: [595, 255, 75, 80], dojo: [1010, 480, 150, 90], forge: [960, 310, 72, 55], market: [810, 385, 80, 55], missions: [190, 355, 100, 72], vale: [290, 205, 42, 48] } },
+      hub: { academy: [440, 300, 70, 70], leader: [595, 255, 75, 80], dojo: [1010, 480, 150, 90], forge: [960, 310, 72, 55], market: [810, 385, 80, 55], vale: [290, 205, 42, 48] } },
     nuvem: { name: 'Vila da Nuvem', tagline: 'Picos acima das nuvens, pontes suspensas e a torre do trovão.', sky: '#7eb4e6', win: 'gelo',
-      hub: { academy: [250, 150, 130, 85], leader: [600, 120, 140, 90], dojo: [330, 395, 120, 62], forge: [860, 370, 110, 60], market: [600, 530, 160, 90], missions: [1060, 500, 100, 80], vale: [48, 290, 46, 44] } },
+      hub: { academy: [250, 150, 130, 85], leader: [600, 120, 140, 90], dojo: [330, 395, 120, 62], forge: [860, 370, 110, 60], market: [600, 530, 160, 90], vale: [48, 290, 46, 44] } },
     nevoa: { name: 'Vila da Névoa', tagline: 'Canais, docas e torres de pedra envoltas em neblina.', sky: '#8aa6ad', win: 'gelo',
-      hub: { academy: [105, 285, 100, 90], leader: [575, 285, 110, 120], dojo: [300, 575, 110, 60], forge: [770, 80, 80, 60], market: [700, 560, 120, 80], missions: [1050, 270, 90, 80], vale: [78, 72, 48, 46] } },
+      hub: { academy: [105, 285, 100, 90], leader: [575, 285, 110, 120], dojo: [300, 575, 110, 60], forge: [770, 80, 80, 60], market: [700, 560, 120, 80], vale: [78, 72, 48, 46] } },
     pedra: { name: 'Vila da Pedra', tagline: 'Fortaleza escavada no cânion, forjas e trilhas de pedra.', sky: '#e6c08a', win: 'classic',
-      hub: { academy: [1080, 290, 90, 80], leader: [600, 290, 180, 120], dojo: [1010, 555, 150, 80], forge: [930, 180, 110, 70], market: [560, 540, 160, 90], missions: [230, 170, 90, 60], vale: [66, 232, 36, 46] } },
+      hub: { academy: [1080, 290, 90, 80], leader: [600, 290, 180, 120], dojo: [1010, 555, 150, 80], forge: [930, 180, 110, 70], market: [560, 540, 160, 90], vale: [66, 232, 36, 46] } },
     areia: { name: 'Vila da Areia', tagline: 'Cúpulas de barro e mercados no deserto ao entardecer.', sky: '#d59a8a', win: 'deserto',
-      hub: { academy: [125, 300, 100, 80], leader: [600, 210, 170, 140], dojo: [1060, 370, 130, 70], forge: [910, 190, 90, 70], market: [650, 560, 150, 80], missions: [340, 400, 100, 80], vale: [56, 88, 44, 44] } }
+      hub: { academy: [125, 300, 100, 80], leader: [600, 210, 170, 140], dojo: [1060, 370, 130, 70], forge: [910, 190, 90, 70], market: [650, 560, 150, 80], vale: [56, 88, 44, 44] } }
   },
   HUB_REF: [1200, 675],
   /* Vale Verdejante: mapa aberto, só para treinos, sem estruturas (nada de lojas, torres, murais ou menus de vila).
@@ -5723,13 +5757,25 @@ const VillageCatalog = {
   ACADEMY: { id: 'academia', name: 'Academia Ninja', shared: true, open: true, sky: '#bcdcf2', win: 'classic',
     tagline: 'Espaço compartilhado pelas cinco vilas · missões da história',
     order: ['hall', 'dojo'], hub: { hall: [300, 270, 190, 120], dojo: [560, 520, 230, 100] }, npcs: [],
-    src: ['./assets/villages/small/academia_ninja_hub.jpg', './assets/villages/academia_ninja_hub.jpg'] },
+    /* a arte segue a vila natal do ninja: academia_<vila>.jpg (horizonte, telhados, vegetação, chão e luz de cada uma) */
+    src: ['./assets/villages/small/academia_ninja_hub.jpg', './assets/villages/academia_ninja_hub.jpg'],
+    /* partículas da ambientação: folhas, areia, neblina, nuvens baixas, poeira */
+    air: {
+      folha: { kind: 'leaf',  n: 16, colors: ['#7fbf4a', '#a9cf55', '#5f9a3c'] },
+      areia: { kind: 'dust',  n: 34, colors: ['#f2d49a', '#e0b878'], speed: 1.7 },
+      nevoa: { kind: 'mist',  n: 7,  colors: ['214,226,228'], alpha: 0.2 },
+      nuvem: { kind: 'mist',  n: 6,  colors: ['255,255,255'], alpha: 0.26 },
+      pedra: { kind: 'dust',  n: 20, colors: ['#d8ccb4', '#b8a88c'], speed: 0.7 }
+    } },
   SHARED: ['vale', 'academia'],
   /* cena de hub: uma das 5 vilas, o Vale Verdejante ou a Academia Ninja */
   scene(id) { return id === 'vale' ? this.VALE : id === 'academia' ? this.ACADEMY : this.get(id); },
   isHub(id) { return this.SHARED.includes(id) || this.valid(id); },
   /* arquivos: cópia leve (1920 px) → hub enviado (.jpeg / .jpg pedido) → mapa panorâmico antigo */
-  mapSrc(id) { if (id === 'vale') return this.VALE.src; if (id === 'academia') return this.ACADEMY.src; return [`./assets/villages/small/vila_${id}_hub.jpg`, `./assets/villages/vila_${id}_hub.jpeg`, `./assets/villages/vila_${id}_hub.jpg`, `./assets/villages/vila_${id}_map.jpeg`]; },
+  mapSrc(id) { if (id === 'vale') return this.VALE.src; if (id === 'academia') { const v = this.home(); return v ? [`./assets/villages/small/academia_${v}.jpg`, ...this.ACADEMY.src] : this.ACADEMY.src; } return [`./assets/villages/small/vila_${id}_hub.jpg`, `./assets/villages/vila_${id}_hub.jpeg`, `./assets/villages/vila_${id}_hub.jpg`, `./assets/villages/vila_${id}_map.jpeg`]; },
+  /* vila natal do ninja em jogo (null antes da escolha) e a chave da arte em cache: a Academia tem uma por vila */
+  home() { const g = window.ninjaStrike, v = g && g.selected && g.selected.villageId; return this.valid(v) ? v : null; },
+  artKey(id) { return id === 'academia' ? 'academia:' + (this.home() || '') : id; },
   thumbSrc(id) { return `./assets/villages/thumbs/vila_${id}_thumb.jpg`; },
   ids() { return Object.keys(this.LIST); },
   valid(id) { return typeof id === 'string' && Object.prototype.hasOwnProperty.call(this.LIST, id); },
@@ -5744,17 +5790,17 @@ const VillageCatalog = {
   /* ilustração com progresso real (bytes); o resultado fica em cache (null = não encontrada) */
   load(id, onProgress) {
     if (!this.isHub(id)) { if (onProgress) onProgress(1); return Promise.resolve(null); }
-    const P = this._prog[id] ||= { f: 0, cbs: new Set() };
+    const key = this.artKey(id), P = this._prog[key] ||= { f: 0, cbs: new Set() };
     if (onProgress) { P.cbs.add(onProgress); onProgress(P.f); }
-    if (!this._img[id]) this._img[id] = new Promise(res => {
+    if (!this._img[key]) this._img[key] = new Promise(res => {
       const list = this.mapSrc(id); let i = 0;
       const next = () => {
-        if (i >= list.length) { console.warn('[Ninja Strike] ilustração da vila não encontrada: ' + list.join(' / ')); this._img[id] = null; return res(null); }
+        if (i >= list.length) { console.warn('[Ninja Strike] ilustração da vila não encontrada: ' + list.join(' / ')); this._img[key] = null; return res(null); }
         Loader.image(list[i++], f => { P.f = f; P.cbs.forEach(cb => cb(f)); }).then(res, next);
       };
       next();
     }).then(img => { P.f = 1; P.cbs.forEach(cb => cb(1)); P.cbs.clear(); return img; });
-    return this._img[id];
+    return this._img[key];
   },
   /* abertura do jogo: as 5 vilas em paralelo, progresso = média */
   preloadAll(onProgress) {
@@ -5924,7 +5970,6 @@ class VillageScene {
   save() {}   // nada a salvar: a vila escolhida já está no personagem
   spotScreen(s) { return { x: s.cx * this.W - this.cam.x, y: s.cy * this.H - this.cam.y, rx: s.rx * this.W, ry: s.ry * this.H }; }
   open(s) {
-    if (s.board) { this.near = s; return this.g.openMissions(); }   // Quadro de Missões → painel flutuante de missões
     if (s.shop) { this.near = s; return this.g.openShop(); }        // Mercado → loja (ShopUI)
     if (s.trail) { this.near = s; this.g.sound.click(); return this.g.enterVillage('vale'); }   // ponta da trilha → Vale Verdejante
     if (s.gate) { this.near = s; this.g.sound.click(); return this.g.enterVillage(s.gate); }    // portão → Academia Ninja (a mesma para as 5 vilas)
@@ -5977,6 +6022,7 @@ class VillageScene {
       const k = this.k, sx = this.cam.x / k, sy = this.cam.y / k;
       c.drawImage(this.img, sx, sy, Math.min(this.img.width - sx, vw / k), Math.min(this.img.height - sy, vh / k), 0, 0, Math.min(vw, this.W - this.cam.x), Math.min(vh, this.H - this.cam.y));
     } else this.drawFallback(c, vw, vh);
+    if (this.def.air) this.drawAir(c, vw, vh);
     // locais: maiores primeiro, para que os menores (por cima) ganhem o clique
     const order = [...this.spots].sort((a, b) => b.rx * b.ry - a.rx * a.ry);
     for (const s of order) {
@@ -5990,6 +6036,28 @@ class VillageScene {
     g.bg.drawVignette(c, vw, vh);
     this.drawHud(c, vw, vh);
     if (this.modal) this.drawModal(c, vw, vh);
+  }
+  /* ar da Academia conforme a vila natal (ACADEMY.air): posição calculada pelo tempo, sem estado */
+  drawAir(c, vw, vh) {
+    const A = this.def.air[VillageCatalog.home()]; if (!A || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    const t = this.t, fr = v => v - Math.floor(v), rnd = (i, k) => fr(Math.sin(i * 127.1 + k * 311.7) * 43758.5453);
+    c.save();
+    for (let i = 0; i < A.n; i++) {
+      const a = rnd(i, 1), b = rnd(i, 2), d = rnd(i, 3), col = A.colors[i % A.colors.length];
+      if (A.kind === 'mist') {   // bancos de neblina / nuvens baixas passando
+        const w = vw * (0.45 + d * 0.4), h = w * 0.16, x = fr(a + t * (0.006 + b * 0.008)) * (vw + w * 2) - w, y = vh * (0.5 + b * 0.48);
+        c.save(); c.translate(x, y); c.scale(1, h / w); const g = c.createRadialGradient(0, 0, 0, 0, 0, w);
+        g.addColorStop(0, `rgba(${col},${A.alpha})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(-w, -w, w * 2, w * 2); c.restore();
+      } else if (A.kind === 'dust') {   // areia e poeira levadas pelo vento
+        const x = fr(a + t * (0.03 + b * 0.05) * A.speed) * (vw + 60) - 30, y = vh * (0.3 + d * 0.7) + Math.sin(t * 1.3 + i) * 12, r = 0.8 + b * 1.6;
+        c.globalAlpha = 0.3 + d * 0.4; c.fillStyle = col; c.beginPath(); c.ellipse(x, y, r * (1 + A.speed * 1.6), r, 0.08, 0, TAU); c.fill();
+      } else {   // folhas caindo
+        const y = fr(a + t * (0.03 + b * 0.03)) * (vh + 40) - 20, x = fr(d + t * 0.008) * vw + Math.sin(t * (0.7 + b) + i) * 40, r = 4 + b * 4;
+        c.save(); c.translate(x, y); c.rotate(t * (0.6 + d) + i); c.scale(1, 0.45 + 0.4 * Math.sin(t * 2 + i)); c.globalAlpha = 0.85; c.fillStyle = col;
+        c.beginPath(); c.moveTo(-r, 0); c.quadraticCurveTo(0, -r, r, 0); c.quadraticCurveTo(0, r, -r, 0); c.fill(); c.restore();
+      }
+    }
+    c.restore();
   }
   drawFallback(c, vw, vh) {   // sem a ilustração: céu + chão e os locais desenhados, a vila continua jogável
     if (this.def.neutral) return this.drawValley(c, vw, vh);
@@ -7631,7 +7699,7 @@ class CharacterRoster {
    (a vila explorável é desenhada no canvas: Game.enterVillage)              */
 /* ===================== Painel flutuante de Missões (DOM) =====================
    Moldura padrão das janelas flutuantes, abas "Atual | Disponíveis" no topo e
-   100dvh sem rolagem. Abre pela barra da vila (MISSÕES, tecla N) e pelo Quadro de Missões. */
+   100dvh sem rolagem. Abre pela barra da vila (MISSÕES, tecla N). */
 class MissionsUI {
   constructor(game) { this.g = game; this.open = false; this.L = null; this.tab = 'cur'; }
   get ch() { return this.g.selected; }
@@ -7750,6 +7818,59 @@ class VillagePickUI {
 /* ========================= Equipamentos + Mochila (DOM) =========================
    Janela flutuante própria (fica por cima da vila, do mapa e dos menus). Lê e salva o
    personagem selecionado pelo CharacterRoster (inventory / equip, ver Gear).          */
+/* ============================== Dica dos itens ==============================
+   Janela quadrada mostrada com o mouse (ou o foco do teclado) sobre um item nas janelas de Mochila, Itens,
+   Jutsus, Aparência e Mercado: miniatura, raridade, tipo e status. ItemTip.set marca o botão; bind liga a janela. */
+const ItemTip = {
+  el: null, from: null,
+  /* kind: 'item' (arma, equipamento, consumível, jutsu) | 'part' ('hair:07'…) | '' (sem dica) */
+  set(b, kind, id, note = '', rarity = '') {
+    b.removeAttribute('title');
+    if (!kind || !id) { for (const k of ['tip', 'tipId', 'tipNote', 'tipRar']) delete b.dataset[k]; return; }
+    b.dataset.tip = kind; b.dataset.tipId = id; b.dataset.tipNote = note; b.dataset.tipRar = rarity;
+  },
+  bind(L, ui) {
+    const at = e => { const b = e.target.closest && e.target.closest('[data-tip]'); if (b) this.show(b, ui); else this.hide(); };
+    let touch = false;
+    L.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; if (touch) this.hide(); }, true);
+    L.addEventListener('mouseover', e => { if (!touch) at(e); });
+    L.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { touch = false; if (this.from && !this.from.isConnected) at(e); } });
+    L.addEventListener('mouseleave', () => this.hide());
+    L.addEventListener('focusin', e => { if (!touch && e.target.matches(':focus-visible')) at(e); });
+    L.addEventListener('focusout', () => this.hide());
+  },
+  info(kind, id, rarity) {
+    if (kind === 'part') {
+      const [slot, pid] = id.split(':'), S = Config.LOOK_SLOTS.find(x => x.id === slot);
+      return { name: `${S.name} · estilo ${pid}`, type: 'Aparência', rarity: rarity || null, rows: [['Status', 'Só visual', 1]], text: '', S, pid };
+    }
+    const it = Gear.item(id); if (!it) return null;
+    if (it.slot === 'jutsu') return { name: it.name, type: `Jutsu · Ranking ${it.rank}`, rarity: it.rarity, rows: it.power && it.power.cost ? [['Custo', `${it.power.cost} de Chakra`, 1]] : [], text: it.desc };
+    const S = Gear.slotsFor(it.slot)[0], st = Stats.gear(id), rows = Stats.KEYS.filter(k => st[k]).map(k => [`${Stats.INFO[k].name} · ${Stats.INFO[k].full}`, `+${st[k]}`]);
+    return { name: it.name, type: S ? S.name : it.use ? 'Item consumível' : 'Item', rarity: it.rarity, rows: rows.length ? rows : [['Status', 'Sem bônus', 1]], text: rows.length ? '' : it.hint || it.desc || '' };
+  },
+  show(b, ui) {
+    if (this.from === b && this.el && this.el.classList.contains('on')) return;
+    const D = this.info(b.dataset.tip, b.dataset.tipId, b.dataset.tipRar), ch = ui.ch; if (!D || !ch) return this.hide();
+    if (!this.el) { this.el = document.createElement('div'); this.el.className = 'itip'; this.el.setAttribute('role', 'tooltip'); document.body.appendChild(this.el); }
+    const el = this.el, R = D.rarity ? Rarity.get(D.rarity) : null; this.from = b;
+    el.style.setProperty('--rc', R ? R.color : '#8a6a3a'); el.style.setProperty('--rl', R ? R.light : '#ffe08a');
+    el.innerHTML = '<div class="hd"><div class="ic"></div><div><b></b><small></small></div></div><dl></dl><p></p><div class="ft"></div>';
+    const url = D.S ? '' : Gear.iconURL(b.dataset.tipId, ch.body);
+    el.querySelector('.ic').innerHTML = D.S ? AppearanceUI.prototype.thumb.call(ui, D.S, D.pid) : url ? `<img src="${url}" alt="">` : '';
+    el.querySelector('b').textContent = D.name; el.querySelector('small').textContent = [D.type, R && R.name].filter(Boolean).join(' · ');
+    const dl = el.querySelector('dl'); for (const [k, v, no] of D.rows) { const r = document.createElement('div'); r.innerHTML = `<dt></dt><dd${no ? ' class="no"' : ''}></dd>`; r.firstChild.textContent = k; r.lastChild.textContent = v; dl.appendChild(r); }
+    if (!D.rows.length) dl.remove();
+    const p = el.querySelector('p'); if (D.text) p.textContent = D.text; else p.remove();
+    const f = el.querySelector('.ft'); if (b.dataset.tipNote) f.textContent = b.dataset.tipNote; else f.remove();
+    // ao lado do item (direita; sem espaço, esquerda), sempre dentro da tela
+    const r = b.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, x = r.right + 10 + w <= innerWidth - 6 ? r.right + 10 : r.left - 10 - w;
+    el.style.left = clamp(x, 6, Math.max(6, innerWidth - w - 6)) + 'px'; el.style.top = clamp(r.top + r.height / 2 - h / 2, 6, Math.max(6, innerHeight - h - 6)) + 'px';
+    el.classList.add('on');
+  },
+  hide() { this.from = null; if (this.el) this.el.classList.remove('on'); }
+};
+
 class EquipUI {
   constructor(game, auth, roster) {
     this.g = game; this.auth = auth; this.roster = roster; this.open = false; this.L = null;
@@ -7776,7 +7897,7 @@ class EquipUI {
       ${B.name ? `<p class="eqf-name" style="${P(B.name)}"></p>` : ''}
       ${this.slotList().filter(S => B.slots[S.id]).map(S => `<button type="button" class="im-slot eqf-slot" data-slot="${S.id}" style="${P(B.slots[S.id])}"></button>`).join('')}
       <h3 class="im-h eqf-hr" style="${P(B.hr)}">${T.right}<small></small></h3>
-      ${this.filters().map((F, i) => `<button type="button" class="im-tab" role="tab" data-f="${F.id}" style="${P(B.tabs[i])}">${F.name}</button>`).join('')}
+      ${this.tabsHTML()}
       <div class="eq-cells" style="${P(B.grid)}"></div>
       <button type="button" class="im-arrow prev" style="${P(B.prev)}" aria-label="Página anterior">◀</button>
       <span class="im-page" style="${P(B.page)}"></span>
@@ -7787,7 +7908,8 @@ class EquipUI {
     L.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); this.close(); } });
     L.querySelector('.prev').onclick = () => { this.g.sound.click(); this.page--; this.renderBag(); };
     L.querySelector('.next').onclick = () => { this.g.sound.click(); this.page++; this.renderBag(); };
-    L.querySelectorAll('.im-tab').forEach(b => { b.onclick = () => { this.g.sound.click(); this.filter = b.dataset.f; this.page = 0; this.render(); }; });
+    L.querySelectorAll('.im-tab').forEach(b => { b.onclick = () => { this.g.sound.click(); this.filter = b.dataset.f; this.page = 0; this.onFilter(); this.render(); }; });
+    ItemTip.bind(L, this);
     document.body.appendChild(L); this.L = L;
     this.g.keys.clear(); this.g.sound.click();
     const cv = L.querySelector('.im-fig canvas');
@@ -7804,7 +7926,7 @@ class EquipUI {
   }
   close() {
     if (!this.open) return;
-    this.open = false; cancelAnimationFrame(this.raf); this.g.sound.click();
+    this.open = false; ItemTip.hide(); cancelAnimationFrame(this.raf); this.g.sound.click();
     const ch = this.ch; if (ch && this.fresh.size) this.save({ inventory: ch.inventory.map(x => (this.fresh.has(x.uid) ? { ...x, seen: true } : x)) });
     if (this.L) this.L.remove(); this.L = null; this.fig = null;
     if (this.g.cv) this.g.cv.focus();
@@ -7822,6 +7944,19 @@ class EquipUI {
     ch.equipped = (ch.look && ch.look.weaponId) || (this.ch && Gear.weaponLook(this.ch)) || null;
     c.save(); c.translate(fx, fy); c.scale(s, s); c.translate(-ch.x, -ch.y); HeldWeapon.drawIdle(c, ch, performance.now() / 1000); c.restore();
   }
+  /* categorias: linhas centradas de `cols` abas; em janelas pequenas, uma linha só que desliza (CSS) */
+  tabsHTML() {
+    const F = this.filters(), n = F.length, cols = n > 8 ? 5 : 4;
+    if (!this.box.tabs) return '';
+    return `<div class="im-tabs" ${n ? 'role="tablist" aria-label="Categorias"' : 'aria-hidden="true"'} style="${ItemsUI.pos(this.box.tabs)};--n:${cols}">${F.map(f => `<button type="button" class="im-tab" role="tab" data-f="${f.id}">${f.name}</button>`).join('')}</div>`;
+  }
+  markTabs(L) {
+    L.querySelectorAll('.im-tab').forEach(b => {
+      const on = b.dataset.f === this.filter, box = b.parentNode; b.setAttribute('aria-selected', String(on));
+      if (on && box.scrollWidth > box.clientWidth + 2) box.scrollLeft = b.offsetLeft - (box.clientWidth - b.offsetWidth) / 2;
+    });
+  }
+  onFilter() {}   // ao trocar de categoria
   /* estilo da borda pela raridade (mesmas cores de Config.RARITY) */
   rarStyle(id) {
     const it = Gear.item(id); if (!it) return '';
@@ -7845,7 +7980,7 @@ class EquipUI {
   slotList() { return Config.EQUIP_SLOTS; }
   filters() { return Config.BAG.filters; }
   shows(id) { return Gear.isEquipment(id); }   // Mochila: só equipamentos (consumíveis → menu de Itens)
-  emptyText(ch) { return ch.inventory.length ? 'Selecione um item. Duplo clique equipa ou desequipa.' : 'A Mochila está vazia. Complete o treino para ganhar seus primeiros itens.'; }
+  emptyText(ch) { const F = this.filters().find(f => f.id === this.filter); return F && F.id !== 'all' && !this.list().length ? `${F.name}: nenhum item na Mochila ainda.` : ch.inventory.length ? 'Selecione um item. Duplo clique equipa ou desequipa.' : 'A Mochila está vazia. Complete o treino para ganhar seus primeiros itens.'; }
   render() { this.renderDoll(); this.renderBag(); this.renderInfo(); }
   /* nome do ninja: na placa da moldura (Jutsus) ou embaixo do boneco */
   setName(ch) { const n = this.L.querySelector('.eqf-name') || this.L.querySelector('.im-fig p'); if (n) n.textContent = ch.name; }
@@ -7859,7 +7994,7 @@ class EquipUI {
       if (this.box.baked) { b.classList.toggle('full', !!it); b.innerHTML = it ? this.iconHTML(it.id, ch.body) : ''; }   // nome e ícone do slot vêm da moldura
       else { b.innerHTML = (it ? this.iconHTML(it.id, ch.body) : `<i aria-hidden="true">${S.glyph}</i>`) + '<span></span>'; b.querySelector('span').textContent = S.name; }
       b.setAttribute('aria-label', it ? `${S.name}: ${Gear.item(it.id).name}` : `${S.name}: vazio`);
-      b.title = it ? Gear.item(it.id).name : `${S.name} · vazio`;
+      ItemTip.set(b, it ? 'item' : '', it && it.id, 'Equipado'); b.title = it ? '' : `${S.name} · vazio`;
       b.onclick = () => {
         this.g.sound.click();
         const pick = this.sel && this.sel.uid && !it && ch.inventory.find(x => x.uid === this.sel.uid);   // item escolhido + slot vazio do tipo = equipa nele
@@ -7880,7 +8015,7 @@ class EquipUI {
     this.page = clamp(this.page, 0, pages - 1);
     const n = ch.inventory.filter(x => this.shows(x.id)).length;
     L.querySelector('.eqf-hr small').textContent = `${n} ${n === 1 ? 'item' : 'itens'}`;
-    L.querySelectorAll('.im-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.f === this.filter)));
+    this.markTabs(L);
     const box = L.querySelector('.eq-cells'); box.innerHTML = '';
     for (let i = 0; i < per; i++) {
       const x = items[this.page * per + i], b = document.createElement('button'); b.type = 'button'; b.className = 'eq-cell';
@@ -7889,10 +8024,10 @@ class EquipUI {
       b.setAttribute('style', this.rarStyle(x.id)); b.innerHTML = this.iconHTML(x.id, ch.body);
       if (this.sel && this.sel.uid === x.uid) b.classList.add('sel');
       if (this.fresh.has(x.uid)) b.insertAdjacentHTML('beforeend', '<i class="new">NOVO</i>');
-      if (on) b.insertAdjacentHTML('beforeend', '<b class="on" title="Equipado">E</b>');
+      if (on) b.insertAdjacentHTML('beforeend', '<b class="on">E</b>');
       if (it.stack) b.insertAdjacentHTML('beforeend', `<em class="qty">${x.qty || 1}</em>`);   // contador da pilha
-      b.dataset.uid = x.uid; b.title = `${it.name}${it.stack ? ' x' + (x.qty || 1) : ''} · ${Rarity.get(it.rarity).name}${on ? ' · equipado' : ''}`;
-      b.setAttribute('aria-label', b.title);
+      b.dataset.uid = x.uid; b.setAttribute('aria-label', `${it.name}${it.stack ? ' x' + (x.qty || 1) : ''} · ${Rarity.get(it.rarity).name}${on ? ' · equipado' : ''}`);
+      ItemTip.set(b, 'item', x.id, on ? 'Equipado' : '');
       b.onclick = () => { this.g.sound.click(); this.sel = { uid: x.uid }; this.render(); };
       b.ondblclick = () => this.toggle(x.uid);
       box.appendChild(b);
@@ -8040,17 +8175,17 @@ class ItemsUI extends EquipUI {
   static BOX = {
     title: [340, 28, 320, 66], close: [942, 54, 52, 52], hl: [130, 157, 270, 40], hr: [575, 157, 265, 40],
     fig: [160, 222, 210, 343], slots: [[106, 610, 84, 84], [222, 610, 84, 84], [338, 610, 84, 84]],
-    tabs: [[535, 221, 76, 32], [624, 221, 76, 32], [713, 221, 76, 32], [802, 221, 76, 32]],
+    tabs: [503, 208, 410, 60],   // faixa das categorias (cobre as 4 abas desenhadas na moldura)
     cols: [511, 613, 716, 818], rows: [272, 375, 478, 580], cell: 87,
     prev: [632, 685, 34, 34], next: [749, 685, 34, 34], page: [672, 688, 72, 28], info: [68, 762, 860, 96]
   };
   static pos([x, y, w, h]) { return `left:${x / 10}%;top:${y / 9.28}%;width:${w / 10}%;height:${h / 9.28}%`; }
   get text() { return { ribbon: 'Itens', aria: 'Menu de Itens', left: 'Itens Rápidos', right: 'Itens' }; }
-  filters() { return [{ id: 'all', name: 'Todos' }, { id: 'battle', name: 'Batalha' }, { id: 'on', name: 'Nos slots' }, { id: 'other', name: 'Outros' }]; }
+  get box() { return ItemsUI.BOX; }
+  filters() { return []; }   // sem categorias: por enquanto os itens são todos do mesmo tipo
   shows(id) { const it = Gear.item(id); return !!it && it.slot === 'item'; }
   list() {
-    const ch = this.ch, F = this.filter;
-    return ch.inventory.filter(x => this.shows(x.id) && (F === 'all' || (F === 'battle' ? ItemSlots.usable(x.id) : F === 'on' ? !!ItemSlots.slotOf(ch, x.id) : !ItemSlots.usable(x.id))))
+    return this.ch.inventory.filter(x => this.shows(x.id))
       .sort((a, b) => Rarity.rank(Gear.item(b.id).rarity) - Rarity.rank(Gear.item(a.id).rarity) || a.uid.localeCompare(b.uid));
   }
   show() {
@@ -8066,7 +8201,7 @@ class ItemsUI extends EquipUI {
       <div class="im-fig" style="${P(B.fig)}"><canvas aria-hidden="true"></canvas><p></p></div>
       ${B.slots.map((b, i) => `<button type="button" class="im-slot" data-slot="${Config.ITEMS[i].id}" style="${P(b)}"></button>`).join('')}
       <h3 class="im-h" style="${P(B.hr)}">${T.right}<small></small></h3>
-      ${this.filters().map((F, i) => `<button type="button" class="im-tab" role="tab" data-f="${F.id}" style="${P(B.tabs[i])}">${F.name}</button>`).join('')}
+      ${this.tabsHTML()}
       ${B.rows.map(y => B.cols.map(x => `<button type="button" class="im-cell" style="${P([x, y, B.cell, B.cell])}"></button>`).join('')).join('')}
       <button type="button" class="im-arrow prev" style="${P(B.prev)}" aria-label="Página anterior">◀</button>
       <span class="im-page" style="${P(B.page)}"></span>
@@ -8077,7 +8212,7 @@ class ItemsUI extends EquipUI {
     L.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); this.close(); } });
     L.querySelector('.prev').onclick = () => { this.g.sound.click(); this.page--; this.render(); };
     L.querySelector('.next').onclick = () => { this.g.sound.click(); this.page++; this.render(); };
-    L.querySelectorAll('.im-tab').forEach(b => { b.onclick = () => { this.g.sound.click(); this.filter = b.dataset.f; this.page = 0; this.render(); }; });
+    ItemTip.bind(L, this);
     document.body.appendChild(L); this.L = L;
     this.g.keys.clear(); this.g.sound.click();
     const cv = L.querySelector('.im-fig canvas');
@@ -8098,7 +8233,7 @@ class ItemsUI extends EquipUI {
       const S = Config.ITEMS.find(x => x.id === b.dataset.slot), id = ItemSlots.equipped(ch, S.id), it = id && Gear.item(id), q = id ? Gear.qty(ch, id) : 0;
       b.className = 'im-slot' + (this.sel && this.sel.slot === S.id ? ' sel' : '');
       b.innerHTML = (it ? this.icon(id, ch) + `<em>${q}</em>` : `<i aria-hidden="true">${S.key}</i>`) + `<b>${S.key}</b>`;
-      b.setAttribute('aria-label', it ? `${S.name}: ${it.name} x${q}` : `${S.name}: vazio`); b.title = it ? `${it.name} · ${q} · tecla ${S.key}` : `${S.name} · vazio`;
+      b.setAttribute('aria-label', it ? `${S.name}: ${it.name} x${q}` : `${S.name}: vazio`); ItemTip.set(b, it ? 'item' : '', id, `Tecla ${S.key} · x${q}`); b.title = it ? '' : `${S.name} · vazio`;
       b.onclick = () => {
         if (this.dbl('s' + S.id)) { if (id) { this.save(ItemSlots.unequip(ch, S.id)); this.sel = { slot: S.id }; this.g.sound.click(); this.render(); } return; }
         this.g.sound.click();
@@ -8112,17 +8247,17 @@ class ItemsUI extends EquipUI {
     this.page = clamp(this.page, 0, pages - 1);
     const n = ch.inventory.filter(x => this.shows(x.id)).length;
     L.querySelector('.im-h small').textContent = `${n} ${n === 1 ? 'item' : 'itens'}`;
-    L.querySelectorAll('.im-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.f === this.filter)));
+    this.markTabs(L);
     L.querySelectorAll('.im-cell').forEach((b, i) => {
       const x = items[this.page * per + i];
       b.className = 'im-cell'; b.innerHTML = ''; b.style.removeProperty('--rc');
-      if (!x) { b.disabled = true; b.setAttribute('aria-hidden', 'true'); b.tabIndex = -1; b.onclick = null; b.removeAttribute('title'); return; }
+      if (!x) { b.disabled = true; b.setAttribute('aria-hidden', 'true'); b.tabIndex = -1; b.onclick = null; ItemTip.set(b); return; }
       b.disabled = false; b.removeAttribute('aria-hidden'); b.tabIndex = 0;
       const it = Gear.item(x.id), on = ItemSlots.slotOf(ch, x.id), R = Rarity.get(it.rarity);
       b.style.setProperty('--rc', R.color);
       b.innerHTML = this.icon(x.id, ch) + (it.stack ? `<em>${x.qty || 1}</em>` : '') + (on ? `<span class="k">${on.key}</span>` : '');
       if (this.sel && this.sel.id === x.id && !this.sel.slot) b.classList.add('sel');
-      b.title = `${it.name}${it.stack ? ' x' + (x.qty || 1) : ''} · ${R.name}${on ? ' · slot ' + on.key : ''}`; b.setAttribute('aria-label', b.title);
+      b.setAttribute('aria-label', `${it.name}${it.stack ? ' x' + (x.qty || 1) : ''} · ${R.name}${on ? ' · slot ' + on.key : ''}`); ItemTip.set(b, 'item', x.id, (it.stack ? `x${x.qty || 1}` : '') + (on ? ` · slot ${on.key}` : ''));
       b.onclick = () => {
         if (this.dbl('i' + x.id)) return this.toggle(x.id);
         this.g.sound.click();
@@ -8182,6 +8317,7 @@ class JutsusUI extends EquipUI {
   get box() { return { ...super.box, fig: [164, 281, 204, 356], name: [196, 639, 139, 32], slots: { f: [86, 436, 61, 62], r: [384, 436, 61, 62] } }; }
   slotList() { return Config.JUTSU_SLOTS; }
   filters() { return []; }
+  tabsHTML() { return ''; }
   shows() { return false; }   // nada da Mochila aparece aqui
   iconHTML(id, body) {
     const J = Jutsu.get(id), R = Jutsu.style(id);
@@ -8204,7 +8340,7 @@ class JutsusUI extends EquipUI {
       b.setAttribute('style', ItemsUI.pos(this.box.slots[S.id]) + (J ? ';' + this.rarStyle(jid) : ''));
       b.innerHTML = J ? this.iconHTML(jid, ch.body) : `<i aria-hidden="true">${S.glyph}</i>`;   // "Slot F" / "Slot R" já escritos na moldura
       b.setAttribute('aria-label', J ? `${S.name}: ${J.name}, Ranking ${J.rank}` : `${S.name}: vazio`);
-      b.title = J ? `${J.name} · Ranking ${J.rank}` : `${S.name} · vazio`;
+      ItemTip.set(b, J ? 'item' : '', jid, S.name); b.title = J ? '' : `${S.name} · vazio`;
       b.onclick = () => {
         this.g.sound.click();
         const pick = this.sel && this.sel.jid && !this.sel.slot ? this.sel.jid : null;
@@ -8227,8 +8363,8 @@ class JutsusUI extends EquipUI {
       const J = Jutsu.get(jid), S = Jutsu.slotOf(ch, jid), R = Jutsu.style(jid);
       b.setAttribute('style', this.rarStyle(jid)); b.innerHTML = this.iconHTML(jid, ch.body); b.dataset.jid = jid;
       if (this.sel && this.sel.jid === jid) b.classList.add('sel');
-      if (S) b.insertAdjacentHTML('beforeend', `<b class="on" title="Equipado no ${S.name}">${S.key}</b>`);
-      b.title = `${J.name} · Ranking ${J.rank} (${R.name})${S ? ' · ' + S.name : ''}`; b.setAttribute('aria-label', b.title);
+      if (S) b.insertAdjacentHTML('beforeend', `<b class="on" aria-label="Equipado no ${S.name}">${S.key}</b>`);
+      b.setAttribute('aria-label', `${J.name} · Ranking ${J.rank} (${R.name})${S ? ' · ' + S.name : ''}`); ItemTip.set(b, 'item', jid, S ? S.name : '');
       b.onclick = () => {
         this.g.sound.click();
         if (this.sel && this.sel.slot) return this.equipTo(jid, this.sel.slot);   // slot escolhido + jutsu = equipa nele
@@ -8266,7 +8402,7 @@ class JutsusUI extends EquipUI {
 
 /* ============================== Aparência ==============================
    Aba entre Mochila e Jutsus (tecla P): moldura appearance_menu_frame com o ninja no centro.
-   Esquerda: Cabelo, Olhos, Bocas (peças do PartCatalog: iniciais + as ganhas em ch.unlocks);
+   Abas: Todos + uma por slot. Esquerda: Cabelo, Olhos, Bocas (peças do PartCatalog: iniciais + as ganhas em ch.unlocks);
    direita: Asas, Auras, Pets (categorias previstas, "em breve"). Os nomes dos slots estão na arte. */
 class AppearanceUI extends EquipUI {
   get text() { return { ribbon: 'Aparência', aria: 'Aparência', left: 'Aparência', right: 'Visual', cls: 'look-layer', frame: 'eqf-look' }; }
@@ -8277,7 +8413,7 @@ class AppearanceUI extends EquipUI {
   }
   slotList() { return Config.LOOK_SLOTS; }
   slot(id) { return Config.LOOK_SLOTS.find(S => S.id === id) || null; }
-  filters() { return Config.LOOK_SLOTS.filter(S => S.part).map(S => ({ id: S.id, name: S.name })).concat([{ id: 'extra', name: 'Extras' }]); }
+  filters() { return [{ id: 'all', name: 'Todos' }, ...Config.LOOK_SLOTS.map(S => ({ id: S.id, name: S.tab || S.name }))]; }
   shows() { return false; }
   /* miniatura de uma peça: SÓ a peça isolada (PartThumb), a mesma nos slots e na grade; o avatar
      completo aparece apenas no preview central. Categoria sem peças → ícone isolado da categoria. */
@@ -8293,10 +8429,12 @@ class AppearanceUI extends EquipUI {
     return `<img class="pt-img pt-${S.part}" src="${this.thumbs.get(k)}" alt="">`;
   }
   cat() { return this.slot(this.filter) || null; }
+  /* estilos liberados da categoria (Todos = todas as categorias em sequência) → [{ S, id }] */
   list() {
-    const ch = this.ch, S = this.cat(); if (!ch || !S || !S.part) return [];
-    return PartCatalog.unlockedFor(ch, S.part).map(p => p.id);
+    const ch = this.ch, S = this.cat(); if (!ch) return [];
+    return (S ? [S] : Config.LOOK_SLOTS).filter(x => x.part).flatMap(x => PartCatalog.unlockedFor(ch, x.part).map(p => ({ S: x, id: p.id })));
   }
+  onFilter() { this.sel = null; }
   pick(S, id) {
     const ch = this.ch; if (!ch || !S || !S.part || ch[S.key] === id) return;
     this.save({ [S.key]: id }); this.sel = { slot: S.id, id };
@@ -8307,30 +8445,30 @@ class AppearanceUI extends EquipUI {
     const ch = this.ch, L = this.L; if (!ch || !L) return;
     L.querySelectorAll('.eqf-slot').forEach(b => {
       this.setName(ch);
-      const S = this.slot(b.dataset.slot), on = this.filter === S.id || (this.sel && this.sel.slot === S.id);
-      b.className = 'im-slot eqf-slot pt-slot' + (S.part ? ' full' : ' soon') + (on ? ' sel' : '');
-      b.innerHTML = this.thumb(S, S.part ? ch[S.key] : null);   // Asas/Auras/Pets: ícone isolado da categoria
+      const S = this.slot(b.dataset.slot), on = this.filter === S.id || (this.sel && this.sel.slot === S.id), has = S.part && ch[S.key] && ch[S.key] !== 'none';
+      b.className = 'im-slot eqf-slot pt-slot' + (has ? ' full' : '') + (on ? ' sel' : '');
+      b.innerHTML = this.thumb(S, has ? ch[S.key] : null);   // vazio: desenho da categoria, como na Mochila
       b.setAttribute('aria-label', S.part ? `${S.name}: estilo ${ch[S.key]}` : `${S.name}: em breve`);
-      b.title = S.part ? `${S.name} · estilo ${ch[S.key]}` : `${S.name} · em breve`;
-      b.onclick = () => { this.g.sound.click(); this.filter = S.part ? S.id : 'extra'; this.page = 0; this.sel = { slot: S.id }; this.render(); };
+      ItemTip.set(b, has ? 'part' : '', has ? S.id + ':' + ch[S.key] : '', 'Em uso'); b.title = has ? '' : `${S.name} · ${S.part ? 'vazio' : 'em breve'}`;
+      b.onclick = () => { this.g.sound.click(); this.filter = S.id; this.page = 0; this.sel = { slot: S.id }; this.render(); };
       b.ondblclick = null;
     });
   }
   renderBag() {
     const ch = this.ch, L = this.L; if (!ch || !L) return;
-    const B = Config.BAG, per = B.cols * B.rows, S = this.cat(), items = this.list(), pages = Math.max(1, Math.ceil(items.length / per));
+    const B = Config.BAG, per = B.cols * B.rows, C = this.cat(), items = this.list(), pages = Math.max(1, Math.ceil(items.length / per));
     this.page = clamp(this.page, 0, pages - 1);
-    L.querySelector('.eqf-hr small').textContent = S ? `${items.length} ${items.length === 1 ? 'estilo' : 'estilos'}` : 'em breve';
-    L.querySelectorAll('.im-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.f === this.filter)));
+    L.querySelector('.eqf-hr small').textContent = C && !C.part ? 'em breve' : `${items.length} ${items.length === 1 ? 'estilo' : 'estilos'}`;
+    this.markTabs(L);
     const box = L.querySelector('.eq-cells'); box.innerHTML = '';
     for (let i = 0; i < per; i++) {
-      const id = items[this.page * per + i], b = document.createElement('button'); b.type = 'button'; b.className = 'eq-cell';
-      if (!id) { b.disabled = true; b.setAttribute('aria-hidden', 'true'); b.tabIndex = -1; box.appendChild(b); continue; }
-      const on = ch[S.key] === id;
+      const e = items[this.page * per + i], b = document.createElement('button'); b.type = 'button'; b.className = 'eq-cell';
+      if (!e) { b.disabled = true; b.setAttribute('aria-hidden', 'true'); b.tabIndex = -1; box.appendChild(b); continue; }
+      const { S, id } = e, on = ch[S.key] === id;
       b.innerHTML = this.thumb(S, id); b.dataset.part = id;
-      if (on) b.insertAdjacentHTML('beforeend', '<b class="on" title="Em uso">✓</b>');
-      if (this.sel && this.sel.id === id) b.classList.add('sel');
-      b.title = `${S.name} · estilo ${id}${on ? ' · em uso' : ''}`; b.setAttribute('aria-label', b.title);
+      if (on) b.insertAdjacentHTML('beforeend', '<b class="on">✓</b>');
+      if (this.sel && this.sel.id === id && this.sel.slot === S.id) b.classList.add('sel');
+      b.setAttribute('aria-label', `${S.name} · estilo ${id}${on ? ' · em uso' : ''}`); ItemTip.set(b, 'part', S.id + ':' + id, on ? 'Em uso' : '');
       b.onclick = () => { this.g.sound.click(); this.sel = { slot: S.id, id }; this.render(); };
       b.ondblclick = () => this.pick(S, id);
       box.appendChild(b);
@@ -8343,7 +8481,7 @@ class AppearanceUI extends EquipUI {
     const S = this.sel && this.slot(this.sel.slot) || this.cat(), id = this.sel && this.sel.id;
     if (!S || !S.part) {
       box.className = 'eq-info empty';
-      box.textContent = S ? `${S.name}: categoria prevista para uma próxima atualização.` : 'Asas, Auras e Pets chegam em breve.';
+      box.textContent = S ? `${S.name}: em breve.` : 'Escolha um estilo na grade. Duplo clique aplica. Asas, Auras e Pets chegam em breve.';
       return;
     }
     if (!id) {
@@ -8365,25 +8503,24 @@ class AppearanceUI extends EquipUI {
 /* ============================== Mercado da Vila ==============================
    Abre no local "Mercado" de qualquer vila. Mesma moldura da Mochila (backpack_menu_frame_v2): à esquerda
    o ninja com o que está equipado (o item escolhido na grade aparece vestido na prévia); à direita a loja
-   por abas (Todos, Armas, Roupas, Acessórios, Itens, Cosméticos), o saldo de ouro e o botão Comprar.
+   pelas categorias de Config.SHOP.tabs, o saldo de ouro e o botão Comprar.
    Miniaturas: equipamentos/itens pelo Gear.iconURL, cosméticos pela PartThumb (peça isolada).          */
 class ShopUI extends EquipUI {
   get text() { return { ribbon: 'Mercado', aria: 'Mercado da Vila', left: 'Prévia', right: 'Loja', cls: 'shop-layer', frame: 'eqf-bag eqf-shop' }; }
-  get box() {
-    const b = super.box, x0 = 508, w = 400, n = Config.SHOP.tabs.length, gap = 3, tw = (w - gap * (n - 1)) / n;
-    return { ...b, tabs: Config.SHOP.tabs.map((t, i) => [x0 + i * (tw + gap), 219, tw, 36]), strip: [x0 - 6, 213, w + 12, 48] };
-  }
   filters() { return Config.SHOP.tabs; }
   shows() { return false; }
   show() {
     super.show(); if (!this.L) return;
-    const strip = document.createElement('div'); strip.className = 'shop-strip'; strip.setAttribute('style', ItemsUI.pos(this.box.strip)); strip.setAttribute('aria-hidden', 'true');
-    this.L.querySelector('.im-tab').before(strip);   // cobre as 4 abas desenhadas na moldura: a loja tem 6
     this.L.querySelector('.eqf-hr small').classList.add('gold');
     this.msg = '';
   }
   close() { this.preview = null; super.close(); }
-  emptyText() { return 'Escolha um item na loja para ver o preço, os status e experimentar na prévia.'; }
+  emptyText() {
+    const F = this.filters().find(f => f.id === this.filter);
+    return F && !this.list().length ? F.empty || `${F.name}: nada à venda por enquanto. Novidades em breve!` : 'Escolha um item na loja para ver o preço, os status e experimentar na prévia.';
+  }
+  /* item escolhido fora da categoria aberta: solta a escolha e a prévia */
+  onFilter() { this.msg = ''; if (this.sel && !this.list().some(e => e.key === this.sel.key)) { this.sel = null; this.tryOn(null); } }
   list() { const ch = this.ch; return ch ? Shop.catalog(ch).filter(e => this.filter === 'all' || e.tab === this.filter) : []; }
   thumb(e, body) {
     if (e.type === 'part') { const S = Config.LOOK_SLOTS.find(x => x.part === e.part); return AppearanceUI.prototype.thumb.call(this, S, e.id); }
@@ -8409,8 +8546,8 @@ class ShopUI extends EquipUI {
       b.setAttribute('style', ItemsUI.pos(this.box.slots[S.id]) + (it ? ';' + this.rarStyle(it.id) : ''));
       b.innerHTML = it ? this.iconHTML(it.id, ch.body) : '';
       b.setAttribute('aria-label', it ? `${S.name}: ${Gear.item(it.id).name}` : `${S.name}: vazio`);
-      b.title = it ? `${Gear.item(it.id).name} (equipado)` : `${S.name} · vazio`;
-      b.onclick = () => { this.g.sound.click(); this.filter = Shop.tabOf(S.type || S.id); this.page = 0; this.render(); };   // atalho para a aba do tipo
+      ItemTip.set(b, it ? 'item' : '', it && it.id, 'Equipado'); b.title = it ? '' : `${S.name} · vazio`;
+      b.onclick = () => { this.g.sound.click(); this.filter = Shop.tabOf(S.type || S.id); this.page = 0; this.onFilter(); this.render(); };   // atalho para a aba do tipo
       b.ondblclick = null;
     });
   }
@@ -8419,7 +8556,7 @@ class ShopUI extends EquipUI {
     const B = Config.BAG, per = B.cols * B.rows, items = this.list(), pages = Math.max(1, Math.ceil(items.length / per));
     this.page = clamp(this.page, 0, pages - 1);
     L.querySelector('.eqf-hr small').textContent = `${ch.gold || 0} ouro`;
-    L.querySelectorAll('.im-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.f === this.filter)));
+    this.markTabs(L);
     const box = L.querySelector('.eq-cells'); box.innerHTML = '';
     for (let i = 0; i < per; i++) {
       const e = items[this.page * per + i], b = document.createElement('button'); b.type = 'button'; b.className = 'eq-cell';
@@ -8427,9 +8564,10 @@ class ShopUI extends EquipUI {
       const own = Shop.owned(ch, e), R = Rarity.get(e.rarity);
       b.setAttribute('style', this.rarCss(e.rarity)); b.innerHTML = this.thumb(e, ch.body); b.dataset.key = e.key;
       if (e.type === 'part') b.classList.add('pt-cell');
-      b.insertAdjacentHTML('beforeend', own ? '<b class="on" title="Adquirido">✓</b>' : `<em class="price${(ch.gold || 0) < e.price ? ' low' : ''}">${e.price}</em>`);
+      b.insertAdjacentHTML('beforeend', own ? '<b class="on">✓</b>' : `<em class="price${(ch.gold || 0) < e.price ? ' low' : ''}">${e.price}</em>`);
       if (this.sel && this.sel.key === e.key) b.classList.add('sel');
-      b.title = `${e.name} · ${R.name} · ${own ? 'adquirido' : e.price + ' ouro'}`; b.setAttribute('aria-label', b.title);
+      b.setAttribute('aria-label', `${e.name} · ${R.name} · ${own ? 'adquirido' : e.price + ' ouro'}`);
+      ItemTip.set(b, e.type === 'part' ? 'part' : 'item', e.type === 'part' ? e.part + ':' + e.id : e.id, own ? 'Adquirido' : `${e.price} ouro`, e.rarity);
       b.onclick = () => { this.g.sound.click(); this.sel = { key: e.key }; this.msg = ''; this.tryOn(e); this.render(); };
       b.ondblclick = () => this.purchase(e.key);
       box.appendChild(b);
@@ -8731,7 +8869,7 @@ class AccountUI {
       lvl.querySelector('.coin').textContent = ch.gold;
       const vil = VillageCatalog.get(ch.villageId);
       const st = this.el(vil ? '<span class="tag green"></span>' : ch.tutorialCompleted ? '<span class="tag gold">Escolher vila</span>' : '<span class="tag gold">Tutorial pendente</span>');
-      if (vil) st.textContent = vil.name;
+      if (vil) { st.textContent = vil.name; const cv = s.querySelector('canvas'); cv.classList.add('home'); cv.style.setProperty('--home', `url("${VillageCatalog.thumbSrc(ch.villageId)}")`); }   // fundo: a vila escolhida
       lvl.appendChild(st);
       const play = s.querySelector('.play'); play.textContent = ch.tutorialCompleted ? 'Jogar' : 'Treinar';
       play.setAttribute('aria-label', (ch.tutorialCompleted ? 'Jogar com ' : 'Começar o tutorial com ') + ch.name);
@@ -9139,6 +9277,7 @@ const NinjaType = {
   FONT: 'Oswald',
   STACK: `"Oswald", "Anton", Impact, "Arial Narrow Bold", "Arial Narrow", "Arial Black", sans-serif`,
   SEL: '.font-ninja-title,.font-ninja-display,[data-ns-title],.carved:not(.img),#ui .head h2,.fwin-q,.vsel .vinfo h3,.node h3,.im-title,.im-h,.eq-h,#load .ld-title,.credits-title',
+  WRAP: '.im-title,.im-h,.eq-h,.fwin-q',   // títulos dentro de placas: sempre embrulhados (ver .ns-tt)
   /* iguais a --ninja-gold / --ninja-ink do CSS */
   GOLD: [[0.04, '#fff3c4'], [0.3, '#ffd77a'], [0.58, '#f2b13d'], [0.84, '#c77a22'], [1, '#9c5a16']],
   INK: '#24140a',
@@ -9160,8 +9299,8 @@ const NinjaType = {
   refresh(root) {
     if (!root || !root.querySelectorAll) return;
     for (const el of root.querySelectorAll(this.SEL)) {
-      if (el.querySelector(':scope > small')) {
-        el.dataset.nsWrap = '';
+      if (el.querySelector(':scope > small') || (el.matches(this.WRAP) && el.textContent.trim())) {
+        if (!('nsWrap' in el.dataset)) el.dataset.nsWrap = ''; if ('text' in el.dataset) delete el.dataset.text;
         let sp = el.querySelector(':scope > .ns-tt');
         if (!sp) {
           sp = document.createElement('span'); sp.className = 'ns-tt';
