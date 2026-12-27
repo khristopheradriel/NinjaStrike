@@ -52,7 +52,7 @@ Abra `index.html` por um servidor local (ex.: `python3 -m http.server`) com a pa
    4. Despedida: todos os ataques estão liberados e o Ebasu parte, lembrando que os ninjas das vilas vão seguir aparecendo no Vale.
 
    Ao concluir: +150 XP, +250 ouro, a **FÚRIA** e qualquer ataque ainda bloqueado ficam liberados (`Config.FURY_UNLOCK`) e o **Ebasu sai do Vale Verdejante** (`VALE.npcs[…].until`): ficam só os ninjas de passagem.
-8. **5º treino — Jutsu de Clone (Academia Ninja)** — missão `tutorial5`, liberada logo após A Fúria, com o professor **Iruke** no pátio de treino da Academia (`Tutorial5Controller`). O mapa é o pátio (`Config.STAGES.academy`): chão com as cores da vila natal e a arte da Academia ao fundo.
+8. **5º treino — Jutsu de Clone (Academia Ninja)** — missão `tutorial5`, liberada logo após A Fúria, com o professor **Iruke** no pátio de treino da Academia (`Tutorial5Controller`). O mapa é o pátio (`Config.STAGES.academy`): ver *Pátio de treino da Academia*.
    1. A primeira ação é a **entrega do Jutsu de Clone**, com a mesma animação do Shunshin. Ele já fica aprendido, salvo e equipado no primeiro slot livre (F ou R).
    2. Iruke se apresenta e explica o custo, o surgimento simultâneo, a aparência idêntica e as limitações do clone.
    3. **Passo 1:** usar o jutsu. **Passo 2:** observar o BOT, que ataca o clone. **Passo 3:** contra-atacar com o verdadeiro. **Passo 4:** o BOT usa o jutsu e o aluno acerta um dos dois.
@@ -198,7 +198,7 @@ Sem essa arte, a abertura volta ao fundo antigo `assets/ui/loading_splash_v2.jpg
 `assets/ui/ninja_story_logo.png` (cópia leve recortada em `assets/ui/small/`, `Config.UI_ART.logo`):
 - **Abertura:** grande no centro (ver *Abertura do jogo*).
 - **Login:** sobre o tronco no alto do pergaminho, acima das abas e dos campos; ela não ocupa espaço do formulário, então nenhum campo é cortado (o painel ainda encolhe sozinho em telas baixas).
-- **Discreta:** no canto superior direito das telas da conta (Seus Ninjas, Novo Ninja, escolha de vila) e das telas de carregamento sorteadas.
+- **No canto superior direito** das telas da conta (Seus Ninjas, Novo Ninja, escolha de vila) e das telas de carregamento sorteadas, sempre do mesmo tamanho e no mesmo lugar (variáveis CSS `--badge`, `--badge-x` e `--badge-y`).
 
 ## Equipamentos e Mochila
 O botão **MOCHILA** da vila (tecla `I`) abre a janela de Equipamentos (`EquipUI`), montada sobre a arte `assets/ui/backpack_menu_frame_v2.png` (cópia leve recortada em `assets/ui/small/`), no mesmo padrão de Status e Itens: os elementos ficam por cima nas posições de `EquipUI.box` (base 1000 × 928, as mesmas do `ItemsUI.BOX`) e escalam com a janela.
@@ -277,7 +277,7 @@ Cada jutsu mostra o seu ranking num selo (miniaturas, slots da HUD, menu e recom
 - **Idênticos:** o clone herda do próprio ninja (`Object.create`), então nome, ranking, vida, equipamentos e animações são sempre os mesmos. Enquanto o mistério dura (`hidden`), o guia de mira aparece nos dois, virar fora da vez vira os dois, o cartão do ninja alterna a câmera entre eles e o professor do treino não vai atrás de ninguém. A IA escolhe o alvo às cegas (50%).
 - **Revelação:** na vez do original, ou quando ele perde vida. Depois do jutsu não há rodada extra por VEL, que revelaria o verdadeiro na hora.
 - **O clone** não tem turno, não ataca, não conta para a vitória e some na fumaça com qualquer dano a partir de 1, inclusive do dono, ou se ficar sem chão. Usar o jutsu de novo troca o clone.
-- **Bots:** o jutsu entra no sorteio do `BotFactory`. A IA usa com 18% de chance por turno (40% abaixo de 60% do HP), no máximo 2 vezes por partida, nunca no primeiro turno nem com um clone em campo (`Config.BOTS.clone`).
+- **Bots:** o jutsu entra no sorteio do `BotFactory`. A IA usa no máximo 2 vezes por partida, nunca no primeiro turno nem com um clone em campo (regras em `Config.BOTS.use`, ver *Bots aleatórios*).
 
 ### Bomba de Fumaça (Item consumível, Comum)
 `Config.GEAR_ITEMS.bomba_fumaca`, slot `item`, borda Comum (cinza claro/branco), arte `assets/items/bomba_fumaca_comum.png` (cópia leve sem fundo em `assets/items/small/`). Fica só no **menu de Itens** (não aparece na Mochila) e se equipa nos slots rápidos Z X C.
@@ -357,7 +357,11 @@ O antigo "Dojo de Treino" de cada vila (Folha, Névoa, Nuvem, Pedra e Areia) vir
 - **Coesão:** só itens do corpo do bot (`body`), no slot certo e com raridade até o teto do ranking (`RANK_DIFF[rank].gear`; Gakusei = Comum … Kage = Divina). Cosméticos seguem o ranking do estilo (`SHOP.cosmeticTiers`).
 - **Custo:** o preço do equipamento (o mesmo do Mercado) soma no máximo `Config.BOTS.budget[teto]`; `Config.BOTS.chance` diz a chance de cada slot ter algo.
 - **Balanceamento:** os status do bot continuam os do ranking (Vale) ou os da Arena; o equipamento fica dentro desse orçamento e não soma por cima.
-- **Na batalha:** o bot segura a arma sorteada e leva os itens (Z X C) e jutsus (F R) sorteados. A IA usa a Bomba de Fumaça quando cai abaixo de 60% do HP; ela usa o Jutsu de Clone (ver acima) e ainda não usa o Shunshin (só o BOT do 2º treino usa).
+- **Na batalha:** o bot segura a arma sorteada e leva os itens (Z X C) e jutsus (F R) sorteados. A IA usa os dois de verdade (`AIController.useItem` / `useJutsu`, regras em `Config.BOTS.use`):
+  - **Itens** (ação livre, antes de atirar): sempre abaixo de 60% do HP; depois de levar dano, 30% por turno.
+  - **Jutsu de Clone:** 28% por turno (50% abaixo de 60% do HP). **Shunshin:** 24% (40%), reaparecendo a uma distância boa de tiro. Até 2 usos de cada por partida.
+  - Cada turno sem usar aumenta a chance, e nada é usado no primeiro turno do bot.
+  - Um jutsu ou item de um tipo novo segue a regra `other`, então os bots já o usam; para um comportamento próprio, crie a regra do tipo.
 
 ## Compositor universal do avatar
 Batalha, Vale, Mochila, Jutsus, Itens, Aparência, Mercado e as prévias montam o ninja com as mesmas camadas (`Config.AVATAR`, `CharacterComposer`), de trás para a frente:
@@ -424,7 +428,7 @@ O `CharacterComposer` desenha em camadas: **1)** corpo base (`base_*.png`) ou qu
 | `assets/mouths_{male,female}_01_15.jpeg` / `_16_30.jpeg` | bocas 01–30 (grade 5 × 3; fundo branco vira transparente ao carregar — PNG transparente também serve) |
 | `assets/walk_{male,female}.png` | caminhada, 4 quadros |
 
-O `PartCatalog` cataloga os 30 cabelos, 30 olhos e 30 bocas de cada gênero. Camadas do personagem: base limpa → olhos → boca → cabelo. Só os iniciais vêm com `unlocked: true`; todos os outros ficam `unlocked: false`, ocultos, prontos para drops futuros (`PartCatalog.unlock()` é o gancho — o sistema de drops ainda não existe).
+O `PartCatalog` cataloga os 30 cabelos, 30 olhos e 30 bocas de cada gênero, todos com nome próprio (`NAMES` de `HairCatalog`, `EyeCatalog` e `MouthCatalog`: olhos são *Olhar* + tema da cor; bocas são a expressão). Camadas do personagem: base limpa → olhos → boca → cabelo. Só os iniciais vêm com `unlocked: true`; todos os outros ficam `unlocked: false`, ocultos, prontos para drops futuros (`PartCatalog.unlock()` é o gancho — o sistema de drops ainda não existe).
 
 Encaixe: `EyeCatalog.BODY` (`eyeX`, `eyeY`, `eyeWidth`, `eyeOffsetX`, `eyeOffsetY`, `eyeScale`) `MouthCatalog.BODY` (`mouthX`, `mouthY`, `mouthOffsetX`, `mouthOffsetY`, `mouthScale`) e `HairCatalog.BODY` (`hairOffsetX`, `hairOffsetY`, `hairScale`) por gênero. Cada célula de olhos é recortada ao conteúdo visível antes de ser centralizada. A calibração fica numa ferramenta interna, fora da interface do jogo: ela ajusta esses valores ao vivo (salvos só no navegador de quem testa) e **Copiar valores** gera o trecho para fixar no código.
 
@@ -460,10 +464,10 @@ Depois do tutorial (`tutorialCompleted`), um personagem sem vila abre a tela **E
   - **Iruke** (`ACADEMY.npcs`) fica no pátio, qualquer que seja a vila natal: antes de A Fúria ele só conversa; depois mostra o **"!"** e inicia o treino do Jutsu de Clone. O sprite enviado é `assets/npcs/iruke.png`; `iruke_sheet.png` traz as 6 poses no formato da sheet do Ebasu (`Config.MENTORS`), com o mesmo ritmo, escala e apoio nos pés.
   - A dock ganha a casa **Voltar à vila** (Esc/H), que leva à vila natal do jogador.
 - **Ranking das missões:** cada missão tem `rank` (`D`, `C`, `B`, `A`, `S` ou `SS`) em `MissionManager.LIST`; a letra aparece no painel (`RankMark`), nas cores de `Config.JUTSU_RANKS`. As atuais são todas D.
-- **Recompensas das missões:** `reward: { xp, gold, items: ['id', { id, qty }] }` aceita qualquer arma, equipamento, item ou jutsu do catálogo (por corpo: `{ male, female }`). O painel mostra a miniatura de cada um, com a dica ao passar o mouse, e nas missões de batalha a entrega na 1ª vitória também sai daqui (`MissionManager.grant`). A liberação da Fúria aparece sozinha na missão de `Config.FURY_UNLOCK`.
+- **Recompensas das missões:** `reward: { xp, gold, items: ['id', { id, qty }] }` aceita qualquer arma, equipamento, item ou jutsu do catálogo (por corpo: `{ male, female }`). O painel mostra a miniatura de cada um, com a dica ao passar o mouse, e nas missões de batalha a entrega na 1ª vitória também sai daqui (`MissionManager.grant`). A liberação da Fúria aparece sozinha na missão de `Config.FURY_UNLOCK`. A tela final mostra **as mesmas miniaturas** em qualquer missão, atual ou futura (`MissionManager.gives`); ao repetir, elas vêm com o ✓ e *Já recebido*.
 - **Painel de Missões** (`MissionsUI`): janela flutuante com a moldura padrão, sem rolagem (cabe em 100dvh). No topo ficam as abas em pílula escura **Atual | Disponíveis**, com a aba ativa em amarelo.
   - **Atual:** a próxima missão liberada, com a recompensa e o botão **Jogar** (ou **Treinar**).
-  - **Disponíveis:** todas as missões com o status (Concluída, Disponível, Em breve). Só nesta janela os botões são os **botões padrão** (`.btn`) com texto: **Jogar**/**Treinar** em dourado, **Repetir** em madeira e **Em breve**/**Bloqueada** desativados. As outras telas seguem com os ícones. Missões ligadas a um NPC mostram o "!" ao lado do nome.
+  - **Disponíveis:** todas as missões com o status (Concluída, Disponível, Em breve). Só nesta janela os botões são os **botões padrão** (`.btn`) com texto: **Jogar**/**Treinar** em dourado, **Repetir** em madeira e **Em breve**/**Bloqueada** desativados. As outras telas seguem com os ícones. Missões ligadas a um NPC mostram o "!" ao lado do nome. **Missões futuras** (bloqueadas ou em breve) não revelam nada: nome, ranking, lugar e recompensa viram `?`.
 - **Rankings** (`Config.RANKS`, nível mínimo):
 
   | Ranking | Nível mínimo |
@@ -481,6 +485,9 @@ Os cartões de *Seus Ninjas*, a criação de personagem e a foto do ninja na vil
 ### Academia por vila
 A arte da Academia segue a vila natal do ninja: `assets/villages/small/academia_<vila>.jpg`, com o horizonte, os telhados, a vegetação, o chão e a luz de cada uma, mais partículas (`VillageCatalog.ACADEMY.air`). Sem o arquivo, vale a arte original `academia_ninja_hub.jpg`.
 
+### Pátio de treino da Academia
+`Config.STAGES.academy`: o mapa da missão do Iruke e da **Arena de Treino** aberta pela Academia, igual para as 5 vilas. O fundo é `assets/backgrounds/academy_courtyard_bg.jpg` (original enviado em `.jpeg`). A arte 16:9 cobre o mundo inteiro e fica presa a ele, sem paralaxe; `floor` é a altura da linha dos pés, no meio do círculo pintado. O chão é plano e destrutível: ele usa a própria areia da arte, e as crateras mostram a terra escura por trás (`Terrain.fromScene`). Ninjas, sombras, fumaça e efeitos ficam sempre por cima.
+
 ### Trilhas para o Vale Verdejante
 As artes das 5 vilas têm uma trilha ou passagem natural na borda. O local **Vale Verdejante ➜** (placa verde, `FUNCS.vale`) fica sobre a ponta dessa trilha e leva direto ao mapa aberto do vale.
 
@@ -497,7 +504,7 @@ Campo aberto entre as 5 vilas, só para treinos e de acesso compartilhado pelos 
 
 - **Ilustração:** `assets/villages/vale_verdejante_open.jpeg`, com a cópia leve em `assets/villages/small/vale_verdejante_open.jpg`. Se ela faltar, o vale é desenhado na hora (céu, colinas e trilha).
 - **Ações:** o ícone **Voltar à vila** (ou Esc) leva de volta para a vila natal do jogador (`villageId`). O vale tem os **mesmos ícones das vilas** (Missões, Mochila, Jutsus, Itens, Ninjas e Som), mais o **Voltar à vila**, e todos os menus abrem normalmente, inclusive o Status Base pelo avatar.
-- **NPCs:** `VALE.npcs` lista os personagens do mapa (posição dos pés e altura como fração da ilustração, e `need`, o treino que libera o NPC). O primeiro é o **Ebasu**, que aparece depois do 1º treino e sai do Vale depois do 4º (`until`). Um **"!"** dourado pulsa sobre a cabeça de qualquer NPC enquanto houver missão disponível ligada a ele (`npc` em `MissionManager.LIST`). O mesmo aviso aparece no ícone Missões da vila e ao lado do nome no painel.
+- **NPCs:** `VALE.npcs` lista os personagens do mapa (posição dos pés e altura como fração da ilustração, e `need`, o treino que libera o NPC). O primeiro é o **Ebasu**, que aparece depois do 1º treino e sai do Vale depois do 4º (`until`). Um **"!"** dourado pulsa sobre a cabeça de qualquer NPC enquanto houver missão disponível ligada a ele (`npc` em `MissionManager.LIST`). O mesmo aviso aparece no ícone Missões da vila, ao lado do nome no painel e **sobre a placa dos locais** que levam à missão (Vale Verdejante, Academia Ninja e Salão da Academia; `VillageScene.spotHasMission`, pelo `place` da missão).
 - **Ninjas de passagem** (`ValeBots`, depois do 3º treino): 6 lugares no mapa (`VALE.bots`), salvos por personagem. A cada **5 minutos** (`Config.VALE_BOTS`) cada lugar é renovado: **30%** fica vazio, **60%** troca de ninja e **10%** mantém o mesmo. Cada ninja tem visual e equipamento sorteados pelo `BotFactory` (com o teto de raridade do ranking dele), uma das 5 vilas, ranking e nível, e aparece com **tudo o que está equipado**: roupa, cabelo, olhos, boca, chapéu, acessório, anéis/braceletes visuais, asas, aura, pet e a arma na mão. Ninjas salvos antes disso ganham o equipamento do ranking na primeira visita, mantendo nome e visual; acima dele, uma placa com o nome e o selo do ranking (na cor do ranking, como no cartão do jogador) e, embaixo, a vila. Um aviso no topo diz quando chegam os próximos (*Novos ninjas em m:ss*). Clicar abre o pergaminho de desafio (ranking, nível, vila, dificuldade e recompensa) e **LUTAR** começa o duelo. Quem é derrotado deixa o lugar vazio até a próxima renovação.
 - **Dificuldade por ranking** (`Config.RANK_DIFF`; `weight` = chance de aparecer): cada ranking tem Status Base próprios, pensados como um ninja daquele ranking com equipamentos da raridade correspondente (Gakusei = Comum … Kage = Divino). No duelo, o selo do ranking aparece ao lado do nome e no cartão do adversário:
 
@@ -522,7 +529,7 @@ Os 4 tutoriais e os duelos contra os ninjas do Vale usam sempre o **mesmo mapa, 
 
 O terreno é montado por `game.makeValeTerrain()`; cada modo muda só as entidades. `Config.STAGES.training` vem de `NSMaps.vale.stageConfig()`.
 
-**Testes:** `npm test` (Node, sem dependências) confere a fonte do mapa. `node tests/browser/vale_maps.e2e.js` (Playwright, com a pasta servida em `:8765`) confere no jogo que os 4 tutoriais e os duelos têm a mesma colisão, o mesmo desenho e o mesmo fundo. `node tests/browser/clone_jutsu.e2e.js` confere a missão do Iruke e a mecânica do Jutsu de Clone.
+**Testes:** `npm test` (Node, sem dependências) confere a fonte do mapa. `node tests/browser/vale_maps.e2e.js` (Playwright, com a pasta servida em `:8765`) confere no jogo que os 4 tutoriais e os duelos têm a mesma colisão, o mesmo desenho e o mesmo fundo. `node tests/browser/clone_jutsu.e2e.js` confere a missão do Iruke e a mecânica do Jutsu de Clone, e `node tests/browser/bots_missoes.e2e.js`, os bots, o painel e o fim das missões, os avisos nos locais e o pátio da Academia.
 
 ## Títulos (fonte Oswald)
 Todos os títulos usam uma fonte pronta e livre, a **Oswald** 700 (Google Fonts, licença OFL, `assets/fonts/oswald.woff2`). É uma sans-serif condensada e pesada, no estilo da letra do banner de créditos, em dourado com contorno escuro e sombra. As fontes geradas das folhas Ninja Story foram removidas do jogo.
