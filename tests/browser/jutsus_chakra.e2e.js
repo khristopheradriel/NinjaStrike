@@ -40,6 +40,8 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
   await mine();
   const names = q => ev(() => ninjaStrike.seals && ninjaStrike.seals.seq.map(i => _X.Config.SEALS.names[i]).join());
   await ev(() => ninjaStrike.toggleSpecial('f')); ok(await names() === 'Carneiro', 'Shunshin: selo do Carneiro'); await p.waitForTimeout(400); await shot('carneiro');
+  const dur = await ev(() => { const g = ninjaStrike, c = g.player, o = {}; for (const [k, q] of [['um', ['Boi']], ['dois', ['Boi', 'Cão']], ['quatro', ['Tigre', 'Javali', 'Boi', 'Cão']], ['sorteado', null]]) o[k] = g.playSeals(c, q); g.seals = null; return o; });
+  ok(dur.um === 2 && dur.dois === 2 && dur.sorteado === 2 && dur.quatro > 2.4 && dur.quatro < 2.8, 'duração: 1 ou 2 selos 2 s, 4 selos perto de 3 s', dur);
   // caverna larga sob a superfície (o "teto" é a parte de baixo de uma plataforma) e um poço que atravessa o mapa
   const cave = await ev(() => { const g = ninjaStrike, T = g.terrain, x = T.W * 0.5, top = T.surfaceTop(x), y = Math.min(top + 190, T.H - 130); for (let d = -150; d <= 150; d += 25) for (let e = -70; e <= 50; e += 20) T.carve(x + d, y + e, 26); g.chars[1].x = T.W * 0.2; g.chars[1].y = T.surfaceTop(T.W * 0.2);
     return { x, y, top, W: T.W, H: T.H }; });
@@ -59,11 +61,14 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
   // ---- Jutsu de Clone: sequência de selos e só fumaça ----
   for (const who of [0, 1]) {
     await duel(); await ev(who => { const g = ninjaStrike, c = g.chars[who]; g.ai.begin = () => { g.ai.state = 'idle'; }; g.turnIndex = who; g.startTurn(); g.phase = 'aim'; c.energy = 300; c.jutsu = { f: 'shunshin', r: 'clone_jutsu' };
-      window.__bomb = 0; const G = _X.Gear, o = G.icon.bind(G), d = g.drawTeleportBomb.bind(g); g.drawTeleportBomb = k => { G.icon = id => { if (id === 'bomba_fumaca') __bomb++; return o(id); }; d(k); G.icon = o; };
       window.__seq = []; const D = g.drawSeals.bind(g); g.drawSeals = k => { const t = g.hud.txt; g.hud.txt = function (a, s, ...r) { if (__seq.at(-1) !== s) __seq.push(s); return t.call(this, a, s, ...r); }; D(k); g.hud.txt = t; if (g.smokes && g.smokes.length) window.__early = true; }; window.__early = false; g.toggleSpecial('r'); }, who);
     await until(() => __seq.length === 2); await p.waitForTimeout(250); await shot('selo_clone' + who); await until(() => ninjaStrike.tp && ninjaStrike.tp.t > 0.4); await shot('fumaca' + who); await until(() => !ninjaStrike.tp);
-    const R = await ev(() => ({ seq: __seq.join(' → '), bomb: __bomb, clones: ninjaStrike.clones.length, early: __early })), n = who ? 'bot' : 'jogador';
-    ok(R.seq === 'Tigre → Javali → Boi → Cão' && !R.early, `${n}: Jutsu de Clone com Tigre → Javali → Boi → Cão antes da fumaça`, R); ok(R.bomb === 0 && R.clones === 1, `${n}: só a fumaça, sem bomba`, R);
+    const R = await ev(() => ({ seq: __seq.join(' → '), clones: ninjaStrike.clones.length, early: __early })), n = who ? 'bot' : 'jogador';
+    ok(R.seq === 'Tigre → Javali → Boi → Cão' && !R.early, `${n}: Jutsu de Clone com Tigre → Javali → Boi → Cão antes da fumaça`, R); ok(R.clones === 1 && await ev(() => !ninjaStrike.drawTeleportBomb), `${n}: só a fumaça, sem bomba`, R);
+    // câmera: o cartão de quem tem clone não leva a nenhum dos dois até o clone ser desfeito
+    const cam = await ev(who => { const g = ninjaStrike, id = who ? 'cam:foe' : 'cam:me', out = {}; g.turnIndex = 1 - who; g.startTurn(); g.phase = 'aim'; const click = () => { g.camFree = null; g.onButton(id); return !!g.camFree; };
+      out.hidden = click() || click(); g.clones[0].hidden = false; out.shown = click(); g.camFree = { x: 1, y: 1 }; g.onButton(id); out.pan = g.camFree && g.camFree.x === 1; g.popClone(g.clones[0]); out.after = click(); return out; }, who);
+    ok(!cam.hidden && !cam.shown && cam.pan && cam.after, `${n}: câmera não vai ao original nem ao clone até ele ser desfeito`, cam);
   }
   ok(!errs.length, 'sem erros de página', errs); await b.close();
 })();
