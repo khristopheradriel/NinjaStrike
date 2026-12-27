@@ -966,6 +966,8 @@ const Config = {
       power: { kind: 'clone', cost: 120 }
     }
   },
+  /* retrato nos cartões da batalha: zoom < 1 afasta o ninja */
+  FACE: { zoom: 0.74 },
   /* Nota da partida (BattleGrade): soma de pontos por critério, no máximo 100. `min` = pontos de cada nota;
      derrota nunca passa de `lossMax`. picks = cartas que a nota deixa virar no fim da partida.             */
   GRADE: {
@@ -977,13 +979,19 @@ const Config = {
     picks: { D: 1, C: 1,  B: 2,  A: 2,  S: 3,  SS: 4 }
   },
   /* Cartas de recompensa (CardDraw), no fim de duelos, Arena e missões de batalha.
-     deck = quantas cartas de cada ranking entram na mesa (27); wild = a última carta, sorteada por peso.
-     gold = ouro [mín, máx] por ranking × mult do ranking do adversário. item = chance de a carta ser um item
-     (qualquer um do slot 'item' com raridade até a do ranking da carta; um item novo entra sozinho).
-     qty = quantidade conforme a distância entre o ranking da carta e a raridade do item.                    */
+     deck = quantas cartas de cada ranking entram na mesa (26), por ranking do adversário vencido: quanto mais
+     forte, menos cartas D e mais A e S. Dentro da faixa de nível do ranking, o baralho caminha para o seguinte.
+     wild = a 27ª carta: chance de ela ser SS (senão, S). Na derrota vale sempre o primeiro baralho.
+     gold = ouro [mín, máx] por ranking × mult do adversário (também sobe com o nível). item = chance de a carta
+     ser um item (qualquer um do slot 'item' com raridade até a do ranking da carta; um item novo entra sozinho).
+     qty = unidades conforme a distância entre o ranking da carta e a raridade do item.                    */
   CARDS: {
     time: 10,
-    deck: { D: 11, C: 7, B: 4, A: 3, S: 1 }, wild: { S: 0.6, SS: 0.4 },
+    deck: {
+      gakusei: { D: 11, C: 7, B: 4, A: 3, S: 1 }, genin:  { D: 10, C: 7, B: 5, A: 3, S: 1 }, chuunin: { D: 9, C: 7, B: 5, A: 4, S: 1 },
+      jounin:  { D: 8,  C: 7, B: 5, A: 4, S: 2 }, anbu:   { D: 7,  C: 7, B: 6, A: 4, S: 2 }, kage:    { D: 7, C: 6, B: 6, A: 4, S: 3 }
+    },
+    wild: { gakusei: 0.4, genin: 0.48, chuunin: 0.56, jounin: 0.66, anbu: 0.78, kage: 0.9 },
     gold: { D: [5, 10], C: [12, 20], B: [25, 40], A: [60, 90], S: [150, 200], SS: [400, 500] },
     mult: { gakusei: 1, genin: 1.3, chuunin: 1.7, jounin: 2.2, anbu: 2.8, kage: 3.5 },
     item: { D: 0.10, C: 0.15, B: 0.25, A: 0.30, S: 0.35, SS: 0.40 },
@@ -3242,6 +3250,8 @@ class Character {
     this.g = game; this.idx = idx; this.skinKey = skinKey; this.skin = SKINS[skinKey]; this.name = opts.name || this.skin.name; this.isAI = isAI; this.rs = opts.rs || Config.RS;
     this.look = HairCatalog.normLook(opts.look);   // { body: 'male' | 'female', hairId: '01'..'30' | 'none', outfit }
     if (this.look) Gear.dress(this.look, opts.look && { ...opts.look, body: this.look.body });   // roupa e acessório equipados (CharacterComposer)
+    // vila do ninja (fundo do retrato na batalha e lápide): a do jogador salva, a do bot sorteada
+    const home = opts.look && (opts.look.villageId || opts.look.village); this.village = VillageCatalog.valid(home) ? home : null; this.grave = null; this.downT = 0;
     this.x = x; this.y = 0; this.vy = 0; this.grounded = false; this.facing = idx === 0 ? 1 : -1;
     this.angle = 45; this.angleAcc = 45; this.lastAngle = null; this.lastPower = null; this.power = 0;
     this.maxHp = opts.maxHp || Config.MAX_HP; this.level = opts.level || 1; this.isPlayer = !!opts.player;
@@ -3265,6 +3275,12 @@ class Character {
   /* camadas PNG (corpo + cabelo) montadas pelo CharacterComposer; null → arte procedural */
   get sprite() { return this.look ? this.g.assets.composer.sprite(this.look) : null; }
   portraitImg() { return this.look ? this.g.assets.composer.portrait(this.look) : null; }
+  /* retrato da batalha: enquadramento mais aberto e contorno claro, para destacar do fundo da vila (montado uma vez por visual) */
+  faceImg() {
+    const src = this.look ? this.g.assets.composer.portrait(this.look, 320, Config.FACE.zoom) : null; if (!src) return null;
+    if (this.face && this.face.src === src) return this.face.img;
+    const img = makeCanvas(320, 320); Rim.draw(img.getContext('2d'), src, 0, 0, 320, 320, { width: 4 }); this.face = { src, img }; return img;
+  }
   /* inclinação do corpo do sprite conforme o ângulo de mira (determinística) */
   leanFor(a) { const sp = this.sprite; return sp ? -clamp((a - sp.base) * DEG * 0.22, -0.12, 0.22) : 0; }
   /* ponto local (pés na origem, olhando à direita) -> mundo */
@@ -4500,6 +4516,12 @@ class HUD {
     this.txt(c, label, x + w / 2, y + h / 2 + 1, h - 3, '#fff', { align: 'center', base: 'middle', sw: 3 });
   }
   hpCol(f) { return f > 0.5 ? ['#ff8a6a', '#c8312a'] : f > 0.25 ? ['#ffb25a', '#d06a1e'] : ['#ff6a6a', '#8a1010']; }
+  /* fundo do retrato: o marco da vila do ninja, com vinheta leve */
+  faceBack(c, ch, x, y, s) {
+    const bk = VillageCatalog.faceImg(ch.village); if (!bk) return; const mx = x + s / 2, my = y + s / 2;
+    c.drawImage(bk, x, y, s, s);
+    const vg = c.createRadialGradient(mx, my, s * 0.3, mx, my, s * 0.72); vg.addColorStop(0, 'rgba(20,10,30,0)'); vg.addColorStop(1, 'rgba(20,10,30,.3)'); c.fillStyle = vg; c.fillRect(x, y, s, s);
+  }
   portrait(c, ch, cx, cy, r, ring = true) {
     const S = ch.skin;
     c.save(); c.beginPath(); c.arc(cx, cy, r, 0, TAU);
@@ -4507,8 +4529,8 @@ class HUD {
     c.fillStyle = bg; c.fill(); c.clip();
     if (ch.isDummy) ch.drawIcon(c, cx, cy, r);
     else {
-      const pi = ch.portraitImg && ch.portraitImg();
-      if (pi) { const d = r * 2.35; c.drawImage(pi, cx - d * 0.5, cy - d * 0.47, d, d); }
+      const pi = ch.faceImg && ch.faceImg();
+      if (pi) { const d = r * 2.12; this.faceBack(c, ch, cx - r, cy - r, r * 2); c.drawImage(pi, cx - d * 0.5, cy - d * 0.47, d, d); }
       else { const sc = r / 26; this.g.assets.draw(c, ch.skinKey, 'portrait', cx - 2 * sc, cy + 21 * sc, sc); }
     }
     c.restore();
@@ -4524,7 +4546,7 @@ class HUD {
   /* ranking ninja de quem está na batalha: o do bot ou, no jogador, o do nível dele (null = sem ranking) */
   rankOfChar(ch) { const s = this.g.selected; return ch.rank ? ValeBots.rankOf(ch.rank) : ch.isPlayer && s ? MissionManager.rank(s.xp || 0) : null; }
   drawCharLabel(c, ch) {
-    if (!ch.alive && (ch.fellOut || ch.isDummy)) return;
+    if (!ch.alive && (ch.fellOut || ch.isDummy || ch.grave)) return;
     const g = this.g, x = ch.x, y = ch.y - ch.headTop - 4 + (ch.celebrate ? -6 : 0), w = 50, f = ch.shownHp / ch.maxHp;
     const rk = this.rankOfChar(ch);
     /* placa acima do ninja: [selo do ranking] [Nome · Nv.N] numa linha só, centrada em x, com a mesma
@@ -4628,8 +4650,8 @@ class HUD {
     this.wood(c, x + 8, y + 8, 80, 80, 6);
     c.save(); rr(c, x + 12, y + 12, 72, 72, 4); c.clip();
     const bg = c.createLinearGradient(0, y + 12, 0, y + 84); bg.addColorStop(0, '#f6e7c3'); bg.addColorStop(1, '#e8b98a'); c.fillStyle = bg; c.fillRect(x + 12, y + 12, 72, 72);
-    const pi = ch.portraitImg && ch.portraitImg();
-    if (pi) c.drawImage(pi, x + 4, y + 8, 88, 88); else { const sc = 72 / 52; this.g.assets.draw(c, ch.skinKey, 'portrait', x + 48, y + 80, sc); }
+    const pi = ch.faceImg && ch.faceImg();
+    if (pi) { this.faceBack(c, ch, x + 12, y + 12, 72); c.drawImage(pi, x + 9, y + 11, 78, 78); } else { const sc = 72 / 52; this.g.assets.draw(c, ch.skinKey, 'portrait', x + 48, y + 80, sc); }
     c.restore();
     this.btn(isFoe ? 'cam:foe' : 'cam:me', x + 8, y + 8, 80, 80);   // clicar na foto: câmera vai até o ninja
     for (const [cx, cy, r] of [[x + 14, y + 84, 8], [x + 26, y + 88, 7], [x + 8, y + 76, 6]]) { c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.fillStyle = '#fff6dc'; c.fill(); c.strokeStyle = '#b8862e'; c.lineWidth = 1.4; c.stroke(); }
@@ -6189,8 +6211,15 @@ const VillageCatalog = {
     const k = this.valid(id) ? id : 'vale', i = this._back[k] ||= Object.assign(new Image(), { src: this.backSrc(k) });
     return i.complete && i.naturalWidth ? i : null;
   },
+  /* fundo dos retratos da batalha: recorte quadrado do marco da vila, na cor dela (legível no tamanho dos cartões) */
+  _face: {},
+  faceImg(id) {
+    const k = this.valid(id) ? id : 'vale', i = this._face[k] ||= Object.assign(new Image(), { src: `./assets/villages/thumbs/retrato_${k}.jpg` });
+    return i.complete && i.naturalWidth ? i : null;
+  },
   thumbSrc(id) { return `./assets/villages/thumbs/vila_${id}_thumb.jpg`; },
   ids() { return Object.keys(this.LIST); },
+  random() { const L = this.ids(); return L[(Math.random() * L.length) | 0]; },   // vila sorteada para um bot
   valid(id) { return typeof id === 'string' && Object.prototype.hasOwnProperty.call(this.LIST, id); },
   get(id) { return this.valid(id) ? this.LIST[id] : null; },
   /* locais normalizados: { fn, name, soon, arena, cx, cy, rx, ry } (fração da imagem) */
@@ -6311,12 +6340,12 @@ const ValeBots = {
     for (const [id, D] of E) { if ((r -= D.weight) < 0) return id; } return E[0][0];
   },
   roll(game) {
-    const rank = this.pickRank(), D = Config.RANK_DIFF[rank], vs = VillageCatalog.ids(), b = BotFactory.roll(rank);
+    const rank = this.pickRank(), D = Config.RANK_DIFF[rank], b = BotFactory.roll(rank);
     return { id: Math.random().toString(36).slice(2, 10), ...b, outfit: b.outfit || 'roupa_ninja',
-      village: vs[(Math.random() * vs.length) | 0], rank, level: D.lv[0] + Math.floor(Math.random() * (D.lv[1] - D.lv[0] + 1)), facing: Math.random() < 0.5 ? 1 : -1 };
+      village: VillageCatalog.random(), rank, level: D.lv[0] + Math.floor(Math.random() * (D.lv[1] - D.lv[0] + 1)), facing: Math.random() < 0.5 ? 1 : -1 };
   },
   /* ninjas salvos antes do pool dinâmico: ganham o equipamento do ranking, mantendo nome e aparência */
-  upgrade(b) { if (!b || b.gear) return b; const G = BotFactory.gear(b.body, b.rank); return { ...b, ...G, outfit: b.outfit || G.outfit || 'roupa_ninja' }; },
+  upgrade(b) { if (b && !VillageCatalog.valid(b.village)) b = { ...b, village: VillageCatalog.random() }; if (!b || b.gear) return b; const G = BotFactory.gear(b.body, b.rank); return { ...b, ...G, outfit: b.outfit || G.outfit || 'roupa_ninja' }; },
   /* uma renovação: vazio / troca / mantém */
   step(game, b) { const V = Config.VALE_BOTS, r = Math.random(); return r < V.empty ? null : r < V.empty + V.change ? this.roll(game) : b; },
   state(game, now = Date.now()) {
@@ -6326,7 +6355,7 @@ const ValeBots = {
       S = { w, slots: Array.from({ length: V.slots }, () => (Math.random() < V.empty ? null : this.roll(game))) }; Store.set(k, S); return S;
     }
     if (S.w < w) { for (let i = 0, n = Math.min(w - S.w, 3); i < n; i++) S.slots = S.slots.map(b => this.step(game, b)); S.w = w; Store.set(k, S); }
-    if (S.slots.some(b => b && !b.gear)) { S.slots = S.slots.map(b => this.upgrade(b)); Store.set(k, S); }
+    if (S.slots.some(b => b && (!b.gear || !VillageCatalog.valid(b.village)))) { S.slots = S.slots.map(b => this.upgrade(b)); Store.set(k, S); }
     return S;
   },
   nextIn(now = Date.now()) { const P = Config.VALE_BOTS.period; return P - (now % P); },
@@ -6777,6 +6806,149 @@ class VillageScene {
   }
 }
 
+/* ============================== Lápides ==============================
+   Quem é derrotado numa batalha vira a lápide da própria vila (Character.village): fumaça, a pedra cai do
+   alto e crava no chão. Uma arte por vila, desenhada uma vez em código (sem arquivo): mesma família, com
+   recorte nas laterais, painel do símbolo, painel escrito e base redonda; mudam a pedra, o topo, o símbolo
+   e o que cresce ou se junta em volta. Vila nova: basta uma entrada em STYLE (sem ela, usa a neutra).   */
+const Tombstone = {
+  W: 220, H: 250, OX: 116, OY: 214,   // área de desenho e ponto do chão (centro da base)
+  SIZE: 0.5,                          // unidades do mapa por unidade de desenho (≈ altura de um ninja)
+  STYLE: {
+    folha: { stone: ['#c9c2ae', '#9d9682', '#5d5a4c'], top: '#e6e0cc', base: ['#c4bca2', '#8b836b'], ink: '#3a4a2a', accent: '#4f8f35', puff: '#e9f2dc' },
+    nevoa: { stone: ['#a9bcc6', '#768d9b', '#3f535f'], top: '#d3e2e8', base: ['#93a7b2', '#5d727e'], ink: '#1f3e50', accent: '#3f8fae', puff: '#e6f0f4' },
+    nuvem: { stone: ['#eef1f6', '#bcc5d6', '#76829b'], top: '#ffffff', base: ['#dde3ee', '#98a4ba'], ink: '#8a6414', accent: '#d9a52e', puff: '#ffffff' },
+    pedra: { stone: ['#a58c74', '#745e4b', '#41332a'], top: '#c9b299', base: ['#8f7862', '#594737'], ink: '#2c1c12', accent: '#b5622e', puff: '#e2d6c6' },
+    areia: { stone: ['#e6c391', '#c0935e', '#7e5632'], top: '#f8e2b6', base: ['#dcb67e', '#a87a48'], ink: '#6a3414', accent: '#b8482a', puff: '#f4e2bd' },
+    neutra: { stone: ['#bdb8b0', '#8d8880', '#54504c'], top: '#dcd8d0', base: ['#b0aaa0', '#78726a'], ink: '#3a3634', accent: '#7a746c', puff: '#eeeae4' }
+  },
+  _art: {},
+  key(v) { return Object.prototype.hasOwnProperty.call(this.STYLE, v) ? v : 'neutra'; },
+  art(v) { const k = this.key(v); return this._art[k] ||= this.build(k); },
+  /* contorno da face da frente (0..88 × 0..150), no sentido horário a partir do canto superior esquerdo */
+  outline(k) {
+    const P = [], L = (...a) => { for (let i = 0; i < a.length; i += 2) P.push([a[i], a[i + 1]]); };
+    const Q = (cx, cy, x, y, n = 12) => { const [x0, y0] = P[P.length - 1]; for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t; P.push([u * u * x0 + 2 * u * t * cx + t * t * x, u * u * y0 + 2 * u * t * cy + t * t * y]); } };
+    // topo: a silhueta de cada vila
+    if (k === 'folha') { L(0, 10); Q(44, -16, 88, 10, 18); }
+    else if (k === 'nevoa') { L(0, 2); Q(12, 14, 26, 6); Q(38, -2, 44, -12); Q(50, -2, 62, 6); Q(76, 14, 88, 2); }
+    else if (k === 'nuvem') { L(0, 14); Q(0, -2, 18, 2); Q(24, -18, 46, -12); Q(62, -16, 68, 0); Q(88, -4, 88, 14); }
+    else if (k === 'pedra') { L(0, 14, 9, 2, 22, 6, 34, -11, 47, -7, 57, 3, 70, -3, 79, 8, 88, 16); }
+    else L(0, 0, 30, 0, 34, 3, 39, 0, 88, 0);
+    // laterais com o recorte da referência (na Pedra, lascado)
+    if (k === 'pedra') L(88, 52, 80, 60, 82, 74, 77, 84, 88, 96, 88, 150, 0, 150, 0, 98, 10, 88, 7, 74, 11, 62, 0, 54);
+    else { L(88, 50); Q(80, 54, 78, 64); Q(75, 78, 79, 90); Q(81, 97, 88, 99); L(88, 150, 0, 150, 0, 99); Q(7, 97, 9, 90); Q(13, 78, 10, 64); Q(8, 54, 0, 50); }
+    return P;
+  },
+  build(k) {
+    const K = 4, cv = makeCanvas(this.W * K, this.H * K), c = cv.getContext('2d'), S = this.STYLE[k], INK = '#1d130f';
+    let seed = [...k].reduce((a, x) => a * 31 + x.charCodeAt(0) | 0, 7); const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }, rr2 = (a, b) => a + (b - a) * rnd();
+    c.scale(K, K); c.lineJoin = 'round'; c.lineCap = 'round';
+    const path = P => { c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); };
+    const grad = (x0, y0, x1, y1, ...cs) => { const g = c.createLinearGradient(x0, y0, x1, y1); cs.forEach((q, i) => g.addColorStop(i / (cs.length - 1), q)); return g; };
+    const speck = (n, x0, y0, x1, y1) => { for (let i = 0; i < n; i++) { c.fillStyle = i % 3 ? 'rgba(40,24,16,.16)' : 'rgba(255,250,235,.24)'; c.beginPath(); c.ellipse(rr2(x0, x1), rr2(y0, y1), rr2(0.4, 1.7), rr2(0.3, 1), rr2(0, 3), 0, TAU); c.fill(); } };
+    const crack = (x, y, a, n) => { c.beginPath(); c.moveTo(x, y); for (let i = 0; i < n; i++) { a += rr2(-0.7, 0.7); x += Math.cos(a) * rr2(3, 6); y += Math.sin(a) * rr2(3, 6); c.lineTo(x, y); } c.lineWidth = 1.1; c.strokeStyle = 'rgba(30,18,12,.7)'; c.stroke(); c.save(); c.translate(0.8, 0.9); c.lineWidth = 0.7; c.strokeStyle = 'rgba(255,248,226,.4)'; c.stroke(); c.restore(); };
+    const cx = this.OX, by = this.OY, rx = 78, ry = 24, th = 17, ty = by - th - 8;   // base: disco de pedra
+    // base
+    const disc = () => { c.beginPath(); c.moveTo(cx - rx, ty); c.lineTo(cx - rx, ty + th); c.ellipse(cx, ty + th, rx, ry, 0, Math.PI, 0, true); c.lineTo(cx + rx, ty); c.closePath(); };
+    disc(); c.fillStyle = grad(cx - rx, 0, cx + rx, 0, S.stone[2], S.base[1], S.base[1], S.stone[2]); c.fill(); c.save(); c.clip(); speck(70, cx - rx, ty, cx + rx, by + 20); for (const u of [-0.55, 0.1, 0.62]) crack(cx + rx * u, ty + ry * Math.sqrt(1 - u * u), 1.5, 4); c.restore(); disc(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+    c.beginPath(); c.ellipse(cx, ty, rx, ry, 0, 0, TAU); c.fillStyle = grad(cx - rx, ty - ry, cx + rx, ty + ry, S.top, S.base[0], S.base[1]); c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+    c.save(); c.clip(); speck(90, cx - rx, ty - ry, cx + rx, ty + ry); crack(cx + 34, ty + 4, 0.4, 6); crack(cx - 40, ty + 8, 2.4, 5);
+    c.fillStyle = 'rgba(24,12,10,.34)'; c.beginPath(); c.ellipse(cx + 16, ty + 5, 60, 12, -0.12, 0, TAU); c.fill(); c.restore();   // sombra da pedra
+    c.beginPath(); c.ellipse(cx, ty + 1.5, rx - 4, ry - 3, 0, 0.35, 2.7); c.lineWidth = 1.2; c.strokeStyle = 'rgba(255,250,230,.55)'; c.stroke();
+    // pedra em pé: face da frente inclinada (sobe para a direita) e profundidade para trás e para a esquerda
+    const sk = -0.13, D = [-17, -9], fx = cx - 34, fy = ty - 137, O = this.outline(k), F = O.map(([x, y]) => [x + fx, y + fy + x * sk]);
+    for (let s = 1; s >= 0; s -= 0.04) { path(F.map(([x, y]) => [x + D[0] * s, y + D[1] * s])); c.lineWidth = s > 0.98 ? 6 : 3; c.strokeStyle = INK; if (s > 0.98 || s < 0.02) c.stroke(); }
+    path(F.map(([x, y]) => [x + D[0], y + D[1]])); c.fillStyle = S.stone[2]; c.fill();
+    for (let i = 0; i < F.length; i++) {   // faces laterais: claras em cima, escuras à esquerda
+      const a = F[i], b = F[(i + 1) % F.length], ex = b[0] - a[0], ey = b[1] - a[1];
+      const nx = ey, ny = -ex, l = Math.hypot(nx, ny) || 1; if (nx * D[0] + ny * D[1] <= 0) continue;   // só as viradas para trás/esquerda aparecem
+      const up = clamp(-ny / l, 0, 1); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.lineTo(b[0] + D[0], b[1] + D[1]); c.lineTo(a[0] + D[0], a[1] + D[1]); c.closePath();
+      const col = up > 0.72 ? S.top : up > 0.4 ? S.stone[0] : up > 0.12 ? S.stone[1] : S.stone[2]; c.fillStyle = col; c.fill(); c.lineWidth = 0.8; c.strokeStyle = col; c.stroke();
+    }
+    c.save(); path(F.map(([x, y]) => [x + D[0], y + D[1]])); c.clip(); speck(60, fx - 18, fy - 20, fx + 10, fy + 140); c.restore();
+    // frente
+    path(F); c.fillStyle = grad(fx, fy, fx + 88, fy + 150, S.stone[0], S.stone[0], S.stone[1]); c.fill();
+    c.save(); c.clip(); speck(230, fx, fy - 30, fx + 88, fy + 150);
+    for (let i = 0; i < 9; i++) { c.globalAlpha = 0.1; c.fillStyle = i % 2 ? S.stone[2] : S.top; c.beginPath(); c.ellipse(rr2(fx, fx + 88), rr2(fy, fy + 150), rr2(8, 20), rr2(4, 10), rr2(0, 3), 0, TAU); c.fill(); } c.globalAlpha = 1;
+    c.fillStyle = grad(0, fy + 95, 0, fy + 146, 'rgba(20,10,10,0)', 'rgba(20,10,10,.3)'); c.fillRect(fx, fy + 60, 90, 100); c.restore();
+    path(F); c.lineWidth = 2.6; c.strokeStyle = INK; c.stroke();
+    // tudo que é gravado segue a inclinação da face
+    c.save(); c.transform(1, sk, 0, 1, fx, fy);
+    const carve = (draw, w = 1.6, col = S.ink) => { c.save(); c.translate(0.9, 1); c.lineWidth = w; c.strokeStyle = 'rgba(255,250,232,.6)'; draw(); c.stroke(); c.restore(); c.lineWidth = w; c.strokeStyle = col; draw(); c.stroke(); };
+    const sink = draw => { draw(); c.fillStyle = 'rgba(40,22,14,.13)'; c.fill(); carve(draw, 1.4, 'rgba(38,22,14,.85)'); };
+    sink(() => rr(c, 9, 12, 70, 36, 3));
+    sink(() => { c.beginPath(); c.moveTo(14, 55); c.lineTo(74, 55); c.quadraticCurveTo(70, 62, 70, 74); c.quadraticCurveTo(70, 94, 80, 101); c.lineTo(80, 141); c.lineTo(8, 141); c.lineTo(8, 101); c.quadraticCurveTo(18, 94, 18, 74); c.quadraticCurveTo(18, 62, 14, 55); c.closePath(); });
+    c.save(); c.translate(44, 30); this.emblem(c, k, S); c.restore();
+    // escrita gravada: traços soltos, sem palavra nenhuma
+    for (let row = 0; row < 7; row++) {
+      const y = 65 + row * 11.2, half = y > 60 && y < 98 ? 21 : 29; if (y > 138) break;
+      for (let x = 44 - half; x < 44 + half - 3; x += 7) { if (rnd() < 0.1 || (row === 6 && x > 52)) continue;
+        const z = Array.from({ length: 3 }, () => [rr2(0, 5), rr2(-3, 3), rr2(0, 5), rr2(-3, 3)]); carve(() => { c.beginPath(); for (const [a, b, d, e] of z) { c.moveTo(x + a, y + b); c.lineTo(x + d, y + e); } }, 1.15); }
+    }
+    crack(72, 8, 2.2, 5); crack(12, 146, -1.2, 6); c.restore();
+    this.dress(c, k, S, { cx, by, ty, rx, ry, th, fx, fy, sk, D, INK, rnd: rr2, grad });
+    return cv;
+  },
+  /* símbolo gravado no painel de cima (−30..30 × −15..15) */
+  emblem(c, k, S) {
+    const pair = f => { c.save(); c.translate(1, 1.1); c.strokeStyle = c.fillStyle = 'rgba(255,250,232,.65)'; f(); c.restore(); c.strokeStyle = c.fillStyle = S.ink; f(); }; c.lineWidth = 2.6;
+    if (k === 'folha') pair(() => {   // folha com nervuras
+      c.beginPath(); c.moveTo(-15, 8); c.bezierCurveTo(-13, -10, 3, -15, 17, -11); c.bezierCurveTo(16, 5, 2, 15, -15, 8); c.stroke(); c.lineWidth = 1.8;
+      c.beginPath(); c.moveTo(-21, 12); c.quadraticCurveTo(-4, 2, 12, -7); c.moveTo(-7, 4); c.lineTo(-5, -5); c.moveTo(1, 0); c.lineTo(4, -9); c.moveTo(-5, 4); c.lineTo(4, 8); c.moveTo(3, -1); c.lineTo(11, 1); c.stroke(); c.lineWidth = 2.6; });
+    else if (k === 'nevoa') pair(() => { for (const y of [-8, 1, 10]) { c.beginPath(); c.moveTo(-23, y); c.bezierCurveTo(-15, y - 9, -9, y - 9, -7, y - 1); c.bezierCurveTo(-1, y + 5, 3, y - 9, 9, y - 1); c.bezierCurveTo(13, y + 5, 18, y - 4, 23, y - 2); c.stroke(); } });
+    else if (k === 'nuvem') pair(() => {   // nuvem com espirais
+      c.beginPath(); c.moveTo(-22, 10); c.lineTo(20, 10); c.bezierCurveTo(29, 8, 26, -4, 16, -3); c.bezierCurveTo(14, -15, -3, -16, -6, -5); c.bezierCurveTo(-16, -9, -21, 1, -14, 4); c.stroke();
+      c.beginPath(); c.arc(4, 0, 5, 0.6, 5.2); c.stroke(); });
+    else if (k === 'pedra') pair(() => { c.beginPath(); c.moveTo(-24, 11); c.lineTo(-7, -12); c.lineTo(1, -1); c.lineTo(8, -7); c.lineTo(23, 11); c.closePath(); c.stroke(); c.lineWidth = 1.8; c.beginPath(); c.moveTo(-7, -11); c.lineTo(-9, 0); c.lineTo(-4, 8); c.moveTo(8, -6); c.lineTo(9, 3); c.stroke(); c.lineWidth = 2.6; });
+    else if (k === 'areia') pair(() => {   // ampulheta
+      c.beginPath(); c.moveTo(-12, -13); c.lineTo(12, -13); c.moveTo(-12, 13); c.lineTo(12, 13); c.moveTo(-9, -13); c.bezierCurveTo(-9, -3, -2, -2, -2, 0); c.bezierCurveTo(-2, 2, -9, 3, -9, 13); c.moveTo(9, -13); c.bezierCurveTo(9, -3, 2, -2, 2, 0); c.bezierCurveTo(2, 2, 9, 3, 9, 13); c.stroke();
+      c.beginPath(); c.moveTo(-6, 12); c.quadraticCurveTo(0, 4, 6, 12); c.closePath(); c.moveTo(-5, -7); c.lineTo(5, -7); c.lineTo(0, -2); c.closePath(); c.fill(); });
+    else pair(() => { c.beginPath(); c.arc(0, 0, 11, 0.5, 5.9); c.stroke(); c.beginPath(); c.arc(0, 0, 3, 0, TAU); c.fill(); });
+  },
+  /* o que há em volta da pedra, conforme o lugar */
+  dress(c, k, S, B) {
+    const { cx, by, ty, rx, fx, fy, D, INK, rnd, grad } = B, floor = by - 1;
+    const blob = (x, y, r, fill, line = INK, w = 1.8) => { c.beginPath(); c.ellipse(x, y, r[0], r[1], r[2] || 0, 0, TAU); c.fillStyle = fill; c.fill(); if (w) { c.lineWidth = w; c.strokeStyle = line; c.stroke(); } };
+    const top = u => { const O = this.outline(k), i = O.reduce((m, p, j) => p[1] < 45 && Math.abs(p[0] - u) < Math.abs(O[m][0] - u) ? j : m, 0), [x, y] = O[i]; return [x + fx, y + fy + x * B.sk]; };
+    if (k === 'folha') {
+      const moss = Array.from({ length: 22 }, (_, i) => { const [x, y] = top(i / 21 * 58), v = rnd(0, 1); return [x + D[0] * v, y + D[1] * v + (i % 5 === 2 ? 4 : 1), rnd(2.6, 5)]; });
+      for (const [col, d, q] of [['#1f3a16', 1.5, 0], ['#477f30', 0, 0], ['#7fbb4a', -1.9, -1]]) for (const [x, y, r] of moss) { c.beginPath(); c.ellipse(x, y + q, (r + d) * 1.35, r + d, 0, 0, TAU); c.fillStyle = col; c.fill(); }   // musgo no topo
+      const leaf = (x, y, a, s, col) => { c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(7, -7, 16, 0); c.quadraticCurveTo(7, 7, 0, 0); c.fillStyle = col; c.fill(); c.lineWidth = 1.5 / s; c.strokeStyle = '#1f3a16'; c.stroke(); c.beginPath(); c.moveTo(1, 0); c.lineTo(12, 0); c.lineWidth = 0.9 / s; c.stroke(); c.restore(); };
+      c.lineWidth = 2.6; c.strokeStyle = '#2f5a20'; c.beginPath(); c.moveTo(fx + 88, ty - 2); c.bezierCurveTo(fx + 100, ty - 40, fx + 76, ty - 60, fx + 90, ty - 92); c.stroke();   // trepadeira
+      [[86, -18, -0.4], [92, -30, 2.7], [84, -44, -0.7], [84, -58, 2.5], [84, -72, -0.3], [89, -86, 3.4], [90, -92, -1]].forEach(([x, y, a], i) => leaf(fx + x + 2, ty + y, a, 0.85, i % 2 ? '#6fb53f' : '#4f8f35'));
+      for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const x = cx + s * (rx - 10 + i * 2.4), h = rnd(9, 20); c.beginPath(); c.moveTo(x - 2, floor + 6); c.quadraticCurveTo(x, floor - h * 0.5, x + s * rnd(1, 7), floor - h); c.quadraticCurveTo(x + 3, floor - h * 0.4, x + 3, floor + 6); c.closePath(); c.fillStyle = i % 2 ? '#5fa53a' : '#3f7d2b'; c.fill(); c.lineWidth = 1.2; c.strokeStyle = '#1f3a16'; c.stroke(); }
+      leaf(cx - 54, ty + 9, 0.3, 0.9, '#d9882e'); leaf(cx - 34, ty + 17, -0.5, 0.75, '#8cc653');
+    } else if (k === 'nevoa') {
+      c.lineCap = 'round'; for (const [x, y, h] of [[8, 52, 20], [20, 50, 11], [66, 52, 15], [79, 104, 22], [12, 104, 16]]) { c.strokeStyle = 'rgba(40,86,104,.45)'; c.lineWidth = 3; c.beginPath(); c.moveTo(fx + x, fy + y + x * B.sk); c.lineTo(fx + x, fy + y + h + x * B.sk); c.stroke(); c.strokeStyle = 'rgba(222,244,250,.7)'; c.lineWidth = 1; c.stroke(); }   // água escorrendo
+      blob(cx - 40, ty + 10, [22, 5.5], grad(0, ty, 0, ty + 16, '#d8f2fa', '#4f9ab6'), '#1d4454', 1.5); blob(cx - 44, ty + 8.6, [8, 1.5], 'rgba(255,255,255,.85)', '', 0);
+      for (const [x, y, r] of [[-66, 4, 21], [-46, 9, 15], [58, 7, 20], [74, 4, 13], [-84, 9, 11], [36, 13, 11]]) { const g = c.createRadialGradient(cx + x, floor + y, 1, cx + x, floor + y, r); g.addColorStop(0, 'rgba(236,246,250,.95)'); g.addColorStop(0.55, 'rgba(222,236,243,.6)'); g.addColorStop(1, 'rgba(222,236,243,0)'); c.save(); c.translate(0, (floor + y) * 0.45); c.scale(1.25, 0.55); c.translate(cx * -0.2, 0); c.fillStyle = g; c.fillRect(cx + x - r, floor + y - r, r * 2, r * 2); c.restore(); }
+    } else if (k === 'nuvem') {
+      c.save(); c.transform(1, B.sk, 0, 1, fx, fy); c.lineWidth = 2; c.strokeStyle = '#d9a52e'; rr(c, 11.5, 14.5, 65, 31, 2); c.stroke(); c.restore();   // filete dourado
+      const cloud = (x, y, s) => { const P = [[-20, 0, 8], [-9, -6, 11], [6, -8, 12], [19, -1, 9], [0, 2, 10]]; for (const [m, f] of [[2, '#5f6d8a'], [0, '#ffffff']]) for (const [a, b, r] of P) { c.beginPath(); c.arc(x + a * s, y + b * s, r * s + m, 0, TAU); c.fillStyle = f; c.fill(); } c.save(); c.beginPath(); c.rect(x - 40 * s, y + 3 * s, 80 * s, 14 * s); c.clip(); for (const [a, b, r] of P) { c.beginPath(); c.arc(x + a * s, y + b * s, r * s, 0, TAU); c.fillStyle = '#d3ddee'; c.fill(); } c.restore(); c.lineWidth = 1.5; c.strokeStyle = '#8f9dba'; c.beginPath(); c.arc(x + 5 * s, y - 7 * s, 5 * s, 2.6, 6.4); c.stroke(); };
+      cloud(cx - 66, floor + 2, 1); cloud(cx + 68, floor + 5, 0.9); cloud(cx - 28, floor + 14, 0.6);
+    } else if (k === 'pedra') {
+      const rock = (x, y, s, f) => { c.save(); c.translate(x, y); c.scale(s * f, s); c.beginPath(); [[-14, 6], [-11, -5], [-3, -11], [7, -8], [14, 1], [12, 7]].forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.fillStyle = S.stone[1]; c.fill(); c.lineWidth = 2 / s; c.strokeStyle = INK; c.stroke(); c.beginPath(); c.moveTo(-10, -4.5); c.lineTo(-3, -10); c.lineTo(6, -7); c.lineTo(1, -2); c.closePath(); c.fillStyle = S.top; c.fill(); c.restore(); };
+      rock(cx - 74, floor + 3, 1.15, 1); rock(cx - 54, floor + 13, 0.75, -1); rock(cx + 72, floor + 5, 1.25, -1); rock(cx + 88, floor + 11, 0.6, 1); rock(cx + 50, floor + 15, 0.55, 1);
+      c.save(); c.transform(1, B.sk, 0, 1, fx, fy); for (const x of [13, 75]) for (const y of [16, 44]) { blob(x, y, [2.2, 2.2], '#c9b299', INK, 1.1); } c.restore();   // rebites
+    } else if (k === 'areia') {
+      const dune = (x, w, h, y, a, b) => { c.beginPath(); c.moveTo(x - w, y); c.bezierCurveTo(x - w * 0.5, y - h * 0.2, x - w * 0.3, y - h, x, y - h); c.bezierCurveTo(x + w * 0.3, y - h, x + w * 0.6, y - h * 0.1, x + w, y); c.quadraticCurveTo(x, y + 6, x - w, y); c.closePath(); c.fillStyle = grad(0, y - h, 0, y + 4, a, b); c.fill(); c.lineWidth = 1.8; c.strokeStyle = '#7a4a22'; c.stroke(); };
+      dune(fx + 78, 30, 17, ty + 7, '#ffe6b4', '#dcae6c'); dune(cx - 70, 36, 20, floor + 9, '#ffe3ae', '#d9a868'); dune(cx + 74, 32, 15, floor + 10, '#fbdda4', '#d3a060');
+      c.lineWidth = 1; c.strokeStyle = 'rgba(150,96,48,.6)'; for (const [x, y, w] of [[-72, -2, 16], [-66, 4, 20], [76, 3, 14]]) { c.beginPath(); c.moveTo(cx + x - w, floor + y); c.quadraticCurveTo(cx + x, floor + y - 5, cx + x + w, floor + y + 1); c.stroke(); }
+      for (let i = 0; i < 6; i++) blob(cx + rnd(-60, -20), ty + rnd(6, 15), [rnd(1, 2.4), rnd(0.8, 1.6)], '#a87a48', INK, 0.8);
+    }
+  },
+  /* desenha a lápide cravada em (x, y); G = estado criado por Game.raiseGrave */
+  draw(c, G) {
+    if (G.t < G.fall) return;
+    const u = clamp((G.t - G.fall) / 0.3, 0, 1), z = this.SIZE, drop = (1 - u * u) * 300, q = G.t - G.fall - 0.3, sq = q > 0 ? Math.exp(-q * 9) * Math.sin(q * 34) * 0.12 : 0;
+    c.save(); c.translate(G.x, G.y + 7);
+    if (u < 1) { c.globalAlpha = 0.35 * u; c.fillStyle = '#140a1e'; c.beginPath(); c.ellipse(0, -5, 38 * u, 7 * u, 0, 0, TAU); c.fill(); c.globalAlpha = 1; }
+    c.rotate(G.tilt * u); c.translate(0, -drop); c.scale(z * (1 + sq), z * (1 - sq));
+    c.drawImage(this.art(G.village), -this.OX, -this.OY - 8, this.W, this.H); c.restore();
+  }
+};
+
 /* ============================ BattleGrade ============================
    Nota da partida, de D a SS (Config.GRADE): resultado, precisão, vida que sobrou, dano, rapidez e o
    desafio (ranking do adversário comparado ao do jogador).                                       */
@@ -6818,23 +6990,31 @@ class CardDraw {
   }
   constructor(g, grade) {
     this.g = g; this.grade = grade; this.left = grade.picks; this.t = -1.5; this.time = Config.CARDS.time; this.closed = false; this.doneT = null; this.won = [];
-    const foe = g.chars.find(c => c !== g.player), rk = foe && g.hud.rankOfChar(foe);
-    this.deck = CardDraw.deal((rk && rk.id) || 'gakusei').map(x => ({ ...x, picked: false, at: null }));
+    const foe = g.chars.find(c => c !== g.player), rk = foe && g.hud.rankOfChar(foe), lv = (foe && foe.level) || 1;
+    this.foe = { rank: (rk && rk.id) || BotFactory.rankForLevel(lv), level: lv, won: !!g.winner && g.winner === g.player };
+    this.deck = CardDraw.deal(this.foe).map(x => ({ ...x, picked: false, at: null }));
     g.log(`Nota da partida: ${grade.id} (${grade.score} pontos).`, '#6b4a2a');
   }
-  /* baralho de uma partida: [{ rank, kind: 'gold' | 'item', id, qty }] embaralhado */
-  static deal(foeRank = 'gakusei') {
-    const C = Config.CARDS, L = []; for (const [k, n] of Object.entries(C.deck)) for (let i = 0; i < n; i++) L.push(k);
-    let u = Math.random() * Object.values(C.wild).reduce((a, b) => a + b, 0), w = Object.keys(C.wild)[0]; for (const [k, p] of Object.entries(C.wild)) { if (u < p) { w = k; break; } u -= p; }
-    L.push(w);
-    for (let i = L.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [L[i], L[j]] = [L[j], L[i]]; }
-    return L.map(k => this.prize(k, foeRank));
+  /* baralho para um adversário: composição, chance de SS e multiplicador do ouro, entre o ranking dele e o seguinte conforme o nível */
+  static table({ rank = 'gakusei', level = 0, won = true } = {}) {
+    const C = Config.CARDS, R = Object.keys(C.deck), i = Math.max(0, R.indexOf(rank)), j = Math.min(R.length - 1, i + 1), lv = (Config.RANK_DIFF[R[i]] || {}).lv || [1, 1];
+    const f = clamp((level - lv[0]) / (lv[1] + 1 - lv[0]), 0, 1), mult = lerp(C.mult[R[i]], C.mult[R[j]], f); if (!won) return { deck: C.deck[R[0]], ss: C.wild[R[0]], mult };
+    const a = C.deck[R[i]], b = C.deck[R[j]], n = Object.values(a).reduce((x, y) => x + y, 0), deck = {}; let left = n;
+    for (const k of Object.keys(a).reverse()) { deck[k] = k === 'D' ? left : Math.round(lerp(a[k], b[k], f)); left -= deck[k]; }
+    return { deck, ss: lerp(C.wild[R[i]], C.wild[R[j]], f), mult };
   }
-  static prize(rank, foeRank) {
+  /* cartas de uma partida: [{ rank, kind: 'gold' | 'item', id, qty }] embaralhadas */
+  static deal(foe) {
+    const Q = this.table(foe), L = []; for (const [k, n] of Object.entries(Q.deck)) for (let i = 0; i < n; i++) L.push(k);
+    L.push(Math.random() < Q.ss ? 'SS' : 'S');
+    for (let i = L.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [L[i], L[j]] = [L[j], L[i]]; }
+    return L.map(k => this.prize(k, Q.mult));
+  }
+  static prize(rank, mult = 1) {
     const C = Config.CARDS, lv = Rarity.rank(Jutsu.rarity(rank));
     const pool = Object.entries(Config.GEAR_ITEMS).filter(([, it]) => it.slot === 'item' && it.card !== false && Rarity.rank(it.rarity) <= lv);
     if (pool.length && Math.random() < C.item[rank]) { const [id, it] = pool[(Math.random() * pool.length) | 0]; return { rank, kind: 'item', id, qty: C.qty[Math.min(C.qty.length - 1, lv - Rarity.rank(it.rarity))] }; }
-    const [a, b] = C.gold[rank]; return { rank, kind: 'gold', id: 'gold', qty: Math.round(rand(a, b) * (C.mult[foeRank] || 1)) };
+    const [a, b] = C.gold[rank]; return { rank, kind: 'gold', id: 'gold', qty: Math.round(rand(a, b) * mult) };
   }
   static label(x) { return x.kind === 'gold' ? `${x.qty} de ouro` : `${Gear.item(x.id).name}${x.qty > 1 ? ' x' + x.qty : ''}`; }
   color(x) { return Rarity.get(Jutsu.rarity(x.rank)); }
@@ -6911,10 +7091,11 @@ class CardDraw {
     });
     // cartas que ainda podem ser viradas
     const rx = x + L.W - 100, n = G.picks, one = n === 1;
-    hud.txt(c, one ? 'VIRE 1 CARTA' : `VIRE ${n} CARTAS`, rx, y + 32, 14, '#4a2a12', { align: 'center', weight: 900 });
+    hud.txt(c, one ? 'VIRE 1 CARTA' : `VIRE ${n} CARTAS`, rx, y + 28, 14, '#4a2a12', { align: 'center', weight: 900 });
+    const RK = ValeBots.rankOf(this.foe.rank); if (this.foe.won) hud.rankPill(c, RK, `BARALHO ${RK.name.toUpperCase()} · NV ${this.foe.level}`, rx - 60, y + 78, x + L.W - 10, 13);
     for (let i = 0; i < n; i++) {
       const w = 24, px = rx - (n * w + (n - 1) * 8) / 2 + i * (w + 8), used = i < n - this.left;
-      c.save(); if (used) c.globalAlpha *= 0.35; c.drawImage(CardDraw.back(), px, y + 44, w, w * 1.17); c.restore();
+      c.save(); if (used) c.globalAlpha *= 0.35; c.drawImage(CardDraw.back(), px, y + 39, w, w * 1.17); c.restore();
     }
   }
   drawTimer(c, q) {
@@ -7220,7 +7401,7 @@ class Game {
     const T = this.terrain;
     this.beginMatch();
     const E = M.enemy;
-    const foe = new Character(this, 1, Config.BODIES[E.body].theme, T.spawns[1], true, { name: E.name, look: E, level: 1, maxHp: E.maxHp, stats: { ...Stats.base(1), ...(E.stats || {}) } });
+    const foe = new Character(this, 1, Config.BODIES[E.body].theme, T.spawns[1], true, { name: E.name, look: { village: VillageCatalog.random(), ...E }, level: 1, maxHp: E.maxHp, stats: { ...Stats.base(1), ...(E.stats || {}) } });
     this.chars = [this.playerChar(T, T.spawns[0]), foe]; this.dummies = [];
     this.placeCombatants(T, this.chars);
     this.ai.aimError = E.aim || 1;
@@ -7243,7 +7424,7 @@ class Game {
      ranking da faixa de nível do jogador; HP e mira como antes */
   rollBot() {
     const lvl = (this.selected && MissionManager.levelInfo(this.selected.xp || 0).level) || 1;
-    const rank = BotFactory.rankForLevel(lvl); return { ...BotFactory.roll(rank), rank, level: lvl, maxHp: 800 + lvl * 50, aim: rand(1.2, 1.9) };
+    const rank = BotFactory.rankForLevel(lvl); return { ...BotFactory.roll(rank), village: VillageCatalog.random(), rank, level: lvl, maxHp: 800 + lvl * 50, aim: rand(1.2, 1.9) };
   }
   setupArena(E, V, bg = null) {
     this.match = { kind: 'arena', village: this.selected ? this.selected.villageId : null, hub: VillageCatalog.SHARED.includes(this.hubId) ? this.hubId : null };
@@ -7407,6 +7588,37 @@ class Game {
     this.cards = CardDraw.open(this, w);   // nota da partida e cartas (treinos não têm)
     if (won) this.sound.victory(); else this.sound.defeat();
   }
+  /* derrotado: depois de um instante caído, some na fumaça e a lápide da vila dele cai no lugar (treinos não têm derrota) */
+  updateGraves(dt) {
+    if (this.tutorial) return;
+    for (const c of this.chars) {
+      if (c.alive) { c.downT = 0; if (c.grave) { c.grave = null; c.hideK = 1; } continue; }
+      if (!c.grave) { if ((c.downT += dt) > 0.45 && (c.grounded || c.fellOut)) this.raiseGrave(c); continue; }
+      const G = c.grave, old = G.t; G.t += dt; if (!c.fellOut) G.y = c.y;
+      if (!G.out) c.hideK = clamp(1 - G.t / 0.22, 0, 1);
+      const hit = G.fall + 0.3;
+      if (old < hit && G.t >= hit) {   // cravou no chão
+        const S = Tombstone.STYLE[Tombstone.key(G.village)]; this.shake = Math.max(this.shake, 9); this.sound.explosion(34);
+        for (let i = 0; i < 18; i++) { const s = i % 2 ? 1 : -1; this.particles.add({ type: 'smoke', x: G.x + s * rand(8, 34), y: G.y - rand(0, 8), vx: s * rand(30, 130), vy: rand(-46, -6), size: rand(7, 14), grow: 20, drag: 2.2, life: rand(0.5, 1.1), alpha: 0.7, color: S.puff }); }
+      }
+    }
+  }
+  raiseGrave(c) {
+    const T = this.terrain; let x = clamp(c.x, 44, T.W - 44), y = c.y;
+    if (c.fellOut) {   // caiu do mapa: a lápide fica no chão firme mais próximo
+      for (let k = 0; k * 12 < T.W; k++) { const L = [c.x - k * 12, c.x + k * 12].find(q => q >= 44 && q <= T.W - 44 && [-30, 0, 30].every(d => T.surfaceTop(q + d) < T.H - 20 && Math.abs(T.surfaceTop(q + d) - T.surfaceTop(q)) < 30)); if (L != null) { x = L; break; } }
+      y = Math.min(T.surfaceTop(x), T.H - 8);
+    } else { x = c.x; this.smokeCloud(c.x, c.y - 34, 50); }
+    c.hideK = c.fellOut ? 0 : 1; c.grave = { x, y, t: 0, fall: 0.3, out: !!c.fellOut, village: c.village, tilt: c.fellOut ? 0 : clamp(c.tilt * 0.6, -0.16, 0.16) };
+    const V = VillageCatalog.get(c.village); this.log(`${c.name} perdeu a luta${V ? ' · ' + V.name : ''}.`, '#6b4a2a');
+  }
+  drawGraves(c) {
+    for (const ch of this.chars) {
+      const G = ch.grave; if (!G) continue; Tombstone.draw(c, G);
+      const a = clamp((G.t - G.fall - 0.45) / 0.3, 0, 1); if (a <= 0) continue;
+      c.save(); c.globalAlpha = a; this.hud.txt(c, ch.name, G.x, G.y - 108, 13, '#fff1d0', { align: 'center', sw: 3.5, weight: 900 }); c.restore();
+    }
+  }
   onFellOut(c) { if (c.isClone) { this.popClone(c); return; } this.particles.text(c.x, Math.min(c.y, this.terrain.H) - 60, 'CAIU!', { color: '#ff8a7a', size: 30 }); this.sound.hurt(); this.log(`${c.name} caiu do mapa!`, '#8a1a14'); }
   onDummyDown(d) {
     this.particles.explosion(d.x, d.y - 34, 26, '#ffd27a', ['#e8c36a', '#c89a5a', '#9a6232'], false);
@@ -7436,7 +7648,7 @@ class Game {
     for (const c of this.chars) c.update(dt);
     for (const d of this.dummies) d.update(dt);
     for (const c of this.chars) { c.auraK = clamp((c.auraK || 0) + (c.powOn && c.alive ? dt / 0.25 : -dt / 0.45), 0, 1); if (c.auraK) c.auraT += dt; }   // redemoinho da FÚRIA
-    this.updateClones(dt); this.updateTeleport(dt);
+    this.updateClones(dt); this.updateTeleport(dt); this.updateGraves(dt);
     if (this.canAimIdle()) this.idleInput(dt);
     this.particles.update(dt, this.terrain);
     if (this.tutorial && this.phase !== 'over') this.tutorial.update(dt);
@@ -7454,7 +7666,8 @@ class Game {
       case 'resolve': {
         this.resolveT += dt;
         const settled = this.bodies().every(c => c.grounded || c.fellOut) && !this.tp;
-        if ((this.resolveT > 1.0 && settled) || this.resolveT > 6) this.afterResolve();
+        const down = !this.tutorial && this.chars.some(c => !c.alive && !(c.grave && c.grave.t > 1.5));   // alguém caiu: espera a lápide cravar
+        if ((this.resolveT > 1.0 && settled && !down) || this.resolveT > 6) this.afterResolve();
         break;
       }
       case 'over': this.overT += dt; if (this.cardsOn) this.cards.update(dt); break;
@@ -7928,6 +8141,10 @@ class Game {
       tx = sx / this.projectiles.length - vw / 2; ty = sy / this.projectiles.length - vh * 0.45; k = 4.5;
     }
     else if (this.phase === 'resolve' && this.lastBoom) { tx = this.lastBoom.x - vw / 2; ty = this.lastBoom.y - vh * 0.5; }
+    else if (this.phase === 'over' && this.chars.some(o => o.grave)) {   // a lápide (e o vencedor, se couber junto)
+      const G = this.chars.find(o => o.grave).grave, w = this.winner, both = w && Math.abs(w.x - G.x) < vw * 0.62;
+      tx = (both ? (w.x + G.x) / 2 : G.x) - vw / 2; ty = (both ? (w.y + G.y) / 2 : G.y) - vh * 0.56; k = 4;
+    }
     else if (this.phase === 'over' && this.winner) { tx = this.winner.x - vw / 2; ty = this.winner.y - vh * 0.5; k = 2; }
     else if (this.camFree && (this.phase === 'aim' || this.phase === 'banner' || this.phase === 'over')) { tx = this.camFree.x; ty = this.camFree.y; k = 9; }   // câmera movida pelo minimapa
     else { const c = this._cur; tx = c.x - vw / 2 + c.facing * vw * 0.14; ty = c.y - vh * 0.56; }
@@ -8114,6 +8331,7 @@ class Game {
       for (const ch of this.bodies()) { if ((ch.hideK ?? 1) <= 0) continue; this.drawFuryAura(c, ch, false); c.save(); c.globalAlpha = ch.hideK ?? 1; ch.draw(c); this.drawHeldWeapon(c, ch); c.restore(); this.drawFuryAura(c, ch, true); }
       this.drawTeleportBomb(c);
       this.drawSmokes(c);
+      this.drawGraves(c);   // por cima da fumaça em que o ninja sumiu
       this.drawVeils(c);
       if (this.seals) this.drawSeals(c);
       for (const p of this.projectiles) p.draw(c, this.particles, t);
