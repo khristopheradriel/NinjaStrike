@@ -385,8 +385,10 @@ Abre no local **Ferreiro** da vila (`ForgeUI`, regras em `Forge`, números em `C
 
 **Criação:** junta **fragmentos** (`frag_<id do item>`, o mesmo ícone com rachaduras, feito em código por `Forge.icon`), materiais e Ryo. Sem porcentagem. As quantidades vêm de `frags`/`craftGold` ou do campo `craft: { frags, gold, materials: [{ id, qty }] }` do item. Todo **equipamento** novo do catálogo já ganha fragmento e receita. Os **Itens** (consumíveis do menu de Itens) não se criam nem se fortalecem; fragmentos antigos deles viram o próprio item (3 = 1, arredondando para cima).
 
-- **Materiais:** cadastre em `Config.MATERIALS` (`{ name, rarity, desc, icon, slots }`). Com `slots: ['weapon', …]` o material entra sozinho na receita dos itens daquele tipo que tenham raridade igual ou maior (`Forge.autoMaterials`, até 3 por item). Ainda não há nenhum.
-- **De onde vêm:** recompensas de missões (`rewards.items`) e cartas (`Config.CARDS.tomoe`, `frag`, `material`).
+- **Materiais** (`Config.MATERIALS`): Pano, Couro, Vidro, Barras de Ferro, Aço, Cobre e Ouro, Selo Mágico, Linha, Bambu, Madeira, Plástico, Carvão, Trapos, Elástico e 10 Tintas. Entram na receita pelo campo `craft.materials` do item, junto com os fragmentos. Por enquanto têm `card: false` (não caem) e nenhuma receita os usa.
+- **Arte dos materiais:** `assets/items/materials/<id>.png` (miniatura recortada) e `framed/<id>.webp` (com a moldura da Bomba de Fumaça). **Tintas:** todas saem do mesmo pote, pintado na cor em `DYES`; tinta nova é uma linha ali, com miniatura automática (`Forge.dye`).
+- **Mochila:** fragmentos, Tomoes e materiais ficam na categoria **Outros**, depois de Braceletes.
+- **De onde vêm:** recompensas de missões (`rewards.items`) e cartas (`Config.CARDS.kinds`).
 - **Asas, Auras e Pets** são equipamentos com status, passivas e ativas (`GEAR_ITEMS` com `slot: 'wings' | 'aura' | 'pet'`): ficam no inventário e são equipados na Aparência (`equip.wings`, `equip.aura`, `equip.pet`).
 - **Dojutsus:** só os olhos listados em `Config.DOJUTSUS` têm status. Ainda não há nenhum.
 - **Bots** usam armas fortalecidas até o teto do ranking deles (`Config.BOTS.forge`); é só visual, os status continuam sendo os do ranking.
@@ -471,8 +473,6 @@ Quem perde fica no máximo com C.
 | Ranking | D | C | B | A | S | SS |
 |---|---|---|---|---|---|---|
 | Ouro | 5–10 | 12–20 | 25–40 | 60–90 | 150–200 | 400–500 |
-| Chance de ser item | 10% | 15% | 25% | 30% | 35% | 40% |
-| Bomba de Fumaça | x1 | x1 | x2 | x3 | x4 | x6 |
 
 Quanto mais forte o adversário vencido, melhor o baralho (`deck`, `wild`, `mult`). Dentro da faixa de nível, os números caminham para os do ranking seguinte (`CardDraw.table`). Na derrota vale sempre a composição do Gakusei.
 
@@ -485,7 +485,17 @@ Quanto mais forte o adversário vencido, melhor o baralho (`deck`, `wild`, `mult
 | Anbu | 7 | 7 | 6 | 4 | 2 | 78% | ×2,8 |
 | Kage | 7 | 6 | 6 | 4 | 3 | 90% | ×3,5 |
 
- Todo item novo do slot `item` entra sozinho no sorteio, nas cartas do ranking dele para cima (`card: false` no item o deixa de fora).
+**Itens nas cartas:** 40% das cartas são item (`CARDS.item`), e a carta fica com a cor do Ranking dele. O normal é sair item do **mesmo Ranking** do adversário (Arena e Vale) ou da missão; acima disso a chance só cai, e abaixo nunca sai. Na derrota, vale o Ranking mais baixo.
+
+| Ranking do item | Mesmo | +1 | +2 | +3 | +4 | +5 |
+|---|---|---|---|---|---|---|
+| Chance | 73,1% | 18% | 6% | 2% | 0,7% | 0,2% |
+
+A diferença de Ranking entre os ninjas multiplica as chances de cima por 0,5 a 1,5. Tipos (peso): Tomoe 45, 2 a 4 fragmentos 30, consumível 25. Só entram os que existem naquele Ranking; itens novos entram sozinhos (`card: false` deixa de fora).
+
+**Apresentação** (`CARDS.intro`): as 27 cartas aparecem abertas, viram para baixo, vão para um monte e são embaralhadas de verdade; só então a escolha e o contador começam.
+
+**Missões:** as recompensas (`reward.items`) são definidas à mão. Regra: missão que dá fragmentos de um item dá também os 4 Tomoes do Fortalecimento dele, como o Desafio do Neruto (conferido por `tests/browser/cartas_materiais.e2e.js`).
 
 ## Lápides e vila de cada ninja
 - **Vila:** todo ninja em batalha tem uma (`Character.village`). A do jogador é a vila natal; cada bot do Vale, da Arena e das missões sorteia uma das cinco (`VillageCatalog.random`). Ela define o fundo do retrato e a lápide.
