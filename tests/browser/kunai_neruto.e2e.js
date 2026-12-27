@@ -22,12 +22,8 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
   await p.click('.slot.filled .play'); await until(() => !nsLoading.active && ninjaStrike.mode === 'village');
 
   // ---- Kunai: arte e catálogo ----
-  const art = await ev(() => { const F = _X.Projectile.sheets.kunai, A = ninjaStrike.assets;
-    const mid = F.map((f, i) => { const W = f.width, H = f.height, d = f.getContext('2d').getImageData(0, 0, W, H).data, a = Math.PI / 2 + i * Math.PI / 4, ux = Math.cos(a), uy = Math.sin(a); let u0 = 1e9, u1 = -1e9;   // meio da lâmina ao longo do eixo dela (45° por quadro)
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 225) { const q = x - W / 2, w = y - H / 2; if (Math.abs(q * uy - w * ux) > 6) continue; const u = q * ux + w * uy; u0 = Math.min(u0, u); u1 = Math.max(u1, u); } return [(u0 + u1) / 2 / H, (u1 - u0) / H, d[3]]; });
-    return { n: F.length, mid, thumb: !!A.itemImg.kunai, missing: A.missing.filter(m => /kunai/.test(m)), icon: /^data:image/.test(_X.Gear.iconURL('kunai', 'male')) }; });
-  ok(art.n === 8 && art.thumb && art.icon && !art.missing.length, 'folha com 8 quadros e miniatura carregadas', art);
-  ok(art.mid.every(([m, len, a]) => Math.abs(m) < 0.012 && Math.abs(len - 0.8) < 0.03 && a === 0), 'todos os quadros giram em torno do mesmo ponto, com fundo transparente', art.mid);
+  const art = await ev(() => { const A = ninjaStrike.assets, I = A.itemImg.kunai; return { thumb: !!I && I.width > 64, tip: _X.Config.WEAPON_ART.kunai.tip, missing: A.missing.filter(m => /kunai/.test(m)), icon: /^data:image/.test(_X.Gear.iconURL('kunai', 'male')) }; });
+  ok(art.thumb && art.icon && art.tip === 135 && !art.missing.length, 'miniatura carregada e com a ponta marcada', art);
   const cat = await ev(() => { const s = ninjaStrike.selected, e = _X.Shop.catalog(s).find(x => x.id === 'kunai'), B = _X.BotFactory; let n = 0; for (let i = 0; i < 400; i++) if (B.roll('gakusei').weaponId === 'kunai') n++; return { e, n }; });
   ok(cat.e && cat.e.tab === 'weapon' && cat.e.price > 0, 'Kunai à venda no Mercado, em Armas', cat); ok(cat.n > 100 && cat.n < 300, `bots sorteiam a Kunai (${cat.n} de 400)`, cat);
   await ev(() => { const g = ninjaStrike, G = _X.Gear; g.saveCharacter(G.give(g.selected, ['kunai'], { equip: true })); });
@@ -60,11 +56,11 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
     for (let i = 0; i < 90; i++) g.update(1 / 60); c.equipped = w; c.facing = 1; c.angle = c.angleAcc = 45; c.furyOpen = true; c.unlockedAtk = null; c.fury = mode === 'pow' ? 100 : 0;
     if (mode === 'triple') g.toggleAttack('a2'); if (mode === 'pow') g.togglePow(); const plan = g.shotPlan(c), name = g.shotName(plan, c); c.dmgK = 1; g.charging = true; c.power = 55; g.terrain.carve = () => []; g.release();
     const boom = [], ex = g.particles.explosion; g.particles.explosion = function (x, y, r, ...a) { boom.push([Math.round(x), Math.round(y), r]); return ex.call(this, x, y, r, ...a); };
-    const path = []; let n = 0, frames = new Set(), dm = null; for (let i = 0; i < 1500 && g.phase === 'flying'; i++) { g.update(1 / 60); n = Math.max(n, g.projectiles.length); if (g.projectiles[0]) { const q = g.projectiles[Math.floor(g.projectiles.length / 2)]; path.push([Math.round(q.x), Math.round(q.y)]); frames.add(q.frame % 8); if (!dm || g.projectiles.length > dm.length) dm = g.projectiles.map(z => z.w.dmg * (z.dmgMul || 1)); } }
+    const path = []; let n = 0, frames = new Set(), dm = null; for (let i = 0; i < 1500 && g.phase === 'flying'; i++) { g.update(1 / 60); n = Math.max(n, g.projectiles.length); if (g.projectiles[0]) { const q = g.projectiles[Math.floor(g.projectiles.length / 2)]; path.push([Math.round(q.x), Math.round(q.y)]); frames.add(q.point() ? Math.round(q.heading() * 20) : 'gira'); if (!dm || g.projectiles.length > dm.length) dm = g.projectiles.map(z => z.w.dmg * (z.dmgMul || 1)); } }
     g.particles.explosion = ex; delete g.terrain.carve; c.x = 200; c.hp = c.maxHp; await new Promise(r => requestAnimationFrame(r)); delete g.frame; requestAnimationFrame(t => g.frame(t)); return { n, boom, path, frames: frames.size, name, dm }; }, { w, mode });
   const s1 = await fire('shuriken'), k1 = await fire('kunai'), s3 = await fire('shuriken', 'triple'), k3 = await fire('kunai', 'triple'), sF = await fire('shuriken', 'pow'), kF = await fire('kunai', 'pow');
   ok(k1.n === 1 && JSON.stringify(k1.path) === JSON.stringify(s1.path) && k1.path.length > 40, 'a Kunai segue a mesma parábola da Shuriken', [k1.path.slice(0, 4), s1.path.slice(0, 4)]);
-  ok(k1.frames === 8 && /^Kunai/.test(k1.name) && /^Shuriken/.test(s1.name), 'passa pelos 8 quadros e mostra o nome da arma', [k1.frames, k1.name, s1.name]);
+  ok(k1.frames > 8 && s1.frames === 1 && /^Kunai/.test(k1.name) && /^Shuriken/.test(s1.name), 'a Kunai vai de ponta pela parábola (a Shuriken gira) e aparece o nome da arma', [k1.frames, k1.name, s1.name]);
   ok(k3.n === 3 && k3.boom.length === 3 && k3.boom.every(x => x[2] === s1.boom[0][2]) && JSON.stringify(k3.boom) === JSON.stringify(s3.boom), 'Tiro Triplo: 3 Kunais com a explosão padrão da Shuriken', [k3.boom, s3.boom]);
   ok(kF.n === 3 && kF.boom.length === 3 && kF.boom.every(x => x[2] === sF.boom[0][2]) && sF.boom.length === 1 && sF.boom[0][2] > s1.boom[0][2] * 2, 'Fúria: 3 Kunais, cada uma com a explosão da Shuriken da Fúria', [kF.boom, sF.boom]);
   const sum = kF.dm.reduce((a, x) => a + x, 0) / sF.dm[0]; ok(sum > 1 && sum < 1.35, `dano total da Fúria equilibrado (${Math.round(sum * 100)}% da Shuriken)`, kF.dm);
