@@ -1392,7 +1392,17 @@ const Config = {
     poses: { talk: [0, 0], idle: [1, 0], walkA: [0, 1], walkB: [1, 1], seal: [0, 2], throw: [1, 2] },
     height: 92, brow: 0.26, face: [0.56, 0.05]
   },
-  get MENTORS() { return { ebasu: this.EBASU, iruke: this.IRUKE }; },
+  /* Neruto (aluno da Academia, cena do 5º treino): sprite único parado + folha de caminhada 4 × 1 no mesmo ritmo dos
+     professores. cuts = onde cada quadro começa e termina (fração da largura): os braços passam da célula de 1/4 */
+  NERUTO: {
+    name: 'Neruto', role: 'Aluno da Academia Ninja', src: './assets/npcs/neruto.png', small: './assets/npcs/small/neruto.png', cols: 1, rows: 1,
+    poses: { idle: [0, 0], talk: [0, 0], seal: [0, 0] },
+    walk: { src: './assets/animations/walk_npc_neruto.png', small: './assets/animations/small/walk_npc_neruto.png', cuts: [0, 0.2695, 0.4955, 0.7574, 1] },
+    height: 90, brow: 0.2, face: [0.5, 0.02]
+  },
+  /* clone falho do Neruto: imagem estática; width = largura na tela (deitado, de braços abertos) */
+  NERUTO_CLONE: { src: './assets/npcs/neruto_clone_failed.png', small: './assets/npcs/small/neruto_clone_failed.png', width: 104 },
+  get MENTORS() { return { ebasu: this.EBASU, iruke: this.IRUKE, neruto: this.NERUTO }; },
   STAGES: {
     /* pátio de treino da Academia Ninja: chão firme e plano com as cores da arte de cada vila (o fundo é a própria arte) */
     /* pátio da Academia: a arte 16:9 cobre o mundo inteiro e fica presa a ele (sem paralaxe), então os pés pisam sempre
@@ -1986,24 +1996,43 @@ class AssetManager {
     const sheet = this.loadImageAny([E.small, E.src]).then(img => ({ img, cols: E.cols, rows: E.rows, cells: E.poses }));
     return (P[id] = (E.sprite ? sheet.catch(() => this.loadImageAny([E.sprite]).then(img => ({ img, cols: 1, rows: 1, cells: { idle: [0, 0], talk: [0, 0] } }))) : sheet).then(({ img, cols, rows, cells }) => {
       const cw = img.width / cols, ch = img.height / rows, poses = {};
-      for (const [name, [col, row]] of Object.entries(cells)) {
-        const cv = makeCanvas(Math.round(cw), Math.round(ch)), c = cv.getContext('2d');
-        c.drawImage(img, col * cw, row * ch, cw, ch, 0, 0, cv.width, cv.height);
-        let top = 0, bot = cv.height - 1, hx = cv.width / 2;
-        try {
-          const d = c.getImageData(0, 0, cv.width, cv.height).data, W = cv.width, H = cv.height, on = (x, y) => d[(y * W + x) * 4 + 3] > 40;
-          const rowOn = y => { for (let x = 0; x < W; x += 2) if (on(x, y)) return true; return false; };
-          while (top < H - 1 && !rowOn(top)) top++;
-          while (bot > top && !rowOn(bot)) bot--;
-          let a = W, b = 0; const yh = top + Math.round((bot - top) * (E.brow || 0.18));   // linha da testa: centro da cabeça
-          for (let x = 0; x < W; x++) if (on(x, yh)) { a = Math.min(a, x); b = Math.max(b, x); }
-          if (b > a) hx = (a + b) / 2;
-        } catch (e) { /* file:// → usa a célula inteira */ }
-        poses[name] = { img: cv, top, feet: bot, hx };
-      }
+      for (const [name, [col, row]] of Object.entries(cells)) poses[name] = this.cutPose(img, col * cw, row * ch, cw, ch, E.brow);
       const ref = poses.idle || Object.values(poses)[0];
-      return ((this.mentors ||= {})[id] = { poses, k: E.height / Math.max(1, ref.feet - ref.top) });
+      const M = (this.mentors ||= {})[id] = { poses, k: E.height / Math.max(1, ref.feet - ref.top) };
+      if (!E.walk) return M;   // caminhada na própria sheet (walkA / walkB) ou numa folha horizontal própria (walk0, walk1…), na mesma escala
+      return this.loadImageAny([E.walk.small, E.walk.src]).then(w => {
+        const C = E.walk.cuts, F = C.slice(1).map((b, i) => this.cutPose(w, C[i] * w.width, 0, (b - C[i]) * w.width, w.height, E.brow)), k = E.height / Math.max(...F.map(f => f.feet - f.top));
+        F.forEach((f, i) => { poses['walk' + i] = { ...f, k }; }); M.walk = F.map((f, i) => 'walk' + i); return M;
+      }).catch(() => { this.missing.push(E.walk.src); return M; });
     }).catch(() => { this.missing.push(E.src); console.warn('[Ninja Strike] sheet do professor não encontrada: ' + E.src); return null; }));
+  }
+  /* recorta uma pose e mede o topo da cabeça, o centro da testa e a sola dos pés */
+  cutPose(img, sx, sy, sw, sh, brow) {
+    const cv = makeCanvas(Math.round(sw), Math.round(sh)), c = cv.getContext('2d');
+    c.drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+    let top = 0, bot = cv.height - 1, hx = cv.width / 2;
+    try {
+      const d = c.getImageData(0, 0, cv.width, cv.height).data, W = cv.width, H = cv.height, on = (x, y) => d[(y * W + x) * 4 + 3] > 40;
+      const rowOn = y => { for (let x = 0; x < W; x += 2) if (on(x, y)) return true; return false; };
+      while (top < H - 1 && !rowOn(top)) top++;
+      while (bot > top && !rowOn(bot)) bot--;
+      let a = W, b = 0; const yh = top + Math.round((bot - top) * (brow || 0.18));   // linha da testa: centro da cabeça
+      for (let x = 0; x < W; x++) if (on(x, yh)) { a = Math.min(a, x); b = Math.max(b, x); }
+      if (b > a) hx = (a + b) / 2;
+    } catch (e) { /* file:// → usa a célula inteira */ }
+    return { img: cv, top, feet: bot, hx };
+  }
+  /* imagem estática do clone falho do Neruto, já sem a margem transparente (apoio = base, no centro) */
+  loadNerutoClone() {
+    const E = Config.NERUTO_CLONE;
+    return (this.nerutoCloneP ||= this.loadImageAny([E.small, E.src]).then(img => (this.nerutoClone = this.trimImage(img))).catch(() => { this.missing.push(E.src); return null; }));
+  }
+  trimImage(img) {
+    const w = img.width, h = img.height, cv = makeCanvas(w, h), c = cv.getContext('2d'); c.drawImage(img, 0, 0);
+    let x0 = w, y0 = h, x1 = 0, y1 = 0;
+    try { const d = c.getImageData(0, 0, w, h).data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } } catch (e) { return cv; }
+    if (x1 <= x0) return cv;
+    const o = makeCanvas(x1 - x0 + 1, y1 - y0 + 1); o.getContext('2d').drawImage(cv, -x0, -y0); return o;
   }
   /* moldura da janela flutuante já com o tema aplicado (cache por tema) */
   windowFrame(theme = 'classic') {
@@ -5147,7 +5176,7 @@ const MissionManager = {
     { id: 'tutorial4', rank: 'D', name: 'A Fúria', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial3', training: true,
       desc: 'O último encontro com o Ebasu, por enquanto: ele ensina a Fúria contra um adversário e libera a Fúria e os ataques que faltarem.', reward: { xp: 150, gold: 250 } },
     { id: 'tutorial5', rank: 'D', name: 'Jutsu de Clone', area: 'Academia Ninja · Iruke', npc: 'iruke', place: 'academia', after: 'tutorial4', training: true,
-      desc: 'O professor Iruke entrega o Jutsu de Clone (Ranking D) na Academia Ninja e ensina a usar o jutsu e a descobrir qual ninja é o verdadeiro.', reward: { xp: 180, gold: 300, items: ['clone_jutsu'] } }
+      desc: 'O professor Iruke mostra uma aula com o Neruto, entrega o Jutsu de Clone (Ranking D) na Academia Ninja e ensina a usar o jutsu e a descobrir qual ninja é o verdadeiro.', reward: { xp: 180, gold: 300, items: ['clone_jutsu'] } }
   ],
   get(id) { return this.LIST.find(m => m.id === id) || null; },
   /* recompensas da missão → [{ kind: 'item' | 'perk', id, qty }] */
@@ -5217,24 +5246,29 @@ class Mentor {
     const g = this.g, T = g.terrain, p = g.player;
     // acompanha o aluno de longe (anda com os quadros de caminhada da sheet)
     this.walking = false;
-    if (p && !this.hold && !g.hiddenClone(p)) {   // com o aluno escondido entre os clones, o professor não vai atrás (seria uma dica)
+    if (this.script) {   // numa cena: só anda até `to`, com os mesmos quadros e a mesma velocidade
+      if (this.to != null) { const dx = this.to - this.x, st = 80 * dt; if (Math.abs(dx) <= st) { this.x = this.to; this.to = null; } else { this.facing = Math.sign(dx); this.x += this.facing * st; this.walking = true; } }
+    } else if (p && !this.hold && !g.hiddenClone(p)) {   // com o aluno escondido entre os clones, o professor não vai atrás (seria uma dica)
       const goal = p.x - 120 * (p.facing || 1), dx = goal - this.x;
       if (Math.abs(dx) > 150) { this.x += Math.sign(dx) * Math.min(Math.abs(dx), 80 * dt); this.facing = Math.sign(dx); this.walking = true; }
       else this.facing = p.x >= this.x ? 1 : -1;
     }
-    this.y = T.standY(this.x, T.surfaceTop(this.x), 60);
-    if (!this.hold) this.pose = this.walking ? (Math.floor(this.t * 6) % 2 ? 'walkB' : 'walkA') : talking ? (Math.floor(this.t * 3.2) % 3 === 2 ? 'idle' : 'talk') : 'idle';
+    const gx = clamp(this.x, 4, T.W - 4), W = (this.sheet && this.sheet.walk) || ['walkA', 'walkB']; this.y = T.standY(gx, T.surfaceTop(gx), 60);
+    if (!this.hold || this.walking) this.pose = this.walking ? W[Math.floor(this.t * 6) % W.length] : talking ? (Math.floor(this.t * 3.2) % 3 === 2 ? 'idle' : 'talk') : 'idle';
   }
   /* pose atual: { img, top, feet, hx } (null sem a sheet) */
   art(pose = this.pose) { const E = this.sheet; return E ? E.poses[pose] || E.poses.idle : null; }
   draw(c) {
-    const E = this.sheet, P = this.art(), x = this.x, y = this.y;
+    const E = this.sheet, P = this.art(), x = this.x, y = this.y; if (this.alpha <= 0) return;
+    c.save(); c.globalAlpha = this.alpha ?? 1; this.paint(c, E, P, x, y); c.restore();
+  }
+  paint(c, E, P, x, y) {
     c.fillStyle = 'rgba(20,10,30,0.35)'; c.beginPath(); c.ellipse(x, y + 1, 16, 3.8, 0, 0, TAU); c.fill();
     if (!P) {   // reserva: silhueta simples com a bandana da Folha
       c.save(); c.fillStyle = '#2b3450'; rr(c, x - 12, y - 58, 24, 58, 9); c.fill(); c.beginPath(); c.arc(x, y - 70, 15, 0, TAU); c.fillStyle = '#f2c9a0'; c.fill();
       c.fillStyle = '#2b3450'; c.fillRect(x - 16, y - 84, 32, 9); c.fillStyle = '#c9ced8'; c.fillRect(x - 8, y - 83, 16, 7); c.restore(); return;
     }
-    const k = E.k, br = 1 + Math.sin(this.t * 2.4) * 0.012, w = P.img.width * k, h = P.img.height * k;
+    const k = P.k || E.k, br = 1 + Math.sin(this.t * 2.4) * 0.012, w = P.img.width * k, h = P.img.height * k;
     c.save(); c.translate(x, y); c.scale(this.facing, 1); c.scale(1, br);
     c.drawImage(P.img, -P.hx * k, -P.feet * k, w, h); c.restore();
   }
@@ -5264,15 +5298,16 @@ class TutorialController {
   get step() { return this.STEPS[this.i]; }
   /* ------------------------------ falas ------------------------------ */
   say(text, o = {}) {
-    const L = { text, block: !!o.block, act: o.act || null, pose: o.pose || null };
+    const L = { text, block: !!o.block, act: o.act || null, pose: o.pose || null, who: o.who || null };
     if (!L.block && this.line && !this.line.block && !this.lines.length) { this.show(L); return; }   // dica nova troca a dica atual
     this.lines.push(L);
     if (!this.line || (!this.line.block && this.lines.length === 1)) this.next(true);   // dica na tela dá lugar à fala nova
   }
-  show(L) { this.line = L; this.typed = 0; if (L.pose) this.mentor.setPose(L.pose, 0.6); if (L.act) L.act(); if (L.text) this.g.log(`${this.mentor.name}: ${L.text}`, '#8a1a14'); }
+  speaker() { return (this.line && this.line.who) || this.mentor; }   // quem está falando (o professor, salvo indicação)
+  show(L) { this.line = L; this.typed = 0; const w = this.speaker(); if (L.pose) w.setPose(L.pose, 0.6); if (L.act) L.act(); if (L.text) this.g.log(`${w.name}: ${L.text}`, '#8a1a14'); }
   /* avança (clique ou Enter): completa a frase sendo escrita ou passa para a próxima */
   next(force = false) {
-    if (this.gift || this.choosing) return;
+    if (this.gift || this.choosing || this.scene) return;
     if (!force && this.line && this.typed < this.line.text.length) { this.typed = this.line.text.length; return; }
     const L = this.lines.shift(); if (L) { this.show(L); if (!force) this.g.sound.click(); }
     else if (this.line && this.line.block) this.line = null;
@@ -5369,7 +5404,7 @@ class TutorialController {
   }
   update(dt) {
     if (this.finished) return; const g = this.g, p = g.player; this.t += dt;
-    if (this.mentor) this.mentor.update(dt, !!(this.line && this.typed < this.line.text.length));
+    if (this.mentor) this.mentor.update(dt, !!(this.line && this.typed < this.line.text.length) && this.speaker() === this.mentor);
     if (this.line && this.typed < this.line.text.length) this.typed = Math.min(this.line.text.length, this.typed + dt * 52);
     if (this.toast) { this.toast.t += dt; if (this.toast.t > 2.6) this.toast = null; }
     this.respawnDummies(dt);
@@ -5435,14 +5470,14 @@ class TutorialController {
     const ps = 72, px = x + 14, py = y + h / 2 - ps / 2;
     H.wood(c, px - 3, py - 3, ps + 6, ps + 6, 8);
     c.save(); rr(c, px, py, ps, ps, 6); c.clip(); const bg = c.createLinearGradient(0, py, 0, py + ps); bg.addColorStop(0, '#cfe6f7'); bg.addColorStop(1, '#8fb4d6'); c.fillStyle = bg; c.fillRect(px, py, ps, ps);
-    if (!this.mentor.portrait(c, px + ps / 2, py + ps / 2 + 4, ps * 1.15)) H.txt(c, this.mentor.name[0], px + ps / 2, py + ps / 2 + 10, 30, '#2b3450', { align: 'center', title: true, weight: 400 });
+    const M = this.speaker(); if (!M.portrait(c, px + ps / 2, py + ps / 2 + 4, ps * 1.15)) H.txt(c, M.name[0], px + ps / 2, py + ps / 2 + 10, 30, '#2b3450', { align: 'center', title: true, weight: 400 });
     c.restore();
     // nome
     const tx = px + ps + 14, tw = x + w - 16 - tx;
-    const who = this.mentor.name.toUpperCase(); c.save(); c.font = `900 12px ${Config.FONT}`; const nw = c.measureText(who).width + 22; c.restore();
+    const who = M.name.toUpperCase(); c.save(); c.font = `900 12px ${Config.FONT}`; const nw = c.measureText(who).width + 22; c.restore();
     rr(c, tx, y - 11, nw, 22, 11); c.fillStyle = '#c8312a'; c.fill(); c.strokeStyle = '#2a170a'; c.lineWidth = 1.6; c.stroke();
     H.txt(c, who, tx + nw / 2, y + 4, 12, '#fff3d8', { align: 'center', weight: 900 });
-    H.txt(c, this.mentor.cfg.role, tx + nw + 8, y + 4, 11, '#fff1d0', { sw: 3, weight: 800 });
+    H.txt(c, M.cfg.role, tx + nw + 8, y + 4, 11, '#fff1d0', { sw: 3, weight: 800 });
     // fala (digitada)
     const font = `800 14px ${Config.FONT}`, lines = H.wrap(c, line.text.slice(0, Math.floor(this.typed)), tw, font).slice(0, 3);
     lines.forEach((l, i) => H.txt(c, l, tx, y + 32 + i * 19, 14, '#3b2412'));
@@ -5528,6 +5563,7 @@ class TutorialController {
   flagStep() { return this.i === 0; }
   drawWorld(c) {
     const g = this.g;
+    if (this.drawActors) this.drawActors(c);
     if (this.mentor && g.phase !== 'over') this.mentor.draw(c);
     if (this.finished || !this.flagStep()) return;
     const x = g.markX, y = g.terrain.standY(x, g.terrain.surfaceTop(x), 40), t = g.time;
@@ -5895,8 +5931,9 @@ class Tutorial4Controller extends Tutorial3Controller {
 }
 
 /* ======================= 5º treino: Jutsu de Clone (professor Iruke) =======================
-   Pátio da Academia Ninja, missão 'tutorial5' (depois de A Fúria). A primeira ação é a entrega do Jutsu de
-   Clone (mesma animação do Shunshin); depois Iruke se apresenta e explica cada parte: usar o jutsu, ver o
+   Pátio da Academia Ninja, missão 'tutorial5' (depois de A Fúria). Abre com a cena do Neruto (ele faz o selo do
+   Rato e só consegue um clone falho; Iruke dá a bronca). Depois vem a entrega do Jutsu de Clone (mesma animação
+   do Shunshin) e Iruke se apresenta e explica cada parte: usar o jutsu, ver o
    adversário atacar o clone, voltar a jogar com o verdadeiro e, por fim, achar o verdadeiro entre dois.    */
 class Tutorial5Controller extends Tutorial3Controller {
   constructor(game) {
@@ -5917,11 +5954,12 @@ class Tutorial5Controller extends Tutorial3Controller {
   begin() {
     const g = this.g, p = g.player;
     p.angle = p.angleAcc = 30; p.guard = true; p.jutsu = { ...p.jutsu, [this.slot]: null };   // entra no slot na entrega
-    this.mentor = new Mentor(g, Math.max(60, p.x - 92), 'iruke'); this.mentor.facing = 1; this.mentor.update(0, false);
+    this.mentor = new Mentor(g, Math.max(230, p.x - 200), 'iruke'); this.mentor.facing = 1; this.mentor.update(0, false);
+    this.nerutoScene();
     const look = g.rollBot(), cost = Config.JUTSUS.clone_jutsu.power.cost;
     const tell = (t, o = {}) => this.say(t, { block: true, ...o });
     tell('', { act: () => this.startGift('clone_jutsu') });
-    tell('Bem-vindo à Academia Ninja! Eu sou Iruke, professor daqui, e vou conduzir o seu treino de hoje.', { pose: 'talk' });
+    tell('Eu sou Iruke, professor da Academia Ninja, e vou conduzir o seu treino de hoje.', { pose: 'talk' });
     tell('O Ebasu falou muito bem de você. Por isso já entreguei o seu novo jutsu: o Jutsu de Clone, de Ranking D.', { pose: 'idle' });
     tell(`Ele está no seu slot ${this.key} e custa ${cost} de Chakra. Nas batalhas, também consome parte do seu Chakra máximo até o fim da partida.`, { pose: 'talk' });
     tell(`Ao utilizar o Jutsu, você some em uma névoa.`, { pose: 'talk' });
@@ -5930,6 +5968,51 @@ class Tutorial5Controller extends Tutorial3Controller {
     tell('Mas atenção: o clone não ataca e desaparece com qualquer dano, por menor que seja. E usar o jutsu gasta o seu turno.', { pose: 'idle' });
     tell('Vamos praticar! Chamei um adversário para o treino.', { pose: 'talk', act: () => this.addBot(look) });
     tell(`Combinado com ${look.name}: o primeiro movimento é seu. Mostre o seu Jutsu de Clone!`, { pose: 'idle', act: () => { this.queueStart = true; } });
+  }
+  /* ---------- cena do Neruto ----------
+     Iruke chama → Neruto vem andando → selo do Rato → fumaça → Neruto de um lado do Iruke e o clone falho do outro,
+     no mesmo instante → bronca → o clone some e o Neruto vai embora → segue a entrega do jutsu.
+     `scene` = trecho animado em andamento: { t, run(t, step) → true quando termina }; segura as falas até acabar.  */
+  nerutoScene() {
+    const g = this.g, p = g.player, m = this.mentor, n = this.neruto = new Mentor(g, m.x - 115, 'neruto'), side = 88;
+    n.script = m.script = true; n.sealAbove = true; n.alive = true; n.alpha = 1; n.facing = 1; m.facing = -1; n.update(0, false); p.facing = -1;
+    const fail = this.failed = { x: m.x - side - 14, y: 0, alpha: 0 }; fail.y = g.terrain.standY(fail.x, g.terrain.surfaceTop(fail.x), 60);
+    const say = (t, o = {}) => this.say(t, { block: true, ...o }), play = run => say('', { act: () => { this.scene = { t: 0, step: 0, run }; } });
+    say('Bem-vindo à Academia Ninja! Você chegou na hora certa: a aula de hoje é sobre o Jutsu de Clone.', { act: () => { m.facing = 1; m.setPose('talk', 0.6); } });
+    say('Neruto, venha à frente e demonstre o Jutsu de Clone para a turma!', { act: () => { m.facing = -1; m.setPose('talk', 0.6); } });
+    play((t, S) => { if (!S.step) { S.step = 1; n.to = m.x + side; } m.facing = n.x < m.x ? -1 : 1; return n.to == null; });
+    say('Pode deixar, professor Iruke! Olha só isso!', { who: n, act: () => { n.facing = 1; } });
+    play((t, S) => {
+      if (S.step === 0) { S.step = 1; g.playSeals(n, 'Rato'); g.sound.chakra(); }
+      if (S.step === 1 && t > 1.3) { S.step = 2; g.smokeCloud(n.x, n.y - 34, 60); g.particles.text(n.x, n.y - 140, 'Jutsu de Clone!', { color: '#e6ecf0', size: 18 }); }
+      if (S.step === 2) { n.alpha = clamp(1 - (t - 1.35) / 0.25, 0, 1); if (t > 2.1) { S.step = 3; g.smokeCloud(n.x, n.y - 34, 60); g.smokeCloud(fail.x, fail.y - 26, 62); } }   // as duas cortinas abrem juntas
+      if (S.step === 3) n.alpha = fail.alpha = clamp((t - 2.35) / 0.3, 0, 1);
+      if (t > 2.6) m.facing = -1;
+      return t > 4.3;
+    });
+    say('NERUTO! O que é isso?! Esse clone não consegue nem ficar de pé!', { pose: 'talk', act: () => { m.facing = 1; g.shake = Math.max(g.shake, 6); } });
+    say('Fazendo o jutsu desse jeito, você não vai se formar na Academia e será sempre um Gakusei!', { pose: 'talk' });
+    say('Ah, foi por pouco... Eu vou treinar até conseguir, professor!', { who: n });
+    play((t, S) => {
+      if (!S.step) { S.step = 1; g.smokeCloud(fail.x, fail.y - 26, 58); n.to = -70; }   // o clone some e o Neruto sai de cena andando
+      fail.alpha = clamp(1 - (t - 0.1) / 0.3, 0, 1); m.facing = n.x < m.x ? -1 : 1;
+      return t > 1.6;
+    });
+    say('Agora é com você. Preste bastante atenção para não cometer o mesmo erro.', { act: () => { m.facing = 1; m.setPose('talk', 0.6); m.script = false; p.facing = 1; this.failed = null; } });
+  }
+  update(dt) {
+    super.update(dt); if (this.finished) return;
+    const n = this.neruto; if (n) { n.update(dt, false); if (n.x <= -60) this.neruto = null; }
+    const S = this.scene; if (S) { S.t += dt; if (S.run(S.t, S)) { this.scene = null; this.line = null; this.next(true); } }
+  }
+  drawActors(c) {
+    if (this.g.phase === 'over') return;
+    const F = this.failed, img = this.g.assets.nerutoClone;
+    if (F && F.alpha > 0 && img) {   // clone falho: imagem parada, apoiada no chão pela base
+      const w = Config.NERUTO_CLONE.width, h = w * img.height / img.width;
+      c.save(); c.globalAlpha = F.alpha; c.fillStyle = 'rgba(20,10,30,0.35)'; c.beginPath(); c.ellipse(F.x, F.y + 1, w * 0.42, 5, 0, 0, TAU); c.fill(); c.drawImage(img, F.x - w / 2, F.y - h + 3, w, h); c.restore();
+    }
+    if (this.neruto) this.neruto.draw(c);
   }
   addBot(look) { super.addBot(look); const b = this.bot; b.aimClone = true; b.aimErr = 0.05; }   // na demonstração ele escolhe o clone
   /* o jutsu entregue já fica aprendido e equipado no personagem (não espera o fim do treino) */
@@ -7443,7 +7526,7 @@ class Game {
     this.sound.init(); this.sound.click();
     const S = Config.STAGES.academy; let imgs = {};
     return this.transition('Treino · Jutsu de Clone', [
-      { label: 'Atravessando o portão da Academia', weight: 3, run: r => Promise.all([this.assets.loadStage('academy', r), this.assets.loadMentor('iruke')]).then(([v]) => { imgs = v || {}; }) },
+      { label: 'Atravessando o portão da Academia', weight: 3, run: r => Promise.all([this.assets.loadStage('academy', r), this.assets.loadMentor('iruke'), this.assets.loadMentor('neruto'), this.assets.loadNerutoClone()]).then(([v]) => { imgs = v || {}; }) },
       { label: 'Iruke prepara o pergaminho', weight: 1, run: () => Loader.wait(120) },
       { label: 'Preparando o pátio de treino', weight: 2, run: () => { this.leaveVillage(); this.terrain = this.makeCourtyard(imgs); } },
       { label: 'Chamando o adversário', weight: 1, run: () => this.setupTutorial(S, this.courtyardImgs(imgs), 5) }
@@ -7873,7 +7956,8 @@ class Game {
   }
   /* selo de mão sorteado sobre o ninja (1 por ataque de 4 a 9); só visual, nunca segura o disparo.
      Um 2º ataque escolhido logo depois troca por outro selo (diferente do atual)                   */
-  playSeals(c) {
+  playSeals(c, name = null) {
+    if (name) { this.seals = { who: c, seq: [Math.max(0, Config.SEALS.names.indexOf(name))], t: 0 }; return; }   // selo certo (cenas)
     const H = Config.SEALS, n = H.names.length, seq = [], prev = this.seals && this.seals.seq[this.seals.seq.length - 1];
     while (seq.length < H.count) { const k = Math.floor(Math.random() * n); if (k !== (seq.length ? seq[seq.length - 1] : prev)) seq.push(k); }
     this.seals = { who: c, seq, t: 0 };
@@ -8446,6 +8530,7 @@ class Game {
        leitura do ângulo; o anel de carregamento aparece só nele e só enquanto ele carrega a força
      • jogador fora do turno (mira local, canAimIdle): o mesmo guia mais apagado, sem anel nem leitura  */
   drawAimGuide(c) {
+    if (this.tutorial && this.tutorial.failed) return;   // cena do Neruto em andamento: sem mira na tela
     const cur = this._cur, aiming = this.phase === 'aim' || this.phase === 'banner';
     if (this.canAimIdle() && this.player !== cur) for (const o of [this.player, this.hiddenClone(this.player)]) if (o && (o.hideK ?? 1) > 0.5) this.drawAimFor(c, o, { dim: true });   // com clone escondido, o guia aparece nos dois
     if (aiming && cur && cur.alive && !cur.fellOut && !cur.isDummy) this.drawAimFor(c, cur, { ring: this.charging && this.phase === 'aim', label: true });
@@ -8567,7 +8652,7 @@ class Game {
     const S = this.seals, H = Config.SEALS, who = S.who; if (!who || !who.alive) return;
     const i = Math.min(S.seq.length - 1, Math.floor(S.t / H.step)), lt = (S.t - i * H.step) / H.step, k = S.seq[i];
     const pop = Math.min(1, lt * 8) * (lt < 0.85 ? 1 : (1 - lt) / 0.15);   // entra rápido, fica e some no fim
-    const sz = H.size * (0.82 + 0.18 * Math.min(1, lt * 8)), cx = who.x - who.facing * (H.size * 0.5 + 42), cy = who.y - 62;   // ao lado do ninja (atrás da mira), longe do HUD do topo
+    const sz = H.size * (0.82 + 0.18 * Math.min(1, lt * 8)), cx = who.sealAbove ? who.x : who.x - who.facing * (H.size * 0.5 + 42), cy = who.y - (who.sealAbove ? 148 : 62);   // ao lado do ninja (atrás da mira), longe do HUD do topo
     c.save(); c.globalAlpha = clamp(pop, 0, 1);
     // halo de chakra
     c.save(); c.globalCompositeOperation = 'lighter'; const gl = this.particles.glowSprite('#6fe0ff'); c.drawImage(gl, cx - sz * 0.9, cy - sz * 0.9, sz * 1.8, sz * 1.8); c.restore();
