@@ -177,7 +177,7 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:
 #load.scene .ld-scene::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(20,10,32,0) 35%,rgba(20,10,32,.55) 100%),linear-gradient(180deg,rgba(20,10,32,.1) 40%,rgba(20,10,32,.78) 92%)}
 #load.scene .ld{position:relative;align-self:end;width:min(760px,92vw);margin-bottom:max(4dvh,18px)}
 #load .ld-badge{display:none}
-#load.scene .ld-badge{display:block;position:absolute;right:14px;top:8px;width:clamp(64px,10dvh,112px);height:auto;opacity:.95;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));pointer-events:none}
+#load.scene .ld-badge{display:block;position:absolute;right:var(--badge-x);top:var(--badge-y);width:var(--badge);height:auto;opacity:.95;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));pointer-events:none}
 #load.scene .ld-title{margin-bottom:.45em}
 #load.scene .ld-cap{display:block;position:absolute;left:16px;top:14px;margin:0;padding:6px 14px;border-radius:999px;font:800 13px var(--font-ui);letter-spacing:.03em;color:#fff3d0;
   background:rgba(28,14,6,.62);border:1.5px solid rgba(242,199,92,.6);text-shadow:0 1px 0 #1c1424;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -383,7 +383,7 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .ms-row .ms-npc{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;background:#f2c75c;color:#3a1a06;font:900 10px/16px var(--font-body);border:1.5px solid #1c1208}
 .ms-cur .fwin-summary{text-align:center}
 .ms-row.done .ms-tag{background:#2e7d32}.ms-row.open .ms-tag{background:#c8312a}.ms-row.locked,.ms-row.soon{opacity:.62}
-.ms-row.locked .ms-num,.ms-row.soon .ms-num{filter:grayscale(1)}
+.ms-num.ms-q{display:grid;place-items:center;font:700 32px/1 var(--font-title);color:#8a7a68}.ms-gift i{font:700 20px/1 var(--font-title);color:#cbbfae}
 /* escolha da Vila Natal (tutorial) */
 .vp-layer .fwin{width:min(calc(var(--u) * 2400),94vw);max-width:880px}
 .vp-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
@@ -602,6 +602,9 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .slot .nm{margin:clamp(4px,1dvh,10px) 0 0;font:600 clamp(17px,2.6dvh,22px)/1.1 var(--font-title);color:var(--wood2);overflow-wrap:anywhere}
 .slot .cl{margin:2px 0 4px;font:800 13px var(--font-body);color:var(--muted)}
 .slot .lvl{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:clamp(6px,1.2dvh,12px);font:800 13px var(--font-body);color:var(--ink2)}
+.menu-scroll-panel.roster{width:min(calc(var(--u) * 2920),96vw)}   /* mais larga: nível, ouro e vila numa linha só */
+.roster .slot .lvl{flex-wrap:nowrap;gap:6px;white-space:nowrap}.roster .slot .lvl>*{flex:none}
+.roster .slot .lvl .tag:last-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .tag{display:inline-block;padding:1px 9px;border-radius:999px;border:1.5px solid var(--line);font:600 12px var(--font-ui)}
 .tag.red{background:var(--red);color:#fff3d8}.tag.gold{background:var(--gold);color:var(--line)}.tag.green{background:#7cbf4a;color:#14280a}
 .slot .acts{margin-top:auto;display:grid;grid-template-columns:1fr auto;gap:8px}
@@ -611,8 +614,6 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .slot.empty .plus{display:grid;place-items:center;width:clamp(44px,7dvh,68px);height:clamp(44px,7dvh,68px);margin-bottom:clamp(4px,1dvh,10px);border-radius:50%;border:3px dashed currentColor;font:600 38px var(--font-title)}
 .confirm{margin-top:auto;padding:10px;border-radius:8px;background:rgba(200,49,42,.12);border:2px solid rgba(200,49,42,.55);font:800 14px var(--font-body)}
 .confirm div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.limit{margin-top:clamp(6px,1.4dvh,18px);display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-.limit .note{font:800 14px var(--font-body);color:var(--err)}
 
 /* ---------- criação ---------- */
 .creator .cgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(12px,2.4vw,24px);align-items:start}
@@ -705,8 +706,10 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .credits-win{width:min(calc(var(--u) * 2000),94vw)}
 .credits-title{margin:0 0 .3em;font-size:clamp(24px,3.4vw,38px);line-height:1.1}
 .credits-banner{display:block;width:100%;height:auto;max-height:min(52dvh,calc((94vw - 60px) * .5625));aspect-ratio:16/9;object-fit:contain;margin:.4em auto;border-radius:10px;border:3px solid var(--line);background:#1c2a22;box-shadow:0 6px 16px rgba(42,23,10,.35)}
-/* telas da conta (Seus Ninjas, Novo Ninja, vilas): logo discreta no canto superior direito */
-#ui.on:not(:has(> .scroll-login))::after{content:"";position:fixed;right:clamp(8px,1.2vw,16px);top:clamp(4px,.8dvh,10px);width:clamp(52px,8.5dvh,92px);aspect-ratio:1;z-index:5;pointer-events:none;
+/* logo no canto superior direito: o mesmo tamanho e lugar (--badge) nas telas da conta e nas de carregamento entre cenas */
+:root{--badge:clamp(88px,16dvh,156px);--badge-x:clamp(8px,1.2vw,16px);--badge-y:clamp(4px,.8dvh,10px)}
+@media(max-width:780px){:root{--badge:clamp(64px,11dvh,88px)}}
+#ui.on:not(:has(> .scroll-login))::after{content:"";position:fixed;right:var(--badge-x);top:var(--badge-y);width:var(--badge);aspect-ratio:1;z-index:5;pointer-events:none;
   background:url("./assets/ui/small/ninja_story_logo.png") center/contain no-repeat;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));opacity:.95}
 .scroll-login .tabs{margin-bottom:max(8px,calc(var(--u) * 24));padding:4px}
 .scroll-login .tabs button{min-height:max(34px,calc(var(--u) * 80));padding:0 4px;white-space:nowrap;font-size:max(12.5px,calc(var(--u) * 33))}
@@ -1078,12 +1081,17 @@ const Config = {
      slot · budget = preço total (Mercado) que o equipamento do bot pode somar. Os status do bot continuam
      os do ranking: o equipamento fica dentro desse orçamento e não soma por cima (luta equilibrada).    */
   BOTS: {
-    chance: { outfit: 0.9, hat: 0.5, acc: 0.45, ring: 0.35, bracelet: 0.35, wings: 0.15, aura: 0.2, pet: 0.2, item: 0.6, jutsu: 0.5 },
+    chance: { outfit: 0.9, hat: 0.5, acc: 0.45, ring: 0.35, bracelet: 0.35, wings: 0.15, aura: 0.2, pet: 0.2, item: 0.85, jutsu: 0.9 },
     budget: { common: 500, uncommon: 1400, rare: 3600, mythic: 8500, legendary: 19000, divine: 42000 },
     itemQty: [1, 2],
-    /* uso do Jutsu de Clone pela IA: chance por turno (low = abaixo de 60% do HP), no máximo `max` vezes por partida,
-       nunca no 1º turno do bot nem com um clone ainda em campo */
-    clone: { chance: 0.18, low: 0.4, max: 2 }
+    /* uso pela IA (AIController.useJutsu / useItem). Cada tipo de jutsu (power.kind) e de item (use.kind) pode ter a sua
+       regra; os que não têm seguem `other`, então um lançamento novo já é usado. Chance por turno: chance (low = abaixo de
+       60% do HP, hurt = já levou dano) + grow a cada turno sem usar, até `max` jutsus de cada tipo por partida.
+       Nada no 1º turno do bot. Itens são ação livre; o limite deles é o do próprio item (perMatch) */
+    use: {
+      jutsu: { clone: { chance: 0.28, low: 0.5, max: 2 }, teleport: { chance: 0.24, low: 0.4, max: 2 }, other: { chance: 0.25, low: 0.4, max: 2 }, grow: 0.12 },
+      item: { veil: { chance: 0.06, hurt: 0.3, low: 1 }, other: { chance: 0.15, hurt: 0.35, low: 1 }, grow: 0.08 }
+    }
   },
   /* Jutsu de Clone: distância mínima entre ninja e clone (fração da largura) e dos outros combatentes (px) */
   CLONE: { minDist: 0.14, clear: 130 },
@@ -1349,15 +1357,11 @@ const Config = {
   get MENTORS() { return { ebasu: this.EBASU, iruke: this.IRUKE }; },
   STAGES: {
     /* pátio de treino da Academia Ninja: chão firme e plano com as cores da arte de cada vila (o fundo é a própria arte) */
+    /* pátio da Academia: a arte 16:9 cobre o mundo inteiro e fica presa a ele (sem paralaxe), então os pés pisam sempre
+       no mesmo ponto da areia. floor = altura (fração da arte) da linha dos pés, no meio do círculo pintado */
     academy: {
-      name: 'Academia Ninja', world: [2200, 1100], spawn: 0.3, seed: 77,
-      palettes: {
-        folha: { edge: [58, 84, 40], top: [176, 214, 104], gr: [128, 176, 72], grd: [104, 128, 62], moss: [140, 122, 78], dirt: [170, 136, 88], dirt2: [198, 164, 110], dirtd: [118, 90, 60], rock: [138, 126, 112], rockd: [90, 80, 74], blades: ['#b9e07c', '#94c862', '#74a850'] },
-        areia: { edge: [122, 82, 38], top: [246, 212, 132], gr: [226, 178, 92], grd: [198, 146, 70], moss: [188, 138, 70], dirt: [196, 146, 82], dirt2: [220, 172, 104], dirtd: [142, 98, 54], rock: [160, 124, 86], rockd: [108, 80, 58], blades: ['#f4d987', '#dcb45c', '#c2974a'] },
-        nevoa: { edge: [44, 66, 66], top: [158, 190, 170], gr: [112, 150, 134], grd: [84, 116, 108], moss: [96, 110, 104], dirt: [116, 118, 114], dirt2: [140, 144, 140], dirtd: [76, 80, 82], rock: [104, 110, 120], rockd: [66, 72, 84], blades: ['#a8cdb8', '#86ae9a', '#688f80'] },
-        nuvem: { edge: [104, 122, 142], top: [252, 254, 255], gr: [222, 232, 240], grd: [186, 202, 214], moss: [168, 172, 170], dirt: [160, 150, 138], dirt2: [186, 176, 162], dirtd: [112, 104, 100], rock: [138, 142, 154], rockd: [90, 94, 108], blades: ['#ffffff', '#dfeaf2', '#a9cf8c'] },
-        pedra: { edge: [76, 66, 42], top: [204, 190, 124], gr: [164, 150, 92], grd: [134, 118, 74], moss: [138, 116, 80], dirt: [154, 128, 94], dirt2: [180, 154, 116], dirtd: [104, 84, 64], rock: [132, 122, 114], rockd: [86, 78, 74], blades: ['#d2c47e', '#b0a062', '#94844e'] }
-      }
+      name: 'Academia Ninja', world: [1900, 1069], bg: './assets/backgrounds/academy_courtyard_bg.jpg', floor: 0.778, spawn: 0.3, seed: 77,
+      palette: { edge: [122, 82, 38], top: [250, 224, 158], gr: [236, 200, 124], grd: [216, 172, 98], moss: [206, 160, 90], dirt: [196, 146, 82], dirt2: [220, 172, 104], dirtd: [142, 98, 54], rock: [160, 124, 86], rockd: [108, 80, 58], blades: ['#f4d987', '#dcb45c', '#c2974a'] }   // reserva sem a arte
     },
     /* o Campo de Treinamento é o mapa do Vale Verdejante: vem do módulo único src/maps/valeVerdejanteMap.js
        (o mesmo do duelo contra os ninjas do Vale). Sem o módulo, o formato antigo de reserva. */
@@ -2063,7 +2067,7 @@ class AssetManager {
     const one = (src, i) => [src, src.replace(/\.jpe?g$/, '.png'), src.replace(/\.png$/, '.jpg')].reduce((p, u) => p.catch(() => Loader.image(u, f => { prog.f[i] = f; tell(); })), Promise.reject())
       .catch(() => { this.missing.push(src); console.warn(`[Ninja Strike] cenário não encontrado: ${src} — usando versão procedural`); return null; })
       .finally(() => { prog.f[i] = 1; tell(); });
-    return (this.stageP[key] ||= Promise.all([one(S.bg, 0), one(S.terrain, 1)]).then(([bg, terrain]) => (this.stageImg[key] = { bg, terrain })));
+    return (this.stageP[key] ||= Promise.all([one(S.bg, 0), S.terrain ? one(S.terrain, 1) : (prog.f[1] = 1, null)]).then(([bg, terrain]) => (this.stageImg[key] = { bg, terrain })));
   }
   downscale(src, w, h) {
     let cur = src, cw = src.width, ch = src.height;
@@ -2248,9 +2252,9 @@ const PartCatalog = {
   },
   /* registro do estilo avulso (nome e raridade próprios) ou null */
   extra(kind, body, id) { return (kind === 'hair' && (HairCatalog.EXTRA[body] || {})[id]) || null; },
-  /* nome para as janelas: o próprio do cabelo (avulso ou HairCatalog.NAMES) ou `padrão 07` (olhos e bocas) */
+  /* nome para as janelas: o do estilo avulso ou o do catálogo (HairCatalog, EyeCatalog ou MouthCatalog .NAMES); sem nome, `padrão 07` */
   label(kind, body, id, plain) {
-    const x = this.extra(kind, body, id), n = x ? x.name : kind === 'hair' && (HairCatalog.NAMES[body] || [])[+id - 1];
+    const x = this.extra(kind, body, id), C = { hair: HairCatalog, eyes: EyeCatalog, mouth: MouthCatalog }[kind], n = x ? x.name : C && (C.NAMES[body] || [])[+id - 1];
     return n || `${plain} ${id}`;
   },
   /* lista completa de um tipo/gênero — usada por futuras telas de inventário/drops */
@@ -2455,6 +2459,23 @@ const EyeCatalog = {
   },
   FINE: { male: {}, female: {} },
   version: 0, over: {},
+  /* nomes dos olhos 01..30: "Olhar" + tema da cor ou da expressão */
+  NAMES: {
+    male: [
+      'Olhar da Terra', 'Olhar da Noite', 'Olhar do Mar', 'Olhar da Floresta', 'Olhar do Sol', 'Olhar da Névoa',
+      'Olhar da Fúria', 'Olhar da Ametista', 'Olhar da Lagoa', 'Olhar do Outono', 'Olhar da Tempestade', 'Olhar do Musgo',
+      'Olhar do Crepúsculo', 'Olhar do Gelo', 'Olhar do Vinho', 'Olhar do Céu', 'Olhar do Bambu', 'Olhar da Brasa',
+      'Olhar do Mel', 'Olhar da Serpente', 'Olhar do Aço', 'Olhar do Veneno', 'Olhar do Eclipse', 'Olhar do Falcão',
+      'Olhar da Nascente', 'Olhar do Lobo', 'Olhar do Relâmpago', 'Olhar do Selo Rubro', 'Olhar da Turquesa', 'Olhar do Corvo'
+    ],
+    female: [
+      'Olhar da Terra', 'Olhar da Noite', 'Olhar do Mel', 'Olhar do Céu', 'Olhar da Floresta', 'Olhar da Cerejeira',
+      'Olhar da Ametista', 'Olhar do Sol', 'Olhar da Lagoa', 'Olhar da Fúria', 'Olhar das Estrelas', 'Olhar do Musgo',
+      'Olhar do Anoitecer', 'Olhar da Raposa', 'Olhar do Pêssego', 'Olhar do Rubi', 'Olhar do Mar', 'Olhar da Esmeralda',
+      'Olhar do Âmbar', 'Olhar da Lavanda', 'Olhar da Turquesa', 'Olhar da Rosa', 'Olhar do Aço', 'Olhar do Eclipse',
+      'Olhar do Selo Rubro', 'Olhar da Nascente', 'Olhar da Galáxia', 'Olhar do Outono', 'Olhar do Crepúsculo', 'Olhar do Gelo'
+    ]
+  },
   label(id) { return id === 'none' ? 'Olhos da base' : 'Olhos ' + id; },
   valid(id) { return id === 'none' || /^(0[1-9]|[12][0-9]|30)$/.test(String(id)); },
   cell(id) {
@@ -2511,6 +2532,15 @@ const MouthCatalog = {
   },
   FINE: { male: {}, female: {} },
   version: 0, over: {},
+  /* nomes das bocas 01..30: a expressão (o mesmo número é a mesma nos dois gêneros) */
+  get NAMES() { return { male: this.EXPR, female: this.EXPR }; },
+  EXPR: [
+    'Sorriso Sereno', 'Sorriso de Canto', 'Sorriso Aberto', 'Grito de Guerra', 'Risada Alegre', 'Sorriso de Presas',
+    'Boca Triste', 'Boca Trêmula', 'Boca de Espanto', 'Sorriso Discreto', 'Dentes Cerrados', 'Boca Falante',
+    'Sorriso de Gato', 'Boca Entreaberta', 'Sorriso Confiante', 'Grito de Fúria', 'Sorriso Malandro', 'Riso Tenso',
+    'Boca Miúda', 'Sorriso de Fera', 'Boca de Pânico', 'Assobio', 'Língua de Fora', 'Boca Séria',
+    'Gargalhada', 'Dentes Rangendo', 'Bocejo', 'Sorriso Provocador', 'Boca de Surpresa', 'Sorriso Tímido'
+  ],
   label(id) { return id === 'none' ? 'Sem boca' : 'Boca ' + id; },
   valid(id) { return id === 'none' || /^(0[1-9]|[12][0-9]|30)$/.test(String(id)); },
   cell(id) {
@@ -2698,8 +2728,20 @@ class Terrain {
     this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
     this.mini = makeCanvas(200, 100); this.dirty = true;
     this.map = opts.map || null; this.palette = opts.palette || (this.map && this.map.palette) || null;
+    if (opts.floor && opts.image) return this.fromScene(opts.image, opts.floor);
     if (opts.image && this.fromImage(opts.image, opts.spawns)) return;
     if (opts.style === 'training') this.generateTraining(opts.spawns); else this.generate();
+  }
+  /* chão plano pintado na própria ilustração (pátio da Academia): o desenho do chão é a parte da arte abaixo da linha
+     dos pés, no mesmo lugar do fundo. As crateras mostram a terra escura que fica por trás (pit) */
+  fromScene(img, floor) {
+    const { W, H, mask, ctx } = this, y0 = this.floorY = Math.round(H * floor);
+    ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, 0, 0, W, H); ctx.clearRect(0, 0, W, y0);
+    mask.fill(1, y0 * W); this.spawns = [Math.round(W * 0.2), Math.round(W * 0.8)];
+    const s = this.scene = makeCanvas(img.width, img.height), g = s.getContext('2d'), py = Math.round(img.height * floor) + 6;   // +6: a terra escura começa logo abaixo da linha, sem emenda visível
+    g.drawImage(img, 0, 0); const gd = g.createLinearGradient(0, py, 0, s.height); gd.addColorStop(0, 'rgba(66,36,20,.74)'); gd.addColorStop(1, 'rgba(34,18,14,.88)');
+    g.fillStyle = gd; g.fillRect(0, py, s.width, s.height - py);
+    this.walkify(); this.dirty = true;
   }
   /* Plataforma a partir de PNG: escala para a largura do mundo, alinhada ao fundo.
      Cada pixel com alfa > 110 vira chão sólido; as crateras abrem buracos na própria
@@ -3584,14 +3626,38 @@ class AIController {
   begin(me, foe) { this.me = me; this.foe = foe; this.state = 'think'; this.t = rand(0.7, 1.3); me.facing = foe.x > me.x ? 1 : -1; me.angleAcc = me.angle; }
   /* direção do disparo (o Shunshin pode mirar para longe do adversário) */
   aimFacing() { const me = this.me; return me.weapon === 'rock' && this.tpX != null ? (this.tpX > me.x ? 1 : -1) : (this.foe.x > me.x ? 1 : -1); }
+  low() { return this.me.hp < this.me.maxHp * 0.6; }
+  /* itens Z X C sorteados: ação livre, antes de atirar */
+  useItem() {
+    const me = this.me, g = this.g, U = Config.BOTS.use.item; if (!me.items || g.turnNo <= g.chars.length) return;
+    const L = Config.ITEMS.filter(S => g.itemQuote(me, S.id).ok); if (!L.length) return;
+    me.idleItem = (me.idleItem || 0) + 1;
+    for (const S of L) {
+      const q = g.itemQuote(me, S.id), R = U[q.it.use.kind] || U.other, p = this.low() ? R.low : me.hp < me.maxHp ? R.hurt : R.chance;
+      if (Math.random() < p + U.grow * (me.idleItem - 1)) { me.idleItem = 0; g.useItem(S.id); return; }
+    }
+  }
+  /* jutsus F R sorteados → true se usou um (o clone já encerra o turno; o Shunshin troca o disparo pela pedra) */
+  useJutsu() {
+    const me = this.me, g = this.g, U = Config.BOTS.use.jutsu, used = (me.jutsuUses ||= {}); if (!me.jutsu || g.turnNo <= g.chars.length) return false;
+    const L = Config.JUTSU_SLOTS.map(S => ({ S, J: Jutsu.get(me.jutsu[S.id]) })).filter(({ J }) => J && J.power && (J.power.cost || 0) <= me.energy && (used[J.power.kind] || 0) < (U[J.power.kind] || U.other).max && !(J.power.kind === 'clone' && g.cloneOf(me)));
+    if (!L.length) return false;
+    me.idleJutsu = (me.idleJutsu || 0) + 1;
+    const { S, J } = L[(Math.random() * L.length) | 0], k = J.power.kind, R = U[k] || U.other;
+    if (Math.random() >= (this.low() ? R.low : R.chance) + U.grow * (me.idleJutsu - 1)) return false;
+    g.toggleSpecial(S.id); if (g.phase === 'aim' && !me.special) return false;
+    me.idleJutsu = 0; used[k] = (used[k] || 0) + 1;
+    if (g.phase === 'aim' && g.shotPlan(me).wKey === 'rock') {   // para onde teleportar: a uma distância boa de tiro, de um dos lados do adversário
+      const W = g.terrain.W, foe = this.foe, side = Math.random() < 0.5 ? 1 : -1, d = rand(380, 720), at = foe.x + side * d;
+      this.tpX = at > 80 && at < W - 80 ? at : clamp(foe.x - side * d, 80, W - 80);
+    }
+    return true;
+  }
   /* a IA usa as mesmas regras do jogador (FÚRIA e slots, gastando chakra) */
   chooseWeapon() {
     const me = this.me, g = this.g;
     if (me.simple && me.castClone) { me.castClone = false; g.toggleSpecial('f'); if (g.phase !== 'aim') return 'simple'; }   // treino do Iruke
-    if (!me.simple) {   // Jutsu de Clone sorteado para o bot
-      const B = Config.BOTS.clone, S = Config.JUTSU_SLOTS.find(S => { const J = me.jutsu && Jutsu.get(me.jutsu[S.id]); return J && J.power.kind === 'clone'; });
-      if (S && !g.cloneOf(me) && (me.cloneUses || 0) < B.max && g.turnNo > g.chars.length && Math.random() < (me.hp < me.maxHp * 0.6 ? B.low : B.chance)) { g.toggleSpecial(S.id); if (g.phase !== 'aim') return 'simple'; }
-    }
+    if (!me.simple) { this.useItem(); if (this.useJutsu()) return g.phase === 'aim' ? g.shotPlan(me).wKey : 'simple'; }
     if (me.simple) {   // BOT do 2º treino: alterna Shunshin (teleporte) e o ataque básico (Shuriken)
       me.useJutsu = !me.useJutsu && !!(me.jutsu && me.jutsu.f);
       if (me.useJutsu) {
@@ -3600,8 +3666,6 @@ class AIController {
       }
       return g.shotPlan(me).wKey;
     }
-    // item usável sorteado (Bomba de Fumaça…): com menos de 60% do HP, usa antes de atirar (ação livre)
-    if (me.items && !me.veil && me.hp < me.maxHp * 0.6) { const S = Config.ITEMS.find(S => g.itemQuote(me, S.id).ok); if (S) g.useItem(S.id); }
     if (me.fury >= 100 && me.furyOpen) g.togglePow();
     else if (Math.random() < 0.4) g.toggleAttack('a2');
     const r2 = Math.random();
@@ -3634,7 +3698,7 @@ class AIController {
       return;
     }
     const b = this.best, e = this.me.aimErr || this.aimError || 1; let errA = Math.round(gauss() * 1.1 * e), errP = gauss() * 1.9 * e;
-    if (Math.random() < 0.18) errP += gauss() * 5;
+    if (e >= 0.5 && Math.random() < 0.18) errP += gauss() * 5;   // na demonstração do Iruke (aimErr baixo) não há desvio
     this.target = { angle: clamp(b.a + errA, 0, 90), power: clamp(b.p + errP, 5, 100) };
     this.t = 0.35; this.state = 'aim';
   }
@@ -3647,7 +3711,7 @@ class AIController {
           me.weapon = this.chooseWeapon();
           if (g.phase !== 'aim') { this.state = 'done'; break; }   // usou o Jutsu de Clone: o turno acabou
           if (me.weapon === 'rock') me.facing = this.aimFacing();
-          if (!me.simple && Math.random() < 0.4) { const toward = this.foe.x > me.x ? 1 : -1; this.walkDir = Math.random() < 0.6 ? toward : -toward; this.walkT = rand(0.4, 1.2); this.state = 'walk'; }
+          if (!me.simple && !me.special && Math.random() < 0.4) { const toward = this.foe.x > me.x ? 1 : -1; this.walkDir = Math.random() < 0.6 ? toward : -toward; this.walkT = rand(0.4, 1.2); this.state = 'walk'; }
           else this.startPlan();
         }
         break;
@@ -4296,6 +4360,13 @@ class HUD {
        o = { ribbon, title, titleSize, titleTint, pulse, subtitle, tag:{text,color}, text,
              summary:{ head, cols:[{label,value,color}], foot }, note, buttons:[{id,label,red}],
              w, theme, close, alpha, rise }                                               */
+  /* miniatura de um poder liberado (Config.PERKS), com moldura laranja */
+  perkThumb(c, K, x, y, s) {
+    const I = (this.perkImg ||= {}), im = I[K.img] || (I[K.img] = Object.assign(new Image(), { src: K.img })), R = { color: '#ff8a2a', dark: '#8a3a0a' };
+    c.save(); rr(c, x, y, s, s, 9); c.fillStyle = '#1e1828'; c.fill(); c.save(); c.clip(); if (im.complete && im.naturalWidth) c.drawImage(im, x, y, s, s); c.restore();
+    rr(c, x + 2, y + 2, s - 4, s - 4, 8); c.lineWidth = 4; c.strokeStyle = R.color; c.stroke(); rr(c, x - 0.5, y - 0.5, s + 1, s + 1, 10); c.lineWidth = 1.2; c.strokeStyle = '#1c1208'; c.stroke(); c.restore();
+    return R;
+  }
   menuPanel(c, o = {}) {
     const g = this.g, vw = g.viewW, vh = g.viewH, pw = Math.min(o.w || 560, vw - 40), U = 0.22, Wn = Config.WINDOW;
     const [cT, cR, cB, cL] = Wn.content, padT = cT * U + 22, padB = cB * U + 16, innerW = pw - (cL + cR) * U - 40;
@@ -4337,14 +4408,18 @@ class HUD {
         const iy = y + 6 + 76, ts = 60, list = sm.items;
         c.strokeStyle = 'rgba(138,85,40,.35)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(bx + 16, iy); c.lineTo(bx + bw - 16, iy); c.stroke();
         c.font = `400 17px ${Config.TITLE_FONT}`;
-        const nm = it => ((Gear.item(it.id) || {}).name || '') + (it.qty > 1 ? ` x${it.qty}` : '');
+        const info = it => (it.kind === 'perk' ? Config.PERKS[it.id] : Gear.item(it.id)), nm = it => ((info(it) || {}).name || '') + (it.qty > 1 ? ` x${it.qty}` : '');
         const wOf = it => ts + 12 + Math.max(c.measureText(nm(it)).width, 70), tot = list.reduce((a, it) => a + wOf(it), 0) + (list.length - 1) * 22;
         let ix = cx - tot / 2;
         for (const it of list) {
-          const I = Gear.item(it.id); if (!I) continue;
-          const R = Rarity.thumb(c, it.id, ix, iy + 12, ts, { t: g.time, body: it.body, bg0: '#4a3a56', bg1: '#1e1828' });
+          const I = info(it), perk = it.kind === 'perk'; if (!I) continue;
+          const R = perk ? this.perkThumb(c, I, ix, iy + 12, ts) : Rarity.thumb(c, it.id, ix, iy + 12, ts, { t: g.time, body: it.body, bg0: '#4a3a56', bg1: '#1e1828' });
+          if (it.owned) {   // missão repetida: já recebido
+            c.save(); c.beginPath(); c.arc(ix + 3, iy + 15, 10, 0, TAU); c.fillStyle = '#2e7d32'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#10300f'; c.stroke();
+            c.beginPath(); c.moveTo(ix - 1.5, iy + 15); c.lineTo(ix + 1.8, iy + 18.5); c.lineTo(ix + 8, iy + 11.5); c.lineWidth = 2.6; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.stroke(); c.restore();
+          }
           this.txt(c, nm(it), ix + ts + 12, iy + 38, 17, '#4a2a12', { title: true, weight: 400 });
-          const tag = I.rank ? `JUTSU · RANKING ${I.rank}` : R.name.toUpperCase();   // jutsu: ranking na cor da raridade
+          const tag = it.owned ? 'JÁ RECEBIDO' : perk ? 'PODER LIBERADO' : I.rank ? `JUTSU · RANKING ${I.rank}` : R.name.toUpperCase();   // jutsu: ranking na cor da raridade
           c.font = `900 10.5px ${Config.FONT}`; const tw = c.measureText(tag).width + 16;
           rr(c, ix + ts + 12, iy + 48, tw, 18, 9); c.fillStyle = R.color; c.fill(); c.strokeStyle = R.dark; c.lineWidth = 1.2; c.stroke();
           this.txt(c, tag, ix + ts + 12 + tw / 2, iy + 61, 10.5, '#2a1a0a', { align: 'center', weight: 900 });
@@ -4995,6 +5070,9 @@ const MissionManager = {
   isTraining(id) { const m = this.get(id); return !!m && (id === 'tutorial' || !!m.training); },
   /* NPC com missão disponível ligada a ele → "!" sobre a cabeça */
   npcHasMission(ch, npc) { return this.LIST.some(m => m.npc === npc && this.status(ch, m.id) === 'open'); },
+  /* onde a missão acontece: 'vale' ou 'academia' (place; sem ele, os treinos com o Ebasu são no Vale) */
+  placeOf(m) { return m.place || (m.npc ? 'vale' : null); },
+  placeHasMission(ch, place) { return this.LIST.some(m => this.placeOf(m) === place && this.status(ch, m.id) === 'open'); },
   rank(xp) { const lv = this.levelInfo(xp).level; return [...Config.RANKS].reverse().find(r => lv >= r.level) || Config.RANKS[0]; },
   levelInfo(xp) {
     let level = 1, rest = Math.max(0, xp | 0);
@@ -5732,7 +5810,7 @@ class Tutorial5Controller extends Tutorial3Controller {
     tell('Vamos praticar! Chamei um adversário para o treino.', { pose: 'talk', act: () => this.addBot(look) });
     tell(`Combinado com ${look.name}: o primeiro movimento é seu. Mostre o seu Jutsu de Clone!`, { pose: 'idle', act: () => { this.queueStart = true; } });
   }
-  addBot(look) { super.addBot(look); const b = this.bot; b.aimClone = true; b.aimErr = 0.35; }   // na demonstração ele escolhe o clone
+  addBot(look) { super.addBot(look); const b = this.bot; b.aimClone = true; b.aimErr = 0.2; }   // na demonstração ele escolhe o clone
   /* o jutsu entregue já fica aprendido e equipado no personagem (não espera o fim do treino) */
   onGiftCaught() {
     const g = this.g, p = g.player;
@@ -6402,6 +6480,18 @@ class VillageScene {
     const narrow = this.vw < 700;
     g.hud.txt(c, `Novos ninjas em ${m}:${String(sec).padStart(2, '0')}`, narrow ? this.vw / 2 : Math.min(this.vw / 2, this.vw - 360), narrow ? 108 : 96, narrow ? 12.5 : 13.5, '#fff6e0', { align: 'center', weight: 900, sw: 3.5, stroke: '#1c1208' });
   }
+  /* "!" dourado de missão disponível (sobre os NPCs e sobre as placas dos locais) */
+  drawMark(c, x, y, r = 17) {
+    const t = this.t, s = 1 + Math.sin(t * 8) * 0.04, k = r / 17;
+    c.save(); c.translate(x, y + Math.sin(t * 4.2) * 5 * k); c.scale(s * k, s * k);
+    c.shadowColor = 'rgba(255,200,40,.9)'; c.shadowBlur = 16;
+    c.beginPath(); c.arc(0, 0, 17, 0, TAU); const gr = c.createRadialGradient(-5, -6, 2, 0, 0, 17); gr.addColorStop(0, '#fff6b0'); gr.addColorStop(1, '#f2a91c'); c.fillStyle = gr; c.fill();
+    c.shadowColor = 'transparent'; c.lineWidth = 3; c.strokeStyle = '#1c1208'; c.stroke();
+    NSFont.uiDraw(c, '!', 0, 9, { size: 26, align: 'center', outline: { color: '#1c1208', width: 1 } });
+    c.restore();
+  }
+  /* o local leva a uma missão pendente? trilha → Vale · portão e Salão → Academia */
+  spotHasMission(s) { const to = s.trail ? 'vale' : s.gate || (s.story ? 'academia' : null); return !!to && MissionManager.placeHasMission(this.g.selected, to); }
   /* NPC no mapa: arte do professor (pose parada, respirando), placa com o nome e "!" quando há missão */
   drawNpc(c, n) {
     const g = this.g, x = n.fx * this.W - this.cam.x, y = n.fy * this.H - this.cam.y, H = Math.max(90, n.h * this.H), t = this.t;
@@ -6423,13 +6513,8 @@ class VillageScene {
     c.fillStyle = '#fff3d0'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(label, x, ly + h / 2 + 1); c.restore();
     // "!" de missão disponível
     if (this.npcHasMission(n)) {
-      const by = top - 30 + Math.sin(t * 4.2) * 5, r = 17, s = 1 + Math.sin(t * 8) * 0.04;
-      c.save(); c.translate(x, by); c.scale(s, s);
-      c.shadowColor = 'rgba(255,200,40,.9)'; c.shadowBlur = 16;
-      c.beginPath(); c.arc(0, 0, r, 0, TAU); const gr = c.createRadialGradient(-5, -6, 2, 0, 0, r); gr.addColorStop(0, '#fff6b0'); gr.addColorStop(1, '#f2a91c'); c.fillStyle = gr; c.fill();
-      c.shadowColor = 'transparent'; c.lineWidth = 3; c.strokeStyle = '#1c1208'; c.stroke();
-      NSFont.uiDraw(c, '!', 0, 9, { size: 26, align: 'center', outline: { color: '#1c1208', width: 1 } });
-      c.restore();
+      const r = 17, by = top - 30;
+      this.drawMark(c, x, by);
       g.hud.btn(id + ':mark', x - r, by - r, r * 2, r * 2);
     }
     if (!this.modal) g.buttons.push({ id, x: x - H * 0.22, y: top, w: H * 0.44, h: y - top + 30 });
@@ -6479,6 +6564,7 @@ class VillageScene {
     c.fillStyle = '#fff3d0'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(label, x + w / 2 + (leaf ? lw * 0.15 : 0), y - h / 2 + 1);
     if (leaf) { c.globalAlpha = 1; c.shadowColor = 'rgba(10,4,0,.85)'; c.shadowBlur = 5; c.shadowOffsetY = 1; c.drawImage(leaf, x - lw * 0.6, y - h / 2 - lw / 2 - 2, lw, lw); }
     c.restore();
+    if (this.spotHasMission(s)) this.drawMark(c, x + w / 2, Math.max(y - h - 22, 20), 15);
   }
   /* HUD da vila: cartão do personagem (retrato no anel dourado, nome, nível, ouro, ranking e EXP),
      placa do local no topo e botões em ícones sem círculo (hud_icons_clean); no Vale, mais a casa de Voltar à vila. */
@@ -6814,14 +6900,17 @@ class Game {
   startTutorial5() {
     if (!this.selected || this.busy) return;
     this.sound.init(); this.sound.click();
-    const S = Config.STAGES.academy, pal = S.palettes[this.selected.villageId] || S.palettes.folha; let imgs = {};
+    const S = Config.STAGES.academy; let imgs = {};
     return this.transition('Treino · Jutsu de Clone', [
-      { label: 'Atravessando o portão da Academia', weight: 3, run: r => Promise.all([VillageCatalog.load('academia', r), this.assets.loadMentor('iruke')]).then(([bg]) => { imgs = { bg }; }) },
+      { label: 'Atravessando o portão da Academia', weight: 3, run: r => Promise.all([this.assets.loadStage('academy', r), this.assets.loadMentor('iruke')]).then(([v]) => { imgs = v || {}; }) },
       { label: 'Iruke prepara o pergaminho', weight: 1, run: () => Loader.wait(120) },
-      { label: 'Preparando o pátio de treino', weight: 2, run: () => { this.leaveVillage(); this.terrain = new Terrain(S.seed, { world: S.world, style: 'training', palette: pal }); } },
-      { label: 'Chamando o adversário', weight: 1, run: () => this.setupTutorial(S, imgs, 5) }
+      { label: 'Preparando o pátio de treino', weight: 2, run: () => { this.leaveVillage(); this.terrain = this.makeCourtyard(imgs); } },
+      { label: 'Chamando o adversário', weight: 1, run: () => this.setupTutorial(S, this.courtyardImgs(imgs), 5) }
     ]);
   }
+  /* pátio da Academia Ninja: o mesmo mapa na missão do Iruke e na Arena de Treino da Academia */
+  makeCourtyard(imgs) { const S = Config.STAGES.academy; return new Terrain(S.seed, { world: S.world, image: imgs.bg, floor: S.floor, style: 'training', palette: S.palette }); }
+  courtyardImgs(imgs) { return { bg: this.terrain.scene || imgs.bg || null }; }
   /* treino pelo id da missão ('tutorial', 'tutorial2'…) */
   startTraining(id) { return this[id.replace('tutorial', 'startTutorial')](); }
   setupTutorial(S, imgs, n = 1) {
@@ -6865,10 +6954,11 @@ class Game {
   startArena() {
     const s = this.selected; if (!s || this.busy) return;
     this.sound.init(); this.sound.click();
-    const shared = VillageCatalog.SHARED.includes(this.hubId), V = VillageCatalog.scene(shared ? this.hubId : s.villageId), bot = this.rollBot();
+    const shared = VillageCatalog.SHARED.includes(this.hubId), V = VillageCatalog.scene(shared ? this.hubId : s.villageId), bot = this.rollBot(), yard = this.hubId === 'academia'; let imgs = {};   // Academia: o pátio de treino
     return this.transition(`Arena de Treino${V ? ' · ' + V.name : ''}`, [
-      { label: 'Preparando a arena', weight: 3, run: () => { this.leaveVillage(); this.terrain = new Terrain((Math.random() * 2 ** 31) | 0); } },
-      { label: `Convocando ${bot.name}`, weight: 1, run: () => this.setupArena(bot, V) }
+      ...(yard ? [{ label: 'Abrindo o pátio de treino', weight: 3, run: r => this.assets.loadStage('academy', r).then(v => { imgs = v || {}; }) }] : []),
+      { label: 'Preparando a arena', weight: 3, run: () => { this.leaveVillage(); this.terrain = yard ? this.makeCourtyard(imgs) : new Terrain((Math.random() * 2 ** 31) | 0); } },
+      { label: `Convocando ${bot.name}`, weight: 1, run: () => this.setupArena(bot, V, yard ? this.courtyardImgs(imgs).bg : null) }
     ]);
   }
   /* bot da Arena: aparência e equipamento do pool dinâmico (BotFactory), com o teto de raridade do
@@ -6877,9 +6967,9 @@ class Game {
     const lvl = (this.selected && MissionManager.levelInfo(this.selected.xp || 0).level) || 1;
     return { ...BotFactory.roll(BotFactory.rankForLevel(lvl)), maxHp: 800 + lvl * 50, aim: rand(1.2, 1.9) };
   }
-  setupArena(E, V) {
+  setupArena(E, V, bg = null) {
     this.match = { kind: 'arena', village: this.selected ? this.selected.villageId : null, hub: VillageCatalog.SHARED.includes(this.hubId) ? this.hubId : null };
-    this.stageLabel = `Arena de Treino${V ? ' · ' + V.name : ''}`; this.stageBg = null; this.tutorial = null;   // match.hub: Vale ou Academia → volta para o mesmo espaço
+    this.stageLabel = `Arena de Treino${V ? ' · ' + V.name : ''}`; this.stageBg = bg; this.tutorial = null;   // match.hub: Vale ou Academia → volta para o mesmo espaço
     const T = this.terrain;
     this.beginMatch();
     const foe = new Character(this, 1, Config.BODIES[E.body].theme, T.spawns[1], true, { name: E.name, look: E, level: 1, maxHp: E.maxHp, stats: Stats.base(1) });
@@ -7018,7 +7108,7 @@ class Game {
       const unlocks = [...Progress.unlockedAttacks(this.selected)].filter(id => !openBefore.has(id)).map(id => this.attack(id).name);
       if (!furyBefore && Progress.furyOpen(this.selected)) unlocks.unshift('FÚRIA');
       items = items.map(x => typeof x === 'string' ? { id: x, qty: 1 } : x);
-      this.reward = { xp, gold, levelUp: after > before ? after : 0, tutorial: MissionManager.isTraining(M.id), unlocks, items };
+      this.reward = { xp, gold, levelUp: after > before ? after : 0, tutorial: MissionManager.isTraining(M.id), unlocks, items, gifts: MissionManager.gives(M, this.selected.body), owned: !firstClear };
       for (const x of items) this.log(`${Jutsu.get(x.id) ? 'Aprendido' : 'Item recebido'}: ${Gear.item(x.id).name}${x.qty > 1 ? ' x' + x.qty : ''}`, '#6b4a2a');
       if (unlocks.length) this.log(`Novo ataque liberado: ${unlocks.join(', ')}`, '#1f5f8a');
       this.log(`Recompensa: +${xp} XP · +${gold} ouro`, '#2e7d32');
@@ -7489,7 +7579,7 @@ class Game {
   /* F / R com o Jutsu de Clone: ação imediata que gasta o turno. A câmera fica no adversário até o próximo turno. */
   castClone(c, it, cost) {
     const T = this.terrain, xs = this.cloneSpots(c); if (!xs) return this.deny(c, 'Sem espaço para o clone');
-    c.energy -= cost; c.cloneUses = (c.cloneUses || 0) + 1;
+    c.energy -= cost;
     this.chakraFx(c, 'special', -cost); this.sound.select(); this.sound.chakra();
     this.particles.text(c.x, c.y - 112, it.name + '!', { color: '#e6ecf0', size: 18 });
     this.log(`${c.isPlayer ? 'Você' : c.name} usou o ${it.name}: qual é o verdadeiro?`, '#1f5f8a');
@@ -7698,6 +7788,13 @@ class Game {
 
   /* ------------------------------- render ------------------------------- */
   drawStageBg(c, cam, vw, vh) {
+    if (this.terrain.scene) {   // arte presa ao mundo; o que passa da borda continua espelhado
+      const { scene: im, W, H } = this.terrain, y = -cam.y;
+      if (y + H < vh) { c.fillStyle = '#4a2a18'; c.fillRect(0, y + H - 1, vw, vh - y - H + 1); }
+      const row = (yy, fy) => { for (const [x, fx] of [[-cam.x - W, 1], [-cam.x, 0], [-cam.x + W, 1]]) { if (x >= vw || x + W <= 0) continue; c.save(); c.translate(x + (fx ? W : 0), yy + (fy ? H : 0)); c.scale(fx ? -1 : 1, fy ? -1 : 1); c.drawImage(im, 0, 0, W, H); c.restore(); } };
+      row(y, 0); if (y > 0) row(y - H, 1);
+      return;
+    }
     const img = this.stageBg, T = this.terrain, M = T.map, px = (M && M.scenery.parallax) || 1.12;
     const k = Math.max(vw * px / img.width, vh * px / img.height), dw = img.width * k, dh = img.height * k;
     const fx = T.W > vw ? clamp(cam.x / (T.W - vw), 0, 1) : 0.5, fy = T.H > vh ? clamp(cam.y / (T.H - vh), 0, 1) : 0.5;
@@ -7903,8 +8000,9 @@ class Game {
     const sub = t2 && won ? 'O Shunshin está no seu slot F. Troque no menu de Jutsus da vila.' : t3 && won ? 'Equipe itens nos slots Z, X e C pelo menu de Itens. Ninjas vão aparecer no Vale!' : t4 && won ? 'FÚRIA liberada! Agora procure o professor Iruke na Academia Ninja.' : t5 && won ? 'O Jutsu de Clone é seu. Troque os slots no menu de Jutsus da vila.' : vale && won ? `Você venceu ${this.match.bot.name} (${ValeBots.rankOf(this.match.bot.rank).name})!` : vale ? `${this.match.bot.name} venceu. Treine e volte ao Vale!` : needVillage ? 'Agora escolha a vila onde seu ninja vai viver!' : tut && won && home ? `Hora de voltar para a ${home.name}. Vista a Roupa Ninja na Mochila!` : tut && won ? 'A Missão 1 te espera no painel de Missões da vila!' : won ? `${w.name} venceu o duelo!` : w ? `${w.name} venceu. Treine e tente de novo!` : 'Os dois caíram ao mesmo tempo!';
     // bloco de resumo simétrico: recompensa (XP | ouro) ou desempenho (dano | acertos)
     const p = this.player;
+    const gifts = R ? R.gifts || R.items || [] : [];   // as mesmas miniaturas do painel de Missões (MissionManager.gives), em qualquer missão
     const summary = R ? { head: 'RECOMPENSA', cols: [{ label: 'EXPERIÊNCIA', value: `+${R.xp} XP`, color: '#2e7d32' }, { label: 'OURO', value: `+${R.gold}`, color: '#a8741c' }], foot: R.levelUp ? `Subiu para o nível ${R.levelUp}!` : null,
-      items: (R.items || []).map(x => ({ id: x.id, qty: x.qty, body: this.selected && this.selected.body })) }
+      items: gifts.map(x => ({ ...x, body: this.selected && this.selected.body, owned: R.owned })) }
       : !tut && p ? { head: 'DESEMPENHO', cols: [{ label: 'DANO CAUSADO', value: String(p.stats.dmg), color: '#8a1a14' }, { label: 'ACERTOS', value: `${p.stats.hits}/${p.stats.shots}`, color: '#4a2a12' }] } : null;
     let buttons;
     if (needVillage) { this.overPrimary = 'to-villages'; buttons = [{ id: 'to-villages', label: 'ESCOLHER VILA', red: true }]; }
@@ -7915,7 +8013,7 @@ class Game {
     else if (won) { const nx = this.nextMission(); this.overPrimary = nx ? 'next' : 'to-map'; buttons = [{ id: 'to-map', label: 'VILA' }, { id: nx ? 'next' : 'to-map', label: nx ? 'PRÓXIMA MISSÃO' : 'CONTINUAR', red: true }]; }
     else { this.overPrimary = 'again'; buttons = [{ id: 'to-map', label: 'VILA' }, { id: 'again', label: 'TENTAR DE NOVO', red: true }]; }
     this.hud.menuPanel(c, {
-      ribbon: tut ? 'Treinamento' : arena ? 'Arena de Treino' : vale ? 'Vale Verdejante' : 'Resultado', alpha: a, w: R && R.items && R.items.length ? (R.items.length > 1 ? 700 : 620) : 580,
+      ribbon: tut ? 'Treinamento' : arena ? 'Arena de Treino' : vale ? 'Vale Verdejante' : 'Resultado', alpha: a, w: gifts.length ? (gifts.length > 1 ? 700 : 620) : 580,
       title, titleSize: tut ? 40 : 54, pulse: true, titleTint: won ? null : { color: '#8a7ab8', amount: 0.55 }, lose: !won,
       subtitle: sub, summary, buttons, note: R && R.unlocks && R.unlocks.length ? `Novo ataque liberado: ${R.unlocks.join(', ')}` : null, noteColor: '#1f5f8a'
     });
@@ -8181,15 +8279,21 @@ class MissionsUI {
     for (const m of MissionManager.LIST) {
       const st = MissionManager.status(ch, m.id), can = st === 'open' || st === 'done';
       const r = document.createElement('div'); r.className = 'ms-row ' + st;
+      if (!can) {   // missão futura: nada dela aparece (nome, ranking, lugar ou recompensa)
+        r.innerHTML = `<span class="ms-num ms-q" aria-hidden="true">?</span><div class="ms-txt"><b>???</b><small><span class="ms-tag"></span><span class="ms-sub"></span></small></div><span class="ms-gifts"><span class="ms-gift" aria-hidden="true"><i>?</i></span></span><button type="button" class="btn sm wood ms-play" disabled></button>`;
+        const t = this.label(st); r.querySelector('.ms-tag').textContent = t; r.querySelector('.ms-sub').textContent = st === 'soon' ? 'Novidade a caminho' : 'Conclua a missão anterior';
+        r.querySelector('.ms-play').textContent = t; r.querySelector('.ms-play').setAttribute('aria-label', `Missão secreta: ${t}`);
+        list.appendChild(r); continue;
+      }
       r.innerHTML = `<span class="ms-num"></span><div class="ms-txt"><b></b><small><span class="ms-tag"></span><span class="ms-sub"></span></small></div><button type="button" class="btn sm ms-play"></button>`;
       r.querySelector('.ms-txt').after(this.gifts(m, st)); r.querySelector('.ms-num').innerHTML = RankMark.html(m.rank); r.querySelector('b').textContent = m.name;
-      r.querySelector('.ms-sub').textContent = m.reward && can ? `${m.reward.xp} XP · ${m.reward.gold} ouro` : m.area;
+      r.querySelector('.ms-sub').textContent = m.reward ? `${m.reward.xp} XP · ${m.reward.gold} ouro` : m.area;
       r.querySelector('b').title = `${m.name} · ${m.area}`;
       r.querySelector('.ms-tag').textContent = this.label(st, m);
-      const btn = r.querySelector('.ms-play'), act = st === 'done' ? 'Repetir' : st === 'open' ? (MissionManager.isTraining(m.id) ? 'Treinar' : 'Jogar') : st === 'soon' ? 'Em breve' : 'Bloqueada';
+      const btn = r.querySelector('.ms-play'), act = st === 'done' ? 'Repetir' : MissionManager.isTraining(m.id) ? 'Treinar' : 'Jogar';
       btn.textContent = act; btn.classList.add(st === 'open' ? 'gold' : 'wood');
       if (m.npc && st === 'open') r.querySelector('b').insertAdjacentHTML('beforeend', `<span class="ms-npc" title="${m.npc === 'iruke' ? 'Fale com o Iruke na Academia Ninja' : 'Fale com o Ebasu no Vale Verdejante'}">!</span>`);
-      btn.disabled = !can; btn.setAttribute('aria-label', `${m.name}: ${act}`); btn.onclick = () => this.play(m);
+      btn.setAttribute('aria-label', `${m.name}: ${act}`); btn.onclick = () => this.play(m);
       list.appendChild(r);
     }
     box.appendChild(list);
@@ -9268,14 +9372,13 @@ class AccountUI {
 
   /* ------------------------------ roster (3 slots) ------------------------------ */
   renderRoster() {
-    const user = this.auth.user, slots = this.roster.slots(user), n = slots.filter(Boolean).length, full = n >= this.roster.MAX;
+    const user = this.auth.user, slots = this.roster.slots(user);
     const p = this.el(`
-      <div class="menu-scroll-panel">
+      <div class="menu-scroll-panel roster">
         ${this.menuFrame()}
         ${this.carved('Seus Ninjas', 'seus_ninjas')}
         <div class="head"><h2>Escolha seu personagem</h2></div>
         <div class="slots"></div>
-        ${full ? '<div class="limit"><span class="note" role="status">Limite de 3 personagens atingido</span></div>' : ''}
       </div>`);
     const box = p.querySelector('.slots');
     slots.forEach((ch, i) => {
@@ -9294,7 +9397,7 @@ class AccountUI {
       s.querySelector('.cl').textContent = CharacterRoster.BODIES[ch.body];
       const lvl = s.querySelector('.lvl');
       lvl.innerHTML = `<span class="tag red">Nv. ${lv}</span><span class="coin"></span>`;
-      lvl.querySelector('.coin').textContent = ch.gold;
+      lvl.querySelector('.coin').textContent = ch.gold < 1e6 ? ch.gold : (Math.floor(ch.gold / 1e5) / 10).toLocaleString('pt-BR') + ' mi';
       const vil = VillageCatalog.get(ch.villageId);
       const st = this.el(vil ? '<span class="tag green"></span>' : ch.tutorialCompleted ? '<span class="tag gold">Escolher vila</span>' : '<span class="tag gold">Tutorial pendente</span>');
       if (vil) st.textContent = vil.name;
