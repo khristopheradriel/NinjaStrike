@@ -333,17 +333,31 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .ms-tabs button{min-width:120px;padding:5px 18px;border:0;border-radius:999px;background:transparent;color:#fff3d0;font:900 14px/1.2 var(--font-ui);cursor:pointer;text-shadow:0 1px 0 #000}
 .ms-tabs button[aria-selected=true]{background:linear-gradient(180deg,#ffe48a,#f2b51c 60%,#c8861a);color:#3a1a06;text-shadow:0 1px 0 rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px #8a5a12}
 .ms-tabs button:focus-visible{outline:3px solid #ffcf4a;outline-offset:2px}
-.ms-cur{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:center;text-align:left}
+.ms-cur{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 16px;align-items:center;text-align:left}
 .ms-cur .fwin-acts{grid-column:1 / -1}
 .ms-cur .fwin-summary{margin:10px 0 0}
 .ms-cur .fwin-summary b.gold{color:#a8741c}
 .ms-num{display:block;width:clamp(56px,9.5dvh,84px);height:clamp(56px,9.5dvh,84px)}   /* letra do Ranking da missão (RankMark) */
 .ms-num svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 2px rgba(40,18,4,.45))}
+/* miniaturas das recompensas (MissionsUI.gifts): quadradas, borda na cor da raridade */
+.ms-gifts{display:flex;gap:6px;justify-content:flex-end}
+.ms-gift{--rc:#e5e7eb;position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:radial-gradient(circle at 50% 38%,#4a3658,#1d1424);border:2px solid #1c1208;box-shadow:inset 0 0 0 2px var(--rc),0 2px 3px rgba(40,18,4,.35)}
+.ms-gift img{width:80%;height:80%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.ms-gift.perk img{width:calc(100% - 4px);height:calc(100% - 4px);border-radius:4px;filter:none}
+.ms-gift b,.ms-row .ms-gift b{position:absolute;right:4px;bottom:3px;font:900 12px/1 var(--font-ui);color:#fff;text-shadow:0 0 2px #1c1208,0 0 2px #1c1208,0 1px 0 #1c1208}
+.ms-gift em{position:absolute;left:-5px;top:-5px;width:16px;height:16px;display:grid;place-items:center;border-radius:50%;background:#2e7d32;border:1.5px solid #10300f;color:#fff;font:900 9px/1 var(--font-ui)}
+.ms-cur .ms-gifts{flex-direction:column}.ms-cur .ms-gift{width:clamp(52px,9dvh,72px);height:clamp(52px,9dvh,72px)}
+/* celular: as miniaturas vão para baixo do nome, para não espremer o texto */
+@media (max-width:560px),(max-height:520px){
+  .ms-list .ms-row{grid-template-columns:auto minmax(0,1fr) auto}.ms-list .ms-row .ms-num,.ms-list .ms-row .btn.ms-play{grid-row:1 / span 2}.ms-list .ms-row .btn.ms-play{grid-column:3;min-width:84px;padding:0 8px;font-size:13px}
+  .ms-row .ms-gifts{grid-column:2;grid-row:2;justify-content:flex-start;gap:5px}.ms-row .ms-gift{flex:0 1 26px;width:auto;min-width:0;height:auto;aspect-ratio:1;align-self:center;border-width:1.5px;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--rc)}.ms-row .ms-gift b{right:2px;bottom:2px;font-size:10px}
+  .ms-gift em{width:12px;height:12px;font-size:7px;border-width:1px}}
+@media (max-height:520px){.ms-row .ms-txt small{display:none}}
 .ms-area{margin:0;font:800 12px var(--font-ui);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 .ms-desc{margin:4px 0 0;font:700 14px/1.35 var(--font-body);color:var(--ink2)}
 .ms-empty{padding:12px 0}
 .ms-list{display:grid;grid-template-columns:1fr;gap:6px;width:min(620px,100%);margin:0 auto;text-align:left}
-.ms-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 10px;border-radius:10px;background:rgba(255,250,236,.6);border:1.5px solid rgba(138,85,40,.55)}
+.ms-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:2px 10px;align-items:center;padding:7px 10px;border-radius:10px;background:rgba(255,250,236,.6);border:1.5px solid rgba(138,85,40,.55)}
 .ms-row .ms-num{width:42px;height:42px}
 .ms-row .ms-txt{min-width:0}
 .ms-row b{display:block;font:600 15px/1.15 var(--font-title);color:var(--wood2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1152,6 +1166,8 @@ const Config = {
      2º treino (combinações), os bônus de chakra 4–9 com o 3º treino (Itens e Infusão de Chakra) e o
      4º treino (A Fúria) libera a FÚRIA e qualquer ataque que ainda faltar.                          */
   FURY_UNLOCK: 'tutorial4',
+  /* liberações dadas por missões (sem item): miniatura e texto da dica */
+  PERKS: { fury: { name: 'Fúria', type: 'Poder liberado', img: './assets/ui/small/furia_thumb.jpg', text: 'Libera a barra de Fúria: com ela cheia, o próximo disparo vira um golpe crítico.' } },
   ATTACK_UNLOCK: {
     a2: { tutorial: true }, a3: { mission: ['tutorial2', 'tutorial4'], level: 2 }, a1: { mission: ['tutorial2', 'tutorial4'], level: 5 },
     a8: { mission: ['tutorial3', 'tutorial4'] }, a7: { mission: ['tutorial3', 'tutorial4'], level: 3 }, a6: { mission: ['tutorial3', 'tutorial4'], level: 4 },
@@ -4820,16 +4836,44 @@ class HUD {
    Academia Ninja (espaço compartilhado pelas 5 vilas): marque-as com
    place: 'academia' e o Salão da Academia mostra o botão MISSÕES quando liberadas. */
 const MissionManager = {
+  /* reward.items = o que a missão dá além de XP e ouro (na 1ª vez): 'id' ou { id, qty } de qualquer arma, equipamento,
+     item (Config.WEAPON_ITEMS / GEAR_ITEMS) ou jutsu (Config.JUTSUS); id por corpo: { male, female }.
+     As miniaturas do painel saem daqui sozinhas e, nas missões de batalha, a entrega também (grant).
+     A liberação da Fúria entra sozinha na missão Config.FURY_UNLOCK. */
   LIST: [
-    { id: 'tutorial', rank: 'D', name: 'Campo de Treinamento', area: 'Vale Verdejante', desc: 'O professor Ebasu entrega a sua Shuriken e ensina a andar, mirar, disparar e usar habilidades.', reward: { xp: 50, gold: 100 } },
+    { id: 'tutorial', rank: 'D', name: 'Campo de Treinamento', area: 'Vale Verdejante', desc: 'O professor Ebasu entrega a sua Shuriken e ensina a andar, mirar, disparar e usar habilidades.', reward: { xp: 50, gold: 100, items: ['shuriken', 'roupa_ninja'] } },
     { id: 'tutorial2', rank: 'D', name: 'Shunshin e Vento', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial', training: true,
-      desc: 'Ebasu ensina o Jutsu Shunshin (Ranking D: teleporte com cortina de fumaça), o vento e as combinações dos ataques 1 e 3, contra um adversário.', reward: { xp: 80, gold: 120 } },
+      desc: 'Ebasu ensina o Jutsu Shunshin (Ranking D: teleporte com cortina de fumaça), o vento e as combinações dos ataques 1 e 3, contra um adversário.', reward: { xp: 80, gold: 120, items: ['shunshin'] } },
     { id: 'tutorial3', rank: 'D', name: 'Itens e Chakra', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial2', training: true,
-      desc: 'Ebasu entrega a Bomba de Fumaça, mostra o efeito dela contra um adversário e ensina a infundir chakra nas armas (ataques 4 a 9).', reward: { xp: 100, gold: 150 } },
+      desc: 'Ebasu entrega a Bomba de Fumaça, mostra o efeito dela contra um adversário e ensina a infundir chakra nas armas (ataques 4 a 9).', reward: { xp: 100, gold: 150, items: [{ id: 'bomba_fumaca', qty: 3 }] } },
     { id: 'tutorial4', rank: 'D', name: 'A Fúria', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial3', training: true,
       desc: 'O último encontro com o Ebasu, por enquanto: ele ensina a Fúria contra um adversário e libera a Fúria e os ataques que faltarem.', reward: { xp: 150, gold: 250 } }
   ],
   get(id) { return this.LIST.find(m => m.id === id) || null; },
+  /* recompensas da missão → [{ kind: 'item' | 'perk', id, qty }] */
+  gives(m, body) {
+    const L = ((m && m.reward && m.reward.items) || []).map(x => {
+      const o = typeof x === 'string' ? { id: x } : x, id = o.id || o[body] || o.male;
+      return { kind: 'item', id, qty: o.qty || 1 };
+    }).filter(x => Gear.item(x.id) && Gear.fits(x.id, body));
+    if (m && m.id === Config.FURY_UNLOCK) L.push({ kind: 'perk', id: 'fury', qty: 1 });
+    return L;
+  },
+  /* entrega os itens e jutsus da missão ao personagem → { patch, items } (jutsu já aprendido não repete) */
+  grant(ch, m) {
+    let c = ch; const patch = {}, items = [];
+    for (const x of this.gives(m, ch.body)) {
+      if (x.kind !== 'item') continue;
+      let p;
+      if (Jutsu.get(x.id)) { if (Jutsu.learned(c).includes(x.id)) continue; p = Jutsu.learn(c, x.id, { equip: true }); }
+      else {
+        p = { inventory: Gear.give(c, Array(x.qty).fill(x.id)).inventory };
+        if (Gear.slotOf(x.id) === 'item') Object.assign(p, ItemSlots.autoEquip({ ...c, ...p }, x.id));
+      }
+      Object.assign(patch, p); c = { ...c, ...p }; items.push({ id: x.id, qty: x.qty });
+    }
+    return { patch, items };
+  },
   /* done | open | locked | soon */
   status(ch, id) {
     const m = this.get(id); if (!m) return 'locked';
@@ -6727,6 +6771,9 @@ class Game {
         const cur = { ...this.selected, ...patch }, inv = Gear.give(cur, ['bomba_fumaca', 'bomba_fumaca']).inventory;
         Object.assign(patch, { inventory: inv }, ItemSlots.autoEquip({ ...cur, inventory: inv }, 'bomba_fumaca')); items.push({ id: 'bomba_fumaca', qty: 2 });
       }
+      if (firstClear && !MissionManager.isTraining(M.id)) {   // missões de batalha: a entrega segue reward.items (os treinos com o Ebasu têm a sua, acima)
+        const G = MissionManager.grant({ ...this.selected, ...patch }, M); Object.assign(patch, G.patch); items.push(...G.items);
+      }
       const saved = this.onReward ? this.onReward(this.selected.id, patch) : null;
       this.selected = { ...this.selected, ...(saved || patch) };
       const after = MissionManager.levelInfo(this.selected.xp).level;
@@ -7770,19 +7817,33 @@ class MissionsUI {
       if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.getAttribute('role') === 'tab') { this.tab = this.tab === 'cur' ? 'all' : 'cur'; this.render(); L.querySelector(`[data-t="${this.tab}"]`).focus(); }
     });
     L.querySelectorAll('.ms-tabs button').forEach(b => { b.onclick = () => { this.g.sound.click(); this.tab = b.dataset.t; this.render(); }; });
+    ItemTip.bind(L, this);
     document.body.appendChild(L); this.L = L; this.render();
     setTimeout(() => { const f = L.querySelector('.ms-play:not(:disabled)') || L.querySelector('.ms-tabs button'); if (f) f.focus(); }, 0);
   }
-  close() { if (!this.open) return; this.open = false; this.g.sound.click(); if (this.L) this.L.remove(); this.L = null; if (this.g.cv) this.g.cv.focus(); }
+  close() { if (!this.open) return; this.open = false; ItemTip.hide(); this.g.sound.click(); if (this.L) this.L.remove(); this.L = null; if (this.g.cv) this.g.cv.focus(); }
   play(m) {
     this.close();
     if (m.id === 'tutorial') this.g.startTutorial(); else if (m.id === 'tutorial2') this.g.startTutorial2(); else if (m.id === 'tutorial3') this.g.startTutorial3(); else if (m.id === 'tutorial4') this.g.startTutorial4(); else this.g.startMission(m.id);
   }
   /* missão "atual": a primeira liberada e ainda não concluída (o 1º treino fica só na lista) */
   current() { const ch = this.ch; return MissionManager.LIST.find(m => MissionManager.status(ch, m.id) === 'open' && m.id !== 'tutorial') || null; }
+  /* miniaturas do que a missão dá, com a dica (ItemTip) ao passar o mouse */
+  gifts(m, st) {
+    const box = document.createElement('span'), L = MissionManager.gives(m, this.ch.body); box.className = 'ms-gifts';
+    for (const x of L) {
+      const D = ItemTip.info(x.kind, x.id), R = D.rarity && Rarity.get(D.rarity), url = D.img || Gear.iconURL(x.id, this.ch.body), e = document.createElement('span');
+      e.className = 'ms-gift' + (x.kind === 'perk' ? ' perk' : ''); e.style.setProperty('--rc', R ? R.color : '#ff8a2a');
+      e.setAttribute('role', 'img'); e.setAttribute('aria-label', `Recompensa: ${D.name}${x.qty > 1 ? ' x' + x.qty : ''}`);
+      e.innerHTML = (url ? `<img src="${url}" alt="">` : '<i>?</i>') + (x.qty > 1 ? `<b>${x.qty}</b>` : '') + (st === 'done' ? '<em>✓</em>' : '');
+      ItemTip.set(e, x.kind, x.id, (x.qty > 1 ? `x${x.qty} · ` : '') + (st === 'done' ? 'Recebido' : 'Recompensa da missão')); box.appendChild(e);
+    }
+    return box;
+  }
   label(st, m) { return { done: 'Concluída', open: 'Disponível', locked: 'Bloqueada', soon: 'Em breve' }[st]; }
   render() {
     const L = this.L, ch = this.ch; if (!L || !ch) return;
+    ItemTip.hide();
     L.querySelectorAll('.ms-tabs button').forEach(b => { const on = b.dataset.t === this.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
     const box = L.querySelector('.ms-body'); box.innerHTML = '';
     if (this.tab === 'cur') {
@@ -7796,7 +7857,7 @@ class MissionsUI {
       c.innerHTML = `<span class="ms-num"></span><div class="ms-txt"><p class="ms-area"></p><p class="fwin-q"></p><p class="ms-desc"></p>
         <div class="fwin-summary"><div><small>EXPERIÊNCIA</small><b></b></div><div><small>OURO</small><b class="gold"></b></div></div></div>
         <div class="fwin-acts"><button type="button" class="btn gold ms-play"></button></div>`;
-      c.querySelector('.ms-num').innerHTML = RankMark.html(m.rank); c.querySelector('.ms-area').textContent = m.area;
+      c.querySelector('.ms-txt').after(this.gifts(m, 'open')); c.querySelector('.ms-num').innerHTML = RankMark.html(m.rank); c.querySelector('.ms-area').textContent = m.area;
       c.querySelector('.fwin-q').textContent = m.name; c.querySelector('.ms-desc').textContent = m.desc;
       const b = c.querySelectorAll('.fwin-summary b'); b[0].textContent = `+${m.reward.xp} XP`; b[1].textContent = `+${m.reward.gold}`;
       const pb = c.querySelector('.ms-play'), tr = MissionManager.isTraining(m.id); pb.textContent = tr ? 'Treinar' : 'Jogar'; pb.setAttribute('aria-label', `${pb.textContent} ${m.name}`);
@@ -7809,7 +7870,7 @@ class MissionsUI {
       const st = MissionManager.status(ch, m.id), can = st === 'open' || st === 'done';
       const r = document.createElement('div'); r.className = 'ms-row ' + st;
       r.innerHTML = `<span class="ms-num"></span><div class="ms-txt"><b></b><small><span class="ms-tag"></span><span class="ms-sub"></span></small></div><button type="button" class="btn sm ms-play"></button>`;
-      r.querySelector('.ms-num').innerHTML = RankMark.html(m.rank); r.querySelector('b').textContent = m.name;
+      r.querySelector('.ms-txt').after(this.gifts(m, st)); r.querySelector('.ms-num').innerHTML = RankMark.html(m.rank); r.querySelector('b').textContent = m.name;
       r.querySelector('.ms-sub').textContent = m.reward && can ? `${m.reward.xp} XP · ${m.reward.gold} ouro` : m.area;
       r.querySelector('b').title = `${m.name} · ${m.area}`;
       r.querySelector('.ms-tag').textContent = this.label(st, m);
@@ -7895,6 +7956,7 @@ const ItemTip = {
       const [slot, pid] = id.split(':'), S = Config.LOOK_SLOTS.find(x => x.id === slot);
       return { name: `${S.name} · estilo ${pid}`, type: 'Aparência', rarity: rarity || null, rows: [['Status', 'Só visual', 1]], text: '', S, pid };
     }
+    if (kind === 'perk') { const K = Config.PERKS[id]; return K ? { name: K.name, type: K.type, rarity: null, rows: [], text: K.text, img: K.img } : null; }
     const it = Gear.item(id); if (!it) return null;
     if (it.slot === 'jutsu') return { name: it.name, type: `Jutsu · Ranking ${it.rank}`, rarity: it.rarity, rows: it.power && it.power.cost ? [['Custo', `${it.power.cost} de Chakra`, 1]] : [], text: it.desc };
     const S = Gear.slotsFor(it.slot)[0], st = Stats.gear(id), rows = Stats.KEYS.filter(k => st[k]).map(k => [`${Stats.INFO[k].name} · ${Stats.INFO[k].full}`, `+${st[k]}`]);
@@ -7907,7 +7969,7 @@ const ItemTip = {
     const el = this.el, R = D.rarity ? Rarity.get(D.rarity) : null; this.from = b;
     el.style.setProperty('--rc', R ? R.color : '#8a6a3a'); el.style.setProperty('--rl', R ? R.light : '#ffe08a');
     el.innerHTML = '<div class="hd"><div class="ic"></div><div><b></b><small></small></div></div><dl></dl><p></p><div class="ft"></div>';
-    const url = D.S ? '' : Gear.iconURL(b.dataset.tipId, ch.body);
+    const url = D.S ? '' : D.img || Gear.iconURL(b.dataset.tipId, ch.body);
     el.querySelector('.ic').innerHTML = D.S ? AppearanceUI.prototype.thumb.call(ui, D.S, D.pid) : url ? `<img src="${url}" alt="">` : '';
     el.querySelector('b').textContent = D.name; el.querySelector('small').textContent = [D.type, R && R.name].filter(Boolean).join(' · ');
     const dl = el.querySelector('dl'); for (const [k, v, no] of D.rows) { const r = document.createElement('div'); r.innerHTML = `<dt></dt><dd${no ? ' class="no"' : ''}></dd>`; r.firstChild.textContent = k; r.lastChild.textContent = v; dl.appendChild(r); }
