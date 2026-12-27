@@ -371,6 +371,28 @@ Perfis Comum por tipo (`GEAR_STATS.slots`): Arma ATK 12 · VEL 2; Roupa HP 60 ·
 
 **Cosméticos não dão status de combate.** O ranking deles vem do número do estilo (`cosmeticTiers`): 01–12 Comum, 13–22 Incomum, 23–30 Raro.
 
+## Ferreiro (nas 5 vilas)
+
+Abre no local **Ferreiro** da vila (`ForgeUI`, regras em `Forge`, números em `Config.FORGE`). Duas abas na lateral da janela.
+
+**Fortalecimento:** o item fica no centro e até 4 **Tomoes** entram ao norte, leste, sul e oeste.
+- **Tomoes** (`tomoe_<fogo|vento|raio|terra|agua>_<d…ss>`): 5 elementos, na ordem e nas cores da roda de chakra, em Ranking D, C, B, A, S e SS (bordas Comum a Divino).
+- **Receita** (`recipe`): cada tipo de item pede os seus 4 elementos. Pelo menos 1 Tomoe é obrigatório; cada um soma na chance.
+- **Chance:** `points[Ranking do Tomoe] × step[Ranking do item]`, somada e limitada a 100%. O Tomoe melhor aumenta; o item mais forte diminui.
+- **Ryo:** `gold[Ranking do item] × goldRar[raridade]`. Tomoes e Ryo são gastos também na falha, mas o item nunca quebra nem perde Ranking.
+- **Resultado:** o item vai de D a SS, com status multiplicados por `1 + bonus`. Só a **sombra** muda de cor (no ícone e na arma em mãos); a borda continua sendo a raridade. Fica salvo em `inventory[].up` (0 a 5); nos Dojutsus, em `eyeUp`.
+- **Listas:** em cima, os itens com status (Chapéu, Roupa, Arma, Acessório, Anel, Bracelete, Olhos, Asa, Aura, Pet), SS → D dentro de cada tipo; embaixo, os Tomoes a partir do Fogo, SS → D. Clique duplo (ou **Usar**) coloca; clicar no lugar tira.
+
+**Criação:** junta **fragmentos** (`frag_<id do item>`, o mesmo ícone com rachaduras, feito em código por `Forge.icon`), materiais e Ryo. Sem porcentagem. As quantidades vêm de `frags`/`craftGold` ou do campo `craft: { frags, gold, materials: [{ id, qty }] }` do item. Todo item novo do catálogo já ganha fragmento e receita.
+
+- **Materiais:** cadastre em `Config.MATERIALS` (`{ name, rarity, desc, icon }`). Ainda não há nenhum.
+- **De onde vêm:** recompensas de missões (`rewards.items`) e cartas (`Config.CARDS.tomoe`, `frag`, `material`).
+- **Asas, Auras e Pets** são equipamentos com status, passivas e ativas (`GEAR_ITEMS` com `slot: 'wings' | 'aura' | 'pet'`): ficam no inventário e são equipados na Aparência (`equip.wings`, `equip.aura`, `equip.pet`).
+- **Dojutsus:** só os olhos listados em `Config.DOJUTSUS` têm status. Ainda não há nenhum.
+- **Bots** usam armas fortalecidas até o teto do ranking deles (`Config.BOTS.forge`); é só visual, os status continuam sendo os do ranking.
+
+Teste: `node tests/browser/ferreiro.e2e.js`.
+
 ## Janelas flutuantes
 Moldura padrão para menus e janelas flutuantes: `assets/ui/floating_window.png` (madeira + pergaminho), desenhada em 9 fatias para esticar sem deformar os cantos. O jogo usa a cópia simétrica `assets/ui/small/floating_window_sym.png` (metade direita espelhada, sem a fita do canto) e desenha a **faixa do título centralizada e fixa no topo**. Medidas em `Config.WINDOW`.
 
@@ -472,7 +494,7 @@ Batalha, Vale, Mochila, Jutsus, Itens, Aparência, Mercado e as prévias montam 
 
 aura → asas → cabelo (camada de trás, se houver) → corpo/base → roupa → braceletes → anéis → olhos → boca → cabelo → chapéu → acessório → **arma na mão** → pet
 
-- O que aparece vem de `Gear.wearOf` (slots da Mochila + `cosmetics = { wings, aura, pet }` da Aparência, ou `look.wear` explícito em bots e prévias) e de `Gear.weaponLook` (arma equipada). As janelas usam uma cópia vestida: o personagem salvo não é alterado.
+- O que aparece vem de `Gear.wearOf` (slots da Mochila + Asas, Auras e Pets equipados na Aparência, ou `look.wear` explícito em bots e prévias) e de `Gear.weaponLook` (arma equipada). As janelas usam uma cópia vestida: o personagem salvo não é alterado.
 - **Âncoras:** `head_anchor` (chapéu e acessório acompanham a cabeça na caminhada), `body_anchor` (asas; anéis e braceletes só aparecem parado), `aura_layer` (atrás do corpo), `pet_layer` (no chão, não balança) e `weapon_anchor` (mão do braço estendido, `BODIES[…].muzzle`).
 - **Item visual novo:** basta `art[gênero] = { src, small?, box: [x, y, w, h] }` no quadro de `base_<gênero>.png`; a camada vem do slot (ou de `art[gênero].layer`).
 - **Arma na mão:** `HeldWeapon` desenha a mesma arte na batalha (com Fúria, carga e arremesso), no Vale e nas janelas. Arma nova sem `WEAPON_ART` usa a miniatura do item (`img`) no tamanho `Config.HELD_FALLBACK`. A arma acompanha a **respiração** do ninja parado (`Character.breath` / `hand`), qualquer que seja.
@@ -553,7 +575,7 @@ Sem essas imagens, o tutorial usa um Campo de Treinamento procedural no mesmo es
 Depois do tutorial (`tutorialCompleted`), um personagem sem vila abre a tela **Escolha sua Vila**: ilustração e miniaturas das 5 vilas. A escolha salva `{ villageId, villageSelectedAt }` no personagem (localStorage), e o botão **Jogar** passa a levar direto para a vila.
 
 - **Hub clicável (sem caminhada):** cada vila é uma ilustração isométrica 16:9 em `assets/villages/vila_{folha,nuvem,nevoa,pedra,areia}_hub.jpeg` (também aceita `_hub.jpg`). O jogo carrega a cópia leve de 1920 px em `assets/villages/small/`, e só usa o arquivo enviado ou o panorama antigo `_map.jpeg` se ela faltar. Miniaturas (960 px) em `assets/villages/thumbs/*.jpg`, geradas a partir dos hubs.
-- **Locais** (`VillageCatalog.LIST[id].hub`): Sede do Líder, **Academia Ninja**, **Arena de Treino**, Forja e **Mercado** (abre a loja), cada um com uma elipse clicável `[cx, cy, rx, ry]` medida sobre a ilustração (referência 1200 × 675). O local em foco (mouse ou teclado) ganha um **contorno dourado que acompanha a caixa da estrutura**, com cantos arredondados, cantoneiras e brilho suave pulsando, e a própria estrutura fica um pouco mais clara; o rótulo (placa pequena) também fica mais forte. Um clique abre o pergaminho do local; na Arena, **LUTAR** começa o duelo contra um bot. Pelo teclado: Tab/W/S passam pelos locais e Enter/E/Espaço abre.
+- **Locais** (`VillageCatalog.LIST[id].hub`): Sede do Líder, **Academia Ninja**, **Arena de Treino**, **Ferreiro** e **Mercado** (abre a loja), cada um com uma elipse clicável `[cx, cy, rx, ry]` medida sobre a ilustração (referência 1200 × 675). O local em foco (mouse ou teclado) ganha um **contorno dourado que acompanha a caixa da estrutura**, com cantos arredondados, cantoneiras e brilho suave pulsando, e a própria estrutura fica um pouco mais clara; o rótulo (placa pequena) também fica mais forte. Um clique abre o pergaminho do local; na Arena, **LUTAR** começa o duelo contra um bot. Pelo teclado: Tab/W/S passam pelos locais e Enter/E/Espaço abre.
 - **Tela:** a ilustração cobre a tela inteira. Em telas estreitas (celular em pé), dá para deslizar com A/D, setas ou tocando perto da borda, e uma barrinha na base mostra a posição.
 - **HUD da vila:**
   - **Cartão do personagem** (canto superior direito, para não cobrir as trilhas do lado esquerdo das ilustrações): retrato no anel dourado, nome, selo de nível **Nv** (pílula de madeira compacta, com "Nv" e o número centralizados juntos), ouro, ranking ninja e vila natal, e a barra de **EXP**. Clicar no retrato abre a janela de **Status Base**.
@@ -671,7 +693,7 @@ Quando ligada, os títulos e avisos grandes usam a **Ninja Story**: letras retas
 ## Arquitetura (módulos dentro do arquivo)
 `Config` · `Loader` · `LoadingScreen` · `SoundEngine` · `Store` · `AssetRenderer` · `AssetManager` · `PartCatalog` · `HairCatalog` · `EyeCatalog` · `MouthCatalog` · `CharacterComposer` · `Terrain` · `Background` · `Character` · `Projectile` · `ParticleSystem` · `AIController` · `HUD` · `NinjaStoryFontRenderer` · `MissionManager` · `Rarity` · `Gear` · `Shop` (catálogo e preços do Mercado) · `ShopUI` (janela do Mercado) · `Progress` · `LoadingCatalog` · `Mentor` (Ebasu) · `TutorialController` · `Tutorial2Controller` (2º treino: Shunshin, vento e combinações contra o BOT) · `Tutorial3Controller` (3º treino: Bomba de Fumaça e Infusão de Chakra) · `Tutorial4Controller` (4º treino: A Fúria) · `Stats` (Status Base) · `StatusUI` (janela de Status) · `ValeBots` (ninjas de passagem no Vale) · `BotFactory` (pool dinâmico dos bots) · `HeldWeapon` (arma na mão) · `ItemSlots` (slots Z X C) · `ItemsUI` (menu de Itens) · `Dummy` (espantalho) · `VillageCatalog` · `VillageScene` · `Game` · `AuthManager` · `CharacterRoster` · `EquipUI` (Equipamentos + Mochila) · `Jutsu` (jutsus e rankings) · `JutsusUI` (menu de Jutsus) · `UIIcons` (ícones da HUD) · `MissionsUI` (painel de Missões) · `VillagePickUI` (Vila Natal no tutorial) · `AccountUI`.
 
-Personagem salvo: `{ id, name, body, hairId, eyeId, mouthId, tutorialCompleted, xp, gold, missions, unlocks, inventory, equip, hide, villageId, villageSelectedAt }`.
+Personagem salvo: `{ id, name, body, hairId, eyeId, mouthId, tutorialCompleted, xp, gold, missions, unlocks, inventory, equip, eyeUp, hide, villageId, villageSelectedAt }`.
 
 **Telas sem rolagem:** toda tela do menu é montada com `AccountUI.mount()`, que encaixa o pergaminho em 96vw × 94dvh (tamanhos com `clamp()` e, se ainda faltar espaço, `fit()` reduz o painel inteiro). Títulos esculpidos na madeira usam `AccountUI.carved()`; um PNG em `Config.TITLE_IMG` (ex.: `assets/title_seus_ninjas.png`) substitui o texto quando existir.
 

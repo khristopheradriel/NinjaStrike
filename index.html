@@ -486,6 +486,59 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .eqf-shop .eq-cell .on,.eqf-shop .eq-cell b.on{position:absolute;right:4%;top:3%;color:#7ee08a;font:900 max(10px,1.5cqw)/1 var(--font-ui);text-shadow:0 0 2px #10300f}
 .eqf-shop .eq-cell img.pt-img{width:84%;height:84%}
 .eqf-shop .eq-cell img{width:72%;height:72%}
+/* ---------- Ferreiro (ForgeUI): moldura lisa; slots e células são imagens próprias ---------- */
+:is(.eq-cell,.im-slot,.fg-slot,.st-wslot) img.up{filter:drop-shadow(0 0 .25cqw var(--uc)) drop-shadow(0 0 .7cqw var(--uc)) drop-shadow(0 0 1.1cqw var(--uc))}   /* fortalecido: sombra na cor do Ranking */
+.im-win.eqf-forge{background-image:url("./assets/ui/small/forge_menu_frame.webp")}
+.fg-tabs{display:grid;grid-template-rows:1fr 1fr;gap:.8cqw;z-index:2}
+.fg-tabs button{position:relative;display:grid;place-items:center;padding:0;border:.3cqw solid #1c1208;border-right:0;border-radius:1.4cqw 0 0 1.4cqw;background:linear-gradient(90deg,#6b4526,#3e2412);box-shadow:inset 0 0 0 .25cqw #a87a3a;color:#e8cfa0;cursor:pointer;transition:transform .12s}
+.fg-tabs button::before{content:"";position:absolute;inset:0 -1cqw 0 -2.5cqw}
+.fg-tabs span{writing-mode:vertical-rl;transform:rotate(180deg);font:700 max(9px,1.75cqw)/1 var(--font-title);white-space:nowrap;text-shadow:0 1px 0 #2a170a}
+.fg-tabs button:hover{filter:brightness(1.15)}
+.fg-tabs button[aria-selected=true]{background:linear-gradient(90deg,#e24a35,#9c1f17);box-shadow:inset 0 0 0 .25cqw #ffd45a;color:#fff6dc;transform:translateX(-.5cqw)}
+.fg-tabs button:focus-visible,.fg-slot:focus-visible{outline:3px solid #ffcf4a;outline-offset:2px}
+.fg-cross{overflow:visible;fill:none;stroke:#c99a3c;stroke-width:2;opacity:.55}.fg-cross circle:first-child{stroke-dasharray:3 9;stroke-width:3;stroke-linecap:round}
+.eqf-forge::before{content:"";position:absolute;left:8%;top:22%;width:37%;height:42%;background:radial-gradient(closest-side,rgba(255,140,40,.34),rgba(255,120,30,.10) 60%,transparent);pointer-events:none}
+.fg-slot{display:grid;place-items:center;padding:0;border:0;background:url("./assets/ui/small/forge_slot.webp") center/100% 100%;cursor:pointer;color:#fff}
+.fg-slot::before{content:"";position:absolute;inset:11%;border-radius:.8cqw;box-shadow:inset 0 0 0 .3cqw var(--rc,transparent),inset 0 0 1.4cqw -.2cqw var(--rc,transparent)}
+.fg-slot img{width:64%;height:64%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.fg-slot img.dim{opacity:.32;filter:saturate(.7)}
+.fg-slot>span{position:absolute;left:50%;bottom:-1.1cqw;transform:translateX(-50%);padding:.15cqw .8cqw;border-radius:.6cqw;background:#1c1208;border:.12cqw solid #8a6a3a;color:#f3dcb0;font:800 max(8px,1.3cqw)/1.35 var(--font-ui);white-space:nowrap}
+.fg-slot.fg-core{z-index:1}.fg-core:not(.full)>span{bottom:auto;position:static;transform:none;background:none;border:0;font-size:max(9px,1.7cqw);opacity:.7}
+.fg-slot.off{opacity:.45;cursor:default}.fg-slot.lack img{opacity:.45}
+.fg-slot .qty,.eqf-forge .fg-grid .qty{position:absolute;right:9%;bottom:7%;font:900 max(9px,1.45cqw)/1 var(--font-ui);font-style:normal;color:#fff;text-shadow:0 0 2px #1c1208,0 1px 0 #1c1208,1px 0 0 #1c1208,-1px 0 0 #1c1208}
+.fg-slot .qty{left:0;right:0;bottom:12%;text-align:center}
+.fg-rk{position:absolute;left:8%;top:7%;font:900 max(9px,1.45cqw)/1 var(--font-ui);font-style:normal;color:var(--rc);text-shadow:0 0 2px #0c0812,0 1px 0 #0c0812,1px 0 0 #0c0812,-1px 0 0 #0c0812,0 -1px 0 #0c0812}
+.fg-slot .fg-rk{left:15%;top:14%;font-size:max(10px,1.8cqw)}
+.fg-h{display:flex;align-items:center;gap:.7cqw;font:600 max(10px,1.75cqw)/1 var(--font-title);color:#ffe3a6;text-shadow:0 1px 0 #1c1208;white-space:nowrap;overflow:hidden}
+.fg-h b{flex:none;display:grid;place-items:center;width:2.5cqw;height:2.5cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe48a,#e8a92c 55%,#a86a14);border:.15cqw solid #3a1a06;color:#3a1a06;font:900 1.5cqw/1 var(--font-ui);text-shadow:none}
+.fg-h small{margin-left:auto;font:700 max(8px,1.2cqw)/1 var(--font-body);color:#cbb8dc;overflow:hidden;text-overflow:ellipsis}
+.fg-grid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:max-content;gap:.5cqw;overflow-y:auto;overflow-x:hidden;padding-right:.3cqw;scrollbar-width:thin;scrollbar-color:#c99a3c #1c1426;overscroll-behavior:contain;outline:0}
+.eqf-forge .fg-grid .eq-cell{position:relative;width:100%;height:auto;max-height:none;aspect-ratio:1;border:0;border-radius:1cqw;padding:0;background:url("./assets/ui/small/forge_cell.webp") center/100% 100%;box-shadow:inset 0 0 0 .3cqw var(--rc,transparent)!important}
+.eqf-forge .fg-grid .eq-cell:disabled{opacity:1}
+.eqf-forge .fg-grid .eq-cell:not(:disabled):hover{filter:brightness(1.25)}
+.eqf-forge .fg-grid .eq-cell.sel{box-shadow:inset 0 0 0 .35cqw #ffd45a,inset 0 0 0 .65cqw var(--rc),inset 0 0 1.6cqw rgba(255,212,90,.55)!important}
+.eqf-forge .fg-grid .eq-cell img{width:70%;height:70%}
+.eqf-forge .fg-grid .eq-cell.off img,.eqf-forge .fg-grid .eq-cell.off em{opacity:.32}
+.eqf-forge .fg-grid .on{left:auto;right:6%;top:6%;bottom:auto;width:auto;height:auto;min-width:1.7cqw;min-height:1.7cqw;font-size:max(7px,1.1cqw);border-width:1px}
+.eqf-forge .fg-grid .new{left:auto;right:8%;top:8%;bottom:auto;width:max(6px,1.1cqw);height:max(6px,1.1cqw);padding:0;border-radius:50%;background:#ff3b2a;border:1px solid #fff;font-size:0;box-shadow:none;transform:none}
+.fg-rate div{display:flex;align-items:baseline;justify-content:center;gap:1cqw;font:800 max(9px,1.45cqw)/1 var(--font-ui);color:#e9d7b4;text-transform:uppercase}
+.fg-rate b{font:700 max(14px,2.9cqw)/1 var(--font-title);color:var(--c);text-shadow:0 1px 0 #120a18;text-transform:none}
+.fg-rate i{display:block;height:1.5cqw;margin-top:.8cqw;border-radius:99px;background:#140d1c;border:.18cqw solid #a87a3a;overflow:hidden}.fg-rate u{display:block;height:100%;background:var(--c);box-shadow:inset 0 .3cqw 0 rgba(255,255,255,.3);transition:width .25s}
+.eqf-forge .fg-go{min-height:0;padding:0;font-size:max(12px,2.3cqw);border-width:.25cqw}
+.fg-ryo{display:flex;align-items:center;justify-content:center;gap:.6cqw;border-radius:1cqw;background:rgba(14,8,20,.6);border:.15cqw solid #8a6a3a;font:800 max(9px,1.35cqw)/1 var(--font-ui);color:#e9d7b4;font-variant-numeric:tabular-nums}
+.fg-ryo b{font-size:max(10px,1.7cqw);color:#ffd45a}.fg-ryo b.low{color:#ff8a70}.fg-ryo b+span{margin-left:1.6cqw}.fg-ryo .ryo{margin:0;width:1.5em;height:1.5em}
+.eqf-forge .eq-info .fg-tag{background:#2a1d33;color:#ffe3a6;border:1px solid #1c1208}
+.fg-out{display:grid;place-items:center;z-index:4;pointer-events:none;opacity:0;font:700 max(18px,4.6cqw)/1 var(--font-title);color:var(--uc);text-shadow:0 0 3px #0c0812,0 2px 0 #0c0812,2px 0 0 #0c0812,-2px 0 0 #0c0812,0 -2px 0 #0c0812}
+.work .fg-slot[data-i].full img{animation:fg-in .85s cubic-bezier(.6,0,.9,.4) forwards}.work .fg-slot[data-i].full .fg-rk{opacity:0}.work .fg-core img{animation:fg-hit .27s 3}
+.win .fg-core{animation:fg-win 1s ease-out}.lose .fg-core{animation:fg-lose .4s}.win .fg-out,.lose .fg-out{animation:fg-out 1.3s ease-out}
+@keyframes fg-in{to{transform:translate(calc(var(--dx)/.64),calc(var(--dy)/.64)) scale(.3) rotate(1turn);opacity:.2}}
+@keyframes fg-hit{0%,100%{transform:none}30%{transform:scale(.88) translateY(4%);filter:brightness(2.2)}}
+@keyframes fg-win{0%{filter:brightness(3);transform:scale(1.2)}100%{filter:none;transform:none}}
+@keyframes fg-lose{25%{transform:translateX(-5%)}75%{transform:translateX(5%)}}
+@keyframes fg-out{0%{opacity:0;transform:scale(.5)}15%,65%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:translateY(-60%)}}
+@media(prefers-reduced-motion:reduce){.work .fg-slot img,.win .fg-core,.lose .fg-core{animation:none!important}}
+@container (max-width:620px){.fg-grid{grid-template-columns:repeat(4,1fr)}.fg-h small{display:none}}
+@media(max-width:560px){.forge-layer .im-win{width:92vw}}
 .eqf-slot.full{background:#2a1d33}   /* slot com item cobre o ícone desenhado na moldura */
 /* miniaturas isoladas da Aparência (PartThumb): peça centrada com margem, nítida, sem avatar */
 .eqf-look .eqf-slot img.pt-img,.eqf-look .eq-cell img.pt-img{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
@@ -1024,7 +1077,11 @@ const Config = {
     gold: { D: [5, 10], C: [12, 20], B: [25, 40], A: [60, 90], S: [150, 200], SS: [400, 500] },
     mult: { gakusei: 1, genin: 1.3, chuunin: 1.7, jounin: 2.2, anbu: 2.8, kage: 3.5 },
     item: { D: 0.10, C: 0.15, B: 0.25, A: 0.30, S: 0.35, SS: 0.40 },
-    qty: [1, 1, 2, 3, 4, 6]
+    qty: [1, 1, 2, 3, 4, 6],
+    /* Ferreiro: chance de a carta ser um Tomoe (do Ranking da carta), fragmentos ou, quando existirem, materiais */
+    tomoe:    { D: 0.15, C: 0.16, B: 0.18, A: 0.20, S: 0.22, SS: 0.25 },
+    frag:     { D: 0.10, C: 0.11, B: 0.12, A: 0.14, S: 0.15, SS: 0.17 }, fragQty: [2, 3, 4, 5, 7, 9],
+    material: { D: 0.08, C: 0.08, B: 0.08, A: 0.08, S: 0.08, SS: 0.08 }
   },
   JUTSU_RANKS: [
     { id: 'D', rarity: 'common' }, { id: 'C', rarity: 'uncommon' }, { id: 'B', rarity: 'rare' },
@@ -1053,7 +1110,9 @@ const Config = {
     slots: {
       weapon: { atk: 12, vel: 2 },   outfit: { hp: 60, def: 10 }, hat: { def: 6, chk: 10 },
       acc:    { def: 4, vel: 4, chk: 6 }, ring: { atk: 6, chk: 10 }, bracelet: { atk: 4, def: 4, vel: 2 },
-      face:   { def: 4, vel: 4 },    neck:   { hp: 40, chk: 20 }
+      face:   { def: 4, vel: 4 },    neck:   { hp: 40, chk: 20 },
+      wings:  { vel: 6, def: 3 },    aura:   { atk: 5, chk: 12 }, pet: { hp: 40, atk: 4 },
+      eyes:   { atk: 6, chk: 10, vel: 4 }   // só os Dojutsus (Config.DOJUTSUS)
     },
     mult: { common: 1, uncommon: 1.8, rare: 3, mythic: 4.5, legendary: 6.5, divine: 9 }
   },
@@ -1065,7 +1124,7 @@ const Config = {
      Itens novos de GEAR_ITEMS / WEAPON_ITEMS entram na loja sozinhos (shop: false tira um item da venda). */
   SHOP: {
     price:  { common: 120, uncommon: 350, rare: 900, mythic: 2200, legendary: 5200, divine: 12000 },
-    weight: { weapon: 1.25, outfit: 1, hat: 0.8, acc: 0.85, ring: 0.9, bracelet: 0.9, item: 0.5, cosmetic: 0.6 },
+    weight: { weapon: 1.25, outfit: 1, hat: 0.8, acc: 0.85, ring: 0.9, bracelet: 0.9, item: 0.5, cosmetic: 0.6, wings: 1.2, aura: 1.2, pet: 1.2 },
     cosmeticTiers: [{ upTo: 12, rarity: 'common' }, { upTo: 22, rarity: 'uncommon' }, { upTo: 30, rarity: 'rare' }],
     tabs: [   // ordem das categorias da loja; slots = tipos de item, part = peça de aparência
       { id: 'all',      name: 'Todos' },
@@ -1085,7 +1144,43 @@ const Config = {
       { id: 'jutsu',    name: 'Jutsus',     slots: ['jutsu'], empty: 'Pergaminhos de Jutsu chegam em breve ao Mercado.' }
     ]
   },
-  /* Estrutura reservada para habilidades de equipamentos e itens (nenhum tem ainda):
+  /* ============ Ferreiro (Forge / ForgeUI) ============
+     Fortalecimento: cada exemplar começa no Ranking D (up: 0) e sobe um Ranking por êxito, até SS (up: 5). A borda do item
+     continua a da raridade; o Ranking do fortalecimento muda só a sombra (as mesmas cores) e soma `bonus` × status do item.
+       elements  roda de chakra em sentido horário, a partir do Fogo; color = cor exata do elemento
+       recipe    os 4 Tomoes de cada tipo de item: [norte, leste, sul, oeste]. Um item pode ter a sua: forge: { recipe: [...] }
+       points    quanto cada Tomoe soma na chance, pelo Ranking dele (D…SS) · step = dificuldade de cada passo (D→C … S→SS)
+                 chance = soma dos points × step, no máximo 100%. Na falha gastam-se Tomoes e Ryo; o item nunca quebra nem cai
+       gold      Ryo de cada passo × goldRar (raridade do item)
+     Criação: fragmentos (os itens 'frag_<id>' existem sozinhos para qualquer equipamento ou consumível, atual ou futuro) +
+     materiais + Ryo (craftGold × preço do Mercado), sem chance de falhar. frags = quantidade pela raridade (fragItem × nos
+     consumíveis). Um item pode ter a sua receita: craft: { frags, materials: [{ id, qty }], gold } ou craft: false.          */
+  FORGE: {
+    elements: [
+      { id: 'fogo',  name: 'Fogo',  of: 'do Fogo',  kanji: '火', color: '#c80000' },
+      { id: 'vento', name: 'Vento', of: 'do Vento', kanji: '風', color: '#00bb77' },
+      { id: 'raio',  name: 'Raio',  of: 'do Raio',  kanji: '雷', color: '#d9cd00' },
+      { id: 'terra', name: 'Terra', of: 'da Terra', kanji: '土', color: '#80520f' },
+      { id: 'agua',  name: 'Água',  of: 'da Água',  kanji: '水', color: '#1187ff' }
+    ],
+    order: ['hat', 'outfit', 'weapon', 'acc', 'ring', 'bracelet', 'eyes', 'wings', 'aura', 'pet', 'item'],
+    recipe: {
+      hat:      ['agua', 'vento', 'agua', 'terra'],  outfit: ['terra', 'agua', 'terra', 'fogo'], weapon: ['fogo', 'raio', 'fogo', 'vento'],
+      acc:      ['vento', 'raio', 'terra', 'agua'],  ring:   ['agua', 'fogo', 'raio', 'agua'],   bracelet: ['raio', 'terra', 'fogo', 'terra'],
+      eyes:     ['raio', 'fogo', 'raio', 'agua'],    wings:  ['vento', 'raio', 'vento', 'vento'], aura: ['fogo', 'agua', 'raio', 'fogo'],
+      pet:      ['terra', 'fogo', 'vento', 'agua'],  other:  ['fogo', 'vento', 'terra', 'agua']
+    },
+    points: [12, 20, 32, 48, 70, 100], step: [1, 0.6, 0.36, 0.2, 0.11],
+    bonus: [0, 0.15, 0.35, 0.6, 0.95, 1.4],
+    gold: [60, 150, 400, 1000, 2500], goldRar: [1, 1.5, 2.2, 3.2, 4.5, 6],
+    frags: { common: 10, uncommon: 15, rare: 20, mythic: 30, legendary: 45, divine: 60 }, fragItem: 0.3, craftGold: 0.4
+  },
+  /* Materiais de criação: { ferro: { name, rarity, desc, img: { src, small } } }. Ainda não há nenhum; ao entrar aqui, o material já
+     vale nas receitas (craft.materials), nas recompensas de missão e nas cartas (card: false tira das cartas). */
+  MATERIALS: {},
+  /* Dojutsus: estilos de olhos que têm status (os demais são só visual): { '<eyeId>': { name, rarity, body?, stats?, passive?, active? } } */
+  DOJUTSUS: {},
+  /* Estrutura reservada para habilidades de equipamentos e itens, inclusive Asas, Auras, Pets e Dojutsus (nenhum tem ainda):
        passive: [{ id, name, desc, stat?: { atk: +10 }, when?: 'always' | 'lowHp' | 'veil' … }]
        active:  { id, name, desc, cost (Chakra), cooldown (turnos), effect: { kind, … } }
      Stats.of soma `passive[].stat` com when 'always'; o resto fica para as próximas versões.   */
@@ -1108,7 +1203,8 @@ const Config = {
   BAG: { cols: 4, rows: 4, filters: [{ id: 'all', name: 'Todos' }, { id: 'hat', name: 'Chapéus' }, { id: 'outfit', name: 'Roupas' }, { id: 'weapon', name: 'Armas' },
     { id: 'acc', name: 'Acessórios' }, { id: 'ring', name: 'Anéis' }, { id: 'bracelet', name: 'Braceletes' }] },
   /* Aparência (moldura appearance_menu_frame): esquerda Cabelo, Olhos, Bocas; direita Asas, Auras, Pets.
-     part = peça do PartCatalog (troca hairId / eyeId / mouthId); soon = categoria prevista, ainda sem peças */
+     part = peça do PartCatalog (troca hairId / eyeId / mouthId); gear = equipamento de verdade (status, passiva e ativa): fica no
+     inventário e em equip.wings / aura / pet, como os da Mochila, e pode ser fortalecido no Ferreiro */
   /* ============ Compositor universal do avatar ============
      Toda tela que mostra um ninja (batalha, Vale, Mochila, Jutsus, Itens, Aparência, Mercado, prévias)
      monta o boneco pelas mesmas camadas, de trás para a frente (zOrder):
@@ -1120,8 +1216,8 @@ const Config = {
        aura_layer    atrás do corpo, acompanha o corpo
        pet_layer     no chão, ao lado dos pés (não balança com a cabeça)
        weapon_anchor mão do braço estendido (muzzle de BODIES): a arma equipada (HeldWeapon)
-     Asas, auras e pets são itens de GEAR_ITEMS com slot 'wings' | 'aura' | 'pet', vestidos por
-     personagem.cosmetics = { wings, aura, pet } (Aparência) ou por look.wear (bots e prévias).   */
+     Asas, auras e pets são itens de GEAR_ITEMS com slot 'wings' | 'aura' | 'pet', equipados na Aparência
+     (personagem.equip.wings / aura / pet) ou vestidos por look.wear (bots e prévias).            */
   AVATAR: {
     zOrder: ['aura', 'wings', 'body', 'outfit', 'bracelet', 'ring', 'eyes', 'mouth', 'hair', 'hat', 'acc', 'weapon', 'pet'],
     slotLayer: { aura: 'aura', wings: 'wings', bracelet: 'bracelet', ring: 'ring', hat: 'hat', acc: 'acc', pet: 'pet' },
@@ -1145,6 +1241,7 @@ const Config = {
     chance: { outfit: 0.9, hat: 0.5, acc: 0.45, ring: 0.35, bracelet: 0.35, wings: 0.15, aura: 0.2, pet: 0.2, item: 0.85, jutsu: 0.9 },
     budget: { common: 500, uncommon: 1400, rare: 3600, mythic: 8500, legendary: 19000, divine: 42000 },
     itemQty: [1, 2],
+    forge: 0.45,   // arma fortalecida: chance de cada Ranking a mais, até o do teto do bot (só a sombra; os status já são os do ranking)
     /* uso pela IA (AIController.useJutsu / useItem). Cada tipo de jutsu (power.kind) e de item (use.kind) pode ter a sua
        regra; os que não têm seguem `other`, então um lançamento novo já é usado. Chance por turno: chance (low = abaixo de
        60% do HP, hurt = já levou dano) + grow a cada turno sem usar. Jutsus não têm limite: a
@@ -1162,9 +1259,9 @@ const Config = {
     { id: 'hair',  name: 'Cabelo', tab: 'Cabelos', side: 'L', part: 'hair',  key: 'hairId',  glyph: '髪' },
     { id: 'eyes',  name: 'Olhos',  side: 'L', part: 'eyes',  key: 'eyeId',   glyph: '目' },
     { id: 'mouth', name: 'Bocas',  side: 'L', part: 'mouth', key: 'mouthId', glyph: '口' },
-    { id: 'wings', name: 'Asas',   side: 'R', soon: true, glyph: '翼' },
-    { id: 'aura',  name: 'Auras',  side: 'R', soon: true, glyph: '気' },
-    { id: 'pet',   name: 'Pets',   side: 'R', soon: true, glyph: '獣' }
+    { id: 'wings', name: 'Asas',   side: 'R', gear: true, glyph: '翼' },
+    { id: 'aura',  name: 'Auras',  side: 'R', gear: true, glyph: '気' },
+    { id: 'pet',   name: 'Pets',   side: 'R', gear: true, glyph: '獣' }
   ],
   /* Animação de arremesso (preparação → lançamento → recuperação), em segundos e radianos.
      O projétil sai no fim da preparação, exatamente da mão (muzzle). Cada arma escolhe um
@@ -1297,6 +1394,7 @@ const Config = {
     logo: { src: './assets/ui/ninja_story_logo.png', small: './assets/ui/small/ninja_story_logo.png' },   // logo Ninja Strike (abertura, login e telas da conta)
     statusFrame: { src: './assets/ui/status_menu_frame.png', small: './assets/ui/small/status_menu_frame.png' },
     bagFrame: { src: './assets/ui/backpack_menu_frame_v2.png', small: './assets/ui/small/backpack_menu_frame_v2.png' },   // Equipamentos + Mochila (EquipUI), slots laterais
+    forgeFrame: { src: './assets/ui/forge_menu_frame.png', small: './assets/ui/small/forge_menu_frame.webp' },   // Ferreiro (ForgeUI): painéis lisos; slots e células são imagens à parte
     shopFrame: { src: './assets/ui/shop_menu_frame.png', small: './assets/ui/small/shop_menu_frame.webp' },   // Mercado (ShopUI), sem slots
     lookFrame: { src: './assets/ui/appearance_menu_frame.png', small: './assets/ui/small/appearance_menu_frame.png' },  // Aparência (AppearanceUI)
     jutsuFrame: { src: './assets/ui/jutsus_menu_frame.png', small: './assets/ui/small/jutsus_menu_frame.png' },     // Jutsus (JutsusUI)
@@ -2197,7 +2295,7 @@ class AssetManager {
         [...(a.small ? [a.src] : []), ...fbUrls]]);
       if (a.walk) jobs.push([a.walk, img => { this.outfitWalk[id + ':' + b] = img; }, a.walkSrc || null]);
     }
-    for (const [id, it] of [...Object.entries(Config.WEAPON_ITEMS), ...Object.entries(Config.GEAR_ITEMS), ...Object.entries(Config.JUTSUS)]) if (it.img) jobs.push([it.img.small || it.img.src, img => { (this.itemImg ||= {})[id] = img; }, [it.img.small ? it.img.src : null, it.img.fallback].filter(Boolean)]);
+    for (const [id, it] of [...Object.entries(Config.WEAPON_ITEMS), ...Object.entries(Config.GEAR_ITEMS), ...Object.entries(Config.JUTSUS), ...Object.entries(Config.MATERIALS), ...Forge.artJobs()]) if (it.img) jobs.push([it.img.small || it.img.src, img => { (this.itemImg ||= {})[id] = img; }, [it.img.small ? it.img.src : null, it.img.fallback].filter(Boolean)]);
     for (const [b, list] of Object.entries(MouthCatalog.SHEETS))
       list.forEach((src, i) => jobs.push([src, img => { (this.mouthRaw ||= {}, this.mouthRaw[b] ||= [])[i] = img; const t = this.whiteToAlpha(img); if (t) (this.mouthSheets[b] ||= [])[i] = t; }, src.replace(/\.jpe?g$/, '.png')]));
     return jobs;
@@ -2771,7 +2869,7 @@ class CharacterComposer {
   /* aparência + tudo o que está equipado (o Gear lê o personagem salvo, ou o look explícito de bots e prévias) */
   lookOf(look) {
     const L = HairCatalog.normLook(look);
-    if (L) { L.outfit = Gear.outfitOf(look); L.acc = Gear.accOf({ ...look, body: L.body }); L.wear = Gear.wearOf({ ...look, body: L.body }); L.weaponId = Gear.weaponLook(look); }
+    if (L) { L.outfit = Gear.outfitOf(look); L.acc = Gear.accOf({ ...look, body: L.body }); L.wear = Gear.wearOf({ ...look, body: L.body }); L.weaponId = Gear.weaponLook(look); L.weaponUp = Gear.weaponUp(look); }
     return L;
   }
   /* folha de caminhada: a da roupa equipada (gênero + roupa) ou, sem folha dedicada, a da base sem roupa */
@@ -3947,12 +4045,12 @@ const Rarity = {
   },
   /* miniatura de um item (arma, roupa…) dentro da moldura da sua raridade. o.body = gênero da arte da roupa */
   thumb(c, key, x, y, s, o = {}) {
-    const it = Gear.item(key), R = this.frame(c, x, y, s, it && it.rarity, o), pad = s * (it && it.rank ? 0.07 : 0.16);
+    const it = Gear.item(key), jt = it && it.slot === 'jutsu', R = this.frame(c, x, y, s, it && it.rarity, o), pad = s * (jt ? 0.07 : 0.16);
     const img = Gear.icon(key, o.body);
     if (img) {
       const box = s - pad * 2, k = Math.min(box / img.width, box / img.height), w = img.width * k, h = img.height * k;
       // jutsus (arte com moldura própria) nunca inclinam
-      c.save(); if (o.spin && !(it && it.rank)) { c.translate(x + s / 2, y + s / 2); c.rotate(o.spin); c.drawImage(img, -w / 2, -h / 2, w, h); } else c.drawImage(img, x + s / 2 - w / 2, y + s / 2 - h / 2, w, h); c.restore();
+      c.save(); if (o.up) Forge.shade(c, o.up, s * 0.16); if (o.spin && !jt) { c.translate(x + s / 2, y + s / 2); c.rotate(o.spin); c.drawImage(img, -w / 2, -h / 2, w, h); } else c.drawImage(img, x + s / 2 - w / 2, y + s / 2 - h / 2, w, h); c.restore();
     }
     if (it && it.rank && s >= 30 && !o.noRank) {   // jutsu: selo do ranking (D…SS) na cor da raridade
       const Rr = this.get(it.rarity), fs = Math.max(9, s * 0.2), bw = fs * (it.rank.length > 1 ? 1.9 : 1.35), bh = fs * 1.3, bx = x + s - bw - s * 0.04, by = y + s - bh - s * 0.04;
@@ -4031,18 +4129,23 @@ const Stats = {
   zero() { return { hp: 0, atk: 0, def: 0, chk: 0, vel: 0 }; },
   add(a, b) { const o = { ...a }; for (const k of this.KEYS) o[k] = (o[k] || 0) + ((b && b[k]) || 0); return o; },
   base(level = 1) { const B = Config.BASE_STATS, n = Math.max(0, (level | 0) - 1), o = {}; for (const k of this.KEYS) o[k] = B.base[k] + B.perLevel[k] * n; return o; },
-  /* status de um equipamento: perfil do slot × raridade (ou `stats` do próprio item) */
-  gear(id) {
-    const it = typeof id === 'string' ? Gear.item(id) : id; if (!it || it.slot === 'item' || it.slot === 'jutsu') return this.zero();
-    if (it.stats) return this.add(this.zero(), it.stats);
-    const P = Config.GEAR_STATS.slots[it.slot] || {}, m = Config.GEAR_STATS.mult[it.rarity] || 1, o = this.zero();
-    for (const k of this.KEYS) if (P[k]) o[k] = Math.round(P[k] * m);
+  /* status de um equipamento: perfil do slot × raridade (ou `stats` do próprio item) + fortalecimento (up = 0…5) */
+  gear(id, up = 0) {
+    const it = typeof id === 'string' ? Gear.item(id) : id; if (!it || Gear.NO_STATS.includes(it.slot)) return this.zero();
+    const P = Config.GEAR_STATS.slots[it.slot] || {}, m = Config.GEAR_STATS.mult[it.rarity] || 1, o = it.stats ? this.add(this.zero(), it.stats) : this.zero();
+    if (!it.stats) for (const k of this.KEYS) if (P[k]) o[k] = Math.round(P[k] * m);
+    if (up > 0) for (const k of this.KEYS) if (o[k] > 0) o[k] += Math.max(up, Math.round(o[k] * (Config.FORGE.bonus[up] || 0)));   // fortalecimento do Ferreiro
     return o;
   },
   /* passivas sempre ativas dos itens (estrutura pronta: nenhum item tem ainda) */
   passive(it) { let o = this.zero(); for (const P of (it && it.passive) || []) if ((P.when || 'always') === 'always' && P.stat) o = this.add(o, P.stat); return o; },
-  equippedIds(c) { return Object.values((c && c.equip) || {}).map(u => (c.inventory || []).find(x => x.uid === u)).filter(Boolean).map(x => x.id); },
-  bonus(c) { let o = this.zero(); for (const id of this.equippedIds(c)) { o = this.add(o, this.gear(id)); o = this.add(o, this.passive(Gear.item(id))); } return o; },
+  /* tudo o que dá status: slots da Mochila, Asas, Aura e Pet (equip) e o Dojutsu em uso → [{ id, up }] */
+  equipped(c) {
+    const L = Object.values((c && c.equip) || {}).map(u => (c.inventory || []).find(x => x.uid === u)).filter(Boolean).map(x => ({ id: x.id, up: x.up || 0 }));
+    const eye = c && Gear.item('eyes:' + c.eyeId); if (eye && Gear.fits(eye.id, c.body)) L.push({ id: eye.id, up: (c.eyeUp || {})[c.eyeId] || 0 });
+    return L;
+  },
+  bonus(c) { let o = this.zero(); for (const x of this.equipped(c)) { o = this.add(o, this.gear(x.id, x.up)); o = this.add(o, this.passive(Gear.item(x.id))); } return o; },
   /* status completos do personagem salvo: { hp, atk, def, chk, vel, level, base, bonus } */
   of(c) {
     const level = MissionManager.levelInfo((c && c.xp) || 0).level, base = this.base(level), bonus = c ? this.bonus(c) : this.zero();
@@ -4105,15 +4208,20 @@ const Gear = {
   item(id) {
     const W = Config.WEAPON_ITEMS[id]; if (W) return { id, slot: 'weapon', ...W };
     const G = Config.GEAR_ITEMS[id]; if (G) return { id, ...G };
-    const J = Config.JUTSUS[id]; return J ? { id, slot: 'jutsu', rarity: Jutsu.rarity(J.rank), ...J } : null;   // miniatura/borda dos jutsus
+    const J = Config.JUTSUS[id]; return J ? { id, slot: 'jutsu', rarity: Jutsu.rarity(J.rank), ...J } : Forge.item(id);   // miniatura/borda dos jutsus; Tomoes, fragmentos, materiais e Dojutsus
   },
+  /* tipos que não se equipam nem dão status */
+  NO_STATS: ['item', 'jutsu', 'tomoe', 'fragment', 'material'],
+  /* todos os slots de equipamento: os da Mochila e os da Aparência que são itens (Asas, Auras, Pets) */
+  slots() { return [...Config.EQUIP_SLOTS, ...Config.LOOK_SLOTS.filter(S => S.gear)]; },
+  isLook(id) { const s = this.slotOf(id); return Config.LOOK_SLOTS.some(S => S.gear && S.id === s); },
   slotOf(id) { const it = this.item(id); return it ? it.slot : null; },
-  slot(id) { return Config.EQUIP_SLOTS.find(S => S.id === id) || null; },
+  slot(id) { return this.slots().find(S => S.id === id) || null; },
   /* slots que aceitam um tipo de item (ring → Anel 1 e 2) e o slot onde um exemplar está equipado */
-  slotsFor(type) { return Config.EQUIP_SLOTS.filter(S => (S.type || S.id) === type); },
-  slotWith(c, uid) { return Config.EQUIP_SLOTS.find(S => c && c.equip && c.equip[S.id] === uid) || null; },
+  slotsFor(type) { return this.slots().filter(S => (S.type || S.id) === type); },
+  slotWith(c, uid) { return this.slots().find(S => c && c.equip && c.equip[S.id] === uid) || null; },
   /* pode ficar na Mochila? (jutsus nunca: são aprendidos e vivem no menu de Jutsus) */
-  bagItem(id) { const it = this.item(id); return !!it && it.slot !== 'jutsu'; },
+  bagItem(id) { const it = this.item(id); return !!it && it.slot !== 'jutsu' && it.slot !== 'eyes'; },
   /* inventário + equipamento válidos de um personagem salvo (personagens antigos que já fizeram o
      tutorial ganham a Shuriken equipada e a Roupa Ninja na mochila)                              */
   norm(c) {
@@ -4126,11 +4234,12 @@ const Gear = {
         if (have) { have.qty += q; have.seen = have.seen && !!x.seen; } else inv.push({ uid: x.uid, id: x.id, seen: !!x.seen, qty: q });
         continue;
       }
-      inv.push({ uid: x.uid, id: x.id, seen: !!x.seen });
+      const up = this.isEquipment(x.id) ? clamp(Math.floor(+x.up || 0), 0, Forge.MAX) : 0;   // Ranking do fortalecimento deste exemplar
+      inv.push({ uid: x.uid, id: x.id, seen: !!x.seen, ...(up ? { up } : {}) });
     }
     if (!Array.isArray(c.inventory) && c.tutorialCompleted) inv.push({ uid: 'shuriken#1', id: 'shuriken', seen: true }, { uid: 'roupa_ninja#1', id: 'roupa_ninja', seen: false });
     const src = c.equip && typeof c.equip === 'object' ? c.equip : {}, equip = {};
-    for (const S of Config.EQUIP_SLOTS) { const it = inv.find(x => x.uid === src[S.id]); if (it && this.slotOf(it.id) === (S.type || S.id) && !Object.values(equip).includes(it.uid)) equip[S.id] = it.uid; }
+    for (const S of this.slots()) { const it = inv.find(x => x.uid === src[S.id]); if (it && this.slotOf(it.id) === (S.type || S.id) && !Object.values(equip).includes(it.uid)) equip[S.id] = it.uid; }
     // item que mudou de categoria (Óculos do Neruto: Acessório → Chapéu) continua vestido, agora no slot certo
     for (const u of Object.values(src)) { const it = inv.find(x => x.uid === u); if (!it || Object.values(equip).includes(u)) continue; const S = this.slotsFor(this.slotOf(it.id)).find(x => !equip[x.id]); if (S) equip[S.id] = u; }
     if (!equip.weapon && c.tutorialCompleted) { const w = inv.find(x => this.slotOf(x.id) === 'weapon'); if (w) equip.weapon = w.uid; }
@@ -4175,12 +4284,12 @@ const Gear = {
   /* camada do compositor (Config.AVATAR) de um item visual */
   layerOf(id, body) { const a = this.overlay(id, body); return (a && a.layer) || Config.AVATAR.slotLayer[this.typeOf(id)] || 'acc'; },
   /* tudo o que aparece no boneco além da roupa e da arma, na ordem das camadas:
-     look.wear explícito (bots, prévias) ou o equipamento salvo (slots da Mochila + cosmetics da Aparência).
+     look.wear explícito (bots, prévias) ou o equipamento salvo (slots da Mochila + Asas, Aura e Pet da Aparência).
      look.acc explícito (prévias antigas; null = nenhum) troca o acessório.                             */
   wearOf(c) {
     if (!c) return [];
     let ids = Array.isArray(c.wear) ? c.wear.slice()
-      : [...Config.EQUIP_SLOTS.map(S => this.equippedId(c, S.id)), ...Config.AVATAR.cosmetics.map(k => (c.cosmetics || {})[k])];
+      : [...this.slots().map(S => this.equippedId(c, S.id)), ...Config.AVATAR.cosmetics.map(k => (c.cosmetics || {})[k])];
     if (!Array.isArray(c.wear) && c.hide) ids = ids.filter(id => this.shown(c, this.typeOf(id)));
     if (!Array.isArray(c.wear) && !Array.isArray(c.inventory) && Object.prototype.hasOwnProperty.call(c, 'acc')) { ids = ids.filter(id => this.typeOf(id) !== 'acc'); if (c.acc) ids.push(c.acc); }
     const Z = Config.AVATAR.zOrder, out = [];
@@ -4193,9 +4302,14 @@ const Gear = {
     if (typeof c.weaponId === 'string') return Config.WEAPON_ITEMS[c.weaponId] ? c.weaponId : null;
     return Array.isArray(c.inventory) ? this.weaponOf(c) : null;
   },
+  /* fortalecimento da arma na mão (0…5): muda só a cor da sombra dela */
+  weaponUp(c) {
+    if (!c) return 0; if (typeof c.weaponId === 'string') return c.weaponUp || 0;
+    const x = c.equip && (c.inventory || []).find(y => y.uid === c.equip.weapon); return (x && x.up) || 0;
+  },
   /* tudo o que está equipado num look (prévias, boneco das janelas e bots): roupa, acessório, visuais e arma */
   dress(look, src) {
-    if (look) { look.outfit = this.outfitOf(src); look.acc = this.accOf(src); look.wear = this.wearOf({ ...src, body: look.body || (src && src.body) }); look.weaponId = this.weaponLook(src); }
+    if (look) { look.outfit = this.outfitOf(src); look.acc = this.accOf(src); look.wear = this.wearOf({ ...src, body: look.body || (src && src.body) }); look.weaponId = this.weaponLook(src); look.weaponUp = this.weaponUp(src); }
     return look;
   },
   newUid(id, inv) { let n = 1; while (inv.some(x => x.uid === id + '#' + n)) n++; return id + '#' + n; },
@@ -4229,8 +4343,9 @@ const Gear = {
   isEquipped(c, uid) { return Object.values(c.equip || {}).includes(uid); },
   markSeen(c, uid) { return (c.inventory || []).map(x => (x.uid === uid || uid === '*' ? { ...x, seen: true } : x)); },
   /* equipamento = tudo que se veste (armas, roupas, chapéus, máscaras, colares, anéis e futuros) */
-  isEquipment(id) { const it = this.item(id); return !!it && it.slot !== 'item' && it.slot !== 'jutsu'; },
-  unseen(c) { return (c && c.inventory || []).filter(x => !x.seen && this.isEquipment(x.id)).length; },   // selo da Mochila
+  isEquipment(id) { const it = this.item(id); return !!it && it.slot !== 'eyes' && !this.NO_STATS.includes(it.slot); },
+  inBag(id) { return this.isEquipment(id) && !this.isLook(id); },   // Mochila; Asas, Auras e Pets ficam na Aparência
+  unseen(c) { return (c && c.inventory || []).filter(x => !x.seen && this.inBag(x.id)).length; },   // selo da Mochila
   /* miniatura (canvas, em cache): arma = 1º quadro da sheet; roupa = recorte da arte do gênero */
   icons: new Map(),
   /* miniatura de arma com contorno claro: lâminas escuras aparecem no fundo escuro dos slots */
@@ -4241,6 +4356,7 @@ const Gear = {
   },
   icon(id, body = 'male') {
     const it = this.item(id); if (!it) return null;
+    if (it.slot === 'tomoe' || it.slot === 'fragment') return Forge.icon(it, body);
     if (it.slot === 'weapon') { const F = Projectile.sheet, A = window.ninjaStrike && ninjaStrike.assets; return id === 'shuriken' ? (F && F[0]) || Projectile.single || null : this.rimmed(id, A && A.itemImg && A.itemImg[id]); }
     const A = window.ninjaStrike && ninjaStrike.assets, k = id + ':' + body; if (this.icons.has(k)) return this.icons.get(k);
     if (it.img) return (A && A.itemImg && A.itemImg[id]) || null;   // poderes/itens com miniatura própria
@@ -4328,13 +4444,125 @@ const HeldWeapon = {
     c.save(); c.beginPath(); for (const p of sp.fingers) { const q = ch.hand(p); c.lineTo(q.x, q.y); } c.closePath(); c.clip();
     c.drawImage(ch.buf, ch.x - BUF.ox, ch.y - BUF.oy, BUF.w, BUF.h); c.restore();
   },
+  /* sombra na cor do Ranking do fortalecimento (a partir do C) */
+  shade(c, ch) { const up = (ch.look && ch.look.weaponUp) || 0; if (up) { const m = c.getTransform(); Forge.shade(c, up, 5 * Math.hypot(m.a, m.b), true); } },
   size(id) { const a = Config.WEAPON_ART[id]; return a ? a.normal.held : Config.HELD_FALLBACK; },
   /* boneco parado (janelas, Vale): na mão do braço estendido, no ângulo de mira do boneco e subindo e descendo com ele */
   drawIdle(c, ch, t) {
     const id = ch.equipped; if (!id || !ch.sprite) return;
     const m = this.at(ch, id);
-    c.save(); c.translate(m.x, m.y); if (ch.facing < 0) c.scale(-1, 1); this.paint(c, id, this.size(id), t); c.restore();
+    c.save(); c.translate(m.x, m.y); if (ch.facing < 0) c.scale(-1, 1); this.shade(c, ch); this.paint(c, id, this.size(id), t); c.restore();
     this.fingers(c, ch, id);
+  }
+};
+
+/* ============================ Ferreiro: regras ============================
+   Itens que não ficam em GEAR_ITEMS (criados pelo id, então valem sozinhos para tudo o que for lançado):
+     tomoe_<elemento>_<d…ss>  Tomoe (pilha) · frag_<id>  fragmento de um equipamento ou consumível (pilha)
+     <id de MATERIALS>        material (pilha) · eyes:<eyeId>  Dojutsu (olhos com status; não fica no inventário)
+   Fortalecimento salvo no exemplar do inventário (up: 1…5) e, nos Dojutsus, em personagem.eyeUp. Medidas em Config.FORGE. */
+const Forge = {
+  MAX: 5,
+  el(id) { return Config.FORGE.elements.find(e => e.id === id); },
+  tomoe(el, r) { return `tomoe_${el}_${Config.JUTSU_RANKS[r].id.toLowerCase()}`; },
+  frag(id) { return 'frag_' + id; },
+  item(id) {
+    if (typeof id !== 'string') return null;
+    const T = /^tomoe_([a-z]+)_([a-z]+)$/.exec(id), E = T && this.el(T[1]), K = E && Config.JUTSU_RANKS.find(x => x.id.toLowerCase() === T[2]);
+    if (K) return { id, slot: 'tomoe', el: E.id, rank: K.id, rarity: K.rarity, name: `Tomoe ${E.of}`, stack: true, passive: [], active: null, desc: `Tomoe ${E.of}, Ranking ${K.id}. Usado pelo Ferreiro para fortalecer itens.` };
+    if (id.startsWith('frag_')) {
+      const b = Gear.item(id.slice(5)); if (!b || !this.canCraft(b)) return null;
+      return { id, slot: 'fragment', of: b.id, body: b.body, rarity: b.rarity, name: `Fragmento de ${b.name}`, short: 'Fragmentos', stack: true, passive: [], active: null, desc: `Junte ${this.recipe(b.id).frags} para criar ${b.name} no Ferreiro.` };
+    }
+    if (id.startsWith('eyes:')) { const D = Config.DOJUTSUS[id.slice(5)]; return D ? { passive: [], active: null, desc: 'Dojutsu: olhos com poder próprio.', ...D, id, slot: 'eyes' } : null; }
+    return Object.prototype.hasOwnProperty.call(Config.MATERIALS, id) ? { id, passive: [], active: null, ...Config.MATERIALS[id], slot: 'material', stack: true } : null;
+  },
+  /* cor do Ranking do fortalecimento */
+  rank(up) { return Config.JUTSU_RANKS[clamp(up | 0, 0, this.MAX)]; },
+  color(up) { return Rarity.get(this.rank(up).rarity); },
+  shade(c, up, blur) { c.shadowColor = this.color(up).color; c.shadowBlur = blur; c.shadowOffsetX = c.shadowOffsetY = 0; },
+  idx(it) { return Rarity.rank(it.rarity); },
+  /* ---- fortalecimento ---- */
+  /* itens que dão status, na ordem Chapéu, Roupa, Arma, Acessório, Anel, Bracelete, Olhos, Asa, Aura, Pet e, em cada tipo, SS → D */
+  entries(ch) {
+    if (!ch) return [];
+    const L = ch.inventory.filter(x => Gear.isEquipment(x.id)).map(x => ({ key: x.uid, id: x.id, up: x.up || 0, on: Gear.isEquipped(ch, x.uid) }));
+    for (const p of PartCatalog.unlockedFor(ch, 'eyes')) { const it = Gear.item('eyes:' + p.id); if (it && Gear.fits(it.id, ch.body)) L.push({ key: it.id, id: it.id, up: (ch.eyeUp || {})[p.id] || 0, on: ch.eyeId === p.id }); }
+    return L.filter(e => { const s = Stats.gear(e.id); return Stats.KEYS.some(k => s[k]); }).sort((a, b) => this.bySlot(a.id, b.id) || b.up - a.up || a.key.localeCompare(b.key));
+  },
+  bySlot(a, b) { const O = Config.FORGE.order, A = Gear.item(a), B = Gear.item(b); return O.indexOf(A.slot) - O.indexOf(B.slot) || this.idx(B) - this.idx(A) || Shop.launch(a) - Shop.launch(b); },
+  /* Tomoes: roda de chakra a partir do Fogo e, em cada elemento, SS → D */
+  tomoes(ch) { const E = Config.FORGE.elements.map(e => e.id); return ((ch && ch.inventory) || []).filter(x => Gear.slotOf(x.id) === 'tomoe').sort((a, b) => { const A = Gear.item(a.id), B = Gear.item(b.id); return E.indexOf(A.el) - E.indexOf(B.el) || this.idx(B) - this.idx(A); }); },
+  needs(id) { const it = Gear.item(id), R = Config.FORGE.recipe; return (it && it.forge && it.forge.recipe) || R[it && it.slot] || R.other; },
+  /* quanto um Tomoe soma na chance deste passo (%) e a chance total */
+  gain(up, tid) { return up >= this.MAX ? 0 : Config.FORGE.points[this.idx(Gear.item(tid))] * Config.FORGE.step[up]; },
+  chance(up, ids) { return Math.min(100, Math.round(ids.filter(Boolean).reduce((s, t) => s + this.gain(up, t), 0) * 10) / 10); },
+  cost(id, up) { const F = Config.FORGE; return up >= this.MAX ? 0 : Math.round(F.gold[up] * F.goldRar[this.idx(Gear.item(id))] / 10) * 10; },
+  /* tenta fortalecer. ids = Tomoes nos 4 lugares (null = vazio) → { patch, ok, up, chance } ou { error } */
+  fortify(ch, key, ids, roll = Math.random() * 100) {
+    const e = this.entries(ch).find(x => x.key === key); if (!e) return { error: 'Escolha um item para fortalecer.' };
+    if (e.up >= this.MAX) return { error: 'Este item já está no Ranking máximo.' };
+    const need = this.needs(e.id), use = {}; let c = ch;
+    if (!ids.some(Boolean)) return { error: 'Coloque pelo menos um Tomoe.' };
+    for (let i = 0; i < 4; i++) if (ids[i]) { const T = Gear.item(ids[i]); if (!T || T.slot !== 'tomoe' || T.el !== need[i]) return { error: 'Este Tomoe não serve neste lugar.' }; use[ids[i]] = (use[ids[i]] || 0) + 1; }
+    for (const [id, n] of Object.entries(use)) if (Gear.qty(ch, id) < n) return { error: 'Faltam Tomoes.' };
+    const cost = this.cost(e.id, e.up); if ((ch.gold || 0) < cost) return { error: `Ryo insuficiente: faltam ${cost - (ch.gold || 0)}.` };
+    const chance = this.chance(e.up, ids), ok = roll < chance, up = e.up + (ok ? 1 : 0);
+    for (const [id, n] of Object.entries(use)) c = { ...c, ...Gear.consume(c, id, n) };
+    const patch = { gold: (ch.gold || 0) - cost, inventory: c.inventory };
+    if (ok) { if (e.key.startsWith('eyes:')) patch.eyeUp = { ...(ch.eyeUp || {}), [e.key.slice(5)]: up }; else patch.inventory = c.inventory.map(x => (x.uid === key ? { ...x, up } : x)); }
+    return { patch, ok, up, chance, cost };
+  },
+  /* ---- criação ---- */
+  canCraft(it) { return !!it && it.craft !== false && (it.slot === 'item' || (!Gear.NO_STATS.includes(it.slot) && it.slot !== 'eyes')); },
+  recipe(id) {
+    const it = Gear.item(id), F = Config.FORGE, C = it.craft || {}, n = F.frags[it.rarity] || F.frags.common;
+    return { frags: C.frags ?? Math.max(1, Math.round(n * (it.slot === 'item' ? F.fragItem : 1))), materials: (C.materials || []).filter(m => Gear.item(m.id)), gold: C.gold ?? Shop.round(Shop.priceOf(it.rarity, it.slot, it.price) * F.craftGold) };
+  },
+  craftables(body) { return Shop.gearIds().filter(id => this.canCraft(Gear.item(id)) && Gear.fits(id, body)).sort((a, b) => this.bySlot(a, b)); },
+  /* o que ainda falta para criar: [{ id, have, need }] */
+  parts(ch, id) { const R = this.recipe(id); return [{ id: this.frag(id), qty: R.frags }, ...R.materials].map(m => ({ id: m.id, need: m.qty, have: Gear.qty(ch, m.id) })); },
+  craft(ch, id) {
+    const it = Gear.item(id); if (!this.canCraft(it) || !Gear.fits(id, ch.body)) return { error: 'Escolha um item para criar.' };
+    const P = this.parts(ch, id), R = this.recipe(id), miss = P.find(p => p.have < p.need); if (miss) return { error: `Faltam ${miss.need - miss.have} de ${Gear.item(miss.id).name}.` };
+    if ((ch.gold || 0) < R.gold) return { error: `Ryo insuficiente: faltam ${R.gold - (ch.gold || 0)}.` };
+    let c = ch; for (const p of P) c = { ...c, ...Gear.consume(c, p.id, p.need) };
+    const patch = { inventory: Gear.give(c, [id]).inventory, gold: (ch.gold || 0) - R.gold };
+    if (it.slot === 'item') Object.assign(patch, ItemSlots.autoEquip({ ...c, ...patch }, id));
+    return { patch, cost: R.gold };
+  },
+  /* fragmentos e materiais do personagem, na ordem da lista de criação */
+  stock(ch) { return ((ch && ch.inventory) || []).filter(x => ['fragment', 'material'].includes(Gear.slotOf(x.id))).sort((a, b) => { const A = Gear.item(a.id), B = Gear.item(b.id); return (A.slot === 'material') - (B.slot === 'material') || (A.of && B.of ? this.bySlot(A.of, B.of) : this.idx(B) - this.idx(A)); }); },
+  /* prêmio do Ferreiro numa carta do Ranking k (0…5): Tomoe, fragmento ou material; null = a carta segue como ouro */
+  drop(k, body, roll = Math.random()) {
+    const C = Config.CARDS, id = Config.JUTSU_RANKS[k].id, pick = L => L[(Math.random() * L.length) | 0];
+    if ((roll -= C.tomoe[id]) < 0) return { id: this.tomoe(pick(Config.FORGE.elements).id, k), qty: 1 };
+    if ((roll -= C.frag[id]) < 0) { const f = BotFactory.weighted(this.craftables(body).filter(x => Gear.item(x).card !== false && this.idx(Gear.item(x)) <= k), x => 1 + this.idx(Gear.item(x))); return f ? { id: this.frag(f), qty: C.fragQty[k - this.idx(Gear.item(f))] } : null; }
+    if (roll < C.material[id]) { const m = pick(Object.keys(Config.MATERIALS).filter(x => Config.MATERIALS[x].card !== false && this.idx(Gear.item(x)) <= k)); return m ? { id: m, qty: C.qty[k - this.idx(Gear.item(m))] } : null; }
+    return null;
+  },
+  /* ---- arte ---- */
+  artJobs() { return Config.FORGE.elements.map(e => ['tomoe_' + e.id, { img: { src: `./assets/items/tomoe/tomoe_${e.id}.png`, small: `./assets/items/tomoe/small/tomoe_${e.id}.webp` } }]); },
+  icon(it, body) {
+    if (it.slot === 'tomoe') return (window.ninjaStrike && (ninjaStrike.assets.itemImg || {})['tomoe_' + it.el]) || null;
+    const k = 'frag:' + it.of + ':' + body, H = Gear.icons.get(k); if (H) return H;
+    const src = Gear.icon(it.of, body); if (!src) return null;
+    const cv = this.shatter(src); Gear.icons.set(k, cv); return cv;
+  },
+  /* a miniatura do item em cacos: cada pedaço afastado do centro e as rachaduras por cima */
+  shatter(img) {
+    const S = 192, cv = makeCanvas(S, S), c = cv.getContext('2d'), q = 172 / Math.max(img.width, img.height), w = img.width * q, h = img.height * q, cx = 99, cy = 92;
+    const A = [-1.95, -0.95, 0.1, 0.95, 2.05, 3.0], jag = [[36, 0.16], [66, -0.12], [98, 0.1], [170, 0]];   // raios quebrados a partir do centro
+    const ray = a => jag.map(([d, k]) => [cx + Math.cos(a + k) * d, cy + Math.sin(a + k) * d]);
+    A.forEach((a, i) => {
+      const b = A[(i + 1) % A.length] + (i === A.length - 1 ? TAU : 0), m = (a + b) / 2, P = [[cx, cy], ...ray(a), ...ray(b).reverse()];
+      c.save(); c.translate(S / 2 + Math.cos(m) * 6, S / 2 + Math.sin(m) * 6); c.rotate((i % 2 ? 1 : -1) * 0.035); c.translate(-S / 2, -S / 2);
+      c.beginPath(); for (const [x, y] of P) c.lineTo(x, y); c.closePath(); c.clip(); c.drawImage(img, (S - w) / 2, (S - h) / 2, w, h); c.restore();
+    });
+    c.save(); c.globalCompositeOperation = 'source-atop'; c.lineJoin = 'round'; c.lineCap = 'round';
+    const lines = [...A.map(a => [[cx, cy], ...ray(a)]), [[54, 42], [72, 60], [64, 78]], [[132, 118], [118, 136], [130, 152]], [[140, 52], [126, 66], [132, 80]], [[58, 130], [74, 122], [82, 138]]];
+    for (const [col, lw, dx] of [['rgba(255,255,255,.6)', 5, 2], ['#120a14', 5.5, 0]]) { c.strokeStyle = col; c.lineWidth = lw; for (const L of lines) { c.beginPath(); for (const [x, y] of L) c.lineTo(x + dx, y + dx); c.stroke(); } }
+    c.restore(); return cv;
   }
 };
 
@@ -4381,7 +4609,8 @@ const BotFactory = {
     }
     const J = this.jutsus(cap).sort(() => Math.random() - 0.5), jutsuEquip = {};
     for (const S of Config.JUTSU_SLOTS) if (J.length && Math.random() < B.chance.jutsu) jutsuEquip[S.id] = J.shift();
-    return { outfit: outfit || null, wear: Gear.wearOf({ body, wear }), weaponId, items, jutsuEquip, gear: true };
+    let weaponUp = 0; while (weaponUp < Rarity.rank(cap) && Math.random() < B.forge) weaponUp++;
+    return { outfit: outfit || null, wear: Gear.wearOf({ body, wear }), weaponId, weaponUp, items, jutsuEquip, gear: true };
   },
   /* bot completo: aparência (gênero, cabelo, olhos, boca) + equipamento */
   roll(rank, o = {}) {
@@ -4889,7 +5118,7 @@ class HUD {
     // arma equipada com a borda da raridade (vazio até o Ebasu entregar a Shuriken)
     const ws = 38, wx = x + w - ws - 10, wy = y + 12;
     if (ch.equipped && Config.WEAPON_ITEMS[ch.equipped]) {
-      const R = Rarity.thumb(c, ch.equipped, wx, wy, ws, { t: g.time });
+      const R = Rarity.thumb(c, ch.equipped, wx, wy, ws, { t: g.time, up: (ch.look && ch.look.weaponUp) || 0 });
       this.btn('weapon', wx, wy, ws, ws);
       if (this.hovered('weapon')) this.tip(wx + ws / 2, wy + ws + 52, `${Config.WEAPON_ITEMS[ch.equipped].name} · ${R.name}`, Config.WEAPON_ITEMS[ch.equipped].desc);
     } else { this.slotFrame(c, wx, wy, ws, false); this.txt(c, '—', wx + ws / 2, wy + ws / 2 + 5, 14, '#8a7a9a', { align: 'center', weight: 900 }); }
@@ -5349,7 +5578,7 @@ class HUD {
    place: 'academia' e o Salão da Academia mostra o botão MISSÕES quando liberadas. */
 const MissionManager = {
   /* reward.items = o que a missão dá além de XP e ouro (na 1ª vez): 'id' ou { id, qty } de qualquer arma, equipamento,
-     item (Config.WEAPON_ITEMS / GEAR_ITEMS) ou jutsu (Config.JUTSUS); id por corpo: { male, female }.
+     item (Config.WEAPON_ITEMS / GEAR_ITEMS), jutsu (Config.JUTSUS), Tomoe ('tomoe_fogo_d'), fragmento ('frag_kunai') ou material; id por corpo: { male, female }.
      As miniaturas do painel saem daqui sozinhas e, nas missões de batalha, a entrega também (grant).
      A liberação da Fúria entra sozinha na missão Config.FURY_UNLOCK. */
   LIST: [
@@ -5365,7 +5594,7 @@ const MissionManager = {
     /* batalha contra um NPC: enemy.npc = arte dele no combate (com a arma na mão) · yard = no pátio da Academia · talk = falas
        antes, na revanche, na vitória e na derrota do jogador. O nível acompanha o do jogador, a partir de enemy.level */
     { id: 'neruto1', rank: 'D', name: 'Desafio do Neruto', area: 'Academia Ninja · Neruto', npc: 'neruto', place: 'academia', after: 'tutorial5', yard: true, wind: 4,
-      desc: 'O Neruto quer testar a Kunai nova dele e escolheu você. Vença a luta no pátio da Academia Ninja.', reward: { xp: 200, gold: 350 },
+      desc: 'O Neruto quer testar a Kunai nova dele e escolheu você. Vença a luta no pátio da Academia Ninja.', reward: { xp: 200, gold: 350, items: [{ id: 'tomoe_fogo_d', qty: 2 }, 'tomoe_vento_d', 'tomoe_raio_d', { id: 'frag_kunai', qty: 5 }] },
       enemy: { npc: 'neruto', name: 'Neruto', village: 'folha', level: 3, aim: 1.9, body: 'male', hairId: '31', eyeId: '01', mouthId: '01', outfit: 'neruto_outfit_male', wear: ['neruto_goggles_male'],
         weaponId: 'kunai', items: [{ id: 'bomba_fumaca', qty: 2 }], jutsuEquip: { f: 'shunshin', r: 'clone_jutsu' } },
       talk: {
@@ -6476,7 +6705,7 @@ const VillageCatalog = {
   FUNCS: {
     leader:   { name: 'Sede do Líder', short: 'Sede', soon: 'Fale com o líder da vila: capítulos da história, promoções de rank e recompensas de progresso.' },
     dojo:     { name: 'Arena de Treino', short: 'Arena', arena: true, soon: 'Duelos de treino contra ninjas bots com aparência sorteada. Sem recompensa: treine a mira, o vento e os ataques à vontade.' },
-    forge:    { name: 'Forja', short: 'Forja', soon: 'Forje e aprimore kunais, shurikens e bombas com os materiais trazidos das missões.' },
+    forge:    { name: 'Ferreiro', short: 'Ferreiro', forge: true, soon: 'Fortaleça seus itens com Tomoes e crie novos com fragmentos e materiais.' },
     market:   { name: 'Mercado', short: 'Mercado', shop: true, soon: 'Armas, roupas, acessórios, itens e visuais à venda pelo ouro ganho nas batalhas.' },
     // ponta da trilha desenhada na ilustração: leva ao mapa aberto do Vale Verdejante
     vale:     { name: 'Vale Verdejante', short: 'Vale', trail: true, soon: 'Trilha até o Vale Verdejante, o campo aberto entre as cinco vilas.' },
@@ -6755,6 +6984,7 @@ class VillageScene {
   spotScreen(s) { return { x: s.cx * this.W - this.cam.x, y: s.cy * this.H - this.cam.y, rx: s.rx * this.W, ry: s.ry * this.H }; }
   open(s) {
     if (s.shop) { this.near = s; return this.g.openShop(); }        // Mercado → loja (ShopUI)
+    if (s.forge) { this.near = s; return this.g.openForge(); }      // Ferreiro → fortalecimento e criação (ForgeUI)
     if (s.trail) { this.near = s; this.g.sound.click(); return this.g.enterVillage('vale'); }   // ponta da trilha → Vale Verdejante
     if (s.gate) { this.near = s; this.g.sound.click(); return this.g.enterVillage(s.gate); }    // portão → Academia Ninja (a mesma para as 5 vilas)
     this.modal = s; this.modalT = 0; this.near = s; this.g.sound.click();
@@ -7381,7 +7611,7 @@ class CardDraw {
     this.g = g; this.grade = grade; this.left = grade.picks; this.t = -1.5; this.time = Config.CARDS.time; this.closed = false; this.doneT = null; this.won = [];
     const foe = g.chars.find(c => c !== g.player), rk = foe && g.hud.rankOfChar(foe), lv = (foe && foe.level) || 1;
     this.foe = { rank: (rk && rk.id) || BotFactory.rankForLevel(lv), level: lv, won: !!g.winner && g.winner === g.player };
-    this.deck = CardDraw.deal(this.foe).map(x => ({ ...x, picked: false, at: null }));
+    this.deck = CardDraw.deal(this.foe, g.selected.body).map(x => ({ ...x, picked: false, at: null }));
     g.log(`Nota da partida: ${grade.id} (${grade.score} pontos).`, '#6b4a2a');
   }
   /* baralho para um adversário: composição, chance de SS e multiplicador do ouro, entre o ranking dele e o seguinte conforme o nível */
@@ -7393,16 +7623,17 @@ class CardDraw {
     return { deck, ss: lerp(C.wild[R[i]], C.wild[R[j]], f), mult };
   }
   /* cartas de uma partida: [{ rank, kind: 'gold' | 'item', id, qty }] embaralhadas */
-  static deal(foe) {
+  static deal(foe, body) {
     const Q = this.table(foe), L = []; for (const [k, n] of Object.entries(Q.deck)) for (let i = 0; i < n; i++) L.push(k);
     L.push(Math.random() < Q.ss ? 'SS' : 'S');
     for (let i = L.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [L[i], L[j]] = [L[j], L[i]]; }
-    return L.map(k => this.prize(k, Q.mult));
+    return L.map(k => this.prize(k, Q.mult, body));
   }
-  static prize(rank, mult = 1) {
+  static prize(rank, mult = 1, body) {
     const C = Config.CARDS, lv = Rarity.rank(Jutsu.rarity(rank));
     const pool = Object.entries(Config.GEAR_ITEMS).filter(([, it]) => it.slot === 'item' && it.card !== false && Rarity.rank(it.rarity) <= lv);
     if (pool.length && Math.random() < C.item[rank]) { const [id, it] = pool[(Math.random() * pool.length) | 0]; return { rank, kind: 'item', id, qty: C.qty[Math.min(C.qty.length - 1, lv - Rarity.rank(it.rarity))] }; }
+    const F = Forge.drop(lv, body); if (F) return { rank, kind: 'item', ...F };   // Tomoe, fragmentos ou material (Ferreiro)
     const [a, b] = C.gold[rank]; return { rank, kind: 'gold', id: 'gold', qty: Math.round(rand(a, b) * mult) };
   }
   static label(x) { return x.kind === 'gold' ? `${COIN} ${x.qty} de ouro` : `${Gear.item(x.id).name}${x.qty > 1 ? ' x' + x.qty : ''}`; }
@@ -7534,7 +7765,7 @@ class CardDraw {
     if (x.kind === 'gold') this.coins(c, w / 2, iy + s / 2, s, lv + 1);
     else { const img = Gear.icon(x.id); if (img) { const b = s * 0.74, k = Math.min(b / img.width, b / img.height); c.drawImage(img, w / 2 - img.width * k / 2, iy + s / 2 - img.height * k / 2, img.width * k, img.height * k); } }
     rr(c, 10, 76, w - 20, 32, 5); c.fillStyle = 'rgba(58,30,14,.82)'; c.fill();
-    hud.txt(c, x.kind === 'gold' ? 'Ouro' : Gear.item(x.id).name, w / 2, 89, 10.5, '#ffe9b8', { align: 'center', weight: 900, maxWidth: w - 26 });
+    hud.txt(c, x.kind === 'gold' ? 'Ouro' : Gear.item(x.id).short || Gear.item(x.id).name, w / 2, 89, 10.5, '#ffe9b8', { align: 'center', weight: 900, maxWidth: w - 26 });
     hud.txt(c, x.kind === 'gold' ? `+${x.qty}` : `x${x.qty}`, w / 2, 104, 13, '#ffffff', { align: 'center', weight: 900 });
     const bw = x.rank.length > 1 ? 34 : 26; rr(c, 3, 3, bw, 24, 7); c.fillStyle = 'rgba(20,12,26,.94)'; c.fill(); c.lineWidth = 1.8; c.strokeStyle = R.color; c.stroke(); this.letter(c, x.rank, 3 + bw / 2, 15, 17);
   }
@@ -7590,9 +7821,10 @@ class Game {
     this.bindInput();
   }
   /* janela DOM aberta por cima do jogo (bloqueia teclado e cliques do canvas) */
-  overlay() { return [this.bag, this.appearance, this.jutsus, this.items, this.status, this.shop, this.missions, this.vpick].find(o => o && o.open && o.L) || null; }
+  overlay() { return [this.bag, this.appearance, this.jutsus, this.items, this.status, this.shop, this.forge, this.missions, this.vpick].find(o => o && o.open && o.L) || null; }
   openMissions() { if (this.missions) this.missions.show(); }
   openShop() { if (this.shop) this.shop.show(); }
+  openForge() { if (this.forge) this.forge.show(); }
   selectCharacter(ch) {
     const look = ch && HairCatalog.normLook(ch);
     this.selected = look ? { ...ch, ...look } : null;
@@ -8886,6 +9118,7 @@ class Game {
     }
     const busy = this.charging && this.current === ch, D = A.held * (busy ? 1.12 : 1);
     c.save(); c.globalAlpha = ch.heldA; c.translate(m.x, m.y); if (ch.facing < 0) c.scale(-1, 1);
+    if (!fury) HeldWeapon.shade(c, ch);
     HeldWeapon.paint(c, ch.equipped, D, this.time, { fury: !!fury, busy, rot, glow: fury ? this.particles.glowSprite('#6fe0ff') : null });
     c.restore(); if (!TP) HeldWeapon.fingers(c, ch, ch.equipped);
   }
@@ -9361,10 +9594,10 @@ class VillagePickUI {
 const ItemTip = {
   el: null, from: null,
   /* kind: 'item' (arma, equipamento, consumível, jutsu) | 'part' ('hair:07'…) | '' (sem dica) */
-  set(b, kind, id, note = '', rarity = '') {
+  set(b, kind, id, note = '', rarity = '', up = 0) {
     b.removeAttribute('title');
-    if (!kind || !id) { for (const k of ['tip', 'tipId', 'tipNote', 'tipRar']) delete b.dataset[k]; return; }
-    b.dataset.tip = kind; b.dataset.tipId = id; b.dataset.tipNote = note; b.dataset.tipRar = rarity;
+    if (!kind || !id) { for (const k of ['tip', 'tipId', 'tipNote', 'tipRar', 'tipUp']) delete b.dataset[k]; return; }
+    b.dataset.tip = kind; b.dataset.tipId = id; b.dataset.tipNote = note; b.dataset.tipRar = rarity; b.dataset.tipUp = up || 0;
   },
   bind(L, ui) {
     const at = e => { const b = e.target.closest && e.target.closest('[data-tip]'); if (b) this.show(b, ui); else this.hide(); };
@@ -9376,21 +9609,27 @@ const ItemTip = {
     L.addEventListener('focusin', e => { if (!touch && e.target.matches(':focus-visible')) at(e); });
     L.addEventListener('focusout', () => this.hide());
   },
-  info(kind, id, rarity, body) {
+  info(kind, id, rarity, body, up = 0) {
     if (kind === 'part') {
       const [slot, pid] = id.split(':'), S = Config.LOOK_SLOTS.find(x => x.id === slot);
-      const X = PartCatalog.extra(S.part, body, pid);
+      const X = PartCatalog.extra(S.part, body, pid), D = S.part === 'eyes' && Gear.item('eyes:' + pid);
+      if (D && Gear.fits(D.id, body)) return { ...this.info('item', D.id, '', body, up), S, pid };   // Dojutsu: olhos com status
       return { name: PartCatalog.label(S.part, body, pid, `${S.name} · estilo`), type: 'Aparência', rarity: rarity || (X && X.rarity) || null, rows: [['Status', 'Só visual', 1]], text: '', S, pid };
     }
     if (kind === 'perk') { const K = Config.PERKS[id]; return K ? { name: K.name, type: K.type, rarity: null, rows: [], text: K.text, img: K.img } : null; }
     const it = Gear.item(id); if (!it) return null;
     if (it.slot === 'jutsu') return { name: it.name, type: `Jutsu · Ranking ${it.rank}`, rarity: it.rarity, rows: it.power && it.power.cost ? [['Custo', `${it.power.cost} de Chakra`, 1], ['Chakra máximo', `-${Math.round(Jutsu.drain(it) * 100)}% por uso, até o fim da partida`, 1]] : [], text: it.desc };
-    const S = Gear.slotsFor(it.slot)[0], st = Stats.gear(id), rows = Stats.KEYS.filter(k => st[k]).map(k => [`${Stats.INFO[k].name} · ${Stats.INFO[k].full}`, `+${st[k]}`]);
-    return { name: it.name, type: S ? S.name : it.use ? 'Item consumível' : 'Item', rarity: it.rarity, rows: rows.length ? rows : [['Status', 'Sem bônus', 1]], text: rows.length ? '' : it.hint || it.desc || '' };
+    if (it.slot === 'tomoe') return { name: it.name, type: `Tomoe · Ranking ${it.rank}`, rarity: it.rarity, rows: [], text: it.desc };
+    if (it.slot === 'fragment' || it.slot === 'material') return { name: it.name, type: it.slot === 'fragment' ? 'Fragmento' : 'Material', rarity: it.rarity, rows: [], text: it.desc || '' };
+    const S = Gear.slotsFor(it.slot)[0], st = Stats.gear(id, up), rows = Stats.KEYS.filter(k => st[k]).map(k => [`${Stats.INFO[k].name} · ${Stats.INFO[k].full}`, `+${st[k]}`]);
+    if (rows.length && Gear.isEquipment(id) || it.slot === 'eyes') rows.push(['Fortalecimento', `Ranking ${Forge.rank(up).id}`, 1]);
+    for (const P of it.passive || []) rows.push([`Passiva · ${P.name}`, P.desc || '', 1]);
+    if (it.active) rows.push([`Ativa · ${it.active.name}`, it.active.desc || '', 1]);
+    return { name: it.name, type: S ? S.name : it.slot === 'eyes' ? 'Dojutsu' : it.use ? 'Item consumível' : 'Item', rarity: it.rarity, rows: rows.length ? rows : [['Status', 'Sem bônus', 1]], text: rows.length ? '' : it.hint || it.desc || '' };
   },
   show(b, ui) {
     if (this.from === b && this.el && this.el.classList.contains('on')) return;
-    const ch = ui.ch, D = ch && this.info(b.dataset.tip, b.dataset.tipId, b.dataset.tipRar, ch.body); if (!D) return this.hide();
+    const ch = ui.ch, D = ch && this.info(b.dataset.tip, b.dataset.tipId, b.dataset.tipRar, ch.body, +b.dataset.tipUp || 0); if (!D) return this.hide();
     if (!this.el) { this.el = document.createElement('div'); this.el.className = 'itip'; this.el.setAttribute('role', 'tooltip'); document.body.appendChild(this.el); }
     const el = this.el, R = D.rarity ? Rarity.get(D.rarity) : null; this.from = b;
     el.style.setProperty('--rc', R ? R.color : '#8a6a3a'); el.style.setProperty('--rl', R ? R.light : '#ffe08a');
@@ -9570,9 +9809,10 @@ class EquipUI {
     const R = Rarity.get(it.rarity);
     return `--rc:${R.color};--rl:${R.light};${R.glow ? `box-shadow:inset 0 0 0 1px ${R.light},0 0 12px ${R.color};` : ''}`;
   }
-  iconHTML(id, body) {
+  /* up = Ranking do fortalecimento (0…5): muda só a cor da sombra do desenho */
+  iconHTML(id, body, up) {
     const url = Gear.iconURL(id, body), it = Gear.item(id);
-    return url ? `<img src="${url}" alt="">` : `<i>${(Gear.slotsFor(it.slot)[0] || {}).glyph || '?'}</i>`;
+    return url ? `<img src="${url}" alt=""${up > 0 ? ` class="up" style="--uc:${Forge.color(up).color}"` : ''}>` : `<i>${(Gear.slotsFor(it.slot)[0] || {}).glyph || '?'}</i>`;
   }
   /* textos e conjuntos da janela (o menu de Poderes troca só isto) */
   get text() { return { ribbon: 'Equipamentos', aria: 'Equipamentos e Mochila', left: 'Equipamentos', right: 'Mochila', frame: 'eqf-bag' }; }
@@ -9586,7 +9826,7 @@ class EquipUI {
   }
   slotList() { return Config.EQUIP_SLOTS; }
   filters() { return Config.BAG.filters; }
-  shows(id) { return Gear.isEquipment(id); }   // Mochila: só equipamentos (consumíveis → menu de Itens)
+  shows(id) { return Gear.inBag(id); }   // Mochila: só equipamentos (consumíveis → menu de Itens; Asas, Auras e Pets → Aparência)
   emptyText(ch) { const F = this.filters().find(f => f.id === this.filter); return F && F.id !== 'all' && !this.list().length ? `${F.name}: nenhum item na Mochila ainda.` : ch.inventory.length ? 'Selecione um item. Duplo clique equipa ou desequipa.' : 'A Mochila está vazia. Complete o treino para ganhar seus primeiros itens.'; }
   render() { this.renderDoll(); this.renderBag(); this.renderInfo(); }
   /* nome do ninja: na placa da moldura (Jutsus) ou embaixo do boneco */
@@ -9598,10 +9838,10 @@ class EquipUI {
       const S = Gear.slot(b.dataset.slot), uid = ch.equip[S.id], it = uid && ch.inventory.find(x => x.uid === uid);
       b.className = 'im-slot eqf-slot' + (this.sel && this.sel.slot === S.id && !this.sel.uid ? ' sel' : '') + (it && this.sel && this.sel.uid === it.uid ? ' sel' : '');
       b.removeAttribute('style'); b.setAttribute('style', ItemsUI.pos(this.box.slots[S.id]) + (it ? ';' + this.rarStyle(it.id) : ''));
-      if (this.box.baked) { b.classList.toggle('full', !!it); b.innerHTML = it ? this.iconHTML(it.id, ch.body) : ''; }   // nome e ícone do slot vêm da moldura
-      else { b.innerHTML = (it ? this.iconHTML(it.id, ch.body) : `<i aria-hidden="true">${S.glyph}</i>`) + '<span></span>'; b.querySelector('span').textContent = S.name; }
+      if (this.box.baked) { b.classList.toggle('full', !!it); b.innerHTML = it ? this.iconHTML(it.id, ch.body, it.up) : ''; }   // nome e ícone do slot vêm da moldura
+      else { b.innerHTML = (it ? this.iconHTML(it.id, ch.body, it.up) : `<i aria-hidden="true">${S.glyph}</i>`) + '<span></span>'; b.querySelector('span').textContent = S.name; }
       b.setAttribute('aria-label', it ? `${S.name}: ${Gear.item(it.id).name}` : `${S.name}: vazio`);
-      ItemTip.set(b, it ? 'item' : '', it && it.id, 'Equipado'); b.title = it ? '' : `${S.name} · vazio`;
+      ItemTip.set(b, it ? 'item' : '', it && it.id, 'Equipado', '', it && it.up); b.title = it ? '' : `${S.name} · vazio`;
       b.onclick = () => {
         this.g.sound.click();
         const pick = this.sel && this.sel.uid && !it && ch.inventory.find(x => x.uid === this.sel.uid);   // item escolhido + slot vazio do tipo = equipa nele
@@ -9627,13 +9867,13 @@ class EquipUI {
       const x = items[this.page * per + i], b = document.createElement('button'); b.type = 'button'; b.className = 'eq-cell';
       if (!x) { b.disabled = true; b.setAttribute('aria-hidden', 'true'); b.tabIndex = -1; box.appendChild(b); continue; }
       const it = Gear.item(x.id), on = Gear.isEquipped(ch, x.uid);
-      b.setAttribute('style', this.rarStyle(x.id)); b.innerHTML = this.iconHTML(x.id, ch.body);
+      b.setAttribute('style', this.rarStyle(x.id)); b.innerHTML = this.iconHTML(x.id, ch.body, x.up);
       if (this.sel && this.sel.uid === x.uid) b.classList.add('sel');
       if (this.fresh.has(x.uid)) b.insertAdjacentHTML('beforeend', '<i class="new">NOVO</i>');
       if (on) b.insertAdjacentHTML('beforeend', '<b class="on">E</b>');
       if (it.stack) b.insertAdjacentHTML('beforeend', `<em class="qty">${x.qty || 1}</em>`);   // contador da pilha
       b.dataset.uid = x.uid; b.setAttribute('aria-label', `${it.name}${it.stack ? ' x' + (x.qty || 1) : ''} · ${Rarity.get(it.rarity).name}${on ? ' · equipado' : ''}`);
-      ItemTip.set(b, 'item', x.id, on ? 'Equipado' : '');
+      ItemTip.set(b, 'item', x.id, on ? 'Equipado' : '', '', x.up);
       b.onclick = () => { this.g.sound.click(); this.sel = { uid: x.uid }; this.render(); };
       b.ondblclick = () => this.toggle(x.uid);
       box.appendChild(b);
@@ -9654,12 +9894,12 @@ class EquipUI {
     }
     const it = Gear.item(x.id), R = Rarity.get(it.rarity), on = Gear.isEquipped(ch, x.uid), S = Gear.slotWith(ch, x.uid) || Gear.slotsFor(it.slot)[0];
     box.className = 'eq-info';
-    box.innerHTML = `<div class="eq-cell" style="${this.rarStyle(x.id)}">${this.iconHTML(x.id, ch.body)}</div>
+    box.innerHTML = `<div class="eq-cell" style="${this.rarStyle(x.id)}">${this.iconHTML(x.id, ch.body, x.up)}</div>
       <div><b></b><p></p></div><button type="button" class="btn sm ${on ? 'wood' : 'gold'}"></button>`;
     box.querySelector('b').textContent = it.name;
     box.querySelector('b').insertAdjacentHTML('beforeend', `<span class="tag" style="background:${R.color};border:1px solid ${R.dark}">${R.name.toUpperCase()}</span>`);
-    const gst = Gear.isEquipment(x.id) ? Stats.gear(x.id) : null, gtx = gst ? Stats.KEYS.filter(k => gst[k]).map(k => `${Stats.INFO[k].name} +${gst[k]}`).join(' · ') : '';
-    box.querySelector('p').textContent = `${S ? S.name : it.use ? `Item consumível · ${x.qty || 1} na pilha` : it.slot === 'item' ? 'Item' : ''}${gtx ? ' · ' + gtx : ''} · ${it.desc || ''}`;   // status do equipamento (tabela por raridade)
+    const gst = Gear.isEquipment(x.id) ? Stats.gear(x.id, x.up) : null, gtx = gst ? Stats.KEYS.filter(k => gst[k]).map(k => `${Stats.INFO[k].name} +${gst[k]}`).join(' · ') : '';
+    box.querySelector('p').textContent = `${S ? S.name : it.use ? `Item consumível · ${x.qty || 1} na pilha` : it.slot === 'item' ? 'Item' : ''}${gtx ? ' · ' + gtx : ''}${x.up ? ` · Fortalecido: Ranking ${Forge.rank(x.up).id}` : ''} · ${it.desc || ''}`;   // status do equipamento (tabela por raridade)
     if (it.stack) box.querySelector('.eq-cell').insertAdjacentHTML('beforeend', `<em class="qty">${x.qty || 1}</em>`);
     const btn = box.querySelector('button');
     if (!S && it.use) { btn.textContent = 'Menu de Itens'; btn.disabled = false; btn.className = 'btn sm gold'; btn.title = 'Equipe nos slots Z, X e C pelo menu de Itens'; btn.onclick = () => { this.close(); if (this.g.items) this.g.items.show(); }; }
@@ -9745,10 +9985,10 @@ class StatusUI extends EquipUI {
     const st = Stats.of(ch), pow = Stats.power(st), powBase = Stats.power(st.base), R = MissionManager.rank(ch.xp || 0), LI = MissionManager.levelInfo(ch.xp || 0);
     L.querySelector('.im-fig p').textContent = ch.name;
     // arma equipada
-    const wid = Gear.weaponOf(ch), w = Gear.item(wid), Rw = w && Rarity.get(w.rarity), url = w && Gear.iconURL(wid, ch.body);
-    const ws = L.querySelector('.st-wslot'); ws.innerHTML = url ? `<img src="${url}" alt="">` : ''; ws.style.boxShadow = Rw ? `inset 0 0 0 .3cqw ${Rw.color}` : '';
+    const wid = Gear.weaponOf(ch), w = Gear.item(wid), Rw = w && Rarity.get(w.rarity), url = w && Gear.iconURL(wid, ch.body), wup = Gear.weaponUp(ch);
+    const ws = L.querySelector('.st-wslot'); ws.innerHTML = url ? this.iconHTML(wid, ch.body, wup) : ''; ws.style.boxShadow = Rw ? `inset 0 0 0 .3cqw ${Rw.color}` : '';
     L.querySelector('.st-side.l').innerHTML = '<span>Arma</span><b></b>'; L.querySelector('.st-side.l b').textContent = w ? w.name : '—';
-    const wst = w ? Stats.gear(wid) : Stats.zero(), wtxt = Stats.KEYS.filter(k => wst[k]).map(k => `${Stats.INFO[k].name} +${wst[k]}`).join(' · ');
+    const wst = w ? Stats.gear(wid, wup) : Stats.zero(), wtxt = Stats.KEYS.filter(k => wst[k]).map(k => `${Stats.INFO[k].name} +${wst[k]}`).join(' · ');
     L.querySelector('.st-side.r').innerHTML = `<span class="st-rank" style="background:${Rw ? Rw.dark : '#555'}">${Rw ? Rw.name : ''}</span><span></span>`; L.querySelector('.st-side.r span:last-child').textContent = wtxt;
     // barras
     L.querySelectorAll('.st-bar').forEach(b => {
@@ -10007,7 +10247,7 @@ class JutsusUI extends EquipUI {
 /* ============================== Aparência ==============================
    Aba entre Mochila e Jutsus (tecla P): moldura appearance_menu_frame com o ninja no centro.
    Abas: Todos + uma por slot. Esquerda: Cabelo, Olhos, Bocas (peças do PartCatalog: iniciais + as ganhas em ch.unlocks);
-   direita: Asas, Auras, Pets (categorias previstas, "em breve"). Os nomes dos slots estão na arte. */
+   direita: Asas, Auras, Pets (equipamentos com status, em equip.wings / aura / pet). Os nomes dos slots estão na arte. */
 class AppearanceUI extends EquipUI {
   get text() { return { ribbon: 'Aparência', aria: 'Aparência', left: 'Aparência', right: 'Visual', cls: 'look-layer', frame: 'eqf-look' }; }
   get box() {
@@ -10018,7 +10258,9 @@ class AppearanceUI extends EquipUI {
   slotList() { return Config.LOOK_SLOTS; }
   slot(id) { return Config.LOOK_SLOTS.find(S => S.id === id) || null; }
   filters() { return [{ id: 'all', name: 'Todos' }, ...Config.LOOK_SLOTS.map(S => ({ id: S.id, name: S.tab || S.name }))]; }
-  shows() { return false; }
+  shows(id) { return Gear.isLook(id); }
+  /* Asa, Aura ou Pet equipado (item do inventário) */
+  worn(S) { const ch = this.ch, u = ch && ch.equip[S.id]; return (u && ch.inventory.find(x => x.uid === u)) || null; }
   /* miniatura de uma peça: SÓ a peça isolada (PartThumb), a mesma nos slots e na grade; o avatar
      completo aparece apenas no preview central. Categoria sem peças → ícone isolado da categoria. */
   thumb(S, id) {
@@ -10036,11 +10278,14 @@ class AppearanceUI extends EquipUI {
   /* estilos liberados da categoria (Todos = todas as categorias em sequência) → [{ S, id }] */
   list() {
     const ch = this.ch, S = this.cat(); if (!ch) return [];
-    return (S ? [S] : Config.LOOK_SLOTS).filter(x => x.part).flatMap(x => PartCatalog.unlockedFor(ch, x.part).map(p => ({ S: x, id: p.id })));
+    return (S ? [S] : Config.LOOK_SLOTS).flatMap(x => (x.part ? PartCatalog.unlockedFor(ch, x.part).map(p => ({ S: x, id: p.id }))
+      : ch.inventory.filter(y => Gear.slotOf(y.id) === x.id).sort((a, b) => Forge.bySlot(a.id, b.id)).map(y => ({ S: x, id: y.uid, it: y }))));
   }
   onFilter() { this.sel = null; }
   pick(S, id) {
-    const ch = this.ch; if (!ch || !S || !S.part || ch[S.key] === id) return;
+    const ch = this.ch; if (!ch || !S) return;
+    if (S.gear) { if (ch.inventory.some(x => x.uid === id)) this.toggle(id); return; }
+    if (!S.part || ch[S.key] === id) return;
     this.save({ [S.key]: id }); this.sel = { slot: S.id, id };
     this.wear();
     this.g.sound.select(); this.render();
@@ -10052,9 +10297,16 @@ class AppearanceUI extends EquipUI {
       const S = this.slot(b.dataset.slot), on = this.filter === S.id || (this.sel && this.sel.slot === S.id), has = S.part && ch[S.key] && ch[S.key] !== 'none';
       b.className = 'im-slot eqf-slot pt-slot' + (has ? ' full' : '') + (on ? ' sel' : '');
       b.innerHTML = this.thumb(S, has ? ch[S.key] : null);   // vazio: desenho da categoria, como na Mochila
-      b.setAttribute('aria-label', S.part ? `${S.name}: ${PartCatalog.label(S.part, ch.body, ch[S.key], 'estilo')}` : `${S.name}: em breve`);
-      ItemTip.set(b, has ? 'part' : '', has ? S.id + ':' + ch[S.key] : '', 'Em uso'); b.title = has ? '' : `${S.name} · ${S.part ? 'vazio' : 'em breve'}`;
+      const x = S.gear && this.worn(S);
+      b.setAttribute('style', ItemsUI.pos(this.box.slots[S.id]) + (x ? ';' + this.rarStyle(x.id) : ''));
       b.onclick = () => { this.g.sound.click(); this.filter = S.id; this.page = 0; this.sel = { slot: S.id }; this.render(); };
+      if (S.gear) {   // Asas, Auras e Pets: equipamentos
+        b.classList.toggle('full', !!x); if (x) b.innerHTML = this.iconHTML(x.id, ch.body, x.up);
+        b.setAttribute('aria-label', x ? `${S.name}: ${Gear.item(x.id).name}` : `${S.name}: vazio`); ItemTip.set(b, x ? 'item' : '', x && x.id, 'Equipado', '', x && x.up); b.title = x ? '' : `${S.name} · vazio`;
+        b.ondblclick = x ? () => this.pick(S, x.uid) : null; return;
+      }
+      b.setAttribute('aria-label', S.part ? `${S.name}: ${PartCatalog.label(S.part, ch.body, ch[S.key], 'estilo')}` : S.name);
+      ItemTip.set(b, has ? 'part' : '', has ? S.id + ':' + ch[S.key] : '', 'Em uso', '', S.id === 'eyes' ? (ch.eyeUp || {})[ch.eyeId] : 0); b.title = has ? '' : `${S.name} · vazio`;
       b.ondblclick = null;
     });
   }
@@ -10067,7 +10319,16 @@ class AppearanceUI extends EquipUI {
     for (let i = 0; i < per; i++) {
       const e = items[this.page * per + i], b = document.createElement('button'); b.type = 'button'; b.className = 'eq-cell';
       if (!e) { b.disabled = true; b.setAttribute('aria-hidden', 'true'); b.tabIndex = -1; box.appendChild(b); continue; }
-      const { S, id } = e, on = ch[S.key] === id;
+      const { S, id, it: x } = e, on = x ? Gear.isEquipped(ch, id) : ch[S.key] === id;
+      if (x) {
+        b.setAttribute('style', this.rarStyle(x.id)); b.innerHTML = this.iconHTML(x.id, ch.body, x.up); b.dataset.uid = id;
+        if (this.fresh.has(id)) b.insertAdjacentHTML('beforeend', '<i class="new">NOVO</i>');
+        if (on) b.insertAdjacentHTML('beforeend', '<b class="on">✓</b>');
+        if (this.sel && this.sel.id === id) b.classList.add('sel');
+        b.setAttribute('aria-label', `${Gear.item(x.id).name}${on ? ' · equipado' : ''}`); ItemTip.set(b, 'item', x.id, on ? 'Equipado' : '', '', x.up);
+        b.onclick = () => { this.g.sound.click(); this.sel = { slot: S.id, id }; this.render(); }; b.ondblclick = () => this.pick(S, id);
+        box.appendChild(b); continue;
+      }
       b.innerHTML = this.thumb(S, id); b.dataset.part = id;
       if (on) b.insertAdjacentHTML('beforeend', '<b class="on">✓</b>');
       if (this.sel && this.sel.id === id && this.sel.slot === S.id) b.classList.add('sel');
@@ -10082,10 +10343,11 @@ class AppearanceUI extends EquipUI {
   renderInfo() {
     const ch = this.ch, box = this.L && this.L.querySelector('.eq-info'); if (!ch || !box) return;
     const S = this.sel && this.slot(this.sel.slot) || this.cat(), id = this.sel && this.sel.id;
-    if (!S || !S.part) {
-      box.className = 'eq-info empty';
-      box.textContent = S ? `${S.name}: em breve.` : 'Escolha um estilo na grade. Duplo clique aplica. Asas, Auras e Pets chegam em breve.';
-      return;
+    if (!S) { box.className = 'eq-info empty'; box.textContent = 'Escolha um estilo na grade. Duplo clique aplica. Asas, Auras e Pets também dão status.'; return; }
+    if (S.gear) {
+      const x = ch.inventory.find(y => y.uid === id) || this.worn(S);
+      if (!x) { box.className = 'eq-info empty'; box.textContent = `${S.name}: nenhum item ainda. Eles dão status e podem ser fortalecidos no Ferreiro.`; return; }
+      this.sel = { uid: x.uid, slot: S.id, id: x.uid }; return super.renderInfo();
     }
     if (!id) {
       box.className = 'eq-info empty';
@@ -10100,7 +10362,7 @@ class AppearanceUI extends EquipUI {
     const btn = box.querySelector('button');
     if (on) { btn.textContent = 'Em uso'; btn.disabled = true; } else { btn.textContent = 'Aplicar'; btn.onclick = () => this.pick(S, id); }
   }
-  toggle() {}
+  toggle(uid) { const x = this.ch && this.ch.inventory.find(y => y.uid === uid); super.toggle(uid); if (x) { this.sel = { slot: Gear.slotOf(x.id), id: uid }; this.render(); } }
 }
 
 /* ============================== Mercado da Vila ==============================
@@ -10195,10 +10457,184 @@ class ShopUI extends EquipUI {
     const r = Shop.buy(ch, key);
     if (r.error) { this.msg = r.error; this.g.sound.click(); return this.render(); }
     this.save(r.patch); this.g.sound.select();
-    this.msg = r.e.type === 'part' ? 'Comprado! Já disponível na Aparência' : Gear.isEquipment(r.e.id) ? 'Comprado! Equipe pela Mochila' : 'Comprado! Está no menu de Itens';
+    this.msg = r.e.type === 'part' || Gear.isLook(r.e.id) ? 'Comprado! Já disponível na Aparência' : Gear.isEquipment(r.e.id) ? 'Comprado! Equipe pela Mochila' : 'Comprado! Está no menu de Itens';
     this.render();
   }
   toggle() {}
+}
+
+/* ============================== Ferreiro ==============================
+   Abre no local "Ferreiro" de qualquer vila (regras em Forge / Config.FORGE). Moldura forge_menu_frame, com duas abas na lateral:
+     up    Fortalecimento: item no centro e 4 Tomoes (norte, leste, sul, oeste), cada lugar com o elemento que o tipo do item pede
+     make  Criação: o item no centro, os fragmentos ao norte e até 3 materiais nos outros lugares
+   Direita: em cima os itens, embaixo o que se usa neles (Tomoes, ou fragmentos e materiais) e o Ryo gasto; esquerda, embaixo, a chance. */
+class ForgeUI extends EquipUI {
+  static TABS = [{ id: 'up', name: 'Fortalecimento' }, { id: 'make', name: 'Criação' }];
+  static SPOTS = [[266, 262], [391, 385], [266, 508], [141, 385]];   // norte, leste, sul, oeste (centro, base 1000 × 928)
+  static CORE = [266, 385]; static PLACE = ['ao norte', 'a leste', 'ao sul', 'a oeste'];
+  static WORK = 850;   // ms: martelada, com os Tomoes indo para o centro
+  constructor(game, auth, roster) { super(game, auth, roster); this.tab = 'up'; this.put = [null, null, null, null]; }
+  shows(id) { return ['tomoe', 'fragment', 'material'].includes(Gear.slotOf(id)); }
+  show() {
+    const ch = this.ch; if (!ch || this.open) return;
+    this.open = true; this.tab = 'up'; this.reset();
+    this.fresh = new Set(ch.inventory.filter(x => !x.seen && this.shows(x.id)).map(x => x.uid));
+    const L = document.createElement('div'), P = ItemsUI.pos, B = ItemsUI.BOX, sq = ([x, y], z) => P([x - z / 2, y - z / 2, z, z]);
+    L.className = 'fwin-layer eq-layer forge-layer'; L.setAttribute('role', 'dialog'); L.setAttribute('aria-modal', 'true'); L.setAttribute('aria-label', 'Ferreiro');
+    const grid = (k, y, n) => `<h4 class="fg-h" style="${P([500, y, 416, 27])}"><b>${n}</b><span class="fg-t${k}"></span><small class="fg-s${k}"></small></h4><div class="fg-grid fg-g${k}" style="${P([500, y + 29, 418, 206])}" tabindex="-1"></div>`;
+    L.innerHTML = `<div class="im-win eqf-win eqf-forge">
+      <div class="fg-tabs" role="tablist" aria-label="Ferreiro" style="${P([-17, 212, 47, 340])}">${ForgeUI.TABS.map(t => `<button type="button" role="tab" data-t="${t.id}"><span>${t.name}</span></button>`).join('')}</div>
+      <p class="im-title" style="${P(B.title)}">Ferreiro</p><button type="button" class="im-x" style="${P(B.close)}" aria-label="Fechar">×</button>
+      <h3 class="im-h fg-hl" style="${P(B.hl)}"></h3><h3 class="im-h fg-hr" style="${P(B.hr)}"></h3>
+      <svg class="fg-cross" style="${P([76, 205, 380, 370])}" viewBox="76 205 380 370" aria-hidden="true"><circle cx="266" cy="385" r="124"/><circle cx="266" cy="385" r="78"/><path d="M266 262V508M141 385H391"/></svg>
+      ${ForgeUI.SPOTS.map((q, i) => `<button type="button" class="fg-slot" data-i="${i}" style="${sq(q, 88)};--dx:${(ForgeUI.CORE[0] - q[0]) / 88 * 100}%;--dy:${(ForgeUI.CORE[1] - q[1]) / 88 * 100}%"></button>`).join('')}
+      <button type="button" class="fg-slot fg-core" style="${sq(ForgeUI.CORE, 112)}"></button><p class="fg-out" style="${P([96, 360, 340, 50])}" aria-hidden="true"></p>
+      <div class="fg-rate" style="${P([96, 578, 340, 62])}"></div>
+      <button type="button" class="btn gold fg-go" style="${P([136, 650, 260, 52])}"></button>
+      ${grid(1, 208, 1)}${grid(2, 445, 2)}
+      <p class="fg-ryo" style="${P([500, 683, 416, 30])}"></p>
+      <div class="eq-info" style="${P(B.info)}" aria-live="polite"></div></div>`;
+    L.querySelector('.im-x').onclick = () => this.close();
+    L.addEventListener('mousedown', e => { if (e.target === L) this.close(); });
+    L.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); this.close(); }
+      if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.target.getAttribute('role') === 'tab') { e.preventDefault(); this.go(this.tab === 'up' ? 'make' : 'up'); L.querySelector(`[data-t=${this.tab}]`).focus(); }
+    });
+    L.querySelectorAll('.fg-tabs button').forEach(b => { b.onclick = () => this.go(b.dataset.t); });
+    L.querySelector('.fg-go').onclick = () => this.work();
+    ItemTip.bind(L, this); document.body.appendChild(L); this.L = L; this.g.keys.clear(); this.g.sound.click(); this.render();
+    setTimeout(() => { const f = L.querySelector('.fg-g1 .eq-cell:not(:disabled)') || L.querySelector('.im-x'); if (f) f.focus({ preventScroll: true }); }, 0);
+  }
+  close() { if (this.open) this.busy = false; super.close(); }
+  reset() { this.key = null; this.pick = null; this.msg = ''; this.busy = false; this.put = [null, null, null, null]; }
+  go(t) { if (this.busy || this.tab === t) return; this.g.sound.click(); this.tab = t; this.reset(); this.render(); this.L.querySelectorAll('.fg-grid').forEach(g => { g.scrollTop = 0; }); }
+  iconHTML(id, body, up) {
+    if (id.startsWith('eyes:')) return AppearanceUI.prototype.thumb.call(this, Config.LOOK_SLOTS.find(S => S.id === 'eyes'), id.slice(5));
+    return super.iconHTML(id, body, up);
+  }
+  get up() { return this.tab === 'up'; }
+  /* item no centro: { key, id, up } */
+  target() { const ch = this.ch; if (!this.key) return null; return this.up ? Forge.entries(ch).find(e => e.key === this.key) || null : { key: this.key, id: this.key, up: 0 }; }
+  left(id) { return Gear.qty(this.ch, id) - this.put.filter(x => x === id).length; }
+  choose(key) { if (this.busy) return; this.g.sound.click(); if (this.key !== key) { this.key = key; this.put = [null, null, null, null]; } this.pick = null; this.msg = ''; this.render(); }
+  /* põe um Tomoe no primeiro lugar vazio do elemento dele */
+  add(id) {
+    if (this.busy) return; const T = Gear.item(id), e = this.target(); this.pick = id; this.msg = '';
+    const N = e && Forge.needs(e.id), i = N ? N.findIndex((el, k) => el === T.el && !this.put[k]) : -1;
+    if (!e) this.msg = 'Primeiro escolha o item que vai ser fortalecido.';
+    else if (e.up >= Forge.MAX) this.msg = 'Este item já está no Ranking máximo.';
+    else if (!N.includes(T.el)) this.msg = `${Gear.item(e.id).name} não usa ${T.name}. Este item pede: ${this.askText(e.id)}.`;
+    else if (i < 0) this.msg = `Os lugares do ${T.name} já estão ocupados. Clique num deles para tirar.`;
+    else if (this.left(id) < 1) this.msg = 'Você não tem mais deste Tomoe.';
+    else { this.put[i] = id; this.g.sound.chakra(); return this.render(); }
+    this.g.sound.deny(); this.render();
+  }
+  askText(id) { const n = {}; for (const x of Forge.needs(id)) n[x] = (n[x] || 0) + 1; return Config.FORGE.elements.filter(e => n[e.id]).map(e => `${n[e.id]}× ${e.name}`).join(', '); }
+  work() {
+    if (this.busy) return; const ch = this.ch, e = this.target(), it = e && Gear.item(e.id);
+    const r = this.up ? Forge.fortify(ch, this.key, this.put) : e ? Forge.craft(ch, e.id) : { error: 'Escolha um item para criar.' };
+    if (r.error) { this.msg = r.error; this.g.sound.deny(); return this.render(); }
+    const old = this.put.slice(), win = this.L.querySelector('.eqf-forge'), L = this.L; ItemTip.hide();
+    this.busy = true; this.save(r.patch);   // o resultado já está salvo; a janela só mostra depois da martelada
+    this.L.querySelector('.fg-go').disabled = true; win.classList.add('work');
+    for (const t of [0, 0.27, 0.54]) setTimeout(() => { if (this.L === L) { this.g.sound.noise(0.09, { vol: 0.16, type: 'bandpass', f: 2600, q: 5 }); this.g.sound.tone(1250, 0.12, { type: 'triangle', vol: 0.07, to: 900 }); } }, t * 1000);
+    setTimeout(() => {
+      if (!this.open || this.L !== L) return; const ok = !this.up || r.ok; this.busy = false; this.pick = null;
+      this.put = [null, null, null, null]; if (this.up && r.up < Forge.MAX) old.forEach((id, i) => { if (id && this.left(id) > 0) this.put[i] = id; });   // repõe os mesmos Tomoes, se ainda houver
+      this.msg = !this.up ? `${it.name} criado! ${Gear.isLook(e.id) ? 'Equipe na Aparência.' : it.slot === 'item' ? 'Está no menu de Itens.' : 'Equipe pela Mochila.'}`
+        : ok ? `Êxito! ${it.name} subiu para o Ranking ${Forge.rank(r.up).id}.` : `Não deu certo desta vez. ${it.name} continua no Ranking ${Forge.rank(r.up).id}: o item nunca quebra nem perde Ranking.`;
+      this.good = ok; this.g.sound[ok ? 'pow' : 'deny'](); this.render();
+      win.classList.remove('work'); win.classList.add(ok ? 'win' : 'lose'); const o = L.querySelector('.fg-out'); o.textContent = !this.up ? 'CRIADO!' : ok ? `RANKING ${Forge.rank(r.up).id}!` : 'FALHOU'; o.style.setProperty('--uc', ok ? Forge.color(this.up ? r.up : Forge.idx(it)).color : '#ff7a5a');
+      setTimeout(() => win.classList.remove('win', 'lose'), 1300);
+    }, ForgeUI.WORK);
+  }
+  render() {
+    const ch = this.ch, L = this.L; if (!ch || !L) return; ItemTip.hide();
+    L.querySelectorAll('.fg-tabs button').forEach(b => { const on = b.dataset.t === this.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    const T = this.up ? ['Fortalecimento', 'Equipamentos', 'Escolha o que vai fortalecer', 'Tomoes', 'Clique duas vezes para usar', 'Seus Itens'] : ['Criação', 'Itens', 'Escolha o que vai criar', 'Fragmentos e materiais', 'Ganhe em missões e cartas', 'Receitas'];
+    ['.fg-hl', '.fg-t1', '.fg-s1', '.fg-t2', '.fg-s2', '.fg-hr'].forEach((q, i) => { L.querySelector(q).textContent = T[i]; });
+    this.renderSlots(); this.renderGrids(); this.renderCost(); this.renderInfo();
+  }
+  badge(r) { const R = Rarity.get(Jutsu.rarity(r)); return `<em class="fg-rk" style="--rc:${R.color}">${r}</em>`; }
+  renderSlots() {
+    const ch = this.ch, L = this.L, e = this.target(), core = L.querySelector('.fg-core'), it = e && Gear.item(e.id), parts = e && !this.up ? Forge.parts(ch, e.id) : null;
+    core.classList.toggle('full', !!e); core.innerHTML = e ? this.iconHTML(e.id, ch.body, e.up) + (this.up ? this.badge(Forge.rank(e.up).id) : '') : '<span>Item</span>';
+    core.style.setProperty('--rc', it ? Rarity.get(it.rarity).color : 'transparent'); core.setAttribute('aria-label', e ? `${it.name}: tirar` : 'Item: vazio');
+    ItemTip.set(core, e ? 'item' : '', e && e.id, '', '', e && e.up); core.onclick = () => { if (e) this.choose(null); };
+    L.querySelectorAll('.fg-slot[data-i]').forEach(b => {
+      const i = +b.dataset.i; b.className = 'fg-slot'; b.style.setProperty('--rc', 'transparent'); b.onclick = null;
+      if (this.up) {
+        const id = this.put[i], el = e && Forge.el(Forge.needs(e.id)[i]), X = id && Gear.item(id);
+        if (X) { b.classList.add('full'); b.style.setProperty('--rc', Rarity.get(X.rarity).color); b.innerHTML = this.iconHTML(id, ch.body) + this.badge(X.rank); b.setAttribute('aria-label', `${X.name}, Ranking ${X.rank}: tirar`); ItemTip.set(b, 'item', id, 'Clique para tirar'); b.onclick = () => { if (this.busy) return; this.g.sound.click(); this.put[i] = null; this.msg = ''; this.render(); }; return; }
+        const url = el && Gear.iconURL(Forge.tomoe(el.id, 0), ch.body); ItemTip.set(b);
+        b.innerHTML = (url ? `<img class="dim" src="${url}" alt="">` : '') + `<span>${el ? el.name : 'Tomoe'}</span>`; b.setAttribute('aria-label', el ? `Lugar ${ForgeUI.PLACE[i]}: Tomoe ${el.of}` : 'Lugar de Tomoe');
+        b.onclick = () => { if (this.busy) return; this.g.sound.click(); this.pick = null; this.msg = el ? `${ForgeUI.PLACE[i][0].toUpperCase() + ForgeUI.PLACE[i].slice(1)} vai um Tomoe ${el.of}${this.up && Forge.tomoes(ch).some(x => Gear.item(x.id).el === el.id) ? '. Clique duas vezes nele, na lista de Tomoes.' : ', que você ainda não tem. Eles vêm das missões e das cartas.'}` : 'Primeiro escolha o item que vai ser fortalecido.'; this.good = null; this.render(); };
+        return;
+      }
+      const p = parts && parts[i], X = p && Gear.item(p.id);
+      if (!X) { ItemTip.set(b); b.innerHTML = `<span>${i ? 'Material' : 'Fragmentos'}</span>`; b.classList.toggle('off', !!e); b.setAttribute('aria-label', i ? 'Material: nenhum' : 'Fragmentos'); return; }
+      b.classList.add(p.have >= p.need ? 'full' : 'lack'); b.style.setProperty('--rc', Rarity.get(X.rarity).color); b.innerHTML = this.iconHTML(p.id, ch.body) + `<em class="qty">${p.have}/${p.need}</em>`; b.setAttribute('aria-label', `${X.name}: ${p.have} de ${p.need}`); ItemTip.set(b, 'item', p.id, `${p.have} de ${p.need}`);
+    });
+  }
+  cell(id, o) {
+    const b = document.createElement('button'), it = Gear.item(id); b.type = 'button'; b.className = 'eq-cell' + (o.off ? ' off' : '') + (o.sel ? ' sel' : ''); b.setAttribute('style', this.rarStyle(id)); b.dataset.id = id;
+    b.innerHTML = this.iconHTML(id, this.ch.body, o.up) + (o.rank ? this.badge(o.rank) : '') + (o.qty != null ? `<em class="qty">${o.qty}</em>` : '') + (o.on ? '<b class="on">E</b>' : '') + (o.isNew ? '<i class="new">NOVO</i>' : '');
+    b.setAttribute('aria-label', `${it.name}${o.rank ? ' · Ranking ' + o.rank : ''}${o.qty != null ? ' · ' + o.qty : ''}${o.on ? ' · equipado' : ''}`); ItemTip.set(b, 'item', id, o.note || '', '', o.up); return b;
+  }
+  /* preenche a grade: linhas completas, no mínimo as que cabem à vista */
+  fill(box, cells) {
+    const top = box.scrollTop, act = document.activeElement, was = act && box.contains(act) ? [...box.children].indexOf(act) : -1; box.replaceChildren(...cells);
+    const cols = getComputedStyle(box).gridTemplateColumns.split(' ').length || 6, min = cols * (cols > 4 ? 3 : 2), n = Math.max(min, Math.ceil(cells.length / cols) * cols);
+    for (let i = cells.length; i < n; i++) { const b = document.createElement('button'); b.type = 'button'; b.className = 'eq-cell'; b.disabled = true; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); box.appendChild(b); }
+    box.scrollTop = top; if (was >= 0 && cells[was]) cells[was].focus({ preventScroll: true });
+  }
+  renderGrids() {
+    const ch = this.ch, L = this.L, e = this.target(), g1 = L.querySelector('.fg-g1'), g2 = L.querySelector('.fg-g2'), isNew = x => this.fresh.has(x.uid);
+    if (this.up) {
+      this.fill(g1, Forge.entries(ch).map(x => { const b = this.cell(x.id, { up: x.up, rank: Forge.rank(x.up).id, on: x.on, sel: x.key === this.key, note: x.on ? 'Equipado' : '' }); b.dataset.key = x.key; b.onclick = () => this.choose(x.key); return b; }));
+      const N = e && Forge.needs(e.id);
+      this.fill(g2, Forge.tomoes(ch).map(x => {
+        const T = Gear.item(x.id), use = !N || N.includes(T.el), b = this.cell(x.id, { rank: T.rank, qty: this.left(x.id), off: !use || this.left(x.id) < 1, sel: this.pick === x.id, isNew: isNew(x), note: e && use && e.up < Forge.MAX ? `+${this.pct(Forge.gain(e.up, x.id))} de chance` : '' });
+        b.onclick = () => { if (this.busy) return; this.g.sound.click(); this.pick = x.id; this.msg = ''; this.mark(g2, b); this.renderInfo(); }; b.ondblclick = () => this.add(x.id); return b;
+      })); return;
+    }
+    this.fill(g1, Forge.craftables(ch.body).map(id => { const P = Forge.parts(ch, id), ok = P.every(p => p.have >= p.need), b = this.cell(id, { off: !P[0].have && !ok, sel: id === this.key, note: `Fragmentos: ${P[0].have} de ${P[0].need}` }); if (ok) b.insertAdjacentHTML('beforeend', '<b class="on">✓</b>'); b.onclick = () => this.choose(id); return b; }));
+    this.fill(g2, Forge.stock(ch).map(x => { const it = Gear.item(x.id), b = this.cell(x.id, { qty: x.qty || 1, sel: this.pick === x.id, isNew: isNew(x) }); b.onclick = () => { if (this.busy) return; if (it.of) { this.choose(it.of); this.pick = x.id; this.mark(g2, null); return; } this.g.sound.click(); this.pick = x.id; this.mark(g2, b); this.renderInfo(); }; return b; }));
+  }
+  mark(box, b) { box.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); const t = b || box.querySelector(`[data-id="${this.pick}"]`); if (t) t.classList.add('sel'); }   // só o destaque: refazer a grade cortaria o clique duplo
+  pct(v) { return (v % 1 ? v.toFixed(1).replace('.', ',') : v) + '%'; }
+  renderCost() {
+    const ch = this.ch, L = this.L, e = this.target(), box = L.querySelector('.fg-rate'), go = L.querySelector('.fg-go'), max = this.up && e && e.up >= Forge.MAX, has = this.put.some(Boolean);
+    let cost = 0, ready = false;
+    if (this.up) {
+      const c = e && !max ? Forge.chance(e.up, this.put) : 0; cost = e && !max ? Forge.cost(e.id, e.up) : 0; ready = !!e && !max && has;
+      box.innerHTML = `<div><span>${max ? 'Ranking máximo' : 'Chance de êxito'}</span><b>${max ? 'SS' : this.pct(c)}</b></div><i><u style="width:${max ? 100 : c}%"></u></i>`; box.style.setProperty('--c', c >= 70 || max ? '#4fd06a' : c >= 35 ? '#ffc93c' : '#ff7a4a'); go.textContent = 'Fortalecer';
+    } else {
+      const P = e ? Forge.parts(ch, e.id) : [], f = P[0], M = P.slice(1); cost = e ? Forge.recipe(e.id).gold : 0; ready = !!e && P.every(p => p.have >= p.need);
+      box.innerHTML = `<div><span>Fragmentos</span><b>${f ? `${f.have}/${f.need}` : '–'}</b>${M.length ? `<span>Materiais</span><b>${M.filter(p => p.have >= p.need).length}/${M.length}</b>` : ''}</div><i><u style="width:${f ? Math.min(100, f.have / f.need * 100) : 0}%"></u></i>`; box.style.setProperty('--c', ready ? '#4fd06a' : '#ffc93c'); go.textContent = 'Criar';
+    }
+    const poor = (ch.gold || 0) < cost; go.disabled = this.busy || !ready || poor;
+    L.querySelector('.fg-ryo').innerHTML = `<span>Custo</span>${Coin.HTML}<b class="${poor ? 'low' : ''}">${cost.toLocaleString('pt-BR')}</b><span>Seu Ryo</span>${Coin.HTML}<b>${(ch.gold || 0).toLocaleString('pt-BR')}</b>`;
+  }
+  renderInfo() {
+    const ch = this.ch, box = this.L && this.L.querySelector('.eq-info'); if (!ch || !box) return; const e = this.target(), pid = this.pick, pit = pid && Gear.item(pid);
+    if (this.up && pit) {
+      const use = e && Forge.needs(e.id).includes(pit.el) && e.up < Forge.MAX;
+      return this.card(box, pid, 0, pit.rank, this.msg || (!e ? 'Escolha primeiro o item que vai ser fortalecido.' : use ? `Soma ${this.pct(Forge.gain(e.up, pid))} na chance deste passo.` : `${Gear.item(e.id).name} pede: ${this.askText(e.id)}.`), 'Usar', () => this.add(pid), !use || this.left(pid) < 1);
+    }
+    if (!this.up && pit && pit.slot === 'material') return this.card(box, pid, 0, '', pit.desc || '');
+    if (!e) { box.className = 'eq-info empty'; box.textContent = this.msg || (this.up ? 'Escolha um equipamento em cima e complete com Tomoes. Quanto maior o Ranking do Tomoe, maior a chance.' : 'Escolha um item em cima. Ele é criado com fragmentos, materiais e Ryo, sem risco de falhar.'); return; }
+    const it = Gear.item(e.id), a = Stats.gear(e.id, e.up), b = Stats.gear(e.id, e.up + 1), top = e.up >= Forge.MAX, S = k => Stats.INFO[k].name;
+    const st = Stats.KEYS.filter(k => a[k]).map(k => (this.up && !top ? `${S(k)} ${a[k]} → ${b[k]}` : `${S(k)} +${a[k]}`)).join(' · ');
+    if (this.up) return this.card(box, e.id, e.up, Forge.rank(e.up).id + (top ? '' : ' → ' + Forge.rank(e.up + 1).id), `${this.msg ? this.msg + ' ' : ''}${st}${top ? ' · Ranking máximo.' : ' · Pede ' + this.askText(e.id) + '.'}`);
+    const own = Gear.qty(ch, e.id); this.card(box, e.id, 0, '', `${this.msg ? this.msg + ' ' : ''}${st || it.hint || it.desc || ''}${own ? ` · Você já tem ${own}.` : ''}`);
+  }
+  card(box, id, up, rank, text, act, fn, off) {
+    const it = Gear.item(id), R = Rarity.get(it.rarity); box.className = 'eq-info';
+    box.innerHTML = `<div class="eq-cell" style="${this.rarStyle(id)}">${this.iconHTML(id, this.ch.body, up)}</div><div><b></b><p></p></div>${act ? `<button type="button" class="btn sm gold">${act}</button>` : '<span></span>'}`;
+    const b = box.querySelector('b'); b.textContent = it.name; b.insertAdjacentHTML('beforeend', `<span class="tag" style="background:${R.color};border:1px solid ${R.dark}">${R.name.toUpperCase()}</span>${rank ? `<span class="tag fg-tag">${rank.length < 3 ? 'RANKING ' : ''}${rank}</span>` : ''}`);
+    box.querySelector('p').textContent = text; const k = box.querySelector('button'); if (k) { k.onclick = fn; k.disabled = !!off; }
+  }
 }
 
 class AccountUI {
@@ -10966,7 +11402,7 @@ const boot = async () => {
     { label: 'Campo de Treinamento', weight: 2, run: r => Loader.cap(Promise.all([game.assets.loadStage('training', r), game.assets.loadEbasu()]), 8000) },
     { label: 'Arte da batalha', weight: 1, run: r => Loader.cap(game.assets.loadBattleArt(r), 8000) },
     { label: 'Afinando os sons', weight: 1, run: () => game.sound.prepare() },
-    { label: 'Abrindo a vila oculta', weight: 1, run: () => { Coin.css(); game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.appearance = new AppearanceUI(game, auth, roster); game.jutsus = new JutsusUI(game, auth, roster); game.items = new ItemsUI(game, auth, roster); game.shop = new ShopUI(game, auth, roster); game.status = new StatusUI(game, auth, roster); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
+    { label: 'Abrindo a vila oculta', weight: 1, run: () => { Coin.css(); game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.appearance = new AppearanceUI(game, auth, roster); game.jutsus = new JutsusUI(game, auth, roster); game.items = new ItemsUI(game, auth, roster); game.shop = new ShopUI(game, auth, roster); game.forge = new ForgeUI(game, auth, roster); game.status = new StatusUI(game, auth, roster); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
   ], { minTime: 1100 });
   LoadingCatalog.preload();   // as 20 telas de carregamento chegam em segundo plano
   const A = game.assets, bodiesOk = Object.keys(Config.BODIES).every(b => A.bodyImg[b]);
