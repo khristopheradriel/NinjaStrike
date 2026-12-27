@@ -87,7 +87,7 @@ Mesmos gráficos (pergaminho, madeira, metal dourado), posições numeradas em `
 
 | # | Posição | Conteúdo |
 |---|---|---|
-| 1 | canto superior esquerdo | avatar, nome, nível, de quem é a vez (+ alvo logo abaixo) |
+| 1 | canto superior esquerdo | cartão grande de **quem está na vez** (avatar, nome, nível, arma) e, logo abaixo, o pequeno do outro ninja com o HP. Na vez do adversário (bot ou jogador) os dois se invertem (`HUD.cardOrder`); clicar em um deles leva a câmera até o ninja |
 | 2 | topo central | tempo da jogada + **Passar** (vento atual e, abaixo, o da rodada anterior) |
 | 3 | canto superior direito | minimapa interativo (a fase inteira, na proporção certa): clique/arraste move a câmera até você andar ou disparar · Som e Sair ao lado |
 | 4 | lateral direita | barra vertical de ataques `1`–`9` (arte em `assets/hud/atk_*.png`) |
@@ -121,7 +121,7 @@ O log de batalha fica à esquerda, acima do ângulo.
 
 Basta um dos requisitos (`mission` aceita uma ou várias missões, `level` o nível). O 4º treino (A Fúria) libera qualquer ataque que ainda faltar.
 
-**FÚRIA (B):** bloqueada até o 4º treino. Ela **não combina com os slots 1, 2 e 3** (Ataque 2x, Tiro Triplo e Ataque 1x): só soma com as infusões de chakra **4 a 9**.
+**FÚRIA (B):** bloqueada até o 4º treino. Ela **não combina com os slots 1, 2 e 3** (Ataque 2x, Tiro Triplo e Ataque 1x): só soma com as infusões de chakra **4 a 9**. Ao ativar, um **redemoinho de Chakra** gira em volta do ninja (jogador ou adversário) até o disparo (`Game.drawFuryAura`).
 
 O fim da partida avisa quando um ataque novo é liberado. Bots e inimigos usam a barra inteira.
 
@@ -140,7 +140,7 @@ Cada turno começa com o **CHK** do ninja em Chakra (240 no nível 1 sem equipam
 Regras: 1 e 3 não se combinam (o primeiro escolhido vale); 1, 2, 3 e 9 só uma vez por turno; com o Tiro Triplo escolhido a FÚRIA não liga. Com a FÚRIA, o primeiro disparo é o golpe crítico; os extras saem como shuriken. Valores em `Config.ATTACKS`. A IA usa as mesmas regras.
 
 ### Selos de mão
-`assets/fx/hand_seals_sheet.png` (4 colunas × 3 linhas, fundo transparente, lida linha a linha; cópia leve em `assets/fx/small/`). Ao carregar, um chroma key de reserva (#FF00FF) apaga resquícios magenta e tira o tom rosado das bordas.: Dragão, Tigre, Cão, Rato · Carneiro, Cavalo, Macaco, Pássaro · Boi, Serpente, Lebre, Javali (`Config.SEALS`). Os **ataques 1, 2 e 3 não mostram selo**. Cada ataque de **4 a 9** escolhido mostra **1 selo sorteado** ao lado do ninja, por 1,4 s (`Config.SEALS.attacks`, `step`); escolher outro ataque logo depois troca por um selo diferente. É só visual: não bloqueia nada e continua na tela depois do disparo; passar a vez ou o turno seguinte encerra. Sem a sheet, cada selo vira um medalhão com o kanji do zodíaco e o nome.
+`assets/fx/hand_seals_sheet.png` (4 colunas × 3 linhas, fundo transparente, lida linha a linha; cópia leve em `assets/fx/small/`). Ao carregar, um chroma key de reserva (#FF00FF) apaga resquícios magenta e tira o tom rosado das bordas.: Dragão, Tigre, Cão, Rato · Carneiro, Cavalo, Macaco, Pássaro · Boi, Serpente, Lebre, Javali (`Config.SEALS`). Os **ataques 1, 2 e 3 não mostram selo**. Cada ataque de **4 a 9** escolhido mostra **1 selo sorteado** ao lado do ninja, por 1,4 s (`Config.SEALS.attacks`, `step`); os jutsus também mostram. Vale para o jogador e para o adversário. No Jutsu de Clone a câmera só sai do ninja depois do selo. Escolher outro ataque logo depois troca por um selo diferente. É só visual: não bloqueia nada e continua na tela depois do disparo; passar a vez ou o turno seguinte encerra. Sem a sheet, cada selo vira um medalhão com o kanji do zodíaco e o nome.
 
 ### Arma na mão e animações por arma
 O ninja segura a arma equipada (`equipped`, padrão `Config.DEFAULT_WEAPON = 'shuriken'`) na mão durante a batalha. `Config.WEAPON_ART` guarda, para cada arma, a animação **padrão** e a da **FÚRIA**:
@@ -362,6 +362,7 @@ O antigo "Dojo de Treino" de cada vila (Folha, Névoa, Nuvem, Pedra e Areia) vir
   - **Jutsu de Clone:** 28% por turno (50% abaixo de 60% do HP). **Shunshin:** 24% (40%), reaparecendo a uma distância boa de tiro. Até 2 usos de cada por partida.
   - Cada turno sem usar aumenta a chance, e nada é usado no primeiro turno do bot.
   - Um jutsu ou item de um tipo novo segue a regra `other`, então os bots já o usam; para um comportamento próprio, crie a regra do tipo.
+  - **Ataques 4 a 9:** em 25% dos turnos a IA soma uma infusão sorteada de 4 a 8 (também com a FÚRIA); abaixo de 60% do HP pode usar o 9 (MAX).
 
 ## Compositor universal do avatar
 Batalha, Vale, Mochila, Jutsus, Itens, Aparência, Mercado e as prévias montam o ninja com as mesmas camadas (`Config.AVATAR`, `CharacterComposer`), de trás para a frente:
@@ -529,7 +530,7 @@ Os 4 tutoriais e os duelos contra os ninjas do Vale usam sempre o **mesmo mapa, 
 
 O terreno é montado por `game.makeValeTerrain()`; cada modo muda só as entidades. `Config.STAGES.training` vem de `NSMaps.vale.stageConfig()`.
 
-**Testes:** `npm test` (Node, sem dependências) confere a fonte do mapa. `node tests/browser/vale_maps.e2e.js` (Playwright, com a pasta servida em `:8765`) confere no jogo que os 4 tutoriais e os duelos têm a mesma colisão, o mesmo desenho e o mesmo fundo. `node tests/browser/clone_jutsu.e2e.js` confere a missão do Iruke e a mecânica do Jutsu de Clone, e `node tests/browser/bots_missoes.e2e.js`, os bots, o painel e o fim das missões, os avisos nos locais e o pátio da Academia.
+**Testes:** `npm test` (Node, sem dependências) confere a fonte do mapa. `node tests/browser/vale_maps.e2e.js` (Playwright, com a pasta servida em `:8765`) confere no jogo que os 4 tutoriais e os duelos têm a mesma colisão, o mesmo desenho e o mesmo fundo. `node tests/browser/clone_jutsu.e2e.js` confere a missão do Iruke e a mecânica do Jutsu de Clone, e `node tests/browser/bots_missoes.e2e.js`, os bots, o painel e o fim das missões, os avisos nos locais e o pátio da Academia. `node tests/browser/turno_adversario.e2e.js` confere os cartões invertidos, os selos de mão do bot e o redemoinho da FÚRIA.
 
 ## Títulos (fonte Oswald)
 Todos os títulos usam uma fonte pronta e livre, a **Oswald** 700 (Google Fonts, licença OFL, `assets/fonts/oswald.woff2`). É uma sans-serif condensada e pesada, no estilo da letra do banner de créditos, em dourado com contorno escuro e sombra. As fontes geradas das folhas Ninja Story foram removidas do jogo.
