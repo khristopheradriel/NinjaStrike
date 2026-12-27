@@ -52,8 +52,14 @@ Abra `index.html` por um servidor local (ex.: `python3 -m http.server`) com a pa
    4. Despedida: todos os ataques estão liberados e o Ebasu parte, lembrando que os ninjas das vilas vão seguir aparecendo no Vale.
 
    Ao concluir: +150 XP, +250 ouro, a **FÚRIA** e qualquer ataque ainda bloqueado ficam liberados (`Config.FURY_UNLOCK`) e o **Ebasu sai do Vale Verdejante** (`VALE.npcs[…].until`): ficam só os ninjas de passagem.
-8. **Escolha sua Vila** — só aparece depois do tutorial para personagens antigos que ainda não têm vila (ver *Vilas*). Daí em diante, **Jogar** abre a vila escolhida, um mapa com locais clicáveis.
-9. **Missões** — o fluxo é todo por missões, abertas no painel de Missões da vila (não há mais menu *História*): Campo de Treinamento (repetível), Shunshin e Vento (2º treino), Itens e Chakra (3º treino), A Fúria (4º treino). Por enquanto a lista termina no treino da Fúria: as missões depois dele saíram (`MissionManager.LIST`), e o painel mostra *Tudo em dia!* quando as 4 estão concluídas. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP e aumenta o Status Base (ver *Status Base*).
+8. **5º treino — Jutsu de Clone (Academia Ninja)** — missão `tutorial5`, liberada logo após A Fúria, com o professor **Iruke** no pátio de treino da Academia (`Tutorial5Controller`). O mapa é o pátio (`Config.STAGES.academy`): chão com as cores da vila natal e a arte da Academia ao fundo.
+   1. A primeira ação é a **entrega do Jutsu de Clone**, com a mesma animação do Shunshin. Ele já fica aprendido, salvo e equipado no primeiro slot livre (F ou R).
+   2. Iruke se apresenta e explica o custo, o surgimento simultâneo, a aparência idêntica e as limitações do clone.
+   3. **Passo 1:** usar o jutsu. **Passo 2:** observar o BOT, que ataca o clone. **Passo 3:** contra-atacar com o verdadeiro. **Passo 4:** o BOT usa o jutsu e o aluno acerta um dos dois.
+
+   Ao concluir: +180 XP, +300 ouro e o botão **VOLTAR À ACADEMIA**.
+9. **Escolha sua Vila** — só aparece depois do tutorial para personagens antigos que ainda não têm vila (ver *Vilas*). Daí em diante, **Jogar** abre a vila escolhida, um mapa com locais clicáveis.
+10. **Missões** — o fluxo é todo por missões, abertas no painel de Missões da vila (não há mais menu *História*): Campo de Treinamento (repetível), Shunshin e Vento (2º treino), Itens e Chakra (3º treino), A Fúria (4º treino) e Jutsu de Clone (5º treino, na Academia Ninja). Por enquanto a lista (`MissionManager.LIST`) termina aí, e o painel mostra *Tudo em dia!* quando as 5 estão concluídas. Vencer dá XP e ouro (30% ao repetir uma missão já concluída). Nível sobe a cada `100 × nível` de XP e aumenta o Status Base (ver *Status Base*).
 
 Personagens criados em versões anteriores são convertidos ao abrir: ganham olhos `01` e não precisam refazer o tutorial.
 
@@ -64,7 +70,7 @@ Personagens criados em versões anteriores são convertidos ao abrir: ganham olh
 | `W`/`S` ou `↑`/`↓` | ajustar ângulo (toque = 1°, segurar = contínuo) |
 | `Espaço` (segurar/soltar) | carregar força e disparar (ou segure a barra de força com o mouse) |
 | `1` … `9` | slots de ataque da barra lateral (liga/desliga) |
-| `F` · `R` | Jutsu equipado no slot (Shunshin: o próximo disparo é a pedra do teleporte) |
+| `F` · `R` | Jutsu equipado no slot (Shunshin: o próximo disparo é a pedra do teleporte; Jutsu de Clone: usa na hora e gasta o turno) |
 | `Z` `X` `C` | usar o item do slot (Bomba de Fumaça: cortina de fumaça aos pés) |
 | `B` | FÚRIA (com a Fúria em 100%) |
 | `P` | Passar (encerra o turno sem disparar) |
@@ -265,6 +271,14 @@ Cada jutsu mostra o seu ranking num selo (miniaturas, slots da HUD, menu e recom
 - Na batalha ele aparece no slot da HUD em que foi equipado. Apertar a tecla (ou clicar) gasta **100 de Chakra** e troca o próximo disparo pela **pedra** (`Config.WEAPONS.rock`): mesmo arremesso da Shuriken, sem dano e sem cratera. Não combina com os ataques 1–9 nem com a FÚRIA.
 - Onde a pedra cai, o teleporte acontece: uma bomba de fumaça cai aos pés do ninja, a cortina de fumaça densa o esconde por completo e ele some; outra cortina se abre no ponto da pedra (ou no chão firme mais próximo) e ele reaparece de dentro dela. O turno só termina quando a fumaça baixa.
 
+### Jutsu de Clone (Ranking D)
+`Config.JUTSUS.clone_jutsu`, miniatura `assets/jutsus/clone_jutsu_thumb.jpg` (original enviado em `.jpeg`, cópia leve em `assets/jutsus/small/`), ensinado pelo Iruke no 5º treino. Custa **120 de Chakra**, não combina com ataques nem com a FÚRIA e **gasta o turno** (`Game.castClone`).
+- A bomba de fumaça estoura aos pés do ninja e ele some. Depois, ele e o clone surgem **no mesmo instante**, com a mesma cortina, em dois lugares sorteados: chão firme, distintos e longe dos outros combatentes (`cloneSpots`, `Config.CLONE`). A **câmera fica no adversário** o tempo todo.
+- **Idênticos:** o clone herda do próprio ninja (`Object.create`), então nome, ranking, vida, equipamentos e animações são sempre os mesmos. Enquanto o mistério dura (`hidden`), o guia de mira aparece nos dois, virar fora da vez vira os dois, o cartão do ninja alterna a câmera entre eles e o professor do treino não vai atrás de ninguém. A IA escolhe o alvo às cegas (50%).
+- **Revelação:** na vez do original, ou quando ele perde vida. Depois do jutsu não há rodada extra por VEL, que revelaria o verdadeiro na hora.
+- **O clone** não tem turno, não ataca, não conta para a vitória e some na fumaça com qualquer dano a partir de 1, inclusive do dono, ou se ficar sem chão. Usar o jutsu de novo troca o clone.
+- **Bots:** o jutsu entra no sorteio do `BotFactory`. A IA usa com 18% de chance por turno (40% abaixo de 60% do HP), no máximo 2 vezes por partida, nunca no primeiro turno nem com um clone em campo (`Config.BOTS.clone`).
+
 ### Bomba de Fumaça (Item consumível, Comum)
 `Config.GEAR_ITEMS.bomba_fumaca`, slot `item`, borda Comum (cinza claro/branco), arte `assets/items/bomba_fumaca_comum.png` (cópia leve sem fundo em `assets/items/small/`). Fica só no **menu de Itens** (não aparece na Mochila) e se equipa nos slots rápidos Z X C.
 - **Acumulável** (`stack`): todas as bombas ocupam um só espaço com o contador; o número diminui a cada uso, e o espaço some quando acaba.
@@ -343,7 +357,7 @@ O antigo "Dojo de Treino" de cada vila (Folha, Névoa, Nuvem, Pedra e Areia) vir
 - **Coesão:** só itens do corpo do bot (`body`), no slot certo e com raridade até o teto do ranking (`RANK_DIFF[rank].gear`; Gakusei = Comum … Kage = Divina). Cosméticos seguem o ranking do estilo (`SHOP.cosmeticTiers`).
 - **Custo:** o preço do equipamento (o mesmo do Mercado) soma no máximo `Config.BOTS.budget[teto]`; `Config.BOTS.chance` diz a chance de cada slot ter algo.
 - **Balanceamento:** os status do bot continuam os do ranking (Vale) ou os da Arena; o equipamento fica dentro desse orçamento e não soma por cima.
-- **Na batalha:** o bot segura a arma sorteada e leva os itens (Z X C) e jutsus (F R) sorteados. A IA usa a Bomba de Fumaça quando cai abaixo de 60% do HP; ela ainda não usa jutsus (só o BOT do 2º treino usa o Shunshin).
+- **Na batalha:** o bot segura a arma sorteada e leva os itens (Z X C) e jutsus (F R) sorteados. A IA usa a Bomba de Fumaça quando cai abaixo de 60% do HP; ela usa o Jutsu de Clone (ver acima) e ainda não usa o Shunshin (só o BOT do 2º treino usa).
 
 ## Compositor universal do avatar
 Batalha, Vale, Mochila, Jutsus, Itens, Aparência, Mercado e as prévias montam o ninja com as mesmas camadas (`Config.AVATAR`, `CharacterComposer`), de trás para a frente:
@@ -443,6 +457,7 @@ Depois do tutorial (`tutorialCompleted`), um personagem sem vila abre a tela **E
   - Não há botão de menu para o Vale Verdejante: o caminho é a trilha desenhada na própria ilustração.
 - **Academia Ninja (compartilhada):** cada uma das 5 vilas tem o portão **Academia Ninja ➜** num prédio da ilustração (Folha: torre de cone azul; Nuvem: palácio no alto à esquerda; Névoa: pagode da esquerda; Pedra: prédio de cúpula à direita; Areia: pagode redondo à esquerda). Todos levam ao **mesmo espaço** (`VillageCatalog.ACADEMY`, hub `'academia'`), qualquer que seja a vila natal; a arte é o recorte da Academia em `assets/villages/villages_academy_sheet.jpeg` (`assets/villages/academia_ninja_hub.jpg`, cópia de 1920 px em `small/`).
   - Locais: **Salão da Academia**, onde começam as próximas missões da história (missões marcadas com `place: 'academia'` no `MissionManager` liberam o botão **MISSÕES**), e a **Arena de Treino**.
+  - **Iruke** (`ACADEMY.npcs`) fica no pátio, qualquer que seja a vila natal: antes de A Fúria ele só conversa; depois mostra o **"!"** e inicia o treino do Jutsu de Clone. O sprite enviado é `assets/npcs/iruke.png`; `iruke_sheet.png` traz as 6 poses no formato da sheet do Ebasu (`Config.MENTORS`), com o mesmo ritmo, escala e apoio nos pés.
   - A dock ganha a casa **Voltar à vila** (Esc/H), que leva à vila natal do jogador.
 - **Ranking das missões:** cada missão tem `rank` (`D`, `C`, `B`, `A`, `S` ou `SS`) em `MissionManager.LIST`; a letra aparece no painel (`RankMark`), nas cores de `Config.JUTSU_RANKS`. As atuais são todas D.
 - **Recompensas das missões:** `reward: { xp, gold, items: ['id', { id, qty }] }` aceita qualquer arma, equipamento, item ou jutsu do catálogo (por corpo: `{ male, female }`). O painel mostra a miniatura de cada um, com a dica ao passar o mouse, e nas missões de batalha a entrega na 1ª vitória também sai daqui (`MissionManager.grant`). A liberação da Fúria aparece sozinha na missão de `Config.FURY_UNLOCK`.
@@ -507,7 +522,7 @@ Os 4 tutoriais e os duelos contra os ninjas do Vale usam sempre o **mesmo mapa, 
 
 O terreno é montado por `game.makeValeTerrain()`; cada modo muda só as entidades. `Config.STAGES.training` vem de `NSMaps.vale.stageConfig()`.
 
-**Testes:** `npm test` (Node, sem dependências) confere a fonte do mapa. `node tests/browser/vale_maps.e2e.js` (Playwright, com a pasta servida em `:8765`) confere no jogo que os 4 tutoriais e os duelos têm a mesma colisão, o mesmo desenho e o mesmo fundo.
+**Testes:** `npm test` (Node, sem dependências) confere a fonte do mapa. `node tests/browser/vale_maps.e2e.js` (Playwright, com a pasta servida em `:8765`) confere no jogo que os 4 tutoriais e os duelos têm a mesma colisão, o mesmo desenho e o mesmo fundo. `node tests/browser/clone_jutsu.e2e.js` confere a missão do Iruke e a mecânica do Jutsu de Clone.
 
 ## Títulos (fonte Oswald)
 Todos os títulos usam uma fonte pronta e livre, a **Oswald** 700 (Google Fonts, licença OFL, `assets/fonts/oswald.woff2`). É uma sans-serif condensada e pesada, no estilo da letra do banner de créditos, em dourado com contorno escuro e sombra. As fontes geradas das folhas Ninja Story foram removidas do jogo.
