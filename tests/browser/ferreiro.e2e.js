@@ -39,7 +39,7 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
 
   // ---- personagem de teste ----
   await ev(() => { const g = ninjaStrike, G = _X.Gear, F = _X.Forge, ids = ['shuriken', 'kunai', 'roupa_ninja', 'neruto_outfit_male', 'neruto_goggles_male'];
-    for (const [t, n] of [['tomoe_agua_d', 2], ['tomoe_fogo_d', 6], ['tomoe_fogo_ss', 1], ['tomoe_vento_c', 3], ['tomoe_raio_a', 2], ['frag_kunai', 10], ['frag_bomba_fumaca', 2]]) for (let i = 0; i < n; i++) ids.push(t);
+    for (const [t, n] of [['tomoe_agua_d', 2], ['tomoe_fogo_d', 6], ['tomoe_fogo_ss', 1], ['tomoe_vento_c', 3], ['tomoe_raio_a', 2], ['frag_kunai', 17], ['barra_ferro', 3], ['carvao', 2], ['trapos', 2], ['frag_bomba_fumaca', 2]]) for (let i = 0; i < n; i++) ids.push(t);
     g.saveCharacter({ ...G.give(g.selected, ids, { equip: true }), gold: 1000 }); });
   await ev(() => { const g = ninjaStrike; g.village.open(g.village.spots.find(s => s.fn === 'forge')); }); await p.waitForTimeout(300);
   ok(await ev(() => ninjaStrike.forge.open && ninjaStrike.overlay() === ninjaStrike.forge), 'clicar no Ferreiro abre a janela');
@@ -50,25 +50,29 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
   await p.dblclick('.fg-g2 [data-id=tomoe_fogo_d]'); ok(/Primeiro escolha/.test(await txt('.eq-info')), 'Tomoe sem item escolhido: avisa');
   await js('.fg-g1 [data-id=kunai]'); await p.dblclick('.fg-g2 [data-id=tomoe_agua_d]'); ok(/não usa Tomoe da Água/.test(await txt('.eq-info')) && await ev(() => ninjaStrike.forge.put.every(x => !x)), 'Tomoe de elemento errado não entra');
   for (const t of ['tomoe_fogo_d', 'tomoe_fogo_d', 'tomoe_vento_c']) await p.dblclick(`.fg-g2 [data-id=${t}]`);
+  ok(/17\/3/.test(await txt('.fg-frag')), 'Fortalecimento mostra os fragmentos do item: 17 de 3', await txt('.fg-frag'));
   ok(same(await ev(() => ninjaStrike.forge.put), ['tomoe_fogo_d', null, 'tomoe_fogo_d', 'tomoe_vento_c']) && /44%/.test(await txt('.fg-rate')) && /Custo60/.test(await txt('.fg-ryo')), 'clique duplo põe o Tomoe no lugar certo; chance e Ryo aparecem', [await txt('.fg-rate'), await txt('.fg-ryo')]);
   await p.dblclick('.fg-g2 [data-id=tomoe_fogo_d]'); ok(/já estão ocupados/.test(await txt('.eq-info')), 'lugar ocupado: avisa');
   await js('.fg-slot[data-i="3"]'); ok(/24%/.test(await txt('.fg-rate')), 'clicar no lugar tira o Tomoe'); await js('.fg-g2 [data-id=tomoe_vento_c]'); await js('.eq-info button'); ok(/44%/.test(await txt('.fg-rate')), 'botão Usar (toque) também coloca');
   await p.mouse.move(3, 3); await shot('fortalecer');
   // falha: gasta, mas o item não cai · êxito: sobe um Ranking
-  const S0 = () => ev(() => { const c = ninjaStrike.selected, q = id => _X.Gear.qty(c, id), k = c.inventory.find(x => x.id === 'kunai'); return { gold: c.gold, up: k.up || 0, f: q('tomoe_fogo_d'), v: q('tomoe_vento_c'), atk: _X.Stats.of(_X.Gear.isEquipped(c, k.uid) ? c : { ...c, ..._X.Gear.equip(c, k.uid) }).atk }; });
+  const S0 = () => ev(() => { const c = ninjaStrike.selected, q = id => _X.Gear.qty(c, id), k = c.inventory.find(x => x.id === 'kunai'); return { gold: c.gold, up: k.up || 0, fr: q('frag_kunai'), f: q('tomoe_fogo_d'), v: q('tomoe_vento_c'), atk: _X.Stats.of(_X.Gear.isEquipped(c, k.uid) ? c : { ...c, ..._X.Gear.equip(c, k.uid) }).atk }; });
   await ev(() => { window._r = Math.random; Math.random = () => 0.99; }); await js('.fg-go'); await p.waitForTimeout(1100); await shot('falhou'); const a = await S0();
-  ok(a.gold === 940 && a.up === 0 && a.f === 4 && a.v === 2 && /nunca quebra/.test(await txt('.eq-info')), 'falha gasta Tomoes e Ryo, sem quebrar nem baixar', a);
+  ok(a.gold === 940 && a.up === 0 && a.f === 4 && a.v === 2 && a.fr === 14 && /nunca quebra/.test(await txt('.eq-info')), 'falha gasta Tomoes, fragmentos e Ryo, sem quebrar nem baixar', a);
   await ev(() => { Math.random = () => 0.01; }); await p.waitForTimeout(1300); await js('.fg-go'); await p.waitForTimeout(1100); await shot('exito'); const b1 = await S0(); await ev(() => { Math.random = window._r; });
-  ok(b1.gold === 880 && b1.up === 1 && b1.f === 2 && b1.atk > a.atk && /Ranking C/.test(await txt('.eq-info')), 'êxito sobe para o Ranking C e aumenta o status', [a, b1]);
+  ok(b1.gold === 880 && b1.up === 1 && b1.f === 2 && b1.fr === 11 && b1.atk > a.atk && /Ranking C/.test(await txt('.eq-info')), 'êxito sobe para o Ranking C e aumenta o status', [a, b1]);
   const look = await ev(() => { const g = ninjaStrike, u = g.selected.inventory.find(x => x.id === 'kunai').uid; g.saveCharacter(_X.Gear.equip(g.selected, u)); const i = document.querySelector('.fg-core img'), c = document.querySelector('.fg-core'); return { img: i.className, uc: i.style.getPropertyValue('--uc'), rc: c.style.getPropertyValue('--rc'), saved: g.ui.roster.get(g.ui.auth.user, g.selected.id).inventory.find(x => x.id === 'kunai').up }; });
   ok(look.img === 'up' && look.uc === '#22C55E' && look.rc === '#E5E7EB' && look.saved === 1, 'muda a cor da sombra, não a borda; fica salvo', look);
   const lim = await ev(() => { const F = _X.Forge, c = ninjaStrike.selected, k = c.inventory.find(x => x.id === 'kunai').uid, mx = { ...c, inventory: c.inventory.map(x => (x.uid === k ? { ...x, up: 5 } : x)) }; return [F.fortify(c, k, [null, null, null, null]).error, F.fortify({ ...c, gold: 0 }, k, ['tomoe_fogo_d', null, null, null]).error, F.fortify(mx, k, ['tomoe_fogo_d', null, null, null]).error, F.fortify(c, k, ['tomoe_raio_a', null, null, null]).error, F.fortify(c, k, ['tomoe_fogo_ss', null, 'tomoe_fogo_ss', null]).error]; });
   ok(lim.every(Boolean), 'sem Tomoe, sem Ryo, Ranking máximo, elemento errado ou falta de Tomoe: recusa', lim);
 
+  const FN = await ev(() => { const F = _X.Forge, U = [0, 1, 2, 3, 4], c = ninjaStrike.selected, k = c.inventory.find(x => x.id === 'kunai').uid; return { com: U.map(u => F.fragNeed('kunai', u)), rar: U.map(u => F.fragNeed('neruto_outfit_male', u)), max: F.fragNeed('kunai', 5), err: F.fortify({ ...c, gold: 9999, inventory: c.inventory.filter(x => x.id !== 'frag_kunai') }, k, ['tomoe_fogo_d', null, null, null]).error }; });
+  ok(same(FN.com, [3, 6, 10, 16, 24]) && same(FN.rar, [6, 12, 20, 32, 48]) && FN.max === 0 && /Faltam 6 de Fragmento/.test(FN.err), 'fragmentos sobem com o Ranking do fortalecimento e com a raridade do item; sem eles, recusa', FN);
+
   // ---- criação ----
-  await js('[data-t=make]'); await js('.fg-g1 [data-id=kunai]'); await p.mouse.move(3, 3); await shot('criar'); ok(/10\/10/.test(await txt('.fg-rate')) && !/%/.test(await txt('.fg-rate')), 'Criação: fragmentos 10/10, sem porcentagem', await txt('.fg-rate'));
+  await js('[data-t=make]'); ok(same(await ids('.fg-g1'), ['kunai']), 'Criação mostra só os itens de que há fragmentos', await ids('.fg-g1')); await js('.fg-g1 [data-id=kunai]'); await p.mouse.move(3, 3); await shot('criar'); ok(/11\/10.*3\/3/.test(await txt('.fg-rate')) && !/%/.test(await txt('.fg-rate')), 'Criação: fragmentos 11/10 e 3 materiais, sem porcentagem', await txt('.fg-rate'));
   const cost = await ev(() => _X.Forge.recipe('kunai').gold); await js('.fg-go'); await p.waitForTimeout(1100);
-  const mk = await ev(() => { const c = ninjaStrike.selected; return { n: c.inventory.filter(x => x.id === 'kunai').length, frag: _X.Gear.qty(c, 'frag_kunai'), gold: c.gold }; }); ok(mk.n === 2 && mk.frag === 0 && mk.gold === 880 - cost, 'criar gasta fragmentos e Ryo e entrega o item', mk);
+  const mk = await ev(() => { const c = ninjaStrike.selected; return { n: c.inventory.filter(x => x.id === 'kunai').length, frag: _X.Gear.qty(c, 'frag_kunai'), gold: c.gold }; }); ok(mk.n === 2 && mk.frag === 1 && mk.gold === 880 - cost, 'criar gasta fragmentos e Ryo e entrega o item', mk);
   ok(!(await ids('.fg-g1')).includes('bomba_fumaca'), 'Itens (consumíveis) não aparecem na Criação');
   await js('.fg-g1 [data-id=kunai]'); ok(await ev(() => document.querySelector('.fg-go').disabled), 'faltando fragmento, o botão fica desligado');
   const fut = await ev(() => { const F = _X.Forge, C = _X.Config, g = ninjaStrike; C.MATERIALS.ferro = { name: 'Ferro', rarity: 'common' }; C.GEAR_ITEMS.t_ring = { name: 'Anel T', slot: 'ring', rarity: 'rare', passive: [], active: null, craft: { frags: 2, gold: 30, materials: [{ id: 'ferro', qty: 3 }] } };
@@ -79,7 +83,7 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
 
   // ---- cartas e missões ----
   const D = await ev(() => { const n = { gold: 0, tomoe: 0, fragment: 0, item: 0 }, bad = []; for (const k of ['D', 'B', 'SS']) for (let i = 0; i < 3000; i++) { const x = _X.CardDraw.prize(k, 1, 'male'), it = x.kind === 'item' && _X.Gear.item(x.id); n[it ? it.slot : 'gold']++; if (it && (!it.name || !(x.qty >= 1) || !_X.Gear.fits(x.id, 'male') || (it.slot === 'tomoe' && it.rank !== x.rank))) bad.push(x); } const m = ninjaStrike, P = _X.MissionManager.grant({ ...m.selected, inventory: [] }, _X.MissionManager.get('neruto1')).patch; return { n, bad: bad.slice(0, 3), mis: P.inventory.map(x => x.id + 'x' + x.qty) }; });
-  ok(D.n.tomoe > 900 && D.n.fragment > 600 && D.n.gold > 2500 && !D.bad.length, 'cartas dão Tomoes e fragmentos do corpo certo', D); ok(same(D.mis, ['tomoe_fogo_dx2', 'tomoe_vento_dx1', 'tomoe_raio_dx1', 'frag_kunaix5']), 'missão entrega Tomoes e fragmentos', D.mis);
+  ok(D.n.tomoe > 900 && D.n.fragment > 600 && D.n.gold > 2500 && !D.bad.length, 'cartas dão Tomoes e fragmentos do corpo certo', D); ok(same(D.mis, ['frag_kunaix10', 'tomoe_fogo_dx2', 'tomoe_raio_dx1', 'tomoe_vento_dx1']), 'missão entrega Tomoes e fragmentos', D.mis);
 
   // ---- Asas, Auras, Pets e Dojutsus ----
   await ev(() => { const g = ninjaStrike, C = _X.Config; for (const [k, r] of [['wings', 'rare'], ['aura', 'common'], ['pet', 'divine']]) C.GEAR_ITEMS['t_' + k] = { name: 'Teste ' + k, slot: k, rarity: r, passive: k === 'pet' ? [{ id: 'x', name: 'Garra', desc: '+7 ATK', stat: { atk: 7 } }] : [], active: k === 'wings' ? { id: 'v', name: 'Voo', desc: 'teste' } : null, img: { src: 'x' }, art: { male: { box: [0, 0, 10, 10] } } };

@@ -328,7 +328,7 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 /* ---------- painel flutuante de Missões (MissionsUI) ----------
    Abas em pílula escura no topo ("Atual" | "Disponíveis", a ativa em amarelo), como o menu de referência. */
 .ms-layer,.vp-layer{z-index:30}
-.ms-layer .fwin{width:min(calc(var(--u) * 2200),94vw);max-width:760px}
+.ms-layer .fwin{width:min(calc(var(--u) * 2760),94vw);max-width:900px}   /* cabem 5 miniaturas de recompensa por linha */
 .ms-tabs{display:inline-flex;align-self:center;gap:0;margin:0 auto 12px;padding:3px;border-radius:999px;background:linear-gradient(180deg,#3a2a1a,#1c1208);border:2px solid #2a170a;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
 .ms-tabs button{min-width:120px;padding:5px 18px;border:0;border-radius:999px;background:transparent;color:#fff3d0;font:900 14px/1.2 var(--font-ui);cursor:pointer;text-shadow:0 1px 0 #000}
 .ms-tabs button[aria-selected=true]{background:linear-gradient(180deg,#ffe48a,#f2b51c 60%,#c8861a);color:#3a1a06;text-shadow:0 1px 0 rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px #8a5a12}
@@ -351,12 +351,13 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 @media (max-width:560px),(max-height:520px){
   .ms-list .ms-row{grid-template-columns:auto minmax(0,1fr) auto}.ms-list .ms-row .ms-num,.ms-list .ms-row .btn.ms-play{grid-row:1 / span 2}.ms-list .ms-row .btn.ms-play{grid-column:3;min-width:84px;padding:0 8px;font-size:13px}
   .ms-row .ms-gifts{grid-column:2;grid-row:2;justify-content:flex-start;gap:5px}.ms-row .ms-gift{flex:0 1 26px;width:auto;min-width:0;height:auto;aspect-ratio:1;align-self:center;border-width:1.5px;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--rc)}.ms-row .ms-gift b{right:2px;bottom:2px;font-size:10px}
-  .ms-gift em{width:12px;height:12px;font-size:7px;border-width:1px}}
+  .ms-gift em{width:12px;height:12px;font-size:7px;border-width:1px}
+  .ms-list .ms-row .ms-txt b{font-size:12.5px;letter-spacing:-.01em}.ms-list .ms-row .btn.ms-play{min-width:70px;padding:0 6px;font-size:12px}.ms-list .ms-row .ms-num{width:30px;height:30px}.ms-list .ms-row{gap:2px 7px;padding:5px 8px}}
 @media (max-height:520px){.ms-row .ms-txt small{display:none}}
 .ms-area{margin:0;font:800 12px var(--font-ui);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 .ms-desc{margin:4px 0 0;font:700 14px/1.35 var(--font-body);color:var(--ink2)}
 .ms-empty{padding:12px 0}
-.ms-list{display:grid;grid-template-columns:1fr;gap:6px;width:min(620px,100%);margin:0 auto;text-align:left}
+.ms-list{display:grid;grid-template-columns:1fr;gap:6px;width:min(780px,100%);margin:0 auto;text-align:left}
 .ms-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:2px 10px;align-items:center;padding:7px 10px;border-radius:10px;background:rgba(255,250,236,.6);border:1.5px solid rgba(138,85,40,.55)}
 .ms-row .ms-num{width:42px;height:42px}
 .ms-row .ms-txt{min-width:0}
@@ -509,6 +510,24 @@ img.framed{width:88%!important;height:88%!important;object-fit:contain;filter:no
 .fg-slot.fg-core{z-index:1}.fg-core:not(.full)>span{bottom:auto;position:static;transform:none;background:none;border:0;font-size:max(9px,1.7cqw);opacity:.7}
 .fg-slot.off{opacity:.45;cursor:default}.fg-slot.lack img{opacity:.45}
 .fg-slot .qty,.eqf-forge .fg-grid .qty{position:absolute;right:9%;bottom:7%;font:900 max(9px,1.45cqw)/1 var(--font-ui);font-style:normal;color:#fff;text-shadow:0 0 2px #1c1208,0 1px 0 #1c1208,1px 0 0 #1c1208,-1px 0 0 #1c1208}
+/* fragmentos do próprio item, no Fortalecimento */
+.fg-slot.fg-frag>span{bottom:-1cqw;font-size:max(7px,1.1cqw)}.fg-slot[hidden]{display:none}
+/* aula do Ebasu no Ferreiro (ForgeLesson): cartão ao lado da janela e alvo do passo piscando */
+.fl-layer{position:fixed;inset:0;z-index:30;display:grid;place-items:end center;padding:3dvh 3vw}
+.fl-box{box-sizing:border-box;width:min(520px,94vw);padding:12px 16px;border-radius:12px;background:linear-gradient(180deg,#fbf0d2,#ecd8a8);border:3px solid #2a170a;box-shadow:inset 0 0 0 2px #c99a3c,0 10px 24px rgba(10,4,20,.55);color:#3b2412;text-align:left;font:700 15px/1.4 var(--font-body)}
+.fl-layer .fl-box{animation:fwin-in .25s ease-out}
+.fl-top{display:flex;align-items:center;gap:10px}.fl-top i{flex:none;width:52px;height:52px;border-radius:10px;overflow:hidden;border:2px solid #2a170a;background:linear-gradient(180deg,#cfe6f7,#8fb4d6)}.fl-top img{display:block;width:100%;height:100%}
+.fl-top b{display:block;font:600 18px/1.1 var(--font-title);color:#8a1a14}.fl-top small{font:800 11px/1.3 var(--font-ui);color:#6b4a2a}
+.fl-box p{margin:8px 0 0}.fl-acts{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}.fl-box.nudge{animation:fl-nudge .35s}
+.forge-layer.fl-on{grid-template-columns:minmax(200px,270px) auto;justify-content:center;gap:0 24px}
+.forge-layer.fl-on .im-win{grid-column:2;grid-row:1;width:min(calc(95vw - 260px),calc(94dvh * 1100 / 1021),860px)}.forge-layer.fl-on .fl-box{grid-column:1;grid-row:1;width:100%;z-index:3}
+body:has(.fl-on) .itip{display:none}   /* a dica flutuante cobriria a janela durante a aula */
+.fl-hot{outline:3px solid #ffe14a!important;outline-offset:1px;animation:fl-hot 1s ease-in-out infinite}.fg-grid .fl-hot{outline-offset:-3px}
+@keyframes fl-hot{50%{outline-color:#fff;filter:brightness(1.35)}}
+@keyframes fl-nudge{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media (max-height:520px){.fl-box{padding:8px 10px;font-size:12px;line-height:1.3}.fl-top i{width:36px;height:36px}.fl-top b{font-size:15px}.fl-top small{font-size:9.5px}.forge-layer.fl-on{grid-template-columns:minmax(160px,230px) auto;gap:0 26px}}
+@media (max-aspect-ratio:1/1){.forge-layer.fl-on{grid-template-columns:1fr;align-content:center;gap:14px 0}.forge-layer.fl-on .im-win{grid-column:1;justify-self:center;width:min(90vw,70dvh)}.forge-layer.fl-on .fl-box{grid-column:1;grid-row:2;justify-self:center;width:min(520px,92vw);font-size:14px}}
+@media (prefers-reduced-motion:reduce){.fl-hot,.fl-box.nudge{animation:none}}
 .fg-slot .qty{left:0;right:0;bottom:12%;text-align:center}
 .fg-rk{position:absolute;left:8%;top:7%;font:900 max(9px,1.45cqw)/1 var(--font-ui);font-style:normal;color:var(--rc);text-shadow:0 0 2px #0c0812,0 1px 0 #0c0812,1px 0 0 #0c0812,-1px 0 0 #0c0812,0 -1px 0 #0c0812}
 .fg-slot .fg-rk{left:15%;top:14%;font-size:max(10px,1.8cqw)}
@@ -532,7 +551,7 @@ img.framed{width:88%!important;height:88%!important;object-fit:contain;filter:no
 .fg-ryo b{font-size:max(10px,1.7cqw);color:#ffd45a}.fg-ryo b.low{color:#ff8a70}.fg-ryo b+span{margin-left:1.6cqw}.fg-ryo .ryo{margin:0;width:1.5em;height:1.5em}
 .eqf-forge .eq-info .fg-tag{background:#2a1d33;color:#ffe3a6;border:1px solid #1c1208}
 .fg-out{display:grid;place-items:center;z-index:4;pointer-events:none;opacity:0;font:700 max(18px,4.6cqw)/1 var(--font-title);color:var(--uc);text-shadow:0 0 3px #0c0812,0 2px 0 #0c0812,2px 0 0 #0c0812,-2px 0 0 #0c0812,0 -2px 0 #0c0812}
-.work .fg-slot[data-i].full img{animation:fg-in .85s cubic-bezier(.6,0,.9,.4) forwards}.work .fg-slot[data-i].full .fg-rk{opacity:0}.work .fg-core img{animation:fg-hit .27s 3}
+.work .fg-slot:is([data-i],.fg-frag).full img{animation:fg-in .85s cubic-bezier(.6,0,.9,.4) forwards}.work .fg-slot[data-i].full .fg-rk{opacity:0}.work .fg-core img{animation:fg-hit .27s 3}
 .win .fg-core{animation:fg-win 1s ease-out}.lose .fg-core{animation:fg-lose .4s}.win .fg-out,.lose .fg-out{animation:fg-out 1.3s ease-out}
 @keyframes fg-in{to{transform:translate(calc(var(--dx)/.64),calc(var(--dy)/.64)) scale(.3) rotate(1turn);opacity:.2}}
 @keyframes fg-hit{0%,100%{transform:none}30%{transform:scale(.88) translateY(4%);filter:brightness(2.2)}}
@@ -540,7 +559,7 @@ img.framed{width:88%!important;height:88%!important;object-fit:contain;filter:no
 @keyframes fg-lose{25%{transform:translateX(-5%)}75%{transform:translateX(5%)}}
 @keyframes fg-out{0%{opacity:0;transform:scale(.5)}15%,65%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:translateY(-60%)}}
 @media(prefers-reduced-motion:reduce){.work .fg-slot img,.win .fg-core,.lose .fg-core{animation:none!important}}
-@container (max-width:620px){.fg-grid{grid-template-columns:repeat(4,1fr)}.fg-h small{display:none}}
+@container (max-width:620px){.fg-rate div{gap:.8cqw;font-size:max(7px,1.45cqw);white-space:nowrap}.fg-rate b{font-size:max(12px,2.9cqw)}.fg-grid{grid-template-columns:repeat(4,1fr)}.fg-h small{display:none}}
 @media(max-width:560px){.forge-layer .im-win{width:92vw}}
 .eqf-slot.full{background:#2a1d33}   /* slot com item cobre o ícone desenhado na moldura */
 /* miniaturas isoladas da Aparência (PartThumb): peça centrada com margem, nítida, sem avatar */
@@ -882,15 +901,16 @@ function segDist(ax, ay, bx, by, px, py) {
 
 /* ------------------------------- Config ------------------------------- */
 /* Ícones dos materiais: recortes de assets/materials/materials_sheet_v2.jpeg (8 × 4), já com a moldura de bronze e aço (framed: enchem a célula). */
-const material = (id, name, rarity, desc) => ({ [id]: { name, rarity, desc, card: false, framed: true, img: { src: `./assets/items/materials/${id}.webp` } } });
+/* slots = tipos de item em que o material entra quando o equipamento não tem receita própria (Forge.autoMaterials) */
+const material = (id, name, rarity, desc, slots = []) => ({ [id]: { name, rarity, desc, slots, framed: true, img: { src: `./assets/items/materials/${id}.webp` } } });
 /* Tintas: sempre o mesmo frasco com rolha, líquido, gota e poça. As de `art` têm recorte na folha; uma cor nova é só uma linha aqui
    ({ name, color }): vira o material tinta_<id>, e o jogo pinta o molde (tinta_cor.webp × cor + tinta_pote.webp). */
 const DYES = {
-  vermelha: { name: 'Tinta Vermelha', color: '#d3262b', art: true }, amarela: { name: 'Tinta Amarela', color: '#f5c51d', art: true }, azul: { name: 'Tinta Azul', color: '#2a6fe0', art: true }, verde: { name: 'Tinta Verde', color: '#2f9e44', art: true },
-  laranja: { name: 'Tinta Laranja', color: '#f47a1c', art: true }, roxa: { name: 'Tinta Roxa', color: '#8a3fd1', art: true }, branca: { name: 'Tinta Branca', color: '#f7f4ec', art: true }, preta: { name: 'Tinta Preta', color: '#33323c', art: true },
-  rosa: { name: 'Tinta Rosa', color: '#f57fb2', art: true }, marrom: { name: 'Tinta Marrom', color: '#8a5230', art: true }
+  vermelha: { name: 'Tinta Vermelha', color: '#d3262b', art: true }, amarela: { name: 'Tinta Amarela', color: '#f5c51d', art: true }, azul: { name: 'Tinta Azul', color: '#2a6fe0', art: true }, verde: { name: 'Tinta Verde', rarity: 'uncommon', color: '#2f9e44', art: true },
+  laranja: { name: 'Tinta Laranja', rarity: 'uncommon', color: '#f47a1c', art: true }, roxa: { name: 'Tinta Roxa', rarity: 'uncommon', color: '#8a3fd1', art: true }, branca: { name: 'Tinta Branca', color: '#f7f4ec', art: true }, preta: { name: 'Tinta Preta', color: '#33323c', art: true },
+  rosa: { name: 'Tinta Rosa', rarity: 'uncommon', color: '#f57fb2', art: true }, marrom: { name: 'Tinta Marrom', rarity: 'uncommon', color: '#8a5230', art: true }
 };
-const dyeMaterial = (id, D) => { const k = 'tinta_' + id, M = material(k, D.name, 'common', 'Tinta para dar cor aos equipamentos.'); if (!D.art) { delete M[k].img; M[k].dye = D.color; } return M; };
+const dyeMaterial = (id, D) => { const k = 'tinta_' + id, M = material(k, D.name, D.rarity || 'common', D.rarity ? 'Tinta de mistura, para dar cor aos equipamentos.' : 'Tinta de cor pura, para dar cor aos equipamentos.'); if (!D.art) { delete M[k].img; M[k].dye = D.color; } return M; };
 /* passiva das Bochechas do Neruto (os dois corpos): três chances separadas a cada início de rodada do portador */
 const CHEEKS_PASSIVE = {
   id: 'chakra_laranja', name: 'Chakra Laranja', when: 'turnStart',
@@ -948,8 +968,8 @@ const Config = {
   /* Armas do inventário (atuais e futuras): nome, raridade, estilo de arremesso e arte (`stats` troca o perfil da raridade).
      A Shuriken inicial é Comum; novas armas entram aqui com a raridade da sua força.      */
   WEAPON_ITEMS: {
-    shuriken: { name: 'Shuriken', rarity: 'common', throw: 'flick', stats: { atk: 8, vel: 6 }, desc: 'Lâmina giratória leve e rápida.', fury: 'Shuriken gigante de chakra', passive: [], active: null },
-    kunai: { name: 'Kunai', rarity: 'common', throw: 'flick', desc: 'Lâmina pontiaguda que corta o vento de ponta e bate mais forte.', fury: '3 Kunais gigantes de uma vez', passive: [], active: null,
+    shuriken: { name: 'Shuriken', rarity: 'common', throw: 'flick', craft: { materials: [{ id: 'barra_ferro', qty: 3 }, { id: 'carvao', qty: 2 }, { id: 'barra_cobre', qty: 2 }] }, stats: { atk: 8, vel: 6 }, desc: 'Lâmina giratória leve e rápida.', fury: 'Shuriken gigante de chakra', passive: [], active: null },
+    kunai: { name: 'Kunai', rarity: 'common', throw: 'flick', craft: { materials: [{ id: 'barra_ferro', qty: 3 }, { id: 'carvao', qty: 2 }, { id: 'trapos', qty: 2 }] }, desc: 'Lâmina pontiaguda que corta o vento de ponta e bate mais forte.', fury: '3 Kunais gigantes de uma vez', passive: [], active: null,
       img: { src: './assets/weapons/thumbs/kunai_thumb.png', small: './assets/weapons/thumbs/small/kunai_thumb.png' } }
   },
   /* Equipamentos (roupa, chapéu e futuros). art = imagens por gênero no MESMO quadro de base_<g>.png
@@ -962,7 +982,7 @@ const Config = {
      acompanham. Sem `walk`, a caminhada usa a folha da base sem roupa (walk_<g>.png).                   */
   GEAR_ITEMS: {
     roupa_ninja: {
-      name: 'Roupa Ninja', slot: 'outfit', rarity: 'common', passive: [], active: null, desc: 'Conjunto de treino: blusa de gola alta, calça presa e sandálias.',
+      name: 'Roupa Ninja', slot: 'outfit', rarity: 'common', craft: { materials: [{ id: 'pano', qty: 3 }, { id: 'linha', qty: 2 }, { id: 'tinta_preta', qty: 2 }] }, passive: [], active: null, desc: 'Conjunto de treino: blusa de gola alta, calça presa e sandálias.',
       art: {
         male:   { src: './assets/items/roupa_ninja_male.png',   small: './assets/items/small/roupa_ninja_male.png',
           walk: './assets/animations/small/walk_male_roupa_ninja.png', walkSrc: './assets/animations/walk_male_roupa_ninja.png',
@@ -990,7 +1010,7 @@ const Config = {
        desenhada sobre o rosto em box = [x, y, w, h] (px da base), acompanhando a cabeça ao andar.
        img = miniatura dedicada (inventário e loja).                                                      */
     neruto_outfit_male: {
-      name: 'Roupa do Neruto', slot: 'outfit', rarity: 'rare', body: 'male', passive: [], active: null,
+      name: 'Roupa do Neruto', slot: 'outfit', rarity: 'rare', body: 'male', craft: { materials: [{ id: 'tecido_reforcado', qty: 3 }, { id: 'tinta_laranja', qty: 4 }, { id: 'linha', qty: 6 }] }, passive: [], active: null,
       desc: 'Macacão laranja de treino com gola e sandálias azul-escuras. Feito para quem não desiste nunca.',
       art: { male: { src: './assets/items/neruto_outfit_male.png', small: './assets/items/small/neruto_outfit_male.png',
         walk: './assets/animations/small/walk_male_neruto_outfit.png', walkSrc: './assets/animations/walk_male_neruto_outfit.png',
@@ -1004,7 +1024,7 @@ const Config = {
       icon: [270, 1120, 1130, 1180]
     },
     neruto_outfit_female: {
-      name: 'Roupa do Neruto', slot: 'outfit', rarity: 'rare', body: 'female', passive: [], active: null,
+      name: 'Roupa do Neruto', slot: 'outfit', rarity: 'rare', body: 'female', craft: { materials: [{ id: 'tecido_reforcado', qty: 3 }, { id: 'tinta_laranja', qty: 4 }, { id: 'linha', qty: 6 }] }, passive: [], active: null,
       desc: 'Conjunto laranja de treino com gola e sandálias azul-escuras. Feito para quem não desiste nunca.',
       art: { female: { src: './assets/items/neruto_outfit_female.png', small: './assets/items/small/neruto_outfit_female.png',
         walk: './assets/animations/small/walk_female_neruto_outfit.png', walkSrc: './assets/animations/walk_female_neruto_outfit.png',
@@ -1018,14 +1038,14 @@ const Config = {
       icon: [270, 1120, 1130, 1180]
     },
     neruto_goggles_male: {
-      name: 'Óculos do Neruto', slot: 'hat', rarity: 'rare', body: 'male', passive: [], active: null,
+      name: 'Óculos do Neruto', slot: 'hat', rarity: 'rare', body: 'male', craft: { materials: [{ id: 'barra_aco', qty: 3 }, { id: 'vidro', qty: 4 }, { id: 'elastico', qty: 6 }] }, passive: [], active: null,
       desc: 'Óculos de proteção verde-petróleo com lentes redondas e aro metálico, usados na testa.',
       art: { male: { src: './assets/items/neruto_goggles_male_layer.png', small: './assets/items/small/neruto_goggles_male_layer.png', box: [0, 0, 1728, 2304],
         fallback: { src: './assets/items/neruto_goggles_male.png', small: './assets/items/small/neruto_goggles_male.png', box: [220, 520, 920, 260] } } },
       img: { src: './assets/items/thumbs/neruto_goggles_thumb.png', small: './assets/items/thumbs/small/neruto_goggles_thumb.png', fallback: './assets/items/icons/neruto_goggles_male.png' }
     },
     neruto_goggles_female: {
-      name: 'Óculos do Neruto', slot: 'hat', rarity: 'rare', body: 'female', passive: [], active: null,
+      name: 'Óculos do Neruto', slot: 'hat', rarity: 'rare', body: 'female', craft: { materials: [{ id: 'barra_aco', qty: 3 }, { id: 'vidro', qty: 4 }, { id: 'elastico', qty: 6 }] }, passive: [], active: null,
       desc: 'Óculos de proteção verde-petróleo com lentes redondas esverdeadas e aro metálico, usados na testa.',
       art: { female: { src: './assets/items/neruto_goggles_female_layer.png', small: './assets/items/small/neruto_goggles_female_layer.png', box: [0, 0, 1728, 2304],
         fallback: { src: './assets/items/neruto_goggles_female.png', small: './assets/items/small/neruto_goggles_female.png', box: [220, 520, 920, 260] } } },
@@ -1034,12 +1054,12 @@ const Config = {
     /* Bochechas do Neruto (Raro): Acessório desenhado no rosto (layer 'cheek': sobre a pele, embaixo do cabelo e do chapéu).
        Primeiro item com passiva de início de rodada (Config.BUFFS): cada `procs` é sorteado sozinho, uma vez por rodada do portador. */
     neruto_cheeks_male: {
-      name: 'Bochechas do Neruto', slot: 'acc', rarity: 'rare', body: 'male', active: null, passive: [CHEEKS_PASSIVE],
+      name: 'Bochechas do Neruto', slot: 'acc', rarity: 'rare', body: 'male', craft: { materials: [{ id: 'selo_magico', qty: 3 }, { id: 'tinta_rosa', qty: 4 }, { id: 'tinta_preta', qty: 6 }] }, active: null, passive: [CHEEKS_PASSIVE],
       desc: 'Três riscos em cada bochecha, marca de um chakra laranja que não aceita perder.',
       art: { male: { src: './assets/items/neruto_cheeks_male.png', box: [424, 960, 600, 150], layer: 'cheek' } }
     },
     neruto_cheeks_female: {
-      name: 'Bochechas do Neruto', slot: 'acc', rarity: 'rare', body: 'female', active: null, passive: [CHEEKS_PASSIVE],
+      name: 'Bochechas do Neruto', slot: 'acc', rarity: 'rare', body: 'female', craft: { materials: [{ id: 'selo_magico', qty: 3 }, { id: 'tinta_rosa', qty: 4 }, { id: 'tinta_preta', qty: 6 }] }, active: null, passive: [CHEEKS_PASSIVE],
       desc: 'Três riscos em cada bochecha, marca de um chakra laranja que não aceita perder.',
       art: { female: { src: './assets/items/neruto_cheeks_female.png', box: [424, 960, 600, 150], layer: 'cheek' } }
     },
@@ -1110,7 +1130,7 @@ const Config = {
     item: 0.4,
     /* Ranking do item: o do adversário (Arena e Vale) ou o da missão; up = chance de vir 1, 2, 3… Rankings acima, sempre caindo
        (× RankGap, entre os limites de gapK). kinds = peso de cada tipo; o que não existe naquele Ranking sai do sorteio */
-    up: [0.18, 0.06, 0.02, 0.007, 0.002], gapK: [0.5, 1.5], kinds: { tomoe: 45, frag: 30, item: 25, material: 20 }, fragQty: [2, 4],
+    up: [0.18, 0.06, 0.02, 0.007, 0.002], gapK: [0.5, 1.5], kinds: { tomoe: 45, frag: 30, item: 25, material: 35 }, fragQty: [2, 4], matQty: [2, 3],
     valeKinds: { tomoe: 1 },   // ninjas do Vale Verdejante: só Tomoes (e ouro)
     /* antes de escolher (s): cartas abertas na mesa, viram para baixo e são embaralhadas */
     intro: { show: 2.8, flip: 0.65, mix: 1.7 }
@@ -1183,8 +1203,9 @@ const Config = {
        elements  roda de chakra em sentido horário, a partir do Fogo; color = cor exata do elemento
        recipe    os 4 Tomoes de cada tipo de item: [norte, leste, sul, oeste]. Um item pode ter a sua: forge: { recipe: [...] }
        points    quanto cada Tomoe soma na chance, pelo Ranking dele (D…SS) · step = dificuldade de cada passo (D→C … S→SS)
-                 chance = soma dos points × step, no máximo 100%. Na falha gastam-se Tomoes e Ryo; o item nunca quebra nem cai
+                 chance = soma dos points × step, no máximo 100%. Na falha gastam-se Tomoes, fragmentos e Ryo; o item nunca quebra nem cai
        gold      Ryo de cada passo × goldRar (raridade do item)
+       upFrags   fragmentos do próprio item gastos em cada passo (Forge.fragNeed): crescem com a raridade e com o Ranking do fortalecimento
      Criação: fragmentos (os itens 'frag_<id>' existem sozinhos para qualquer equipamento, atual ou futuro; os consumíveis do menu de Itens não se criam nem se fortalecem) +
      materiais + Ryo (craftGold × preço do Mercado), sem chance de falhar. frags = quantidade pela raridade. Um item pode ter a sua receita: craft: { frags, materials: [{ id, qty }], gold } ou craft: false.          */
   FORGE: {
@@ -1206,27 +1227,32 @@ const Config = {
     bonus: [0, 0.15, 0.35, 0.6, 0.95, 1.4],
     gold: [60, 150, 400, 1000, 2500], goldRar: [1, 1.5, 2.2, 3.2, 4.5, 6],
     frags: { common: 10, uncommon: 15, rare: 20, mythic: 30, legendary: 45, divine: 60 }, craftGold: 0.4,
+    upFrags: [0.3, 0.6, 1, 1.6, 2.4],   // fragmentos do próprio item em cada passo do fortalecimento (D→C … S→SS) × frags da raridade dele
     matQty: [3, 6, 9, 12, 15, 20]   // unidades de cada material, pela distância entre a raridade do item e a dele
   },
   /* Materiais de criação (arte com moldura, ver material() e DYES). Entram nas receitas pelo campo
-     craft: { frags, gold, materials: [{ id, qty }] } do item. `card: false` = ainda não caem nas cartas; tirar isso libera. */
+     craft: { frags, gold, materials: [{ id, qty }] } do item. Só caem nas cartas os que alguma receita usa (Forge.usedIn);
+     `card: false` tira um deles mesmo assim. */
   MATERIALS: {
-    ...material('pano', 'Pano', 'common', 'Tecido limpo e dobrado, base de roupas e faixas.'),
-    ...material('couro', 'Couro', 'uncommon', 'Couro curtido, firme e flexível.'),
-    ...material('vidro', 'Vidro', 'uncommon', 'Placa de vidro para lentes e frascos.'),
-    ...material('barra_ferro', 'Barra de Ferro', 'uncommon', 'Ferro fundido, pronto para a bigorna.'),
-    ...material('barra_aco', 'Barra de Aço', 'rare', 'Aço temperado, o preferido para lâminas.'),
-    ...material('barra_cobre', 'Barra de Cobre', 'common', 'Cobre macio, bom para detalhes e rebites.'),
-    ...material('barra_ouro', 'Barra de Ouro', 'mythic', 'Ouro puro para peças de grande valor.'),
-    ...Object.assign({}, ...Object.entries(DYES).map(([id, D]) => dyeMaterial(id, D))),
-    ...material('selo_magico', 'Selo Mágico', 'legendary', 'Papel com um selo carregado de chakra.'),
-    ...material('linha', 'Linha', 'common', 'Carretel de linha resistente para costura.'),
-    ...material('bambu', 'Bambu', 'common', 'Hastes leves e fortes de bambu.'),
-    ...material('madeira', 'Madeira', 'common', 'Toras secas, boas para cabos e estruturas.'),
-    ...material('plastico', 'Plástico', 'uncommon', 'Rolo de plástico leve e à prova d’água.'),
-    ...material('carvao', 'Carvão', 'common', 'Combustível da forja do Ferreiro.'),
-    ...material('trapos', 'Trapos', 'common', 'Restos de tecido que ainda servem para algo.'),
-    ...material('elastico', 'Elástico', 'uncommon', 'Tiras elásticas para prender e ajustar.')
+    /* Ranking = quanto o material é trabalhado, e nunca acima do Ranking do item que o usa:
+       Comum: o que se acha ou se colhe · Incomum: o que passa por um ofício · Raro: forjado, tecido ou selado por mestre · Mítico: metal nobre */
+    ...material('pano', 'Pano', 'common', 'Tecido limpo e dobrado, base de roupas e faixas.', ['outfit']),
+    ...material('linha', 'Linha', 'common', 'Carretel de linha resistente para costura.', ['outfit', 'acc']),
+    ...material('trapos', 'Trapos', 'common', 'Restos de tecido, bons para enrolar cabos.', ['weapon']),
+    ...material('elastico', 'Elástico', 'common', 'Tiras elásticas para prender e ajustar.', ['hat', 'bracelet']),
+    ...material('bambu', 'Bambu', 'common', 'Hastes leves e fortes de bambu.', ['wings', 'pet']),
+    ...material('madeira', 'Madeira', 'common', 'Toras secas, boas para cabos e estruturas.', ['pet', 'hat']),
+    ...material('carvao', 'Carvão', 'common', 'Combustível da forja do Ferreiro.', ['weapon', 'ring']),
+    ...material('barra_ferro', 'Barra de Ferro', 'common', 'Ferro fundido, a base das armas simples.', ['weapon']),
+    ...material('barra_cobre', 'Barra de Cobre', 'common', 'Cobre macio, bom para detalhes e rebites.', ['ring', 'bracelet']),
+    ...Object.assign({}, ...Object.entries(DYES).map(([id, D]) => dyeMaterial(id, D))),   // cores puras: Comum · misturas: Incomum
+    ...material('couro', 'Couro', 'uncommon', 'Couro curtido, firme e flexível.', ['outfit', 'bracelet', 'pet']),
+    ...material('vidro', 'Vidro', 'uncommon', 'Placa de vidro para lentes e frascos.', ['hat', 'aura']),
+    ...material('plastico', 'Plástico', 'uncommon', 'Rolo de plástico leve e à prova d’água.', ['acc', 'wings']),
+    ...material('barra_aco', 'Barra de Aço', 'rare', 'Aço temperado, para lâminas e armações.', ['weapon', 'hat', 'ring']),
+    ...material('tecido_reforcado', 'Tecido Reforçado', 'rare', 'Trama dupla que aguenta lâminas e fogo.', ['outfit', 'wings', 'bracelet']),
+    ...material('selo_magico', 'Selo Mágico', 'rare', 'Papel com um selo carregado de chakra.', ['acc', 'aura', 'pet']),
+    ...material('barra_ouro', 'Barra de Ouro', 'mythic', 'Ouro puro para peças de grande valor.', ['ring', 'bracelet', 'hat', 'aura'])
   },
   /* Dojutsus: estilos de olhos que têm status (os demais são só visual): { '<eyeId>': { name, rarity, body?, stats?, passive?, active? } } */
   DOJUTSUS: {},
@@ -4664,6 +4690,8 @@ const Forge = {
   gain(up, tid) { return up >= this.MAX ? 0 : Config.FORGE.points[this.idx(Gear.item(tid))] * Config.FORGE.step[up]; },
   chance(up, ids) { return Math.min(100, Math.round(ids.filter(Boolean).reduce((s, t) => s + this.gain(up, t), 0) * 10) / 10); },
   cost(id, up) { const F = Config.FORGE; return up >= this.MAX ? 0 : Math.round(F.gold[up] * F.goldRar[this.idx(Gear.item(id))] / 10) * 10; },
+  /* fragmentos do próprio item gastos neste passo (0 = no máximo, ou item que não tem fragmento, como os Dojutsus) */
+  fragNeed(id, up) { const F = Config.FORGE, it = Gear.item(id); return up >= this.MAX || !this.canCraft(it) ? 0 : Math.ceil((F.frags[it.rarity] || F.frags.common) * F.upFrags[up]); },
   /* tenta fortalecer. ids = Tomoes nos 4 lugares (null = vazio) → { patch, ok, up, chance } ou { error } */
   fortify(ch, key, ids, roll = Math.random() * 100) {
     const e = this.entries(ch).find(x => x.key === key); if (!e) return { error: 'Escolha um item para fortalecer.' };
@@ -4672,9 +4700,11 @@ const Forge = {
     if (!ids.some(Boolean)) return { error: 'Coloque pelo menos um Tomoe.' };
     for (let i = 0; i < 4; i++) if (ids[i]) { const T = Gear.item(ids[i]); if (!T || T.slot !== 'tomoe' || T.el !== need[i]) return { error: 'Este Tomoe não serve neste lugar.' }; use[ids[i]] = (use[ids[i]] || 0) + 1; }
     for (const [id, n] of Object.entries(use)) if (Gear.qty(ch, id) < n) return { error: 'Faltam Tomoes.' };
+    const fid = this.frag(e.id), fn = this.fragNeed(e.id, e.up), fh = fn ? Gear.qty(ch, fid) : 0; if (fh < fn) return { error: `Faltam ${fn - fh} de ${Gear.item(fid).name}.` };
     const cost = this.cost(e.id, e.up); if ((ch.gold || 0) < cost) return { error: `Ryo insuficiente: faltam ${cost - (ch.gold || 0)}.` };
     const chance = this.chance(e.up, ids), ok = roll < chance, up = e.up + (ok ? 1 : 0);
     for (const [id, n] of Object.entries(use)) c = { ...c, ...Gear.consume(c, id, n) };
+    if (fn) c = { ...c, ...Gear.consume(c, fid, fn) };
     const patch = { gold: (ch.gold || 0) - cost, inventory: c.inventory };
     if (ok) { if (e.key.startsWith('eyes:')) patch.eyeUp = { ...(ch.eyeUp || {}), [e.key.slice(5)]: up }; else patch.inventory = c.inventory.map(x => (x.uid === key ? { ...x, up } : x)); }
     return { patch, ok, up, chance, cost };
@@ -4691,6 +4721,8 @@ const Forge = {
       .sort((a, b) => this.idx(b) - this.idx(a)).slice(0, 3).map(m => ({ id: m.id, qty: Config.FORGE.matQty[this.idx(it) - this.idx(m)] }));
   },
   craftables(body) { return Shop.gearIds().filter(id => this.canCraft(Gear.item(id)) && Gear.fits(id, body)).sort((a, b) => this.bySlot(a, b)); },
+  /* itens cuja receita usa o material (sem body = qualquer corpo) */
+  usedIn(mid, body) { return Shop.gearIds().filter(id => this.canCraft(Gear.item(id)) && (!body || Gear.fits(id, body)) && this.recipe(id).materials.some(m => m.id === mid)); },
   /* o que ainda falta para criar: [{ id, have, need }] */
   parts(ch, id) { const R = this.recipe(id); return [{ id: this.frag(id), qty: R.frags }, ...R.materials].map(m => ({ id: m.id, need: m.qty, have: Gear.qty(ch, m.id) })); },
   craft(ch, id) {
@@ -5837,11 +5869,11 @@ const MissionManager = {
      As miniaturas do painel saem daqui sozinhas e, nas missões de batalha, a entrega também (grant).
      A liberação da Fúria entra sozinha na missão Config.FURY_UNLOCK. */
   LIST: [
-    { id: 'tutorial', rank: 'D', name: 'Campo de Treinamento', area: 'Vale Verdejante', desc: 'O professor Ebasu entrega a sua Shuriken e ensina a andar, mirar, disparar e usar habilidades.', reward: { xp: 50, gold: 100, items: ['shuriken', 'roupa_ninja'] } },
+    { id: 'tutorial', rank: 'D', name: 'Campo de Treinamento', area: 'Vale Verdejante', desc: 'O professor Ebasu entrega a sua Shuriken e ensina a andar, mirar, disparar e usar habilidades. Depois, a aula continua no Ferreiro: criar e fortalecer itens.', reward: { xp: 50, gold: 100, items: ['shuriken', { id: 'frag_roupa_ninja', qty: 10 }, { id: 'pano', qty: 3 }, { id: 'linha', qty: 2 }, { id: 'tinta_preta', qty: 2 }] } },
     { id: 'tutorial2', rank: 'D', name: 'Shunshin e Vento', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial', training: true,
-      desc: 'Ebasu ensina o Jutsu Shunshin (Ranking D: teleporte com cortina de fumaça), o vento e as combinações dos ataques 1 e 3, contra um adversário.', reward: { xp: 80, gold: 120, items: ['shunshin'] } },
+      desc: 'Ebasu ensina o Jutsu Shunshin (Ranking D: teleporte com cortina de fumaça), o vento e as combinações dos ataques 1 e 3, contra um adversário.', reward: { xp: 80, gold: 120, items: ['shunshin', { id: 'frag_shuriken', qty: 5 }, { id: 'tomoe_terra_d', qty: 2 }, 'tomoe_fogo_d', 'tomoe_vento_d'] } },
     { id: 'tutorial3', rank: 'D', name: 'Itens e Chakra', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial2', training: true,
-      desc: 'Ebasu entrega a Bomba de Fumaça, mostra o efeito dela contra um adversário e ensina a infundir chakra nas armas (ataques 4 a 9).', reward: { xp: 100, gold: 150, items: [{ id: 'bomba_fumaca', qty: 3 }] } },
+      desc: 'Ebasu entrega a Bomba de Fumaça, mostra o efeito dela contra um adversário e ensina a infundir chakra nas armas (ataques 4 a 9).', reward: { xp: 100, gold: 150, items: [{ id: 'bomba_fumaca', qty: 3 }, { id: 'frag_roupa_ninja', qty: 5 }, { id: 'tomoe_fogo_d', qty: 2 }, 'tomoe_raio_d', 'tomoe_agua_d'] } },
     { id: 'tutorial4', rank: 'D', name: 'A Fúria', area: 'Vale Verdejante · Ebasu', npc: 'ebasu', after: 'tutorial3', training: true,
       desc: 'O último encontro com o Ebasu, por enquanto: ele ensina a Fúria contra um adversário e libera a Fúria e os ataques que faltarem.', reward: { xp: 150, gold: 250 } },
     { id: 'tutorial5', rank: 'D', name: 'Jutsu de Clone', area: 'Academia Ninja · Iruke', npc: 'iruke', place: 'academia', after: 'tutorial4', training: true,
@@ -5849,7 +5881,7 @@ const MissionManager = {
     /* batalha contra um NPC: enemy.npc = arte dele no combate (com a arma na mão) · yard = no pátio da Academia · talk = falas
        antes, na revanche, na vitória e na derrota do jogador. O nível acompanha o do jogador, a partir de enemy.level */
     { id: 'neruto1', rank: 'D', name: 'Desafio do Neruto', area: 'Academia Ninja · Neruto', npc: 'neruto', place: 'academia', after: 'tutorial5', yard: true, wind: 4,
-      desc: 'O Neruto quer testar a Kunai nova dele e escolheu você. Vença a luta no pátio da Academia Ninja.', reward: { xp: 200, gold: 350, items: [{ id: 'tomoe_fogo_d', qty: 2 }, 'tomoe_vento_d', 'tomoe_raio_d', { id: 'frag_kunai', qty: 5 }] },
+      desc: 'O Neruto quer testar a Kunai nova dele e escolheu você. Vença a luta no pátio da Academia Ninja.', reward: { xp: 200, gold: 350, items: [{ id: 'frag_kunai', qty: 10 }, { id: 'tomoe_fogo_d', qty: 2 }, 'tomoe_raio_d', 'tomoe_vento_d'] },
       enemy: { npc: 'neruto', name: 'Neruto', village: 'folha', level: 3, body: 'male', hairId: '31', eyeId: '01', mouthId: '01', outfit: 'neruto_outfit_male', wear: ['neruto_goggles_male', 'neruto_cheeks_male'],
         weaponId: 'kunai', items: [{ id: 'bomba_fumaca', qty: 2 }], jutsuEquip: { f: 'shunshin', r: 'clone_jutsu' } },
       talk: {
@@ -5874,11 +5906,11 @@ const MissionManager = {
     if (m && m.id === Config.FURY_UNLOCK) L.push({ kind: 'perk', id: 'fury', qty: 1 });
     return L;
   },
-  /* entrega os itens e jutsus da missão ao personagem → { patch, items } (jutsu já aprendido não repete) */
-  grant(ch, m) {
+  /* entrega os itens e jutsus da missão ao personagem → { patch, items } (jutsu já aprendido não repete); skip = o que já foi entregue */
+  grant(ch, m, skip = []) {
     let c = ch; const patch = {}, items = [];
     for (const x of this.gives(m, ch.body)) {
-      if (x.kind !== 'item') continue;
+      if (x.kind !== 'item' || skip.includes(x.id)) continue;
       let p;
       if (Jutsu.get(x.id)) { if (Jutsu.learned(c).includes(x.id)) continue; p = Jutsu.learn(c, x.id, { equip: true }); }
       else {
@@ -6070,7 +6102,7 @@ class TutorialController {
     if (this.finished || this.ending) return; this.ending = true; this.i = this.STEPS.length; this.line = null; this.lines = []; this.hint = '';
     const tell = (t, o = {}) => this.say(t, { block: true, ...o });
     tell('Excelente! Você concluiu o treino básico.', { pose: 'talk' });
-    tell('Agora você deve colocar sua roupa. Nos encontraremos aqui novamente para mais aulas.', { pose: 'idle' });
+    tell('Agora falta uma roupa de ninja. Leve estes fragmentos e materiais ao Ferreiro da sua vila: eu te espero lá para mostrar como ele trabalha.', { pose: 'idle' });
     tell('', { act: () => { this.finished = true; this.line = null; this.lines = []; this.g.finish(this.g.player, { tutorial: true }); } });
   }
   /* --------------------- entrega da Shuriken (animação) ---------------------
@@ -6203,11 +6235,12 @@ class TutorialController {
     H.txt(c, T.title, x + 12, y + 20, 12, '#1f5f8a', { weight: 900 }); H.txt(c, T.text, x + 12, y + 39, 15, '#4a2a12', { weight: 900 });
     c.restore();
   }
-  /* pergaminho de instrução no topo central */
+  /* pergaminho de instrução no topo central, abaixo do vento e do histórico dele (bot = fim da vareta de baixo) */
+  stepBox() { const vw = this.g.viewW, w = Math.min(520, vw - 40, vw - 470), h = 96, y = Math.max(124, (this.g.hud.windBot || 0) + 18); return { w, h, y, bot: y + h + 6 }; }
   drawStep(c) {
     const g = this.g, H = g.hud, vw = g.viewW;
     const s = this.step; if (!s) return;
-    const w = Math.min(520, vw - 40, vw - 470), h = 96, x = vw / 2 - w / 2, y = Math.max(124, (H.windBot || 0) + 18) + Math.sin(g.time * 2) * 1.5;   // abaixo do vento e do histórico dele
+    const B = this.stepBox(), { w, h } = B, x = vw / 2 - w / 2, y = B.y + Math.sin(g.time * 2) * 1.5;
     // varetas do pergaminho
     for (const yy of [y - 6, y + h - 6]) {
       rr(c, x - 14, yy, w + 28, 12, 6); const wg = c.createLinearGradient(0, yy, 0, yy + 12); wg.addColorStop(0, '#d39a5a'); wg.addColorStop(1, '#4a2a12');
@@ -6221,8 +6254,9 @@ class TutorialController {
     H.txt(c, `${this.i + 1}`, x + 34, y + 54, 24, '#fff3d8', { align: 'center', title: true, weight: 400 });
     H.txt(c, `Passo ${this.i + 1} de ${this.STEPS.length} · ${s.title}`, x + 64, y + 24, 15, '#8a1a14', { title: true, weight: 400 });
     // texto com quebra de linha
+    let kw = 14; for (const k of s.keys) { if (typeof k === 'string') { c.font = `800 12px ${Config.FONT}`; kw += c.measureText(k).width + 6; } else { c.font = `900 13px ${Config.FONT}`; for (const t of k) kw += Math.max(26, c.measureText(t).width + 14) + 4; } }   // largura das teclas: o texto quebra antes delas
     c.font = `800 13px ${Config.FONT}`; const words = s.text.split(' '), lines = []; let ln = '';
-    for (const wd of words) { const tt = ln ? ln + ' ' + wd : wd; if (c.measureText(tt).width > w - 200) { lines.push(ln); ln = wd; } else ln = tt; }
+    for (const wd of words) { const tt = ln ? ln + ' ' + wd : wd; if (c.measureText(tt).width > w - 64 - Math.max(136, kw + 10)) { lines.push(ln); ln = wd; } else ln = tt; }
     lines.push(ln);
     lines.slice(0, 2).forEach((l, i) => H.txt(c, l, x + 64, y + 44 + i * 17, 13, '#3b2412'));
     if (this.hint) H.txt(c, this.hint, x + 64, y + 80, 12, '#b3261e');
@@ -7906,13 +7940,13 @@ class CardDraw {
   /* o que pode sair num Ranking, por tipo → { tomoe: [ids], frag, item, material }; `card: false` deixa de fora */
   static pool(k, body) {
     const R = Config.RARITY[k].id, ok = it => !!it && it.rarity === R && it.card !== false && Gear.fits(it.id, body), all = Shop.gearIds().map(id => Gear.item(id)).filter(ok);
-    return { tomoe: Config.FORGE.elements.map(e => Forge.tomoe(e.id, k)), frag: all.filter(it => Forge.canCraft(it)).map(it => Forge.frag(it.id)), item: all.filter(it => it.slot === 'item').map(it => it.id), material: Object.keys(Config.MATERIALS).filter(id => ok(Gear.item(id))) };
+    return { tomoe: Config.FORGE.elements.map(e => Forge.tomoe(e.id, k)), frag: all.filter(it => Forge.canCraft(it)).map(it => Forge.frag(it.id)), item: all.filter(it => it.slot === 'item').map(it => it.id), material: Object.keys(Config.MATERIALS).filter(id => ok(Gear.item(id)) && Forge.usedIn(id).length) };
   }
   static prize(rank, mult = 1, body, { base = 0, gap = 0, kinds = Config.CARDS.kinds } = {}) {
     const C = Config.CARDS;
     if (Math.random() < C.item) {   // carta de item: a cor passa a ser a do Ranking do item
-      const k = base + this.step(base, gap), P = this.pool(k, body), kind = BotFactory.weighted(Object.keys(kinds).filter(x => P[x].length), x => kinds[x]), F = C.fragQty;
-      return { rank: Config.JUTSU_RANKS[k].id, kind: 'item', id: BotFactory.pick(P[kind]), qty: kind === 'frag' ? F[0] + ((Math.random() * (F[1] - F[0] + 1)) | 0) : 1 };
+      const k = base + this.step(base, gap), P = this.pool(k, body), kind = BotFactory.weighted(Object.keys(kinds).filter(x => P[x].length), x => kinds[x]), F = { frag: C.fragQty, material: C.matQty }[kind];
+      return { rank: Config.JUTSU_RANKS[k].id, kind: 'item', id: BotFactory.pick(P[kind]), qty: F ? F[0] + ((Math.random() * (F[1] - F[0] + 1)) | 0) : 1 };
     }
     const [a, b] = C.gold[rank]; return { rank, kind: 'gold', id: 'gold', qty: Math.round(rand(a, b) * mult) };
   }
@@ -8134,7 +8168,7 @@ class Game {
     this.bindInput();
   }
   /* janela DOM aberta por cima do jogo (bloqueia teclado e cliques do canvas) */
-  overlay() { return [this.bag, this.appearance, this.jutsus, this.items, this.status, this.shop, this.forge, this.missions, this.vpick].find(o => o && o.open && o.L) || null; }
+  overlay() { return [this.bag, this.appearance, this.jutsus, this.items, this.status, this.shop, this.forge, this.missions, this.vpick, this.lesson].find(o => o && o.open && o.L) || null; }
   openMissions() { if (this.missions) this.missions.show(); }
   openShop() { if (this.shop) this.shop.show(); }
   openForge() { if (this.forge) this.forge.show(); }
@@ -8208,6 +8242,7 @@ class Game {
         this.chars = []; this.dummies = []; this.projectiles = []; this.particles.clear(); this.keys.clear(); this.wind = 0;
         this.village = new VillageScene(this, id);
         if (this.ui) this.ui.show('play');
+        if (this.lesson) this.lesson.arrive();
       } }
     ]);
   }
@@ -8513,10 +8548,10 @@ class Game {
       const patch = { xp: (this.selected.xp || 0) + xp, gold: (this.selected.gold || 0) + gold };
       if (M.id === 'tutorial') {
         patch.tutorialCompleted = true;
-        if (firstClear) {   // a Shuriken do Ebasu vai equipada; a Roupa Ninja vai para a Mochila
+        if ((this.selected.forgeLesson || 0) < 3) patch.forgeLesson = this.selected.forgeLesson || 1;   // a aula continua no Ferreiro da vila (ForgeLesson)
+        if (firstClear) {   // a Shuriken do Ebasu vai equipada
           let c = this.selected;
           if (!Gear.equippedId(c, 'weapon')) c = { ...c, ...Gear.give(c, ['shuriken'], { equip: true, seen: true }) };
-          if (!(c.inventory || []).some(x => x.id === 'roupa_ninja')) { c = { ...c, ...Gear.give(c, ['roupa_ninja']) }; items.push('roupa_ninja'); }
           patch.inventory = c.inventory; patch.equip = c.equip;
         }
       } else patch.missions = [...new Set([...(this.selected.missions || []), M.id])];
@@ -8531,8 +8566,8 @@ class Game {
         if (!Jutsu.learned(this.selected).includes('clone_jutsu')) Object.assign(patch, Jutsu.learn(this.selected, 'clone_jutsu', { equip: true }));
         items.push('clone_jutsu');
       }
-      if (firstClear && !MissionManager.isTraining(M.id)) {   // missões de batalha: a entrega segue reward.items (os treinos com o Ebasu têm a sua, acima)
-        const G = MissionManager.grant({ ...this.selected, ...patch }, M); Object.assign(patch, G.patch); items.push(...G.items);
+      if (firstClear) {   // a entrega segue reward.items; o que o professor já deu na aula (acima) não repete
+        const G = MissionManager.grant({ ...this.selected, ...patch }, M, { tutorial: ['shuriken'], tutorial2: ['shunshin'], tutorial3: ['bomba_fumaca'], tutorial5: ['clone_jutsu'] }[M.id]); Object.assign(patch, G.patch); items.push(...G.items);
       }
       const saved = this.onReward ? this.onReward(this.selected.id, patch) : null;
       this.selected = { ...this.selected, ...(saved || patch) };
@@ -9308,6 +9343,7 @@ class Game {
     if (id === 'exit') { if (this.phase === 'over') return this.onButton('to-map'); this.sound.click(); this.confirmExit = true; if (this.charging) { this.charging = false; this.mouseCharging = false; this.sound.stopCharge(); } return; }
     if (id === 'exit-no') { this.sound.click(); this.confirmExit = false; return; }
     if ((id === 'exit-yes' || id === 'to-map') && this.match && (this.match.kind === 'arena' || (this.match.kind === 'mission' && this.match.hub))) { this.sound.click(); return this.enterVillage(this.match.hub); }
+    if (id === 'to-forge') { this.sound.click(); return this.enterVillage(); }
     if (id === 'to-village') { this.sound.click(); return this.enterVillage(this.match && this.match.hub); }
     if (id === 'exit-yes' || id === 'to-map') { this.sound.click(); return this.leaveTo(this.selected && this.selected.tutorialCompleted ? 'map' : 'roster'); }
     if (id === 'again') return this.restartMatch();
@@ -9552,7 +9588,7 @@ class Game {
   drawBanner(c) {
     const vw = this.viewW, vh = this.viewH, k = this.bannerT, ch = this._cur;
     const S = Config.TURN_BANNER.show, inT = easeOutCubic(clamp(k / 0.3, 0, 1)), outT = easeInCubic(clamp((k - (S - 0.35)) / 0.35, 0, 1));
-    const off = (1 - inT) * -vw + outT * vw, y = vh * 0.38, h = 70, w = Math.min(560, vw - 60), x = vw / 2 - w / 2;
+    const T = this.tutorial, h = 70, off = (1 - inT) * -vw + outT * vw, y = Math.max(vh * 0.38, T && T.step && !T.finished ? T.stepBox().bot + 30 + h / 2 : 0), w = Math.min(560, vw - 60), x = vw / 2 - w / 2;
     c.save(); c.translate(off, 0);
     this.hud.parchment(c, x, y - h / 2, w, h, 4, 0.97);
     this.hud.portrait(c, ch, x + 44, y, 24);
@@ -9595,6 +9631,7 @@ class Game {
       : !tut && p ? { head: 'DESEMPENHO', cols: [{ label: 'DANO CAUSADO', value: String(p.stats.dmg), color: '#8a1a14' }, { label: 'ACERTOS', value: `${p.stats.hits}/${p.stats.shots}`, color: '#4a2a12' }] } : null;
     let buttons;
     if (needVillage) { this.overPrimary = 'to-villages'; buttons = [{ id: 'to-villages', label: 'ESCOLHER VILA', red: true }]; }
+    else if (tut && won && home && this.match.id === 'tutorial' && ForgeLesson.pending(this.selected)) { this.overPrimary = 'to-forge'; buttons = [{ id: 'to-forge', label: 'IR AO FERREIRO', red: true }]; }
     else if (tut && won && home) { this.overPrimary = 'to-village'; buttons = [{ id: 'to-village', label: this.match.hub === 'vale' ? 'VOLTAR AO VALE' : this.match.hub === 'academia' ? 'VOLTAR À ACADEMIA' : 'VOLTAR À VILA', red: true }]; }
     else if (tut && won) { this.overPrimary = 'to-map'; buttons = [{ id: 'to-map', label: 'CONTINUAR', red: true }]; }
     else if (vale) { this.overPrimary = 'to-village'; buttons = [{ id: 'to-village', label: 'VOLTAR AO VALE', red: true }]; }
@@ -10817,12 +10854,13 @@ class ShopUI extends EquipUI {
 /* ============================== Ferreiro ==============================
    Abre no local "Ferreiro" de qualquer vila (regras em Forge / Config.FORGE). Moldura forge_menu_frame, com duas abas na lateral:
      up    Fortalecimento: item no centro e 4 Tomoes (norte, leste, sul, oeste), cada lugar com o elemento que o tipo do item pede
-     make  Criação: o item no centro, os fragmentos ao norte e até 3 materiais nos outros lugares
+     make  Criação: o item no centro, os fragmentos ao norte e até 3 materiais nos outros lugares (só aparecem os itens de que o jogador tem fragmentos)
+     No Fortalecimento, os fragmentos do próprio item ficam no lugar menor, no canto (FRAG) · aula do Ebasu: ForgeLesson
    Direita: em cima os itens, embaixo o que se usa neles (Tomoes, ou fragmentos e materiais) e o Ryo gasto; esquerda, embaixo, a chance. */
 class ForgeUI extends EquipUI {
   static TABS = [{ id: 'up', name: 'Fortalecimento' }, { id: 'make', name: 'Criação' }];
   static SPOTS = [[266, 262], [391, 385], [266, 508], [141, 385]];   // norte, leste, sul, oeste (centro, base 1000 × 928)
-  static CORE = [266, 385]; static PLACE = ['ao norte', 'a leste', 'ao sul', 'a oeste'];
+  static CORE = [266, 385]; static FRAG = [396, 262]; static PLACE = ['ao norte', 'a leste', 'ao sul', 'a oeste'];
   static WORK = 850;   // ms: martelada, com os Tomoes indo para o centro
   constructor(game, auth, roster) { super(game, auth, roster); this.tab = 'up'; this.put = [null, null, null, null]; }
   shows(id) { return ['tomoe', 'fragment', 'material'].includes(Gear.slotOf(id)); }
@@ -10839,6 +10877,7 @@ class ForgeUI extends EquipUI {
       <h3 class="im-h fg-hl" style="${P(B.hl)}"></h3><h3 class="im-h fg-hr" style="${P(B.hr)}"></h3>
       <svg class="fg-cross" style="${P([76, 205, 380, 370])}" viewBox="76 205 380 370" aria-hidden="true"><circle cx="266" cy="385" r="124"/><circle cx="266" cy="385" r="78"/><path d="M266 262V508M141 385H391"/></svg>
       ${ForgeUI.SPOTS.map((q, i) => `<button type="button" class="fg-slot" data-i="${i}" style="${sq(q, 88)};--dx:${(ForgeUI.CORE[0] - q[0]) / 88 * 100}%;--dy:${(ForgeUI.CORE[1] - q[1]) / 88 * 100}%"></button>`).join('')}
+      <button type="button" class="fg-slot fg-frag" style="${sq(ForgeUI.FRAG, 74)};--dx:${(ForgeUI.CORE[0] - ForgeUI.FRAG[0]) / 74 * 100}%;--dy:${(ForgeUI.CORE[1] - ForgeUI.FRAG[1]) / 74 * 100}%"></button>
       <button type="button" class="fg-slot fg-core" style="${sq(ForgeUI.CORE, 112)}"></button><p class="fg-out" style="${P([96, 360, 340, 50])}" aria-hidden="true"></p>
       <div class="fg-rate" style="${P([96, 578, 340, 62])}"></div>
       <button type="button" class="btn gold fg-go" style="${P([136, 650, 260, 52])}"></button>
@@ -10853,10 +10892,10 @@ class ForgeUI extends EquipUI {
     });
     L.querySelectorAll('.fg-tabs button').forEach(b => { b.onclick = () => this.go(b.dataset.t); });
     L.querySelector('.fg-go').onclick = () => this.work();
-    ItemTip.bind(L, this); document.body.appendChild(L); this.L = L; this.g.keys.clear(); this.g.sound.click(); this.render();
+    ItemTip.bind(L, this); document.body.appendChild(L); this.L = L; this.g.keys.clear(); this.g.sound.click(); if (this.g.lesson) this.g.lesson.enter(this); this.render();
     setTimeout(() => { const f = L.querySelector('.fg-g1 .eq-cell:not(:disabled)') || L.querySelector('.im-x'); if (f) f.focus({ preventScroll: true }); }, 0);
   }
-  close() { if (this.open) this.busy = false; super.close(); }
+  close() { if (this.open) { this.busy = false; if (this.g.lesson) this.g.lesson.leave(); } super.close(); }
   reset() { this.key = null; this.pick = null; this.msg = ''; this.busy = false; this.put = [null, null, null, null]; }
   go(t) { if (this.busy || this.tab === t) return; this.g.sound.click(); this.tab = t; this.reset(); this.render(); this.L.querySelectorAll('.fg-grid').forEach(g => { g.scrollTop = 0; }); }
   iconHTML(id, body, up) {
@@ -10894,7 +10933,7 @@ class ForgeUI extends EquipUI {
       this.put = [null, null, null, null]; if (this.up && r.up < Forge.MAX) old.forEach((id, i) => { if (id && this.left(id) > 0) this.put[i] = id; });   // repõe os mesmos Tomoes, se ainda houver
       this.msg = !this.up ? `${it.name} criado! ${Gear.isLook(e.id) ? 'Equipe na Aparência.' : 'Equipe pela Mochila.'}`
         : ok ? `Êxito! ${it.name} subiu para o Ranking ${Forge.rank(r.up).id}.` : `Não deu certo desta vez. ${it.name} continua no Ranking ${Forge.rank(r.up).id}: o item nunca quebra nem perde Ranking.`;
-      this.good = ok; this.g.sound[ok ? 'pow' : 'deny'](); this.render();
+      this.good = ok; this.g.sound[ok ? 'pow' : 'deny'](); if (this.g.lesson) this.g.lesson.worked(this.up); this.render();
       win.classList.remove('work'); win.classList.add(ok ? 'win' : 'lose'); const o = L.querySelector('.fg-out'); o.textContent = !this.up ? 'CRIADO!' : ok ? `RANKING ${Forge.rank(r.up).id}!` : 'FALHOU'; o.style.setProperty('--uc', ok ? Forge.color(this.up ? r.up : Forge.idx(it)).color : '#ff7a5a');
       setTimeout(() => win.classList.remove('win', 'lose'), 1300);
     }, ForgeUI.WORK);
@@ -10904,7 +10943,7 @@ class ForgeUI extends EquipUI {
     L.querySelectorAll('.fg-tabs button').forEach(b => { const on = b.dataset.t === this.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
     const T = this.up ? ['Fortalecimento', 'Equipamentos', 'Escolha o que vai fortalecer', 'Tomoes', 'Clique duas vezes para usar', 'Seus Itens'] : ['Criação', 'Itens', 'Escolha o que vai criar', 'Fragmentos e materiais', 'Ganhe em missões e cartas', 'Receitas'];
     ['.fg-hl', '.fg-t1', '.fg-s1', '.fg-t2', '.fg-s2', '.fg-hr'].forEach((q, i) => { L.querySelector(q).textContent = T[i]; });
-    this.renderSlots(); this.renderGrids(); this.renderCost(); this.renderInfo();
+    this.renderSlots(); this.renderGrids(); this.renderCost(); this.renderInfo(); if (this.g.lesson) this.g.lesson.sync();
   }
   badge(r) { const R = Rarity.get(Jutsu.rarity(r)); return `<em class="fg-rk" style="--rc:${R.color}">${r}</em>`; }
   renderSlots() {
@@ -10912,6 +10951,10 @@ class ForgeUI extends EquipUI {
     core.classList.toggle('full', !!e); core.innerHTML = e ? this.iconHTML(e.id, ch.body, e.up) + (this.up ? this.badge(Forge.rank(e.up).id) : '') : '<span>Item</span>';
     core.style.setProperty('--rc', it ? Rarity.get(it.rarity).color : 'transparent'); core.setAttribute('aria-label', e ? `${it.name}: tirar` : 'Item: vazio');
     ItemTip.set(core, e ? 'item' : '', e && e.id, '', '', e && e.up); core.onclick = () => { if (e) this.choose(null); };
+    const fb = L.querySelector('.fg-frag'), fn = this.up && e ? Forge.fragNeed(e.id, e.up) : 0, fid = fn && Forge.frag(e.id), fh = fn ? Gear.qty(ch, fid) : 0; fb.hidden = !this.up; fb.className = 'fg-slot fg-frag' + (fn ? fh >= fn ? ' full' : ' lack' : e ? ' off' : '');
+    fb.style.setProperty('--rc', fn ? Rarity.get(it.rarity).color : 'transparent'); fb.innerHTML = fn ? this.iconHTML(fid, ch.body) + `<em class="qty">${fh}/${fn}</em>` : '<span>Fragmentos</span>';
+    fb.setAttribute('aria-label', fn ? `${Gear.item(fid).name}: ${fh} de ${fn}` : 'Fragmentos do item'); ItemTip.set(fb, fn ? 'item' : '', fid, `${fh} de ${fn} para este passo`);
+    fb.onclick = () => { if (this.busy) return; this.g.sound.click(); this.pick = null; this.good = null; this.msg = fn ? `Este passo gasta ${fn} de ${Gear.item(fid).name}; você tem ${fh}. Quanto maior o Ranking, mais fragmentos.` : e ? 'Este item não gasta fragmentos agora.' : 'Aqui entram os fragmentos do item que vai ser fortalecido.'; this.render(); };
     L.querySelectorAll('.fg-slot[data-i]').forEach(b => {
       const i = +b.dataset.i; b.className = 'fg-slot'; b.style.setProperty('--rc', 'transparent'); b.onclick = null;
       if (this.up) {
@@ -10949,7 +10992,7 @@ class ForgeUI extends EquipUI {
         b.onclick = () => { if (this.busy) return; this.g.sound.click(); this.pick = x.id; this.msg = ''; this.mark(g2, b); this.renderInfo(); }; b.ondblclick = () => this.add(x.id); return b;
       })); return;
     }
-    this.fill(g1, Forge.craftables(ch.body).map(id => { const P = Forge.parts(ch, id), ok = P.every(p => p.have >= p.need), b = this.cell(id, { off: !P[0].have && !ok, sel: id === this.key, note: `Fragmentos: ${P[0].have} de ${P[0].need}` }); if (ok) b.insertAdjacentHTML('beforeend', '<b class="on">✓</b>'); b.onclick = () => this.choose(id); return b; }));
+    this.fill(g1, Forge.craftables(ch.body).filter(id => Gear.qty(ch, Forge.frag(id)) > 0).map(id => { const P = Forge.parts(ch, id), ok = P.every(p => p.have >= p.need), b = this.cell(id, { sel: id === this.key, note: `Fragmentos: ${P[0].have} de ${P[0].need}` }); if (ok) b.insertAdjacentHTML('beforeend', '<b class="on">✓</b>'); b.onclick = () => this.choose(id); return b; }));
     this.fill(g2, Forge.stock(ch).map(x => { const it = Gear.item(x.id), b = this.cell(x.id, { qty: x.qty || 1, sel: this.pick === x.id, isNew: isNew(x) }); b.onclick = () => { if (this.busy) return; if (it.of) { this.choose(it.of); this.pick = x.id; this.mark(g2, null); return; } this.g.sound.click(); this.pick = x.id; this.mark(g2, b); this.renderInfo(); }; return b; }));
   }
   mark(box, b) { box.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); const t = b || box.querySelector(`[data-id="${this.pick}"]`); if (t) t.classList.add('sel'); }   // só o destaque: refazer a grade cortaria o clique duplo
@@ -10964,6 +11007,7 @@ class ForgeUI extends EquipUI {
       const P = e ? Forge.parts(ch, e.id) : [], f = P[0], M = P.slice(1); cost = e ? Forge.recipe(e.id).gold : 0; ready = !!e && P.every(p => p.have >= p.need);
       box.innerHTML = `<div><span>Fragmentos</span><b>${f ? `${f.have}/${f.need}` : '–'}</b>${M.length ? `<span>Materiais</span><b>${M.filter(p => p.have >= p.need).length}/${M.length}</b>` : ''}</div><i><u style="width:${f ? Math.min(100, f.have / f.need * 100) : 0}%"></u></i>`; box.style.setProperty('--c', ready ? '#4fd06a' : '#ffc93c'); go.textContent = 'Criar';
     }
+    if (this.up && e && !max) { const n = Forge.fragNeed(e.id, e.up); if (n && Gear.qty(ch, Forge.frag(e.id)) < n) ready = false; }
     const poor = (ch.gold || 0) < cost; go.disabled = this.busy || !ready || poor;
     L.querySelector('.fg-ryo').innerHTML = `<span>Custo</span>${Coin.HTML}<b class="${poor ? 'low' : ''}">${cost.toLocaleString('pt-BR')}</b><span>Seu Ryo</span>${Coin.HTML}<b>${(ch.gold || 0).toLocaleString('pt-BR')}</b>`;
   }
@@ -10973,11 +11017,11 @@ class ForgeUI extends EquipUI {
       const use = e && Forge.needs(e.id).includes(pit.el) && e.up < Forge.MAX;
       return this.card(box, pid, 0, pit.rank, this.msg || (!e ? 'Escolha primeiro o item que vai ser fortalecido.' : use ? `Soma ${this.pct(Forge.gain(e.up, pid))} na chance deste passo.` : `${Gear.item(e.id).name} pede: ${this.askText(e.id)}.`), 'Usar', () => this.add(pid), !use || this.left(pid) < 1);
     }
-    if (!this.up && pit && pit.slot === 'material') return this.card(box, pid, 0, '', pit.desc || '');
-    if (!e) { box.className = 'eq-info empty'; box.textContent = this.msg || (this.up ? 'Escolha um equipamento em cima e complete com Tomoes. Quanto maior o Ranking do Tomoe, maior a chance.' : 'Escolha um item em cima. Ele é criado com fragmentos, materiais e Ryo, sem risco de falhar.'); return; }
+    if (!this.up && pit && pit.slot === 'material') { const U = [...new Set(Forge.usedIn(pid, ch.body).map(id => Gear.item(id).name))]; return this.card(box, pid, 0, '', `${pit.desc || ''}${U.length ? ` Usado em: ${U.join(', ')}.` : ''}`); }
+    if (!e) { box.className = 'eq-info empty'; box.textContent = this.msg || (this.up ? 'Escolha um equipamento em cima. Cada passo gasta fragmentos dele, Tomoes e Ryo; quanto maior o Ranking do Tomoe, maior a chance.' : !Forge.craftables(ch.body).some(id => Gear.qty(ch, Forge.frag(id))) ? 'Você ainda não tem fragmentos. Eles vêm das missões e das cartas; os itens de que você tiver fragmentos aparecem aqui.' : 'Escolha um item em cima. Ele é criado com fragmentos, materiais e Ryo, sem risco de falhar.'); return; }
     const it = Gear.item(e.id), a = Stats.gear(e.id, e.up), b = Stats.gear(e.id, e.up + 1), top = e.up >= Forge.MAX, S = k => Stats.INFO[k].name;
     const st = Stats.KEYS.filter(k => a[k]).map(k => (this.up && !top ? `${S(k)} ${a[k]} → ${b[k]}` : `${S(k)} +${a[k]}`)).join(' · ');
-    if (this.up) return this.card(box, e.id, e.up, Forge.rank(e.up).id + (top ? '' : ' → ' + Forge.rank(e.up + 1).id), `${this.msg ? this.msg + ' ' : ''}${st}${top ? ' · Ranking máximo.' : ' · Pede ' + this.askText(e.id) + '.'}`);
+    if (this.up) return this.card(box, e.id, e.up, Forge.rank(e.up).id + (top ? '' : ' → ' + Forge.rank(e.up + 1).id), `${this.msg ? this.msg + ' ' : ''}${st}${top ? ' · Ranking máximo.' : ' · Pede ' + this.askText(e.id) + (Forge.fragNeed(e.id, e.up) ? ` e ${Forge.fragNeed(e.id, e.up)} fragmentos.` : '.')}`);
     const own = Gear.qty(ch, e.id); this.card(box, e.id, 0, '', `${this.msg ? this.msg + ' ' : ''}${st || it.desc || ''}${own ? ` · Você já tem ${own}.` : ''}`);
   }
   card(box, id, up, rank, text, act, fn, off) {
@@ -10985,6 +11029,80 @@ class ForgeUI extends EquipUI {
     box.innerHTML = `<div class="eq-cell" style="${this.rarStyle(id)}">${this.iconHTML(id, this.ch.body, up)}</div><div><b></b><p></p></div>${act ? `<button type="button" class="btn sm gold">${act}</button>` : '<span></span>'}`;
     const b = box.querySelector('b'); b.textContent = it.name; b.insertAdjacentHTML('beforeend', `<span class="tag" style="background:${R.color};border:1px solid ${R.dark}">${R.name.toUpperCase()}</span>${rank ? `<span class="tag fg-tag">${rank.length < 3 ? 'RANKING ' : ''}${rank}</span>` : ''}`);
     box.querySelector('p').textContent = text; const k = box.querySelector('button'); if (k) { k.onclick = fn; k.disabled = !!off; }
+  }
+}
+
+/* ============================== Aula no Ferreiro ==============================
+   2ª parte do Campo de Treinamento: ao voltar para a vila, o Ebasu leva o aluno ao Ferreiro e ensina, com itens de verdade,
+   a criar a Roupa Ninja (os fragmentos e materiais do treino) e a fortalecer a roupa criada (Tomoes, fragmentos e Ryo por conta dele).
+   ch.forgeLesson: 1 = falta criar · 2 = falta fortalecer · 3 = concluída. Fechar a janela só pausa: ela volta no próximo Ferreiro ou na próxima
+   chegada à vila. O passo sai do estado da janela (step), então nada se perde se o aluno voltar atrás; só o alvo do passo aceita clique. */
+class ForgeLesson {
+  static ITEM = 'roupa_ninja'; static TOMOE = 2;   // Ranking B: os 4 juntos dão 100% no 1º passo
+  static pending(ch) { return !!ch && ch.forgeLesson > 0 && ch.forgeLesson < 3; }
+  constructor(game) { this.g = game; this.open = false; this.L = null; this.ui = null; this.wait = null; }
+  get stage() { return (this.g.selected || {}).forgeLesson || 0; }
+  /* chegada à vila: o convite, com o Ferreiro em destaque */
+  arrive() {
+    const g = this.g, v = g.village, s = v && v.spots.find(x => x.forge); if (!ForgeLesson.pending(g.selected) || !s || this.open) return;
+    const L = document.createElement('div'); L.className = 'fl-layer'; L.setAttribute('role', 'dialog'); L.setAttribute('aria-modal', 'true'); L.setAttribute('aria-label', 'Aula no Ferreiro'); document.body.appendChild(L);
+    this.open = true; this.L = L; g.keys.clear(); v.near = s; const at = () => { if (g.village !== v || !this.open) return; if (v.W) { v.near = s; v.camGoal = clamp(s.cx * v.W - v.vw / 2, 0, v.maxCam()); } else setTimeout(at, 100); }; at();
+    const done = () => { this.open = false; this.L = null; L.remove(); };
+    L.appendChild(this.card(this.stage > 1 ? 'Voltou! Ainda falta a segunda parte da aula: o Fortalecimento. Vamos ao Ferreiro?' : 'Aqui é o Ferreiro da sua vila. Ele cria itens com fragmentos e materiais, e deixa mais fortes os que você já tem. Vamos fazer a sua Roupa Ninja!',
+      [['Depois', () => { done(); g.sound.click(); }], ['Entrar no Ferreiro', () => { done(); g.openForge(); }]]));
+    L.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(); } }); L.querySelector('.gold').focus();
+  }
+  card(text, acts = [], head = '') {
+    const d = document.createElement('div'), pic = this.g.assets.npcPortrait('ebasu', 144); d.className = 'fl-box'; d.setAttribute('aria-live', 'polite');
+    d.innerHTML = '<div class="fl-top"><i></i><div><b>Ebasu</b><small></small></div></div><p></p>'; d.querySelector('small').textContent = head || 'Aula no Ferreiro'; d.querySelector('p').textContent = text;
+    if (pic) { const im = new Image(); im.alt = ''; im.src = pic.toDataURL(); d.querySelector('i').appendChild(im); }
+    if (acts.length) { const a = document.createElement('div'); a.className = 'fl-acts'; acts.forEach(([t, fn], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ' + (i === acts.length - 1 ? 'gold' : 'wood'); b.textContent = t; b.onclick = fn; a.appendChild(b); }); d.appendChild(a); }
+    return d;
+  }
+  /* a janela do Ferreiro abriu (F = ForgeUI) */
+  enter(F) {
+    this.ui = null; this.wait = null; if (!ForgeLesson.pending(this.g.selected)) return; this.ui = F; this.supply();
+    const L = F.L, stop = e => { const S = this.now; if (!S || e.target.closest('.fl-box,.im-x') || (S.hot && e.target.closest(S.hot + (S.also ? ',' + S.also : '')))) return; e.stopPropagation(); e.preventDefault(); if (e.type === 'click') this.nudge(); };
+    for (const t of ['click', 'dblclick', 'mousedown']) L.addEventListener(t, stop, true);
+    L.addEventListener('keydown', e => { if (/^Arrow/.test(e.key)) e.stopPropagation(); }, true);
+  }
+  leave() { this.ui = null; this.wait = this.now = null; }
+  nudge() { const b = this.ui && this.ui.L.querySelector('.fl-box'); if (b) { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); } this.g.sound.deny(); }
+  uid() { return (Forge.entries(this.ui.ch).filter(e => e.id === ForgeLesson.ITEM && !e.up).pop() || {}).key; }
+  tomoe(i) { return Forge.tomoe(Forge.needs(ForgeLesson.ITEM)[i], ForgeLesson.TOMOE); }
+  /* completa o que faltar para a parte atual da aula; não dá nada a quem já tem */
+  supply() {
+    const F = this.ui, ch = F.ch, id = ForgeLesson.ITEM, need = {}; let gold;
+    if (this.stage === 1) { const R = Forge.recipe(id); need[Forge.frag(id)] = R.frags; for (const m of R.materials) need[m.id] = m.qty; gold = R.gold; }
+    else { for (let i = 0; i < 4; i++) need[this.tomoe(i)] = (need[this.tomoe(i)] || 0) + 1; need[Forge.frag(id)] = Forge.fragNeed(id, 0); gold = Forge.cost(id, 0); if (!this.uid()) need[id] = Gear.qty(ch, id) + 1; }
+    const add = []; for (const k in need) for (let n = Gear.qty(ch, k); n < need[k]; n++) add.push(k);
+    const patch = {}; if (add.length) patch.inventory = Gear.give(ch, add).inventory; if ((ch.gold || 0) < gold) patch.gold = gold;
+    if (Object.keys(patch).length) F.save(patch);
+  }
+  /* o item saiu da bigorna */
+  worked(up) { if (this.ui) this.wait = up ? 'forte' : 'criado'; }
+  next(stage) { this.wait = null; this.ui.save({ forgeLesson: stage, ...(stage === 2 ? { gold: (this.ui.ch.gold || 0) + Forge.cost(ForgeLesson.ITEM, 0) } : {}) }); this.g.sound.click(); if (stage < 3) { this.supply(); this.ui.render(); } else { const F = this.ui; this.leave(); F.L.querySelectorAll('.fl-box').forEach(b => b.remove()); F.L.querySelectorAll('.fl-hot').forEach(b => b.classList.remove('fl-hot')); F.L.classList.remove('fl-on'); } }
+  step() {
+    const F = this.ui, id = ForgeLesson.ITEM, R = Forge.recipe(id), n = Forge.fragNeed(id, 0), k = this.uid();
+    if (this.wait === 'criado') return { n: 1, t: 'Criada, e sem risco de falhar! Para vestir, equipe a roupa pela Mochila. Agora a segunda parte: deixar o item mais forte. Os Tomoes, os fragmentos e o Ryo desta vez são por minha conta.', act: ['Continuar', () => this.next(2)] };
+    if (this.wait === 'forte') return { n: 2, t: 'Ranking C! O status subiu e a sombra do item mudou de cor. A cada Ranking o passo pede mais fragmentos e Ryo, e a chance cai: use Tomoes melhores. Se falhar, você perde o que usou, mas o item nunca quebra. Fragmentos, Tomoes e materiais vêm das missões e das cartas.', act: ['Terminar a aula', () => this.next(3)] };
+    if (F.busy) return { n: this.stage, t: 'Martelando…' };
+    if (this.stage === 1) {
+      if (F.up) return { n: 1, t: 'O Ferreiro faz duas coisas: Fortalecimento e Criação. Comece pela aba Criação.', hot: '.fg-tabs [data-t=make]' };
+      if (F.key !== id) return { n: 1, t: 'Aqui aparecem os itens de que você tem fragmentos. Escolha a Roupa Ninja.', hot: `.fg-g1 [data-id=${id}]` };
+      return { n: 1, t: `Ela pede ${R.frags} fragmentos, ${R.materials.map(m => `${m.qty} de ${Gear.item(m.id).name}`).join(', ')} e ${R.gold} de Ryo. Você tem tudo: clique em Criar.`, hot: '.fg-go' };
+    }
+    if (!F.up) return { n: 2, t: 'Agora abra a aba Fortalecimento.', hot: '.fg-tabs [data-t=up]' };
+    if (F.key !== k) return { n: 2, t: 'Todo item começa no Ranking D e pode chegar ao SS. Escolha a Roupa Ninja que você criou.', hot: `.fg-g1 [data-key="${k}"]` };
+    if (!F.put.every(Boolean)) return { n: 2, t: `Cada tipo de item pede 4 Tomoes; a roupa quer ${F.askText(id)}. Clique duas vezes nos Tomoes de Ranking B em destaque (faltam ${F.put.filter(x => !x).length}).`, hot: [...new Set([0, 1, 2, 3].filter(i => !F.put[i]).map(i => `.fg-g2 [data-id=${this.tomoe(i)}]`))].join(','), also: '.eq-info button' };
+    return { n: 2, t: `Além dos Tomoes, este passo gasta ${n} fragmentos da própria roupa e Ryo. Com Tomoes de Ranking B a chance é de ${F.pct(Forge.chance(0, F.put))}. Clique em Fortalecer!`, hot: '.fg-go' };
+  }
+  /* redesenha o cartão e o destaque depois de cada render da janela */
+  sync() {
+    const F = this.ui; if (!F || !F.L) return; const S = this.now = this.step(), L = F.L; L.classList.add('fl-on');
+    L.querySelectorAll('.fl-box').forEach(b => b.remove()); L.querySelectorAll('.fl-hot').forEach(b => b.classList.remove('fl-hot'));
+    L.appendChild(this.card(S.t, S.act ? [S.act] : [], `${S.n === 1 ? 'Criação' : 'Fortalecimento'} (parte ${S.n} de 2)`)); const H = S.hot ? [...L.querySelectorAll(S.hot)] : []; H.forEach(b => b.classList.add('fl-hot'));
+    const f = S.act ? L.querySelector('.fl-acts .btn') : H[0]; if (f) { f.focus({ preventScroll: true }); const b = f.closest('.fg-grid'); if (b) b.scrollTop = Math.max(0, f.offsetTop - b.offsetTop - 10); }
   }
 }
 
@@ -11753,7 +11871,7 @@ const boot = async () => {
     { label: 'Campo de Treinamento', weight: 2, run: r => Loader.cap(Promise.all([game.assets.loadStage('training', r), game.assets.loadEbasu()]), 8000) },
     { label: 'Arte da batalha', weight: 1, run: r => Loader.cap(game.assets.loadBattleArt(r), 8000) },
     { label: 'Afinando os sons', weight: 1, run: () => game.sound.prepare() },
-    { label: 'Abrindo a vila oculta', weight: 1, run: () => { Coin.css(); game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.appearance = new AppearanceUI(game, auth, roster); game.jutsus = new JutsusUI(game, auth, roster); game.items = new ItemsUI(game, auth, roster); game.shop = new ShopUI(game, auth, roster); game.forge = new ForgeUI(game, auth, roster); game.status = new StatusUI(game, auth, roster); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
+    { label: 'Abrindo a vila oculta', weight: 1, run: () => { Coin.css(); game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.appearance = new AppearanceUI(game, auth, roster); game.jutsus = new JutsusUI(game, auth, roster); game.items = new ItemsUI(game, auth, roster); game.shop = new ShopUI(game, auth, roster); game.forge = new ForgeUI(game, auth, roster); game.status = new StatusUI(game, auth, roster); game.lesson = new ForgeLesson(game); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
   ], { minTime: 1100 });
   LoadingCatalog.preload();   // as 20 telas de carregamento chegam em segundo plano
   const A = game.assets, bodiesOk = Object.keys(Config.BODIES).every(b => A.bodyImg[b]);
