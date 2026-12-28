@@ -24,9 +24,9 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
   // ---- passiva desde a abertura, para os dois ----
   const start = r => ev(r => { const g = ninjaStrike, P = _X.Config.GEAR_ITEMS.neruto_cheeks_male.passive, R = Math.random; g.ai.begin = () => { g.ai.state = 'idle'; }; for (const c of g.chars) { c.passives = P; c.buffs = []; c.hp = c.maxHp; } g.logLines = []; Math.random = () => r; g.startTurn(true); Math.random = R; const f = g.focusFoe(); return { cur: g._cur === g.player, me: g.player.buffs.map(b => b.id).join(), foe: f.buffs.map(b => b.id).join() }; }, r);
   await ev(() => ninjaStrike.startArena()); await until(() => ninjaStrike.mode === 'play' && !nsLoading.active && ninjaStrike.phase === 'aim', 45000);
-  const A = await start(0); ok(A.me === 'atk,def' && A.foe === 'atk,def', 'os dois recebem os bônus já na abertura da luta', A);
+  const A = await start(0); ok((A.cur ? A.me : A.foe) === 'atk' && (A.cur ? A.foe : A.me) === 'def', 'bônus já na abertura da luta: ATK para quem joga, DEF para o adversário', A);
   const K = await ev(() => { const g = ninjaStrike, a = g._cur, b = g.chars.find(c => c !== a), R = Math.random; b.hp = b.maxHp * .5; g.turnIndex = g.chars.indexOf(b); Math.random = () => 0; g.startTurn(); const one = b.buffs.map(x => x.id).join(), left = a.buffs.length; Math.random = () => .99; g.turnIndex = g.chars.indexOf(a); g.startTurn(); g.turnIndex = g.chars.indexOf(b); g.startTurn(); Math.random = R; return { one, left, later: b.buffs.length }; });
-  ok(K.one === 'atk,def,heal' && K.left === 2 && K.later === 0, 'quem joga depois mantém os bônus na 1ª vez, sorteia a cura e volta ao normal na seguinte', K);
+  ok(K.one === 'heal,atk' && K.left === 1 && K.later === 0, 'cada rodada sorteia de novo e nada passa para a seguinte', K);
   // ---- aura até o fim da ação ----
   await ev(() => { const g = ninjaStrike, R = Math.random; g.timed = false; g.player.hp = g.player.maxHp; g.turnIndex = g.chars.indexOf(g.player); Math.random = () => 0; g.startTurn(); Math.random = R; });
   await p.waitForTimeout(4200); const L = await ev(() => [ninjaStrike.phase, ninjaStrike.player.passT]); ok(L[0] === 'aim' && L[1] >= .4, 'aura continua depois dos 3 s antigos', L); await shot('aura_mira');

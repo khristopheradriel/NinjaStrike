@@ -333,32 +333,37 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .ms-tabs button{min-width:120px;padding:5px 18px;border:0;border-radius:999px;background:transparent;color:#fff3d0;font:900 14px/1.2 var(--font-ui);cursor:pointer;text-shadow:0 1px 0 #000}
 .ms-tabs button[aria-selected=true]{background:linear-gradient(180deg,#ffe48a,#f2b51c 60%,#c8861a);color:#3a1a06;text-shadow:0 1px 0 rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px #8a5a12}
 .ms-tabs button:focus-visible{outline:3px solid #ffcf4a;outline-offset:2px}
-.ms-cur{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 16px;align-items:center;text-align:left}
+.ms-cur{display:grid;grid-template-columns:auto minmax(0,1fr);width:min(620px,100%);margin:0 auto;gap:6px 20px;align-items:center;text-align:left}
 .ms-cur .fwin-acts{grid-column:1 / -1}
-.ms-cur .fwin-summary{margin:10px 0 0}
+/* recompensas: XP e ouro em cima, itens logo embaixo, no mesmo quadro */
+.ms-rew{margin:12px 0 0;border-radius:10px;background:rgba(255,250,236,.55);border:1.5px solid rgba(138,85,40,.6)}
+.ms-cur .fwin-summary{width:auto;margin:0;border:0;background:none}
+.ms-rew .ms-gifts{justify-content:center;flex-wrap:wrap;gap:10px;margin:0 14px;padding:11px 0;border-top:1.2px solid rgba(138,85,40,.35)}.ms-rew .ms-gifts:empty{display:none}
 .ms-cur .fwin-summary b.gold{color:#a8741c}
 .ms-num{display:block;width:clamp(56px,9.5dvh,84px);height:clamp(56px,9.5dvh,84px)}   /* letra do Ranking da missão (RankMark) */
 .ms-num svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 2px rgba(40,18,4,.45))}
 /* miniaturas das recompensas (MissionsUI.gifts): quadradas, borda na cor da raridade */
-.ms-gifts{display:flex;gap:6px;justify-content:flex-end}
+.ms-gifts{display:flex;gap:6px;justify-content:flex-start}
 .ms-gift{--rc:#e5e7eb;position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:radial-gradient(circle at 50% 38%,#4a3658,#1d1424);border:2px solid #1c1208;box-shadow:inset 0 0 0 2px var(--rc),0 2px 3px rgba(40,18,4,.35)}
 .ms-gift img{width:80%;height:80%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
 .ms-gift.perk img{width:calc(100% - 4px);height:calc(100% - 4px);border-radius:4px;filter:none}
 .ms-gift b,.ms-row .ms-gift b{position:absolute;right:4px;bottom:3px;font:900 12px/1 var(--font-ui);color:#fff;text-shadow:0 0 2px #1c1208,0 0 2px #1c1208,0 1px 0 #1c1208}
 .ms-gift em{position:absolute;left:-5px;top:-5px;width:16px;height:16px;display:grid;place-items:center;border-radius:50%;background:#2e7d32;border:1.5px solid #10300f;color:#fff;font:900 9px/1 var(--font-ui)}
-.ms-cur .ms-gifts{flex-direction:column}.ms-cur .ms-gift{width:clamp(52px,9dvh,72px);height:clamp(52px,9dvh,72px)}
-/* celular: as miniaturas vão para baixo do nome, para não espremer o texto */
+.ms-cur .ms-gift{width:clamp(44px,8.4dvh,62px);height:clamp(44px,8.4dvh,62px)}.ms-row .ms-gifts{margin-top:5px;gap:5px}.ms-row .ms-gift{flex:0 1 36px;width:auto;min-width:0;height:auto;aspect-ratio:1;border-radius:7px}
+/* celular: uma missão por linha, com miniaturas menores */
+@media (max-width:900px){.ms-layer .ms-list{grid-template-columns:1fr}}
+@media (max-width:560px){.ms-cur{grid-template-columns:1fr;text-align:center}.ms-cur .ms-num{margin:0 auto}.ms-rew .ms-gifts{gap:7px;margin:0 8px}.ms-cur .ms-gift{width:42px;height:42px}}
 @media (max-width:560px),(max-height:520px){
-  .ms-list .ms-row{grid-template-columns:auto minmax(0,1fr) auto}.ms-list .ms-row .ms-num,.ms-list .ms-row .btn.ms-play{grid-row:1 / span 2}.ms-list .ms-row .btn.ms-play{grid-column:3;min-width:84px;padding:0 8px;font-size:13px}
-  .ms-row .ms-gifts{grid-column:2;grid-row:2;justify-content:flex-start;gap:5px}.ms-row .ms-gift{flex:0 1 26px;width:auto;min-width:0;height:auto;aspect-ratio:1;align-self:center;border-width:1.5px;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--rc)}.ms-row .ms-gift b{right:2px;bottom:2px;font-size:10px}
+  .ms-list .ms-row{grid-template-columns:auto minmax(0,1fr) auto}.ms-list .ms-row .btn.ms-play{min-width:84px;padding:0 8px;font-size:13px}
+  .ms-row .ms-gifts{gap:5px;margin-top:4px}.ms-row .ms-gift{flex:0 1 28px;width:auto;min-width:0;height:auto;aspect-ratio:1;align-self:center;border-width:1.5px;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--rc)}.ms-row .ms-gift b{right:2px;bottom:2px;font-size:10px}
   .ms-gift em{width:12px;height:12px;font-size:7px;border-width:1px}
   .ms-list .ms-row .ms-txt b{font-size:12.5px;letter-spacing:-.01em}.ms-list .ms-row .btn.ms-play{min-width:70px;padding:0 6px;font-size:12px}.ms-list .ms-row .ms-num{width:30px;height:30px}.ms-list .ms-row{gap:2px 7px;padding:5px 8px}}
 @media (max-height:520px){.ms-row .ms-txt small{display:none}}
 .ms-area{margin:0;font:800 12px var(--font-ui);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 .ms-desc{margin:4px 0 0;font:700 14px/1.35 var(--font-body);color:var(--ink2)}
 .ms-empty{padding:12px 0}
-.ms-list{display:grid;grid-template-columns:1fr;gap:6px;width:min(780px,100%);margin:0 auto;text-align:left}
-.ms-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:2px 10px;align-items:center;padding:7px 10px;border-radius:10px;background:rgba(255,250,236,.6);border:1.5px solid rgba(138,85,40,.55)}
+.ms-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;margin:0 auto;text-align:left}
+.ms-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 10px;border-radius:10px;background:rgba(255,250,236,.6);border:1.5px solid rgba(138,85,40,.55)}
 .ms-row .ms-num{width:42px;height:42px}
 .ms-row .ms-txt{min-width:0}
 .ms-row b{display:block;font:600 15px/1.15 var(--font-title);color:var(--wood2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -395,7 +400,7 @@ input[aria-invalid=true]{border-color:var(--err);background:#fff1ee}
 .vp-card[aria-checked=true]{border-color:#c8312a;box-shadow:0 0 0 3px #ffcf4a;background:#fff6dc}
 .vp-card:focus-visible{outline:3px solid #ffcf4a;outline-offset:2px}
 @media (max-width:640px){ .vp-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .vp-card small{display:none} .ms-tabs button{min-width:96px} }
-@media (max-height:520px){ .ms-row .btn.ms-play{min-width:84px;min-height:32px;padding:0 8px;font-size:13px} .ms-list{gap:5px;grid-template-columns:repeat(2,minmax(0,1fr));width:100%} .ms-ico{width:36px;height:36px;border-width:2.5px} .ms-ico.big{width:50px;height:50px} .ms-row{gap:2px 7px} .ms-row b{font-size:13.5px} .ms-layer .fwin{max-width:820px} .ms-row{padding:4px 8px} .ms-row .ms-num{width:32px;height:32px} .ms-tabs{margin-bottom:6px} .vp-card small{display:none} .vp-grid{gap:6px;margin-top:6px} .vp-card img{aspect-ratio:16/8} .ms-desc{font-size:12.5px} }
+@media (max-height:520px){ .ms-row .btn.ms-play{min-width:84px;min-height:32px;padding:0 8px;font-size:13px} .ms-list{gap:5px} .ms-ico{width:36px;height:36px;border-width:2.5px} .ms-ico.big{width:50px;height:50px} .ms-row{gap:2px 7px} .ms-row b{font-size:13.5px} .ms-layer .fwin{max-width:820px} .ms-row{padding:4px 8px} .ms-row .ms-num{width:32px;height:32px} .ms-tabs{margin-bottom:6px} .vp-card small{display:none} .vp-grid{gap:6px;margin-top:6px} .vp-card img{aspect-ratio:16/8} .ms-desc{font-size:12.5px} }
 /* ---------- Equipamentos + Mochila (EquipUI) ----------
    Mesma janela flutuante (.fwin) com dois painéis escuros no estilo da HUD de batalha: o boneco com os
    slots de equipamento (borda da raridade) e a Mochila (filtros + páginas 4 × 4). Clique seleciona,
@@ -519,15 +524,22 @@ img.framed{width:88%!important;height:88%!important;object-fit:contain;filter:no
 .fl-top{display:flex;align-items:center;gap:10px}.fl-top i{flex:none;width:52px;height:52px;border-radius:10px;overflow:hidden;border:2px solid #2a170a;background:linear-gradient(180deg,#cfe6f7,#8fb4d6)}.fl-top img{display:block;width:100%;height:100%}
 .fl-top b{display:block;font:600 18px/1.1 var(--font-title);color:#8a1a14}.fl-top small{font:800 11px/1.3 var(--font-ui);color:#6b4a2a}
 .fl-box p{margin:8px 0 0}.fl-acts{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}.fl-box.nudge{animation:fl-nudge .35s}
-.forge-layer.fl-on{grid-template-columns:minmax(200px,270px) auto;justify-content:center;gap:0 24px}
-.forge-layer.fl-on .im-win{grid-column:2;grid-row:1;width:min(calc(95vw - 260px),calc(94dvh * 1100 / 1021),860px)}.forge-layer.fl-on .fl-box{grid-column:1;grid-row:1;width:100%;z-index:3}
+.fwin-layer.fl-on{grid-template-columns:minmax(200px,270px) auto;justify-content:center;gap:0 24px}
+.fwin-layer.fl-on :is(.im-win,.st-win){grid-column:2;grid-row:1;width:min(calc(95vw - 260px),calc(94dvh * 1100 / 1021),860px)}.fwin-layer.fl-on .fl-box{grid-column:1;grid-row:1;width:100%;z-index:3}
 body:has(.fl-on) .itip{display:none}   /* a dica flutuante cobriria a janela durante a aula */
 .fl-hot{outline:3px solid #ffe14a!important;outline-offset:1px;animation:fl-hot 1s ease-in-out infinite}.fg-grid .fl-hot{outline-offset:-3px}
 @keyframes fl-hot{50%{outline-color:#fff;filter:brightness(1.35)}}
 @keyframes fl-nudge{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-@media (max-height:520px){.fl-box{padding:8px 10px;font-size:12px;line-height:1.3}.fl-top i{width:36px;height:36px}.fl-top b{font-size:15px}.fl-top small{font-size:9.5px}.forge-layer.fl-on{grid-template-columns:minmax(160px,230px) auto;gap:0 26px}}
-@media (max-aspect-ratio:1/1){.forge-layer.fl-on{grid-template-columns:1fr;align-content:center;gap:14px 0}.forge-layer.fl-on .im-win{grid-column:1;justify-self:center;width:min(90vw,70dvh)}.forge-layer.fl-on .fl-box{grid-column:1;grid-row:2;justify-self:center;width:min(520px,92vw);font-size:14px}}
-@media (prefers-reduced-motion:reduce){.fl-hot,.fl-box.nudge{animation:none}}
+@media (max-height:520px){.fl-box{padding:8px 10px;font-size:12px;line-height:1.3}.fl-top i{width:36px;height:36px}.fl-top b{font-size:15px}.fl-top small{font-size:9.5px}.fwin-layer.fl-on{grid-template-columns:minmax(160px,230px) auto;gap:0 26px}}
+@media (max-aspect-ratio:1/1){.fwin-layer.fl-on{grid-template-columns:1fr;align-content:center;gap:14px 0}.fwin-layer.fl-on :is(.im-win,.st-win){grid-column:1;justify-self:center;width:min(90vw,70dvh)}.fwin-layer.fl-on .fl-box{grid-column:1;grid-row:2;justify-self:center;width:min(520px,92vw);font-size:14px}}
+.fwin-layer.fl-on .fwin{grid-column:2;grid-row:1;width:min(calc(95vw - 330px),900px);margin-left:28px}
+/* aulas dos menus (Tour): alvo aceso no mapa, o resto escurecido */
+.fl-map{display:block;padding:0}.fl-map .fl-box{position:absolute;z-index:2}.fl-dim{position:absolute;inset:0;width:100%;height:100%;fill:rgba(16,8,26,.58)}
+.fl-ring,.fl-dash{position:absolute;box-sizing:border-box;border-radius:14px;background:none;padding:0}.fl-ring{cursor:pointer;border:4px solid #ffe14a;box-shadow:0 0 0 2px #2a170a,0 0 22px 4px rgba(255,214,90,.75);animation:fl-hot 1s ease-in-out infinite}.fl-ring:focus{outline:none}.fl-ring:hover{background:rgba(255,226,120,.18)}
+.fl-dash{border:3px dashed #ffe9a0;pointer-events:none}.fl-mark{outline:3px dashed #ffb52e!important;outline-offset:1px}.eq-cells .fl-mark{outline-offset:-3px}
+@media (max-height:520px){.fl-map .fl-box{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:8px 12px}.fl-map .fl-top,.fl-map .fl-box p{grid-column:1}.fl-map .fl-top i{width:36px;height:36px}.fl-map .fl-box p{margin:4px 0 0}.fl-map .fl-acts{grid-column:2;grid-row:1 / span 2;margin:0}}
+@media (max-width:640px){.fwin-layer.fl-on .fwin{width:92vw;margin:0}}@media (max-aspect-ratio:1/1){.fwin-layer.fl-on .fwin{grid-column:1;justify-self:center;margin:40px 0 24px;width:88vw;max-height:64dvh}}
+@media (prefers-reduced-motion:reduce){.fl-hot,.fl-ring,.fl-box.nudge{animation:none}}
 .fg-slot .qty{left:0;right:0;bottom:12%;text-align:center}
 .fg-rk{position:absolute;left:8%;top:7%;font:900 max(9px,1.45cqw)/1 var(--font-ui);font-style:normal;color:var(--rc);text-shadow:0 0 2px #0c0812,0 1px 0 #0c0812,1px 0 0 #0c0812,-1px 0 0 #0c0812,0 -1px 0 #0c0812}
 .fg-slot .fg-rk{left:15%;top:14%;font-size:max(10px,1.8cqw)}
@@ -588,7 +600,7 @@ body:has(.fl-on) .itip{display:none}   /* a dica flutuante cobriria a janela dur
 .eqf-win .eq-info p{font-size:max(10px,1.4cqw);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .eqf-win .eq-info.empty{font-size:max(10px,1.4cqw)}
 .eqf-win .eq-info .btn{min-width:0;min-height:0;height:max(26px,4.6cqw);padding:0 1.4cqw;font-size:max(11px,1.6cqw);white-space:nowrap}
-@media(max-width:560px){.eqf-win .eq-info p{-webkit-line-clamp:1}.eqf-win .ju-acts{flex-direction:column;gap:3px}}
+@media(max-width:560px){.eqf-win .eq-info p{-webkit-line-clamp:1}.eqf-win .ju-acts{flex-direction:column;gap:3px;grid-column:auto}}
 /* janela de Status Base: arte status_menu_frame.png (Config.UI_ART.statusFrame) com os elementos em %
    (StatusUI.BOX, base 1000 × 928). Reaproveita .im-title/.im-x/.im-h/.im-fig do menu de Itens       */
 .st-win{position:relative;container-type:inline-size;width:min(96vw,calc(96dvh * 1100 / 1021),860px);aspect-ratio:1100/1021;
@@ -692,7 +704,7 @@ body:has(.fl-on) .itip{display:none}   /* a dica flutuante cobriria a janela dur
 .roster .slot .lvl .tag:last-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .tag{display:inline-block;padding:1px 9px;border-radius:999px;border:1.5px solid var(--line);font:600 12px var(--font-ui)}
 .tag.red{background:var(--red);color:#fff3d8}.tag.gold{background:var(--gold);color:var(--line)}.tag.green{background:#7cbf4a;color:#14280a}
-.slot .acts{margin-top:auto;display:grid;grid-template-columns:1fr auto;gap:8px}
+.slot .acts{margin-top:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}@media (max-height:520px){.slot .acts{gap:5px}.slot .acts .btn{min-width:0;padding:0 7px;font-size:13px}}
 .slot.empty{align-items:center;justify-content:center;text-align:center;border-style:dashed;cursor:pointer;color:var(--muted);font:800 15px var(--font-body)}
 .slot.empty b{font:600 20px var(--font-title);color:var(--wood2)}
 .slot.empty:hover,.slot.empty:focus-visible{border-color:var(--red);outline:none;filter:brightness(1.03)}
@@ -871,6 +883,7 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
 const ease = (k, dt) => 1 - Math.exp(-k * dt);
+const val = x => (typeof x === 'function' ? x() : x);
 const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
 const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
 const easeInCubic = t => t * t * t;
@@ -911,10 +924,10 @@ const DYES = {
   rosa: { name: 'Tinta Rosa', rarity: 'uncommon', color: '#f57fb2', art: true }, marrom: { name: 'Tinta Marrom', rarity: 'uncommon', color: '#8a5230', art: true }
 };
 const dyeMaterial = (id, D) => { const k = 'tinta_' + id, M = material(k, D.name, D.rarity || 'common', D.rarity ? 'Tinta de mistura, para dar cor aos equipamentos.' : 'Tinta de cor pura, para dar cor aos equipamentos.'); if (!D.art) { delete M[k].img; M[k].dye = D.color; } return M; };
-/* passiva das Bochechas do Neruto (os dois corpos): três chances separadas a cada início de rodada do portador */
+/* passiva das Bochechas do Neruto (os dois corpos): três chances separadas a cada rodada (cura e ATK na dele, DEF na do adversário) */
 const CHEEKS_PASSIVE = {
   id: 'chakra_laranja', name: 'Chakra Laranja', when: 'turnStart',
-  desc: 'No início de cada rodada sua: 12% de chance de curar 8% da Vida, 15% de ATK +20% e 15% de DEF +20% até a sua próxima rodada.',
+  desc: 'Na sua rodada: 12% de chance de curar 8% da Vida e 15% de ATK +20%. Na rodada do adversário: 15% de DEF +20%. Cada efeito acaba no fim da rodada em que apareceu.',
   procs: [{ buff: 'heal', chance: 0.12, value: 0.08 }, { buff: 'atk', chance: 0.15, value: 0.2 }, { buff: 'def', chance: 0.15, value: 0.2 }]
 };
 const Config = {
@@ -1257,12 +1270,17 @@ const Config = {
   /* Dojutsus: estilos de olhos que têm status (os demais são só visual): { '<eyeId>': { name, rarity, body?, stats?, passive?, active? } } */
   DOJUTSUS: {},
   /* Efeitos das passivas de início de rodada (passive[].when: 'turnStart', procs: [{ buff, chance, value }]). Cada um é sorteado sozinho
-     e nunca dobra; atk e def valem até a próxima rodada do portador. Ícones no cartão da batalha: HUD.buffIcon.   */
+     e dura só até o fim da rodada em que saiu (nunca passa para a seguinte): cura e ATK são sorteados na rodada do portador; DEF, na dos
+     adversários, que é quando ele recebe os golpes. Ícones no cartão: HUD.buffIcon · raposa ao ativar: Config.FOX, Game.drawFoxes.   */
   BUFFS: {
     heal: { name: 'Cura', color: '#43c463', dark: '#1c6b34' },
     atk:  { name: 'Ataque', color: '#f0533a', dark: '#8a1f14' },
     def:  { name: 'Defesa', color: '#3f9be8', dark: '#1b4f8a' }
   },
+  /* raposa que surge ao lado do ninja quando uma passiva de rodada ativa (mesma animação dos selos de mão) */
+  FOX: { src: './assets/fx/raposa_nove_caudas.webp', size: 132, time: 2, glow: '#ff8a2a', name: 'Raposa de Nove Caudas' },
+  /* tela de subir de nível (LevelUp): peças soltas, fáceis de trocar */
+  LEVEL_UP: { medal: './assets/fx/nivel_medalha.webp', shuriken: './assets/fx/nivel_shuriken.webp', lock: 1.5 },
   /* Diferença de Ranking entre os dois ninjas: XP, ouro e cartas de quem vence. Cada Ranking do adversário acima do vencedor
      soma `up`; cada Ranking abaixo tira `down` (mesmo Ranking = 1) */
   RANK_GAP: { up: 0.3, down: 0.2, min: 0.2, max: 2.5 },
@@ -2211,6 +2229,7 @@ class AssetManager {
     jobs.push([[F.small, F.src], img => { Projectile.fury = this.fit(img, 256); }]);
     const H = Config.SEALS;
     jobs.push([[H.small, H.src], img => { this.seals = this.sliceSheet(img, H.cols, H.rows, 200).map(f => this.chromaKey(f)); }]);
+    for (const [k, u] of [['fox', Config.FOX.src], ['lvMedal', Config.LEVEL_UP.medal], ['lvShuriken', Config.LEVEL_UP.shuriken]]) jobs.push([[u], img => { this[k] = img; }]);
     const Wn = Config.WINDOW;
     jobs.push([[Wn.small, Wn.orig], img => { this.fwin = img; this.fwinThemed = {}; }]);
     const U = Config.UI_ART;
@@ -5297,9 +5316,11 @@ class HUD {
       c.beginPath(); c.ellipse(ch.x, ch.y - 36, 30, 44, 0, 0, TAU); c.stroke(); c.restore();
     }
     if (g.mode === 'play' && (g.phase === 'aim' || g.phase === 'banner') && g.current === ch) {
-      const by = y - 30 + Math.sin(g.time * 6) * 3;
-      c.fillStyle = '#ffd45a'; c.strokeStyle = OL; c.lineWidth = 2; c.lineJoin = 'round';
-      c.beginPath(); c.moveTo(x - 8, by - 8); c.lineTo(x + 8, by - 8); c.lineTo(x, by + 2); c.closePath(); c.fill(); c.stroke();
+      const by = y - 42 + Math.sin(g.time * 6) * 3, D = 42, F = Projectile.sheet && Projectile.sheet[0];   // de quem é a vez: uma shuriken girando
+      c.save(); c.translate(x, by); c.shadowColor = '#ffd45a'; c.shadowBlur = 10 * g.scale * g.dpr; c.rotate(g.time * 3.2);
+      if (F) { const k = D / Math.max(F.width, F.height); c.drawImage(F, -F.width * k / 2, -F.height * k / 2, F.width * k, F.height * k); }
+      else { c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? 4.5 : D / 2; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); c.fillStyle = '#c9d3dc'; c.fill(); c.lineWidth = 2; c.strokeStyle = OL; c.stroke(); }
+      c.restore();
     }
   }
 
@@ -5396,7 +5417,7 @@ class HUD {
     (ch.buffs || []).forEach((b, i) => {
       const id = `buff:${s}:${b.id}`, by = y + i * (s + gap), pop = ch.passT > 0 ? easeOutBack(clamp((ch.passA - i * 0.12) / 0.3, 0.01, 1)) : 1;
       c.save(); c.translate(x + s / 2, by + s / 2); c.scale(pop, pop); this.buffIcon(c, b.id, -s / 2, -s / 2, s); c.restore();
-      this.btn(id, x, by, s, s); if (this.hovered(id)) this.tip(x + s / 2 + 60, by + s + 52, `${Config.BUFFS[b.id].name} · ${b.by}`, b.id === 'heal' ? `Curou ${b.got} de HP no início da rodada` : `${this.g.buffText(b)} até a próxima rodada de ${ch.name}`);
+      this.btn(id, x, by, s, s); if (this.hovered(id)) this.tip(x + s / 2 + 60, by + s + 52, `${Config.BUFFS[b.id].name} · ${b.by}`, b.id === 'heal' ? `Curou ${b.got} de HP no início da rodada` : `${this.g.buffText(b)} só nesta rodada`);
     });
   }
   /* ícones dos efeitos (Config.BUFFS): Cura = coração com cruz, Ataque = lâmina com seta, Defesa = escudo; moldura laranja da passiva */
@@ -5806,7 +5827,7 @@ class HUD {
     // inclinação do chão e o arco que o braço alcança dali
     const [lo, hi] = ch.aimRange, gx = Math.cos(ch.rise * DEG) * f, gy = -Math.sin(ch.rise * DEG), arc = a => (f > 0 ? -a * DEG : Math.PI + a * DEG);
     c.lineWidth = 3; c.strokeStyle = 'rgba(255,212,90,.5)'; c.beginPath(); c.arc(cx, cy, R - 1.5, arc(lo), arc(hi), f > 0); c.stroke();
-    c.lineWidth = 2; c.strokeStyle = 'rgba(160,112,58,.85)'; c.beginPath(); c.moveTo(cx - gx * (R - 6), cy - gy * (R - 6) + 14); c.lineTo(cx + gx * (R - 6), cy + gy * (R - 6) + 14); c.stroke();
+    c.lineCap = 'butt'; for (const [lw, col] of [[5, 'rgba(20,10,4,.7)'], [2.6, '#c98d4a']]) { c.lineWidth = lw; c.strokeStyle = col; c.beginPath(); c.moveTo(cx - gx * (R - 1.5), cy - gy * (R - 1.5)); c.lineTo(cx + gx * (R - 1.5), cy + gy * (R - 1.5)); c.stroke(); }   // ângulo do corpo: de uma ponta à outra, pelo centro
     const needle = (a, col, lw, f = ch.facing) => { const r = a * DEG, ux = f * Math.cos(r), uy = -Math.sin(r); c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx + ux * (R - 22), cy + uy * (R - 22)); c.lineTo(cx + ux * (R - 4), cy + uy * (R - 4)); c.stroke(); };
     if (ch.lastAngle !== null) needle(ch.lastAngle, 'rgba(200,220,255,0.55)', 2.5, ch.lastFacing);
     needle(ch.angle, '#ffd45a', 3.2);
@@ -6461,7 +6482,7 @@ class Tutorial2Controller extends TutorialController {
    Vale Verdejante, missão 'tutorial3' (depois do 2º treino). Ebasu entrega a Bomba de Fumaça
    (animação de entrega), explica o item, o BOT ataca com a cortina ativa (a demonstração sempre
    erra) e depois ele ensina a infundir chakra nas armas, liberando os ataques 4 a 9.
-   No treino a bomba usada não sai da Mochila; no fim vêm +2 Bombas de Fumaça.          */
+   No treino a bomba usada não sai da Mochila; no fim vêm as outras Bombas de Fumaça (3 no total).          */
 class Tutorial3Controller extends Tutorial2Controller {
   constructor(game) {
     super(game);
@@ -6575,7 +6596,7 @@ class Tutorial3Controller extends Tutorial2Controller {
     if (this.finished || this.ending) return; this.ending = true; this.i = this.STEPS.length; this.line = null; this.lines = []; this.hint = '';
     const tell = (t, o = {}) => this.say(t, { block: true, ...o });
     tell('Excelente! Agora você sabe usar itens e infundir chakra nas suas armas.', { pose: 'talk' });
-    tell('Leve mais duas Bombas de Fumaça. Você pode trocar os itens dos slots Z, X e C no menu de Itens.', { pose: 'idle' });
+    tell('Leve mais três Bombas de Fumaça. Você pode trocar os itens dos slots Z, X e C no menu de Itens.', { pose: 'idle' });
     tell('Foi uma honra te ensinar. Espero que a gente se reencontre muitas vezes pelo caminho!', { pose: 'talk' });
     tell('O Vale Verdejante é o lugar ideal para treinar. De tempos em tempos, ninjas de várias vilas vão aparecer por aqui, prontos para uma batalha.', { pose: 'idle' });
     tell('', { act: () => { this.finished = true; this.line = null; this.lines = []; this.g.finish(this.g.player, { tutorial: true }); } });
@@ -6993,7 +7014,7 @@ class LoadingScreen {
 const VillageCatalog = {
   FUNCS: {
     leader:   { name: 'Sede do Líder', short: 'Sede', soon: 'Fale com o líder da vila: capítulos da história, promoções de rank e recompensas de progresso.' },
-    dojo:     { name: 'Arena de Treino', short: 'Arena', arena: true, soon: 'Duelos de treino contra ninjas bots com aparência sorteada. Sem recompensa: treine a mira, o vento e os ataques à vontade.' },
+    dojo:     { name: 'Arena de Treino', short: 'Arena', arena: true, soon: 'Duelos de treino contra ninjas bots com aparência sorteada. Treine a mira, o vento e os ataques à vontade e vire cartas de prêmio no fim.' },
     forge:    { name: 'Ferreiro', short: 'Ferreiro', forge: true, soon: 'Fortaleça seus itens com Tomoes e crie novos com fragmentos e materiais.' },
     market:   { name: 'Mercado', short: 'Mercado', shop: true, soon: 'Armas, roupas, acessórios, itens e visuais à venda pelo ouro ganho nas batalhas.' },
     // ponta da trilha desenhada na ilustração: leva ao mapa aberto do Vale Verdejante
@@ -7526,7 +7547,7 @@ class VillageScene {
     if (this.def.neutral || this.def.shared) hud.txt(c, this.def.neutral ? 'Campo aberto de treino · acesso das 5 vilas' : this.def.tagline, pcx, py + 65, vw < 700 ? 11.5 : 13, '#fff3d0', { align: 'center', weight: 900, sw: 3 });
     // botões em ícones coloridos (canto inferior direito); no Vale só a volta para a vila natal
     const snd = { id: 'mute', icon: 'sound', label: 'Som', muted: g.sound.muted };
-    const menus = [{ id: 'v-missions', icon: 'missions', label: 'Missões' }, { id: 'v-bag', icon: 'bag', label: 'Mochila' }, { id: 'v-appearance', icon: 'appearance', label: 'Aparência' }, { id: 'v-jutsus', icon: 'jutsus', label: 'Jutsus' }, { id: 'v-items', icon: 'items', label: 'Itens' }, { id: 'v-roster', icon: 'ninjas', label: 'Ninjas' }];
+    const menus = [{ id: 'v-missions', icon: 'missions', label: 'Missões' }, { id: 'v-bag', icon: 'bag', label: 'Mochila' }, { id: 'v-appearance', icon: 'appearance', label: 'Aparência' }, { id: 'v-jutsus', icon: 'jutsus', label: 'Jutsus' }, { id: 'v-items', icon: 'items', label: 'Itens' }, { id: 'v-roster', icon: 'ninjas', label: 'Ninjas' }].filter(b => Tour.has(g.selected, b.id));   // cada menu aparece com a aula dele (Tour)
     const B = this.def.open ? [{ id: 'v-home', icon: 'home', label: 'Voltar à vila' }, ...menus, snd] : [...menus, snd];   // no Vale: os mesmos ícones das vilas + a volta para casa
     const gap = vw < 520 ? 10 : 18, R = Math.min(vw < 520 ? 24 : 28, Math.floor((vw - 30 - (B.length - 1) * gap) / (2 * B.length))), cyB = vh - R - 26;
     B.forEach((b, i) => {
@@ -7643,7 +7664,7 @@ class VillageScene {
     const pi = this.cardFace(ch); if (pi) c.drawImage(pi, cx - q, cy - q + 2, q * 2, q * 2);
     c.restore();
     c.save(); c.beginPath(); c.arc(cx, cy, r - 7, 0, TAU); c.lineWidth = 2; c.strokeStyle = '#7a4a14'; c.stroke(); c.restore();
-    hud.btn('v-status', cx - r, cy - r, r * 2, r * 2);   // avatar → janela de Status Base
+    if (Tour.has(ch, 'v-status')) hud.btn('v-status', cx - r, cy - r, r * 2, r * 2);   // avatar → janela de Status Base
   }
   /* pergaminho do local no layout padrão das janelas (HUD.menuPanel) */
   drawModal(c, vw, vh) {
@@ -7652,7 +7673,7 @@ class VillageScene {
     const act = this.primary(s);
     if (s.duel) {   // desafio a um ninja de passagem
       const b = s.duel, R = ValeBots.rankOf(b.rank), D = Config.RANK_DIFF[b.rank], V = VillageCatalog.get(b.village), gap = RankGap.steps(b.rank, MissionManager.rank((g.selected && g.selected.xp) || 0).id), k = RankGap.mult(gap);
-      return g.hud.menuPanel(c, {
+      return this.modalBox = g.hud.menuPanel(c, {
         ribbon: this.def.name, title: b.name, theme: this.def.win, close: 'v-close', alpha: a, rise: (1 - a) * 16,
         tag: { text: `${R.name.toUpperCase()} · NÍVEL ${b.level}`, color: R.color },
         text: `${V ? V.name : 'Ninja viajante'} · Dificuldade: ${D.label}. ${R.title}.`,
@@ -7660,11 +7681,11 @@ class VillageScene {
         buttons: [{ id: 'v-close', label: 'FECHAR' }, { id: 'v-duel', label: 'LUTAR', red: true }]
       });
     }
-    const tag = s.arena ? { text: '1 JOGADOR · TREINO', color: '#2e7d32' } : s.story ? { text: 'HISTÓRIA · EM BREVE', color: '#7a4a24' } : { text: 'EM BREVE', color: '#c8312a' };
     const story = s.story && MissionManager.LIST.some(m => m.place === 'academia' && MissionManager.status(g.selected, m.id) === 'open');   // missão da história liberada
+    const tag = s.arena ? { text: '1 JOGADOR · TREINO', color: '#2e7d32' } : s.story ? { text: story ? 'HISTÓRIA' : 'HISTÓRIA · EM BREVE', color: story ? '#a8341c' : '#7a4a24' } : { text: 'EM BREVE', color: '#c8312a' };
     const note = s.arena ? 'Oponente novo a cada luta' : s.story ? (story ? 'Há missão da história esperando por você' : 'Novas missões da história chegam em breve') : 'Função prevista para uma próxima atualização';
     const label = { 'v-arena': 'LUTAR', 'v-story': 'MISSÕES' }[act];
-    g.hud.menuPanel(c, {
+    this.modalBox = g.hud.menuPanel(c, {
       ribbon: this.def.name, title: s.name, theme: this.def.win, close: 'v-close', alpha: a, rise: (1 - a) * 16,
       tag, text: s.soon, note,
       buttons: act ? [{ id: 'v-close', label: 'FECHAR' }, { id: act, label, red: true }] : [{ id: 'v-close', label: 'FECHAR', red: true }]
@@ -7909,7 +7930,7 @@ class CardDraw {
     this.g = g; this.grade = grade; this.left = grade.picks; this.t = -1.5 - this.pre; this.time = Config.CARDS.time; this.closed = false; this.doneT = null; this.won = [];
     const foe = g.chars.find(c => c !== g.player), rk = foe && g.hud.rankOfChar(foe), lv = (foe && foe.level) || 1;
     this.foe = { vale: g.match.kind === 'vale', rank: (rk && rk.id) || BotFactory.rankForLevel(lv), level: lv, won: !!g.winner && g.winner === g.player, gap: g.gap || 0 };
-    const M = g.match.kind === 'mission' && MissionManager.get(g.match.id); if (M && M.rank) this.foe.item = Config.JUTSU_RANKS.findIndex(x => x.id === M.rank);   // missão: itens do Ranking dela
+    const M = g.match.kind === 'mission' && MissionManager.get(g.match.id); if (M && M.rank) { this.foe.item = Config.JUTSU_RANKS.findIndex(x => x.id === M.rank); this.foe.focus = CardDraw.focus(M, g.selected.body); }   // missão: itens do Ranking dela + o que o item dos fragmentos pede
     this.deck = CardDraw.deal(this.foe, g.selected.body).map(x => ({ ...x, picked: false, at: null }));
     g.log(`Nota da partida: ${grade.id} (${grade.score} pontos).`, '#6b4a2a');
   }
@@ -7924,12 +7945,27 @@ class CardDraw {
     for (let s = 0; s < Math.abs(gap); s++) if (gap > 0) { move('D', 'A'); move('D', 'B'); } else { move(deck.S > 1 ? 'S' : 'A', 'D'); move('B', 'D'); }
     return { deck, ss: clamp(lerp(C.wild[R[i]], C.wild[R[j]], f) * K, 0, 1), mult: mult * K };
   }
+  /* missão que dá fragmentos → { materials: os da receita do item, elements: os Tomoes do fortalecimento dele }; sem fragmentos, null.
+     Nessa mesa, as cartas de material e de Tomoe saem só dessas listas (o resto do sorteio não muda) e cada um deles aparece ao menos uma vez */
+  static focus(M, body) {
+    const L = MissionManager.gives(M, body).map(x => Gear.item(x.id)).filter(it => it && it.slot === 'fragment' && Forge.recipe(it.of)); if (!L.length) return null;
+    return { materials: [...new Set(L.flatMap(it => Forge.recipe(it.of).materials.map(m => m.id)))], elements: [...new Set(L.flatMap(it => Forge.needs(it.of)))] };
+  }
+  static ensure(deck, F, base) {
+    const T = id => Gear.item(id), want = [...F.materials.map(id => [x => x.id === id, id, 'material']), ...F.elements.map(e => [x => x.id.startsWith(`tomoe_${e}_`), Forge.tomoe(e, base), 'tomoe'])], C = Config.CARDS;
+    for (const [has, id, slot] of want) {
+      if (deck.some(x => x.kind === 'item' && has(x))) continue;
+      const same = deck.filter(x => x.kind === 'item' && Gear.slotOf(x.id) === slot), dup = same.find(x => same.filter(y => (slot === 'tomoe' ? y.id.slice(0, y.id.lastIndexOf('_')) === x.id.slice(0, x.id.lastIndexOf('_')) : y.id === x.id)).length > 1), k = dup || deck.filter(x => x.kind === 'gold').sort((a, b) => a.qty - b.qty)[0]; if (!k) continue;
+      Object.assign(k, { rank: Config.JUTSU_RANKS[Rarity.rank(T(id).rarity)].id, kind: 'item', id, qty: slot === 'material' ? C.matQty[0] : 1 });
+    }
+    return deck;
+  }
   /* cartas de uma partida: [{ rank, kind: 'gold' | 'item', id, qty }] embaralhadas */
   static deal(foe, body) {
     const Q = this.table(foe), L = []; for (const [k, n] of Object.entries(Q.deck)) for (let i = 0; i < n; i++) L.push(k);
     L.push(Math.random() < Q.ss ? 'SS' : 'S');
     for (let i = L.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [L[i], L[j]] = [L[j], L[i]]; }
-    const o = { base: this.itemBase(foe), gap: foe && foe.won !== false ? foe.gap || 0 : 0, kinds: foe && foe.vale ? Config.CARDS.valeKinds : undefined }; return L.map(k => this.prize(k, Q.mult, body, o));
+    const o = { base: this.itemBase(foe), gap: foe && foe.won !== false ? foe.gap || 0 : 0, kinds: foe && foe.vale ? Config.CARDS.valeKinds : undefined, focus: foe && foe.focus }, D = L.map(k => this.prize(k, Q.mult, body, o)); return o.focus ? this.ensure(D, o.focus, o.base) : D;
   }
   /* Ranking (0…5) normal dos itens desta mesa; derrota = o mais baixo */
   static itemBase({ rank = 'gakusei', won = true, item = -1 } = {}) { return !won ? 0 : item >= 0 ? item : Rarity.rank((Config.RANK_DIFF[rank] || Config.RANK_DIFF.gakusei).gear); }
@@ -7942,10 +7978,11 @@ class CardDraw {
     const R = Config.RARITY[k].id, ok = it => !!it && it.rarity === R && it.card !== false && Gear.fits(it.id, body), all = Shop.gearIds().map(id => Gear.item(id)).filter(ok);
     return { tomoe: Config.FORGE.elements.map(e => Forge.tomoe(e.id, k)), frag: all.filter(it => Forge.canCraft(it)).map(it => Forge.frag(it.id)), item: all.filter(it => it.slot === 'item').map(it => it.id), material: Object.keys(Config.MATERIALS).filter(id => ok(Gear.item(id)) && Forge.usedIn(id).length) };
   }
-  static prize(rank, mult = 1, body, { base = 0, gap = 0, kinds = Config.CARDS.kinds } = {}) {
+  static prize(rank, mult = 1, body, { base = 0, gap = 0, kinds = Config.CARDS.kinds, focus = null } = {}) {
     const C = Config.CARDS;
     if (Math.random() < C.item) {   // carta de item: a cor passa a ser a do Ranking do item
-      const k = base + this.step(base, gap), P = this.pool(k, body), kind = BotFactory.weighted(Object.keys(kinds).filter(x => P[x].length), x => kinds[x]), F = { frag: C.fragQty, material: C.matQty }[kind];
+      const k = base + this.step(base, gap), P = this.pool(k, body); if (focus) { P.tomoe = focus.elements.map(e => Forge.tomoe(e, k)); P.material = P.material.filter(id => focus.materials.includes(id)); }
+      const kind = BotFactory.weighted(Object.keys(kinds).filter(x => P[x].length), x => kinds[x]), F = { frag: C.fragQty, material: C.matQty }[kind];
       return { rank: Config.JUTSU_RANKS[k].id, kind: 'item', id: BotFactory.pick(P[kind]), qty: F ? F[0] + ((Math.random() * (F[1] - F[0] + 1)) | 0) : 1 };
     }
     const [a, b] = C.gold[rank]; return { rank, kind: 'gold', id: 'gold', qty: Math.round(rand(a, b) * mult) };
@@ -8081,34 +8118,40 @@ class CardDraw {
   drawFront(c, x, w, h) {
     const hud = this.g.hud, R = this.color(x), lv = Rarity.rank(R.id);
     rr(c, 1.5, 1.5, w - 3, h - 3, 9); const bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#f8e6c0'); bg.addColorStop(1, '#d9a56c'); c.fillStyle = bg; c.fill(); c.lineWidth = 3; c.strokeStyle = '#1c1208'; c.stroke();
-    const frag = this.isFrag(x);
-    if (frag) {   // fragmentos: fundo noturno com raios, em vez do pergaminho das outras cartas
-      c.save(); rr(c, 3, 3, w - 6, h - 6, 8); c.clip(); const fg = c.createRadialGradient(w / 2, 43, 6, w / 2, 43, 86); fg.addColorStop(0, '#a58cff'); fg.addColorStop(0.45, '#4b2f9a'); fg.addColorStop(1, '#1b1040'); c.fillStyle = fg; c.fillRect(0, 0, w, h);
-      c.fillStyle = 'rgba(190,240,255,.2)'; for (let i = 0; i < 12; i++) { const a = i * TAU / 12; c.beginPath(); c.moveTo(w / 2, 43); c.arc(w / 2, 43, 110, a, a + TAU / 24); c.closePath(); c.fill(); } c.restore();
+    const frag = this.isFrag(x), hi = this.hi(x);
+    if (hi) {   // fragmentos (roxo) e Tomoes (fogo): fundo escuro com raios, em vez do pergaminho das outras cartas
+      c.save(); rr(c, 3, 3, w - 6, h - 6, 8); c.clip(); const fg = c.createRadialGradient(w / 2, 43, 6, w / 2, 43, 86); hi.bg.forEach((q, i) => fg.addColorStop([0, 0.45, 1][i], q)); c.fillStyle = fg; c.fillRect(0, 0, w, h);
+      c.fillStyle = hi.ray; for (let i = 0; i < 12; i++) { const a = i * TAU / 12; c.beginPath(); c.moveTo(w / 2, 43); c.arc(w / 2, 43, 110, a, a + TAU / 24); c.closePath(); c.fill(); } c.restore();
     }
     const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, R.light); gr.addColorStop(0.5, R.color); gr.addColorStop(1, R.dark); rr(c, 5, 5, w - 10, h - 10, 6); c.lineWidth = 3.5; c.strokeStyle = gr; c.stroke();
     const s = 52, ix = w / 2 - s / 2, iy = 17; Rarity.frame(c, ix, iy, s, R.id, { t: this.g.time, bg0: '#5a4030', bg1: '#2a1a14' });
     if (x.kind === 'gold') this.coins(c, w / 2, iy + s / 2, s, lv + 1);
-    else { const img = Gear.icon(x.id); if (img) { const b = s * (Gear.item(x.id).framed || frag ? 0.84 : 0.74), k = Math.min(b / img.width, b / img.height); c.drawImage(img, w / 2 - img.width * k / 2, iy + s / 2 - img.height * k / 2, img.width * k, img.height * k); } }
+    else { const img = Gear.icon(x.id); if (img) { const b = s * (Gear.item(x.id).framed || hi ? 0.84 : 0.74), k = Math.min(b / img.width, b / img.height); c.drawImage(img, w / 2 - img.width * k / 2, iy + s / 2 - img.height * k / 2, img.width * k, img.height * k); } }
     rr(c, 10, 76, w - 20, 32, 5); c.fillStyle = 'rgba(58,30,14,.82)'; c.fill();
-    if (frag) { rr(c, 14, 63, w - 28, 15, 7.5); const tg = c.createLinearGradient(14, 0, w - 14, 0); tg.addColorStop(0, '#5fe3ff'); tg.addColorStop(0.5, '#c9b8ff'); tg.addColorStop(1, '#ff9be6'); c.fillStyle = tg; c.fill(); c.lineWidth = 1.6; c.strokeStyle = '#1b1040'; c.stroke(); c.font = `900 9.5px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#1b1040'; c.fillText('FRAGMENTOS', w / 2, 71); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; }
+    if (hi) { rr(c, 14, 63, w - 28, 15, 7.5); const tg = c.createLinearGradient(14, 0, w - 14, 0); hi.tag.forEach((q, i) => tg.addColorStop(i / 2, q)); c.fillStyle = tg; c.fill(); c.lineWidth = 1.6; c.strokeStyle = hi.bg[2]; c.stroke(); c.font = `900 9.5px ${Config.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = hi.bg[2]; c.fillText(hi.name, w / 2, 71); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; }
     hud.txt(c, x.kind === 'gold' ? 'Ouro' : frag ? Gear.item(Gear.item(x.id).of).name : Gear.item(x.id).short || Gear.item(x.id).name, w / 2, 89, 10.5, '#ffe9b8', { align: 'center', weight: 900, maxWidth: w - 26 });
     hud.txt(c, x.kind === 'gold' ? `+${x.qty}` : `x${x.qty}`, w / 2, 104, 13, '#ffffff', { align: 'center', weight: 900 });
     const bw = x.rank.length > 1 ? 34 : 26; rr(c, 3, 3, bw, 24, 7); c.fillStyle = 'rgba(20,12,26,.94)'; c.fill(); c.lineWidth = 1.8; c.strokeStyle = R.color; c.stroke(); this.letter(c, x.rank, 3 + bw / 2, 15, 17);
   }
   isFrag(x) { return x.kind === 'item' && Gear.slotOf(x.id) === 'fragment'; }
-  /* destaque dos fragmentos, sempre que a carta está aberta: clarão pulsando atrás; por cima, borda de cores que giram, reflexo e brilhos */
-  fragGlow(c, w, h, i, k) {
+  /* cartas em destaque: cada tipo com as suas cores */
+  static HI = {
+    fragment: { name: 'FRAGMENTOS', bg: ['#a58cff', '#4b2f9a', '#1b1040'], ray: 'rgba(190,240,255,.2)', tag: ['#5fe3ff', '#c9b8ff', '#ff9be6'], glow: ['#7a5cff', '#8fe6ff', '#d58bff'], ring: ['#5fe3ff', '#ffffff', '#b79bff', '#ff9be6'], spark: '#eafcff' },
+    tomoe: { name: 'TOMOE', bg: ['#ffd98a', '#a5461a', '#350f08'], ray: 'rgba(255,226,140,.22)', tag: ['#ffe48a', '#ffc13a', '#ff9a3a'], glow: ['#ff9a2a', '#ffd45a', '#ff6a2a'], ring: ['#ffe48a', '#ffffff', '#ff9a3a', '#ff5a3a'], spark: '#fff6d0' }
+  };
+  hi(x) { return (x.kind === 'item' && CardDraw.HI[Gear.slotOf(x.id)]) || null; }
+  /* destaque dos fragmentos e dos Tomoes, sempre que a carta está aberta: clarão pulsando atrás; por cima, borda de cores que giram, reflexo e brilhos */
+  fragGlow(c, w, h, i, k, [fill, a, b]) {
     const g = this.g, P = 0.75 + 0.25 * Math.sin(g.time * 4 + i); c.save(); c.globalAlpha *= k * P;
-    c.shadowColor = '#8fe6ff'; c.shadowBlur = 20 * g.scale * g.dpr; rr(c, 0, 0, w, h, 10); c.fillStyle = '#7a5cff'; c.fill(); c.shadowColor = '#d58bff'; c.shadowBlur = 10 * g.scale * g.dpr; c.fill(); c.restore();
+    c.shadowColor = a; c.shadowBlur = 20 * g.scale * g.dpr; rr(c, 0, 0, w, h, 10); c.fillStyle = fill; c.fill(); c.shadowColor = b; c.shadowBlur = 10 * g.scale * g.dpr; c.fill(); c.restore();
   }
-  fragShine(c, w, h, i, k) {
+  fragShine(c, w, h, i, k, H) {
     const t = this.g.time + i * 0.37, a = t * 1.6, dx = Math.cos(a) * w * 0.6, dy = Math.sin(a) * h * 0.6, gr = c.createLinearGradient(w / 2 - dx, h / 2 - dy, w / 2 + dx, h / 2 + dy);
-    ['#5fe3ff', '#ffffff', '#b79bff', '#ff9be6', '#5fe3ff'].forEach((q, n) => gr.addColorStop(n / 4, q));
+    [...H.ring, H.ring[0]].forEach((q, n) => gr.addColorStop(n / 4, q));
     c.save(); c.globalAlpha *= k; rr(c, 0, 0, w, h, 10); c.lineWidth = 3; c.strokeStyle = gr; c.stroke();
     rr(c, 3, 3, w - 6, h - 6, 8); c.clip(); c.globalCompositeOperation = 'lighter';
     const x = ((t * 0.55) % 1.6) * (w + 90) - 60; c.fillStyle = 'rgba(255,255,255,.22)'; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 20, 0); c.lineTo(x - 22, h); c.lineTo(x - 42, h); c.closePath(); c.fill();
-    c.fillStyle = '#eafcff'; for (const [n, px, py] of [[0, 88, 20], [1, 20, 58], [2, 84, 60], [3, 34, 22]]) { const r = 6.5 * Math.max(0, Math.sin(t * 2.6 + n * 1.7)); if (r < 0.6) continue; c.beginPath(); c.moveTo(px, py - r); c.quadraticCurveTo(px, py, px + r, py); c.quadraticCurveTo(px, py, px, py + r); c.quadraticCurveTo(px, py, px - r, py); c.quadraticCurveTo(px, py, px, py - r); c.fill(); }
+    c.fillStyle = H.spark; for (const [n, px, py] of [[0, 88, 20], [1, 20, 58], [2, 84, 60], [3, 34, 22]]) { const r = 6.5 * Math.max(0, Math.sin(t * 2.6 + n * 1.7)); if (r < 0.6) continue; c.beginPath(); c.moveTo(px, py - r); c.quadraticCurveTo(px, py, px + r, py); c.quadraticCurveTo(px, py, px, py + r); c.quadraticCurveTo(px, py, px - r, py); c.quadraticCurveTo(px, py, px, py - r); c.fill(); }
     c.restore();
   }
   /* aura da carta escolhida, na cor do ranking: clarão, chamas subindo pelas bordas e faíscas (mais forte nos rankings altos) */
@@ -8140,14 +8183,61 @@ class CardDraw {
     const L = pile > 0 ? this.layout() : null, spin = pile * (Math.sin(g.time * 13 + i * 2.4) * 0.35 + ((i * 37) % 11 - 5) * 0.03), mx = L ? lerp(0, g.viewW / 2 + Math.sin(g.time * 15 + i * 1.7) * 70 - (q.x + q.w / 2), pile) : 0, my = L ? lerp(0, (L.timer.y + L.foot) / 2 + Math.cos(g.time * 12 + i * 2.9) * 26 - (q.y + q.h / 2), pile) : 0;
     const open = !x.picked && this.left && this.t >= 0 && this.time > 0, id = 'card:' + i, hv = open && g.hud.hovered(id); if (open) g.hud.btn(id, q.x, q.y, q.w, q.h);
     const cx = q.x + q.w / 2, cy = q.y + q.h / 2 + (1 - deal) * 60, sx = Math.max(0.02, Math.abs(Math.cos(f * Math.PI))), up = x.picked ? 1 + 0.12 * Math.sin(f * Math.PI) : hv ? 1.05 : 1;
-    const frag = f > 0.5 && this.isFrag(x), fk = (f - 0.5) * 2 * (x.picked || this.t < 0 ? 1 : 0.7);
+    const hi = f > 0.5 && this.hi(x), fk = (f - 0.5) * 2 * (x.picked || this.t < 0 ? 1 : 0.7);
     c.save(); c.globalAlpha *= deal; c.translate(cx + mx, cy + my - (hv ? 4 : 0)); if (spin) c.rotate(spin); c.scale(up, up); c.translate(-q.w / 2, -q.h / 2);
     if (x.picked) this.drawAura(c, x, q.w, q.h, f);
     else if (hv) { c.save(); c.shadowColor = '#ffd45a'; c.shadowBlur = 18 * g.scale * g.dpr; rr(c, 1, 1, q.w - 2, q.h - 2, 9); c.fillStyle = '#6a1f1c'; c.fill(); c.restore(); }
     c.translate(q.w / 2, 0); c.scale(sx, 1); c.translate(-q.w / 2, 0);
-    if (f > 0.5) { if (frag) this.fragGlow(c, q.w, q.h, i, fk); this.front(c, x, q.w, q.h); if (!x.picked && this.t >= 0) { rr(c, 0, 0, q.w, q.h, 9); c.fillStyle = `rgba(18,10,26,${frag ? 0.3 : 0.55})`; c.fill(); } if (frag) this.fragShine(c, q.w, q.h, i, fk); }
+    if (f > 0.5) { if (hi) this.fragGlow(c, q.w, q.h, i, fk, hi.glow); this.front(c, x, q.w, q.h); if (!x.picked && this.t >= 0) { rr(c, 0, 0, q.w, q.h, 9); c.fillStyle = `rgba(18,10,26,${hi ? 0.3 : 0.55})`; c.fill(); } if (hi) this.fragShine(c, q.w, q.h, i, fk, hi); }
     else c.drawImage(CardDraw.back(), 0, 0, q.w, q.h);
     c.restore();
+  }
+}
+
+/* ============================== Subir de nível ==============================
+   Tela cheia depois da fala e das cartas, antes do resultado, em qualquer vitória que suba de nível: o ninja surge da fumaça num
+   redemoinho de Chakra, a medalha gira na shuriken e troca o número, e os ganhos entram um a um. Enter, Espaço ou CONTINUAR fecham
+   (depois de Config.LEVEL_UP.lock s). Peças em assets/fx/nivel_*.webp.                                                              */
+class LevelUp {
+  constructor(g, R) {
+    this.g = g; this.from = R.levelFrom; this.to = R.levelUp; this.t = 0; this.closed = false;
+    const a = Stats.base(this.from), b = Stats.base(this.to), rk = n => [...Config.RANKS].reverse().find(r => n >= r.level) || Config.RANKS[0], old = rk(this.from), now = rk(this.to);
+    this.gain = Stats.KEYS.filter(k => b[k] > a[k]).map(k => [Stats.INFO[k].name, b[k] - a[k]]); this.rank = now !== old ? now : null;
+    const s = g.selected; this.fig = new Character(g, 0, Config.BODIES[s.body].theme, 0, false, { rs: Config.RS * 2, look: Gear.dress({ ...HairCatalog.normLook(s) }, s) }); this.fig.facing = 1; this.fig.angle = 32; this.fig.grounded = true; this.fig.equipped = Gear.weaponOf(s);
+  }
+  update(dt) {
+    const g = this.g, at = x => this.t < x && this.t + dt >= x;
+    if (at(0.05)) g.sound.chakra(); if (at(1)) { g.sound.pow(); g.sound.victory(); } this.gain.forEach((_, i) => { if (at(1.3 + i * 0.12)) g.sound.tick(); });
+    this.t += dt; this.fig.animate(dt); this.fig.render();
+  }
+  close() { if (this.t < Config.LEVEL_UP.lock) return; this.closed = true; this.g.sound.click(); this.g.overT = 0.6; }
+  draw(c) {
+    const g = this.g, vw = g.viewW, vh = g.viewH, t = this.t, A = g.assets, hud = g.hud, calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, spin = calm ? 0 : t;
+    const K = Math.min(1, vh / 640, vw / 780), e = (a, d) => clamp((t - a) / d, 0, 1), pop = (a, d) => { const q = e(a, d); return q <= 0 ? 0 : easeOutBack(q); };
+    c.save(); c.globalAlpha = e(0, 0.35); const bg = c.createRadialGradient(vw / 2, vh / 2, 40, vw / 2, vh / 2, Math.max(vw, vh) * 0.7); bg.addColorStop(0, 'rgba(24,52,92,.9)'); bg.addColorStop(1, 'rgba(8,6,20,.96)'); c.fillStyle = bg; c.fillRect(0, 0, vw, vh);
+    c.translate(vw / 2, vh / 2); c.scale(K, K);
+    c.save(); c.translate(-170, 10); c.globalCompositeOperation = 'lighter';   // raios e redemoinho de Chakra atrás do ninja
+    for (let i = 0; i < 14; i++) { const a = spin * 0.25 + i * TAU / 14, rg = c.createRadialGradient(0, 0, 30, 0, 0, 520); rg.addColorStop(0, 'rgba(110,210,255,.30)'); rg.addColorStop(1, 'rgba(110,210,255,0)'); c.fillStyle = rg; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 520 * e(0.1, 0.6), a, a + 0.2); c.closePath(); c.fill(); }
+    c.globalAlpha *= 0.9; const gl = g.particles.glowSprite('#4fc8ff'), gs = 420 * pop(0.15, 0.5); c.drawImage(gl, -gs / 2, -gs / 2, gs, gs);
+    c.lineCap = 'round'; for (let i = 0; i < 9; i++) { const y = 118 - ((spin * 90 + i * 32) % 288), q = 1 - Math.abs(y + 26) / 160; if (q <= 0) continue; const w = 116 - (118 - y) * 0.12, a = spin * 3 + i; c.globalAlpha = e(0.2, 0.4) * q * 0.75; c.lineWidth = 5; c.strokeStyle = i % 3 ? '#6fe0ff' : '#ffffff'; c.beginPath(); c.ellipse(0, y, w, w * 0.24, 0, a, a + 2.1); c.stroke(); }
+    c.restore();
+    { const f = this.fig, s = 2.5, k = pop(0.35, 0.45), x = -170, y = 128; c.save(); c.globalAlpha *= e(0.35, 0.2); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(x, y, 60, 12, 0, 0, TAU); c.fill(); c.translate(x, y); c.scale(k, k);
+      c.drawImage(f.buf, -BUF.ox * s, -BUF.oy * s, BUF.w * s, BUF.h * s); c.scale(s, s); c.translate(-f.x, -f.y); HeldWeapon.drawIdle(c, f, t); c.restore(); }
+    for (let i = 0; i < 12; i++) { const q = e(0.25 + (i % 4) * 0.05, 0.8); if (q <= 0 || q >= 1) continue; const a = i * TAU / 12, d = 30 + 95 * easeOutCubic(q), r = 34 * (0.5 + q); c.globalAlpha = e(0, 0.35) * (1 - q) * 0.9; c.fillStyle = i % 2 ? '#f3f7ff' : '#cfe4f5'; c.beginPath(); c.arc(-170 + Math.cos(a) * d, 40 + Math.sin(a) * d * 0.9, r, 0, TAU); c.fill(); }
+    c.globalAlpha = e(0, 0.35);
+    { const k = pop(0.55, 0.5), hit = e(1, 0.3), n = t < 1 ? this.from : this.to, b = 1 + 0.25 * Math.sin(hit * Math.PI); c.save(); c.translate(165, -58); c.scale(k, k);   // medalha: shuriken girando atrás e o número que troca
+      if (A.lvShuriken) { c.save(); c.rotate(spin * 1.1 + 6 * easeOutCubic(e(0.55, 0.9))); c.drawImage(A.lvShuriken, -152, -152, 304, 304); c.restore(); }
+      if (A.lvMedal) c.drawImage(A.lvMedal, -98, -98, 196, 196); else { c.beginPath(); c.arc(0, 0, 92, 0, TAU); c.fillStyle = '#9c1c14'; c.fill(); c.lineWidth = 9; c.strokeStyle = '#e9b035'; c.stroke(); }
+      if (hit > 0 && hit < 1) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 1 - hit; c.lineWidth = 14 * (1 - hit); c.strokeStyle = '#fff0b0'; c.beginPath(); c.arc(0, 0, 90 + 150 * hit, 0, TAU); c.stroke(); c.restore(); }
+      hud.txt(c, 'NÍVEL', 0, -30, 17, '#ffe6a8', { align: 'center', weight: 900, sw: 4 }); c.scale(b, b); hud.txt(c, String(n), 0, 36, n > 99 ? 52 : 66, '#fff6d8', { align: 'center', title: true, weight: 400, sw: 8 }); c.restore(); }
+    { const k = pop(0.8, 0.45); c.save(); c.translate(0, -238); c.scale(k, k); const T = 'Subiu de nível!'; if (NinjaType.on) NinjaType.draw(c, T, 0, 0, { size: 62, align: 'center', maxWidth: 720 }); else hud.txt(c, T, 0, 0, 58, '#ffd45a', { align: 'center', title: true, weight: 400, sw: 9 }); c.restore(); }
+    const n = this.gain.length, cw = 104; this.gain.forEach(([name, v], i) => {   // ganhos: 3 em cima, o resto embaixo
+      const q = easeOutCubic(e(1.3 + i * 0.12, 0.3)); if (q <= 0) return; const row = i / 3 | 0, inRow = Math.min(3, n - row * 3), x = 165 - (inRow * (cw + 8) - 8) / 2 + (i % 3) * (cw + 8), y = 112 + row * 46 + (1 - q) * 20;
+      c.save(); c.globalAlpha *= q; rr(c, x, y, cw, 38, 9); const pg = c.createLinearGradient(0, y, 0, y + 38); pg.addColorStop(0, '#fbf0d2'); pg.addColorStop(1, '#e2c68c'); c.fillStyle = pg; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#2a170a'; c.stroke();
+      hud.txt(c, name, x + 11, y + 25, 13, '#6b4a2a', { weight: 900 }); hud.txt(c, '+' + v, x + cw - 11, y + 26, 18, '#2e7d32', { align: 'right', title: true, weight: 400 }); c.restore(); });
+    if (this.rank) { const k = pop(1.9, 0.4); if (k > 0) { c.save(); c.translate(-170, 172); c.scale(k, k); const s = `NOVO RANKING: ${this.rank.name.toUpperCase()}`; c.font = `900 15px ${Config.FONT}`; const w = c.measureText(s).width + 34; rr(c, -w / 2, -16, w, 32, 16); c.fillStyle = this.rank.color; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#ffe08a'; c.stroke(); hud.txt(c, s, 0, 5, 15, '#fff', { align: 'center', weight: 900, sw: 3 }); c.restore(); } }
+    c.restore();
+    if (t > Config.LEVEL_UP.lock) { c.save(); c.globalAlpha = e(Config.LEVEL_UP.lock, 0.3); g.woodButton(c, 'lvl-ok', vw / 2 - 105, Math.min(vh - 62, vh / 2 + 236 * K), 210, 48, 'CONTINUAR', null, true); c.restore(); }
   }
 }
 
@@ -8168,7 +8258,7 @@ class Game {
     this.bindInput();
   }
   /* janela DOM aberta por cima do jogo (bloqueia teclado e cliques do canvas) */
-  overlay() { return [this.bag, this.appearance, this.jutsus, this.items, this.status, this.shop, this.forge, this.missions, this.vpick, this.lesson].find(o => o && o.open && o.L) || null; }
+  overlay() { if (this.tour && this.tour.busy) return this.tour; if (this.lesson && this.lesson.ui) return this.lesson; return [this.bag, this.appearance, this.jutsus, this.items, this.status, this.shop, this.forge, this.missions, this.vpick, this.lesson].find(o => o && o.open && o.L) || null; }
   openMissions() { if (this.missions) this.missions.show(); }
   openShop() { if (this.shop) this.shop.show(); }
   openForge() { if (this.forge) this.forge.show(); }
@@ -8242,7 +8332,7 @@ class Game {
         this.chars = []; this.dummies = []; this.projectiles = []; this.particles.clear(); this.keys.clear(); this.wind = 0;
         this.village = new VillageScene(this, id);
         if (this.ui) this.ui.show('play');
-        if (this.lesson) this.lesson.arrive();
+        if (this.tour) this.tour.arrive();   // aulas obrigatórias (Tour), inclusive a do Ferreiro (ForgeLesson)
       } }
     ]);
   }
@@ -8272,7 +8362,7 @@ class Game {
     if (screen && this.ui) this.ui.show(screen);
   }
   beginMatch() {
-    this.mode = 'play'; this.turnNo = 0; this.winner = null; this.pendingRelease = false; this.logLines = []; this.confirmExit = false; this.reward = null; this.cards = null; this.talk = null;
+    this.mode = 'play'; this.turnNo = 0; this.winner = null; this.pendingRelease = false; this.logLines = []; this.confirmExit = false; this.reward = null; this.cards = null; this.lvl = null; this.foxes = []; this.talk = null;
     this.craters = []; this.projectiles = []; this.clones = []; this.tp = null; this.smokes = []; this.camHold = null; this.particles.clear(); this.turnIndex = 0;
     if (this.ui) this.ui.show('play');
   }
@@ -8475,8 +8565,8 @@ class Game {
     this.volleysLeft = 0; this.camFree = null; this.camHold = null;
     if (this.revealClone(c)) this.log(`${c.isPlayer ? 'Você é' : c.name + ' é'} o verdadeiro! O outro é o clone.`, '#1f5f8a');
     { const k = this.cloneOf(c); if (k && k.failed && this.turnNo - k.born > 1) this.popClone(k); }   // o clone falho dura a vez do adversário e se desfaz na seguinte do dono (na rodada extra ainda está lá)
-    if (first) for (const o of this.chars) { this.turnPassives(o); o.openRoll = o !== c; }   // abertura da luta: todos sorteiam a 1ª rodada, mesmo quem joga depois
-    else { if (this._last && this._last !== c) this._last.passT = Math.min(this._last.passT || 0, 0.5); this.turnPassives(c, c.openRoll); c.openRoll = false; }
+    this.foxes = []; if (!first && this._last && this._last !== c) this._last.passT = Math.min(this._last.passT || 0, 0.5);
+    for (const o of this.chars) this.turnPassives(o, o === c);   // toda rodada, desde a 1ª: os efeitos da anterior acabam e cada ninja sorteia os seus
     this._last = c;
     if (!first) {
       this.windPrev = this.wind;   // histórico: vento da rodada anterior
@@ -8489,21 +8579,21 @@ class Game {
     if (this.chars.length > 1) this.log(c.isPlayer ? `Sua vez! Vento ${this.windText()}.` : `Vez de ${c.name}.`, c.isPlayer ? '#1f5f8a' : '#8a1a14');
     if (c.fury >= 100 && !c.isAI && c.furyOpen) { this.particles.text(c.x, c.y - 112, 'FÚRIA CHEIA!', { color: '#ffd45a', size: 20 }); this.sound.pow(); }
   }
-  /* passivas de início de rodada (jogador, adversário ou bot): cada efeito é sorteado sozinho e entra no máximo uma vez.
-     Os da rodada anterior do ninja terminam aqui. Nos treinos com os professores não há sorteio.
-     keep = 1ª vez de quem não começou: ATK e DEF já saíram na abertura e continuam; falta só a cura.        */
-  turnPassives(c, keep = false) {
-    const old = keep ? (c.buffs || []).length : 0; if (!keep) c.buffs = []; if (this.tutorial || !c.alive || !c.passives) return;
+  /* passivas de início de rodada (jogador, adversário ou bot): os efeitos da rodada anterior terminam aqui e cada um é sorteado de novo,
+     sozinho. mine = a rodada é do ninja (cura e ATK); senão, é de um adversário (DEF). Nos treinos com os professores não há sorteio. */
+  turnPassives(c, mine = true) {
+    c.buffs = []; if (this.tutorial || !c.alive || !c.passives) return;
     for (const P of c.passives) for (const p of P.procs || []) {
-      if (keep && p.buff !== 'heal') continue;
-      if (c.buffs.some(b => b.id === p.buff) || (p.buff === 'heal' && c.hp >= c.maxHp) || Math.random() >= p.chance) continue;
+      if (mine === (p.buff === 'def') || c.buffs.some(b => b.id === p.buff) || (p.buff === 'heal' && c.hp >= c.maxHp) || Math.random() >= p.chance) continue;
       const b = { id: p.buff, value: p.value, by: P.name }; c.buffs.push(b);
       if (p.buff === 'heal') { b.got = Math.min(c.maxHp - c.hp, Math.round(c.maxHp * p.value)); c.hp += b.got; }
     }
     if (!c.buffs.length) return;
-    c.passT = 3; c.passA = 0; this.sound.chakra();
-    c.buffs.forEach((b, i) => this.particles.text(c.x, c.y - 128 - i * 26, this.buffText(b), { color: Config.BUFFS[b.id].color, size: 22 }));
-    const N = c.buffs.slice(old); if (N.length) this.log(`${c.name}: ${N.map(b => this.buffText(b)).join(', ')}`, '#b4560f');
+    const k = this.hiddenClone(c); this.sound.chakra(); if (!k) { c.passT = 3; c.passA = 0; }
+    for (const who of k ? [c, k] : [c]) {   // com o clone escondido, tudo aparece nos dois: nada entrega o verdadeiro
+      (this.foxes ||= []).push({ who, t: 0 }); c.buffs.forEach((b, i) => this.particles.text(who.x, who.y - 168 - i * 26, this.buffText(b), { color: Config.BUFFS[b.id].color, size: 22 }));
+    }
+    this.log(`${c.name}: ${c.buffs.map(b => this.buffText(b)).join(', ')}`, '#b4560f');
   }
   /* a aura laranja fica no ninja da vez até a ação dele terminar (o Jutsu de Clone a apaga na hora: ela entregaria o verdadeiro) */
   passHold(c) { return c === this._cur && c.alive && this.phase !== 'over' && !!(c.buffs || []).length && !(this.lastShot && this.lastShot.clone) && !this.hiddenClone(c); }
@@ -8529,6 +8619,7 @@ class Game {
     this.extraBy = null; this.turnIndex = this.nextTurnIndex(); this.startTurn();
   }
   get cardsOn() { return !!this.cards && !this.cards.closed && !this.talk; }   // as cartas esperam a fala do adversário
+  get levelOn() { return this.phase === 'over' && !!this.lvl && !this.lvl.closed && !this.talk && !this.cardsOn; }
   /* fim de partida: vitória do jogador concede XP/ouro e libera progresso */
   finish(w, o = {}) {
     if (this.phase === 'over') return;
@@ -8548,7 +8639,7 @@ class Game {
       const patch = { xp: (this.selected.xp || 0) + xp, gold: (this.selected.gold || 0) + gold };
       if (M.id === 'tutorial') {
         patch.tutorialCompleted = true;
-        if ((this.selected.forgeLesson || 0) < 3) patch.forgeLesson = this.selected.forgeLesson || 1;   // a aula continua no Ferreiro da vila (ForgeLesson)
+        if (!Tour.done(this.selected).includes('forge')) patch.forgeLesson = this.selected.forgeLesson || 1;   // a aula continua no Ferreiro da vila (ForgeLesson)
         if (firstClear) {   // a Shuriken do Ebasu vai equipada
           let c = this.selected;
           if (!Gear.equippedId(c, 'weapon')) c = { ...c, ...Gear.give(c, ['shuriken'], { equip: true, seen: true }) };
@@ -8558,7 +8649,7 @@ class Game {
       if (M.id === 'tutorial2' && !Jutsu.learned(this.selected).includes('shunshin')) {   // Shunshin aprendido, já no slot F
         Object.assign(patch, Jutsu.learn(this.selected, 'shunshin', { equip: true })); items.push('shunshin');
       }
-      if (M.id === 'tutorial3' && firstClear) {   // +2 Bombas de Fumaça extras (a 1ª veio na entrega do Ebasu), já nos slots de itens
+      if (M.id === 'tutorial3' && firstClear) {   // completa as 3 Bombas de Fumaça da missão (a 1ª veio na entrega do Ebasu, durante a aula), já nos slots de itens
         const cur = { ...this.selected, ...patch }, inv = Gear.give(cur, ['bomba_fumaca', 'bomba_fumaca']).inventory;
         Object.assign(patch, { inventory: inv }, ItemSlots.autoEquip({ ...cur, inventory: inv }, 'bomba_fumaca')); items.push({ id: 'bomba_fumaca', qty: 2 });
       }
@@ -8575,7 +8666,7 @@ class Game {
       const unlocks = [...Progress.unlockedAttacks(this.selected)].filter(id => !openBefore.has(id)).map(id => this.attack(id).name);
       if (!furyBefore && Progress.furyOpen(this.selected)) unlocks.unshift('FÚRIA');
       items = items.map(x => typeof x === 'string' ? { id: x, qty: 1 } : x);
-      this.reward = { xp, gold, levelUp: after > before ? after : 0, tutorial: MissionManager.isTraining(M.id), unlocks, items, gifts: MissionManager.gives(M, this.selected.body), owned: !firstClear };
+      this.reward = { xp, gold, levelUp: after > before ? after : 0, levelFrom: before, tutorial: MissionManager.isTraining(M.id), unlocks, items, gifts: MissionManager.gives(M, this.selected.body), owned: !firstClear };
       for (const x of items) this.log(`${Jutsu.get(x.id) ? 'Aprendido' : 'Item recebido'}: ${Gear.item(x.id).name}${x.qty > 1 ? ' x' + x.qty : ''}`, '#6b4a2a');
       if (unlocks.length) this.log(`Novo ataque liberado: ${unlocks.join(', ')}`, '#1f5f8a');
       this.log(`Recompensa: +${xp} XP · ${COIN} +${gold} ouro`, '#2e7d32');
@@ -8588,11 +8679,12 @@ class Game {
         const xp = Math.round(D.reward.xp * gapK), gold = Math.round(D.reward.gold * gapK);
         this.saveCharacter({ xp: (this.selected.xp || 0) + xp, gold: (this.selected.gold || 0) + gold });
         const after = MissionManager.levelInfo(this.selected.xp).level, unlocks = [...Progress.unlockedAttacks(this.selected)].filter(id => !openBefore.has(id)).map(id => this.attack(id).name);
-        this.reward = { xp, gold, levelUp: after > before ? after : 0, unlocks, items: [] };
+        this.reward = { xp, gold, levelUp: after > before ? after : 0, levelFrom: before, unlocks, items: [] };
         this.log(`Recompensa: +${xp} XP · ${COIN} +${gold} ouro`, '#2e7d32');
       }
       ValeBots.defeat(this, b.id);
     }
+    this.lvl = this.reward && this.reward.levelUp ? new LevelUp(this, this.reward) : null;   // aparece depois da fala e das cartas, antes do resultado
     this.cards = CardDraw.open(this, w);   // nota da partida e cartas (treinos não têm)
     if (M && M.talk && M.enemy) this.talk = new DuelTalk(this, M.enemy.npc, won ? M.talk.won : M.talk.lost);   // fala de quem lutou, antes das cartas e do resultado
     if (won) this.sound.victory(); else this.sound.defeat();
@@ -8652,6 +8744,7 @@ class Game {
     this.time += dt;
     this.windShown = lerp(this.windShown, this.wind, ease(4, dt));
     if (this.seals) { this.seals.t += dt; if (this.seals.t > this.seals.step * this.seals.seq.length || this.mode !== 'play') this.seals = null; }
+    if (this.foxes && this.foxes.length) { for (const f of this.foxes) f.t += dt; this.foxes = this.mode === 'play' ? this.foxes.filter(f => f.t < Config.FOX.time) : []; }
     this.bg.update(dt, this.wind, this.viewW, this.viewH);
     this.shake = Math.max(0, this.shake - dt * 26); this.screenFlash = Math.max(0, this.screenFlash - dt * 2.4);
     if (this.mode === 'village') { if (this.village) this.village.update(dt); return; }   // sem cena = trocando de tela (loading)
@@ -8685,7 +8778,7 @@ class Game {
         if ((this.resolveT > 1.0 && settled && !down) || (this.resolveT > 8 && !this.tp)) this.afterResolve();
         break;
       }
-      case 'over': this.overT += dt; if (this.cardsOn) this.cards.update(dt); break;
+      case 'over': this.overT += dt; if (this.cardsOn) this.cards.update(dt); else if (this.levelOn && this.overT > 0.8) this.lvl.update(dt); break;
     }
     this.updateCamera(dt);
   }
@@ -8816,6 +8909,7 @@ class Game {
     const H = Config.SEALS, n = H.names.length, prev = this.seals && this.seals.seq[this.seals.seq.length - 1];
     let seq = names ? [].concat(names).map(q => Math.max(0, H.names.indexOf(q))) : [];   // selos certos (jutsus e cenas)
     while (!names && seq.length < H.count) { const k = Math.floor(Math.random() * n); if (k !== (seq.length ? seq[seq.length - 1] : prev)) seq.push(k); }
+    this.foxes = (this.foxes || []).filter(f => f.who !== c);   // o selo ocupa o lugar da raposa
     this.seals = { who: c, seq, t: 0, step: seq.length > 2 ? H.step : H.short / seq.length };
     return this.seals.step * seq.length;   // duração total em s
   }
@@ -9295,6 +9389,7 @@ class Game {
     if (this.talk && (this.phase === 'over' || k !== 'Escape')) return this.talk.onKey(k);
     if (this.phase === 'over') {
       if (this.cardsOn) { if (k === 'Enter' || k === 'Escape') this.cards.close(); return; }
+      if (this.levelOn) { if (k === 'Enter' || k === 'Escape' || k === 'Space') this.lvl.close(); return; }
       if (this.overT > 0.8 && k === 'Enter') this.onButton(this.overPrimary || 'to-map');
       else if (this.overT > 0.8 && k === 'Escape') this.onButton('to-map');
       return;
@@ -9320,6 +9415,7 @@ class Game {
     if (id === 'mute') { this.sound.toggle(); return; }
     if (this.mode === 'village') {
       if (id.startsWith('npc:')) id = id.replace(/:mark$/, '');
+      if (!Tour.has(this.selected, id)) return;   // menu ainda sem a aula: nem o atalho abre
       if (id === 'v-status') { if (this.status) this.status.show(); return; }
       if (id === 'v-bag') { if (this.bag) this.bag.show(); return; }
       if (id === 'v-appearance') { if (this.appearance) this.appearance.show(); return; }
@@ -9331,6 +9427,7 @@ class Game {
     }
     if (id === 'dlg-next' && this.talk) return this.talk.next();
     if (this.talk && this.phase === 'over') return;   // o resultado só aparece depois da fala
+    if (this.levelOn) { if (id === 'lvl-ok') this.lvl.close(); return; }
     if (this.phase === 'over' && this.cardsOn) {
       if (id.startsWith('card:')) return this.cards.pick(+id.slice(5));
       if (id === 'cards-ok') return this.cards.close();
@@ -9394,7 +9491,7 @@ class Game {
       this.drawSmokes(c);
       this.drawGraves(c);   // por cima da fumaça em que o ninja sumiu
       this.drawVeils(c);
-      if (this.seals) this.drawSeals(c);
+      this.drawFoxes(c); if (this.seals) this.drawSeals(c);
       for (const p of this.projectiles) p.draw(c, this.particles, t);
       this.particles.draw(c);
       for (const ch of this.targets()) if ((ch.hideK ?? 1) > 0.5 && !ch.failed) this.hud.drawCharLabel(c, ch);
@@ -9410,7 +9507,7 @@ class Game {
       this.hud.draw(c);
       if (this.tutorial) this.tutorial.draw(c);
       if (!this.talk && (this.phase === 'banner' || this.phase === 'aim') && this.bannerT < Config.TURN_BANNER.show && this.chars.length > 1) this.drawBanner(c);
-      if (this.phase === 'over') { if (this.cardsOn) this.cards.draw(c); else if (!this.talk) this.drawOver(c); }
+      if (this.phase === 'over') { if (this.cardsOn) this.cards.draw(c); else if (this.levelOn) this.lvl.draw(c); else if (!this.talk) this.drawOver(c); }
       if (this.talk) this.talk.draw(c);
       if (this.confirmExit) this.drawConfirm(c);
     }
@@ -9554,6 +9651,17 @@ class Game {
     }
     c.restore();
   }
+  /* passiva ativada: a raposa surge ao lado do ninja com a mesma entrada, halo e saída dos selos de mão */
+  drawFoxes(c) {
+    const F = Config.FOX, img = this.assets.fox;
+    for (const f of this.foxes || []) {
+      const w = f.who; if (!w.alive || (w.hideK ?? 1) < 0.5) continue; const lt = f.t / F.time, sz = F.size * (0.82 + 0.18 * Math.min(1, lt * 8)), cx = w.x - w.facing * (F.size * 0.5 + 34), cy = w.y - 70;
+      c.save(); c.globalAlpha = clamp(Math.min(1, lt * 8) * (lt < 0.85 ? 1 : (1 - lt) / 0.15), 0, 1);
+      c.save(); c.globalCompositeOperation = 'lighter'; c.drawImage(this.particles.glowSprite(F.glow), cx - sz * 0.95, cy - sz * 0.95, sz * 1.9, sz * 1.9); c.restore();
+      if (img) { const h = sz * img.height / img.width; c.drawImage(img, cx - sz / 2, cy - h / 2, sz, h); }
+      this.hud.txt(c, F.name, cx, cy - sz * 0.5 - 8, 14, '#ffe3b8', { align: 'center', sw: 4, weight: 900 }); c.restore();
+    }
+  }
   drawSeals(c) {
     const S = this.seals, H = Config.SEALS, who = S.who, st = S.step; if (!who || !who.alive) return;
     const i = Math.min(S.seq.length - 1, Math.floor(S.t / st)), lt = (S.t - i * st) / st, k = S.seq[i];
@@ -9631,7 +9739,8 @@ class Game {
       : !tut && p ? { head: 'DESEMPENHO', cols: [{ label: 'DANO CAUSADO', value: String(p.stats.dmg), color: '#8a1a14' }, { label: 'ACERTOS', value: `${p.stats.hits}/${p.stats.shots}`, color: '#4a2a12' }] } : null;
     let buttons;
     if (needVillage) { this.overPrimary = 'to-villages'; buttons = [{ id: 'to-villages', label: 'ESCOLHER VILA', red: true }]; }
-    else if (tut && won && home && this.match.id === 'tutorial' && ForgeLesson.pending(this.selected)) { this.overPrimary = 'to-forge'; buttons = [{ id: 'to-forge', label: 'IR AO FERREIRO', red: true }]; }
+    else if (tut && won && home && this.match.id === 'tutorial' && (Tour.next(this.selected) || {}).id === 'forge') { this.overPrimary = 'to-forge'; buttons = [{ id: 'to-forge', label: 'IR AO FERREIRO', red: true }]; }
+    else if (t2 && won && home && (Tour.next(this.selected) || {}).id === 'jutsus') { this.overPrimary = 'to-forge'; buttons = [{ id: 'to-forge', label: 'VOLTAR À VILA', red: true }]; }   // a aula de Jutsus é na vila
     else if (tut && won && home) { this.overPrimary = 'to-village'; buttons = [{ id: 'to-village', label: this.match.hub === 'vale' ? 'VOLTAR AO VALE' : this.match.hub === 'academia' ? 'VOLTAR À ACADEMIA' : 'VOLTAR À VILA', red: true }]; }
     else if (tut && won) { this.overPrimary = 'to-map'; buttons = [{ id: 'to-map', label: 'CONTINUAR', red: true }]; }
     else if (vale) { this.overPrimary = 'to-village'; buttons = [{ id: 'to-village', label: 'VOLTAR AO VALE', red: true }]; }
@@ -9893,9 +10002,9 @@ class MissionsUI {
       }
       const c = document.createElement('div'); c.className = 'ms-cur';
       c.innerHTML = `<span class="ms-num"></span><div class="ms-txt"><p class="ms-area"></p><p class="fwin-q"></p><p class="ms-desc"></p>
-        <div class="fwin-summary"><div><small>EXPERIÊNCIA</small><b></b></div><div><small>OURO</small><b class="gold"></b></div></div></div>
+        <div class="ms-rew"><div class="fwin-summary"><div><small>EXPERIÊNCIA</small><b></b></div><div><small>OURO</small><b class="gold"></b></div></div></div></div>
         <div class="fwin-acts"><button type="button" class="btn gold ms-play"></button></div>`;
-      c.querySelector('.ms-txt').after(this.gifts(m, 'open')); c.querySelector('.ms-num').innerHTML = RankMark.html(m.rank); c.querySelector('.ms-area').textContent = m.area;
+      c.querySelector('.ms-rew').append(this.gifts(m, 'open')); c.querySelector('.ms-num').innerHTML = RankMark.html(m.rank); c.querySelector('.ms-area').textContent = m.area;
       c.querySelector('.fwin-q').textContent = m.name; c.querySelector('.ms-desc').textContent = m.desc;
       const b = c.querySelectorAll('.fwin-summary b'); b[0].textContent = `+${m.reward.xp} XP`; b[1].innerHTML = `${Coin.HTML}+${m.reward.gold}`;
       const pb = c.querySelector('.ms-play'), tr = MissionManager.isTraining(m.id); pb.textContent = tr ? 'Treinar' : 'Jogar'; pb.setAttribute('aria-label', `${pb.textContent} ${m.name}`);
@@ -9908,13 +10017,13 @@ class MissionsUI {
       const st = MissionManager.status(ch, m.id), can = st === 'open' || st === 'done';
       const r = document.createElement('div'); r.className = 'ms-row ' + st;
       if (!can) {   // missão futura: nada dela aparece (nome, ranking, lugar ou recompensa)
-        r.innerHTML = `<span class="ms-num ms-q" aria-hidden="true">?</span><div class="ms-txt"><b>???</b><small><span class="ms-tag"></span><span class="ms-sub"></span></small></div><span class="ms-gifts"><span class="ms-gift" aria-hidden="true"><i>?</i></span></span><button type="button" class="btn sm wood ms-play" disabled></button>`;
+        r.innerHTML = `<span class="ms-num ms-q" aria-hidden="true">?</span><div class="ms-txt"><b>???</b><small><span class="ms-tag"></span><span class="ms-sub"></span></small><span class="ms-gifts"><span class="ms-gift" aria-hidden="true"><i>?</i></span></span></div><button type="button" class="btn sm wood ms-play" disabled></button>`;
         const t = this.label(st); r.querySelector('.ms-tag').textContent = t; r.querySelector('.ms-sub').textContent = st === 'soon' ? 'Novidade a caminho' : 'Conclua a missão anterior';
         r.querySelector('.ms-play').textContent = t; r.querySelector('.ms-play').setAttribute('aria-label', `Missão secreta: ${t}`);
         list.appendChild(r); continue;
       }
       r.innerHTML = `<span class="ms-num"></span><div class="ms-txt"><b></b><small><span class="ms-tag"></span><span class="ms-sub"></span></small></div><button type="button" class="btn sm ms-play"></button>`;
-      r.querySelector('.ms-txt').after(this.gifts(m, st)); r.querySelector('.ms-num').innerHTML = RankMark.html(m.rank); r.querySelector('b').textContent = m.name;
+      r.querySelector('.ms-txt').append(this.gifts(m, st)); r.querySelector('.ms-num').innerHTML = RankMark.html(m.rank); r.querySelector('b').textContent = m.name;
       if (m.reward) r.querySelector('.ms-sub').innerHTML = `${m.reward.xp} XP · ${Coin.HTML}${m.reward.gold} ouro`; else r.querySelector('.ms-sub').textContent = m.area;
       r.querySelector('b').title = `${m.name} · ${m.area}`;
       r.querySelector('.ms-tag').textContent = this.label(st, m);
@@ -10288,7 +10397,7 @@ class EquipUI {
     box.querySelector('p').textContent = `${S ? S.name : it.use ? `Item consumível · ${x.qty || 1} na pilha` : { item: 'Item', fragment: 'Fragmento · Ferreiro', tomoe: 'Tomoe · Ferreiro', material: 'Material · Ferreiro' }[it.slot] || ''}${gtx ? ' · ' + gtx : ''}${x.up ? ` · Fortalecido: Ranking ${Forge.rank(x.up).id}` : ''} · ${it.desc || ''}`;   // status do equipamento (tabela por raridade)
     if (it.stack) box.querySelector('.eq-cell').insertAdjacentHTML('beforeend', `<em class="qty">${x.qty || 1}</em>`);
     const btn = box.querySelector('button');
-    if (!S && it.use) { btn.textContent = 'Menu de Itens'; btn.disabled = false; btn.className = 'btn sm gold'; btn.title = 'Equipe nos slots Z, X e C pelo menu de Itens'; btn.onclick = () => { this.close(); if (this.g.items) this.g.items.show(); }; }
+    if (!S && it.use) { btn.textContent = 'Menu de Itens'; btn.disabled = false; btn.className = 'btn sm gold'; btn.title = 'Equipe nos slots Z, X e C pelo menu de Itens'; btn.onclick = () => { this.close(); if (this.g.items) this.g.items.show(); }; if (!Tour.has(ch, 'v-items')) { btn.disabled = true; btn.title = 'O menu de Itens é liberado depois do treino Itens e Chakra'; } }
     else if (Gear.isForge(x.id)) { btn.textContent = 'Ferreiro'; btn.disabled = true; btn.title = it.slot === 'tomoe' ? 'Use no Fortalecimento, no Ferreiro da vila' : 'Use na Criação, no Ferreiro da vila'; }
     else if (!S) { btn.textContent = it.use ? 'Teclas Z X C' : 'Item'; btn.disabled = true; btn.title = it.use ? 'Use durante a batalha nos slots de item (Z X C)' : 'Itens não se equipam'; }   // itens só ficam na Mochila
     else if (on && !Gear.canUnequip(S.id)) { btn.textContent = 'Equipado'; btn.disabled = true; btn.title = 'Sempre há uma arma equipada: troque por outra arma'; }
@@ -11035,8 +11144,8 @@ class ForgeUI extends EquipUI {
 /* ============================== Aula no Ferreiro ==============================
    2ª parte do Campo de Treinamento: ao voltar para a vila, o Ebasu leva o aluno ao Ferreiro e ensina, com itens de verdade,
    a criar a Roupa Ninja (os fragmentos e materiais do treino) e a fortalecer a roupa criada (Tomoes, fragmentos e Ryo por conta dele).
-   ch.forgeLesson: 1 = falta criar · 2 = falta fortalecer · 3 = concluída. Fechar a janela só pausa: ela volta no próximo Ferreiro ou na próxima
-   chegada à vila. O passo sai do estado da janela (step), então nada se perde se o aluno voltar atrás; só o alvo do passo aceita clique. */
+   ch.forgeLesson: 1 = falta criar · 2 = falta fortalecer · 3 = concluída. É obrigatória: a janela não fecha antes do fim e, ao recarregar,
+   ela volta na chegada à vila. Depois dela começam as aulas dos menus (Tour). O passo sai do estado da janela (step), então nada se perde se o aluno voltar atrás; só o alvo do passo aceita clique. */
 class ForgeLesson {
   static ITEM = 'roupa_ninja'; static TOMOE = 2;   // Ranking B: os 4 juntos dão 100% no 1º passo
   static pending(ch) { return !!ch && ch.forgeLesson > 0 && ch.forgeLesson < 3; }
@@ -11049,12 +11158,12 @@ class ForgeLesson {
     this.open = true; this.L = L; g.keys.clear(); v.near = s; const at = () => { if (g.village !== v || !this.open) return; if (v.W) { v.near = s; v.camGoal = clamp(s.cx * v.W - v.vw / 2, 0, v.maxCam()); } else setTimeout(at, 100); }; at();
     const done = () => { this.open = false; this.L = null; L.remove(); };
     L.appendChild(this.card(this.stage > 1 ? 'Voltou! Ainda falta a segunda parte da aula: o Fortalecimento. Vamos ao Ferreiro?' : 'Aqui é o Ferreiro da sua vila. Ele cria itens com fragmentos e materiais, e deixa mais fortes os que você já tem. Vamos fazer a sua Roupa Ninja!',
-      [['Depois', () => { done(); g.sound.click(); }], ['Entrar no Ferreiro', () => { done(); g.openForge(); }]]));
-    L.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(); } }); L.querySelector('.gold').focus();
+      [['Entrar no Ferreiro', () => { done(); g.openForge(); }]]));
+    L.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.g.sound.deny(); } }); L.querySelector('.gold').focus();
   }
-  card(text, acts = [], head = '') {
-    const d = document.createElement('div'), pic = this.g.assets.npcPortrait('ebasu', 144); d.className = 'fl-box'; d.setAttribute('aria-live', 'polite');
-    d.innerHTML = '<div class="fl-top"><i></i><div><b>Ebasu</b><small></small></div></div><p></p>'; d.querySelector('small').textContent = head || 'Aula no Ferreiro'; d.querySelector('p').textContent = text;
+  card(text, acts = [], head = '', who = 'ebasu') {
+    const d = document.createElement('div'), pic = this.g.assets.npcPortrait(who, 144); d.className = 'fl-box'; d.setAttribute('aria-live', 'polite');
+    d.innerHTML = '<div class="fl-top"><i></i><div><b></b><small></small></div></div><p></p>'; d.querySelector('b').textContent = Config.MENTORS[who].name; d.querySelector('small').textContent = head || 'Aula no Ferreiro'; d.querySelector('p').textContent = text;
     if (pic) { const im = new Image(); im.alt = ''; im.src = pic.toDataURL(); d.querySelector('i').appendChild(im); }
     if (acts.length) { const a = document.createElement('div'); a.className = 'fl-acts'; acts.forEach(([t, fn], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ' + (i === acts.length - 1 ? 'gold' : 'wood'); b.textContent = t; b.onclick = fn; a.appendChild(b); }); d.appendChild(a); }
     return d;
@@ -11062,9 +11171,9 @@ class ForgeLesson {
   /* a janela do Ferreiro abriu (F = ForgeUI) */
   enter(F) {
     this.ui = null; this.wait = null; if (!ForgeLesson.pending(this.g.selected)) return; this.ui = F; this.supply();
-    const L = F.L, stop = e => { const S = this.now; if (!S || e.target.closest('.fl-box,.im-x') || (S.hot && e.target.closest(S.hot + (S.also ? ',' + S.also : '')))) return; e.stopPropagation(); e.preventDefault(); if (e.type === 'click') this.nudge(); };
+    const L = F.L, stop = e => { const S = this.now; if (!S || e.target.closest('.fl-box') || (S.hot && e.target.closest(S.hot + (S.also ? ',' + S.also : '')))) return; e.stopPropagation(); e.preventDefault(); if (e.type === 'click') this.nudge(); };
     for (const t of ['click', 'dblclick', 'mousedown']) L.addEventListener(t, stop, true);
-    L.addEventListener('keydown', e => { if (/^Arrow/.test(e.key)) e.stopPropagation(); }, true);
+    L.addEventListener('keydown', e => { if (/^Arrow/.test(e.key)) e.stopPropagation(); if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); this.nudge(); } }, true);
   }
   leave() { this.ui = null; this.wait = this.now = null; }
   nudge() { const b = this.ui && this.ui.L.querySelector('.fl-box'); if (b) { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); } this.g.sound.deny(); }
@@ -11081,11 +11190,11 @@ class ForgeLesson {
   }
   /* o item saiu da bigorna */
   worked(up) { if (this.ui) this.wait = up ? 'forte' : 'criado'; }
-  next(stage) { this.wait = null; this.ui.save({ forgeLesson: stage, ...(stage === 2 ? { gold: (this.ui.ch.gold || 0) + Forge.cost(ForgeLesson.ITEM, 0) } : {}) }); this.g.sound.click(); if (stage < 3) { this.supply(); this.ui.render(); } else { const F = this.ui; this.leave(); F.L.querySelectorAll('.fl-box').forEach(b => b.remove()); F.L.querySelectorAll('.fl-hot').forEach(b => b.classList.remove('fl-hot')); F.L.classList.remove('fl-on'); } }
+  next(stage) { this.wait = null; this.ui.save({ forgeLesson: stage, ...(stage === 2 ? { gold: (this.ui.ch.gold || 0) + Forge.cost(ForgeLesson.ITEM, 0) } : {}) }); this.g.sound.click(); if (stage < 3) { this.supply(); this.ui.render(); } else { const F = this.ui; this.leave(); F.L.querySelectorAll('.fl-box').forEach(b => b.remove()); F.L.querySelectorAll('.fl-hot').forEach(b => b.classList.remove('fl-hot')); F.L.classList.remove('fl-on'); F.close(); this.g.tour.mark('forge'); this.g.tour.arrive(); } }
   step() {
     const F = this.ui, id = ForgeLesson.ITEM, R = Forge.recipe(id), n = Forge.fragNeed(id, 0), k = this.uid();
-    if (this.wait === 'criado') return { n: 1, t: 'Criada, e sem risco de falhar! Para vestir, equipe a roupa pela Mochila. Agora a segunda parte: deixar o item mais forte. Os Tomoes, os fragmentos e o Ryo desta vez são por minha conta.', act: ['Continuar', () => this.next(2)] };
-    if (this.wait === 'forte') return { n: 2, t: 'Ranking C! O status subiu e a sombra do item mudou de cor. A cada Ranking o passo pede mais fragmentos e Ryo, e a chance cai: use Tomoes melhores. Se falhar, você perde o que usou, mas o item nunca quebra. Fragmentos, Tomoes e materiais vêm das missões e das cartas.', act: ['Terminar a aula', () => this.next(3)] };
+    if (this.wait === 'criado') return { n: 1, t: 'Criada, e sem risco de falhar! Daqui a pouco você veste a roupa pela Mochila. Agora a segunda parte: deixar o item mais forte. Os Tomoes, os fragmentos e o Ryo desta vez são por minha conta.', act: ['Continuar', () => this.next(2)] };
+    if (this.wait === 'forte') return { n: 2, t: 'Ranking C! O status subiu e a sombra do item mudou de cor. A cada Ranking o passo pede mais fragmentos e Ryo, e a chance cai: use Tomoes melhores. Se falhar, você perde o que usou, mas o item nunca quebra. Fragmentos, Tomoes e materiais vêm das missões e das cartas.', act: ['Continuar', () => this.next(3)] };
     if (F.busy) return { n: this.stage, t: 'Martelando…' };
     if (this.stage === 1) {
       if (F.up) return { n: 1, t: 'O Ferreiro faz duas coisas: Fortalecimento e Criação. Comece pela aba Criação.', hot: '.fg-tabs [data-t=make]' };
@@ -11104,6 +11213,273 @@ class ForgeLesson {
     L.appendChild(this.card(S.t, S.act ? [S.act] : [], `${S.n === 1 ? 'Criação' : 'Fortalecimento'} (parte ${S.n} de 2)`)); const H = S.hot ? [...L.querySelectorAll(S.hot)] : []; H.forEach(b => b.classList.add('fl-hot'));
     const f = S.act ? L.querySelector('.fl-acts .btn') : H[0]; if (f) { f.focus({ preventScroll: true }); const b = f.closest('.fg-grid'); if (b) b.scrollTop = Math.max(0, f.offsetTop - b.offsetTop - 10); }
   }
+}
+
+/* ============================== Tutoriais dos menus (Tour) ==============================
+   Aulas obrigatórias dadas nas vilas, no Vale e na Academia, na ordem de Tour.LIST. `after` = missão que libera a aula; `menu` = botão
+   da barra que só aparece quando ela começa; `who` = professor responsável pela história naquele momento.
+   Não dá para pular: durante a aula só o alvo do passo aceita clique, as janelas não fecham e, ao recarregar, a aula recomeça.
+   ch.lessons guarda as concluídas. Ninjas de antes das aulas não têm a lista: valem como feitas as que ficaram para trás (Tour.done).
+   NOVIDADE NO JOGO = AULA NOVA: uma entrada em LIST e os passos em STEPS.
+   Passo: { t: fala, act: rótulo do botão (sem alvo, ou com `free` para experimentar) | hot: alvo a clicar, ok: condição para avançar,
+     mark: o que destacar sem clique, win: janela em que acontece ('bag', 'missions'…), at: 'home' | 'vale' | 'academia' (o jogador é levado
+     até lá; `go` = fala do caminho), skip: condição para não mostrar, screen: 'roster' }
+   Alvos no mapa são ids de botões do canvas ('v-bag', 'npc:ebasu', 'spot:x'); nas janelas e telas, seletores.                       */
+class Tour {
+  static LIST = [
+    { id: 'forge', after: 'tutorial', who: 'ebasu', name: 'Ferreiro' },   // ForgeLesson
+    { id: 'bag', after: 'tutorial', who: 'ebasu', name: 'Mochila', menu: 'v-bag' },
+    { id: 'status', after: 'tutorial', who: 'ebasu', name: 'Status', menu: 'v-status' },
+    { id: 'look', after: 'tutorial', who: 'ebasu', name: 'Aparência', menu: 'v-appearance' },
+    { id: 'missions', after: 'tutorial', who: 'ebasu', name: 'Avisos e Missões', menu: 'v-missions' },
+    { id: 'jutsus', after: 'tutorial2', who: 'ebasu', name: 'Jutsus', menu: 'v-jutsus' },
+    { id: 'items', after: 'tutorial3', who: 'ebasu', name: 'Itens', menu: 'v-items' },
+    { id: 'ninjas', after: 'tutorial3', who: 'ebasu', name: 'Seus Ninjas', menu: 'v-roster' },
+    { id: 'vale', after: 'tutorial3', who: 'ebasu', name: 'Batalhas do Vale' },
+    { id: 'academy', after: 'tutorial5', who: 'iruke', name: 'Academia Ninja' },
+    { id: 'places', after: 'tutorial5', who: 'iruke', name: 'Ninjas pelo mapa' }
+  ];
+  static cleared(ch, id) { return !!ch && (id === 'tutorial' ? !!ch.tutorialCompleted : (ch.missions || []).includes(id)); }
+  static done(ch) {
+    if (!ch) return []; if (Array.isArray(ch.lessons)) return ch.lessons;
+    const M = MissionManager.LIST.map(m => m.id), last = Math.max(-1, ...(ch.missions || []).map(id => M.indexOf(id)));
+    return this.LIST.filter(l => M.indexOf(l.after) < last || (l.id === 'forge' && ch.forgeLesson > 2)).map(l => l.id);
+  }
+  static next(ch) { const D = this.done(ch); return this.LIST.find(l => this.cleared(ch, l.after) && !D.includes(l.id)) || null; }
+  /* o botão do menu existe? só depois da aula dele (ou durante ela) */
+  static has(ch, menu) { const l = this.LIST.find(x => x.menu === menu), T = window.ninjaStrike && ninjaStrike.tour; return !l || this.done(ch).includes(l.id) || !!(T && T.on && T.lesson.id === l.id); }
+
+  constructor(game) {
+    this.g = game; this.on = false; this.open = false; this.L = null; this.i = 0; this.key = ''; this.timer = 0;
+    const stop = e => {
+      if (!this.busy || this.pass || (window.nsLoading && nsLoading.active)) return; const t = e.target, box = t.closest && t.closest('.fl-box'), hot = t.closest && this.isHot(t);
+      if (e.type === 'keydown') { if (e.key === 'Tab' || ((e.key === 'Enter' || e.key === ' ') && (box || hot))) return; e.stopPropagation(); e.preventDefault(); return; }
+      if (box || hot) { if (hot && e.type === 'click') { this.hold = true; setTimeout(() => { this.hold = false; this.clicked(); }, 0); } return; }
+      e.stopPropagation(); e.preventDefault(); if (e.type === 'click') this.nudge();
+    };
+    for (const k of ['click', 'dblclick', 'mousedown', 'keydown']) document.addEventListener(k, stop, true);
+  }
+  get ch() { return this.g.selected; }
+  get busy() { return this.on && !!this.S && !this.wait; }
+  get W() { return this.S && this.S.win ? this.g[this.S.win] : null; }
+  isHot(t) { const S = this.S; if (!S || !S.hot) return false; if (!this.W) return !!t.closest('.fl-ring'); const q = val(S.hot); return !!q && !!t.closest(q); }
+  nudge() { const b = document.querySelector('.fl-box'); if (b) { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); } this.g.sound.deny(); }
+
+  /* chegada a uma vila, ao Vale ou à Academia, e fim da aula do Ferreiro */
+  arrive() {
+    if (this.on) return; const l = Tour.next(this.ch); if (!l) return;
+    if (l.id === 'forge') { if (!ForgeLesson.pending(this.ch)) this.g.saveCharacter({ forgeLesson: 1 }); if (this.g.hubId !== this.ch.villageId) return this.begin({ ...l, steps: [{ t: '', at: 'home', skip: () => true }] }); return this.g.lesson.arrive(); }
+    this.begin(l);
+  }
+  begin(l) {
+    this.on = true; this.lesson = l; this.who = this.ch.id; this.steps = l.steps || Tour.STEPS[l.id](this.g, this); this.i = 0; this.key = ''; this.g.keys.clear();
+    if (Config.MENTORS[l.who]) this.g.assets.loadMentor(l.who).then(() => { this.key = ''; }).catch(() => {});
+    clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 90); this.tick();
+  }
+  mark(id) { this.g.saveCharacter({ lessons: [...new Set([...Tour.done(this.ch), id])] }); }
+  stop() { this.on = false; clearInterval(this.timer); this.clear(); this.S = null; }
+  finish() { const l = this.lesson; this.stop(); if (l.steps) return this.arrive(); this.mark(l.id); this.arrive(); }
+  clear() {
+    this.open = false; if (this.L) this.L.remove(); this.L = null; this.key = '';
+    document.querySelectorAll('.fl-on').forEach(e => e.classList.remove('fl-on')); document.querySelectorAll('.fwin-layer > .fl-box').forEach(e => e.remove());
+    document.querySelectorAll('.fl-hot,.fl-mark').forEach(e => e.classList.remove('fl-hot', 'fl-mark'));
+  }
+  advance() { this.i++; this.key = ''; if (this.i >= this.steps.length) this.finish(); else this.tick(); }
+  clicked() { const S = this.S; if (!this.on || !S || S.act || S.ok || !this.W) return this.tick(); this.advance(); }
+
+  /* o passo atual pode pedir outro lugar: nesse caso, primeiro o caminho até lá */
+  route(S) {
+    const g = this.g, v = g.village, at = S.at; if (!at || !v) return S; const here = g.hubId === this.ch.villageId ? 'home' : g.hubId; if (here === at) return S;
+    if (here !== 'home') return { way: true, t: (at === 'home' && S.go) || 'Vamos voltar para a sua vila. Clique em Voltar à vila.', hot: 'v-home' };
+    const s = v.spots.find(x => (at === 'vale' ? x.trail : x.gate === at)); if (!s) return S;
+    return { way: true, t: S.go || (at === 'vale' ? 'Vamos ao Vale Verdejante. Clique na trilha em destaque.' : 'Vamos à Academia Ninja. Clique no portão em destaque.'), hot: 'spot:' + s.fn };
+  }
+  tick() {
+    const g = this.g; if (!this.on || this.hold) return; if (!this.ch || this.ch.id !== this.who) return this.stop();
+    if (g.mode === 'play') return this.stop();   // batalha: a aula volta na próxima chegada
+    const T = this.steps[this.i]; if (!T) return this.finish();
+    const ready = !(window.nsLoading && nsLoading.active) && !g.busy && (T.screen ? g.mode === 'menu' && g.ui.screen === T.screen : g.mode === 'village' && g.village && g.village.loaded && g.village.W);
+    if (!ready) { this.wait = true; if (this.key) this.clear(); if (T.screen && g.mode === 'village' && !g.busy && !(window.nsLoading && nsLoading.active)) { this.wait = false; this.i = Math.max(0, this.i - 1); } return; }
+    this.wait = false; let S = T.screen || T.win ? T : this.route(T);
+    if (S === T && ((T.skip && T.skip()) || (T.ok && T.ok()))) return this.advance();
+    if (T.win && !g[T.win].open) { this.S = T; g[T.win].show(); if (!g[T.win].open) return; }
+    const key = this.lesson.id + this.i + (S.way ? 'w' + g.hubId : ''); if (S.way && key === this.key) S = this.S;   // o caminho é o mesmo objeto até chegar
+    this.S = S;
+    if (key !== this.key) { this.clear(); this.key = key; this.paint(S); this.hotAt = performance.now(); }
+    if (S.win) this.syncWin(S); else this.syncMap(S);
+  }
+  /* cartão do professor. `free` e os passos sem alvo têm botão; se um alvo sumir por algum motivo, o botão aparece para a aula não travar */
+  paint(S) {
+    const n = this.steps.length, l = this.lesson, head = l.steps ? l.name : `${l.name} · passo ${this.i + 1} de ${n}`;
+    const box = this.g.lesson.card(val(S.t), S.act ? [[S.act, () => { this.g.sound.click(); this.advance(); }]] : [], head, l.who);
+    if (S.win) { const L = this.g[S.win].L; L.classList.add('fl-on'); L.appendChild(box); }
+    else {
+      const L = document.createElement('div'); L.className = 'fl-layer fl-map'; L.setAttribute('role', 'dialog'); L.setAttribute('aria-modal', 'true'); L.setAttribute('aria-label', `Aula: ${l.name}`);
+      L.innerHTML = '<svg class="fl-dim" aria-hidden="true"></svg>'; L.appendChild(box); document.body.appendChild(L); this.L = L; this.open = true;
+    }
+    this.box = box; this.focused = false;
+  }
+  rescue(found) {
+    if (found) { this.hotAt = performance.now(); return; } if (performance.now() - this.hotAt < 4000 || this.box.querySelector('.fl-acts') || (this.S && this.S.way)) return;
+    const d = document.createElement('div'); d.className = 'fl-acts'; d.innerHTML = '<button type="button" class="btn sm gold">Continuar</button>'; d.firstChild.onclick = () => this.advance(); this.box.appendChild(d);
+  }
+  focus(el) { if (this.focused || !el) return; this.focused = true; el.focus({ preventScroll: true }); }
+  /* dentro de uma janela: o conteúdo é refeito a cada clique, então o destaque é reaplicado */
+  syncWin(S) {
+    const L = this.g[S.win].L; if (!L) return; if (this.box.parentNode !== L) { this.key = ''; return; }
+    const put = (cls, q) => { const N = new Set(q ? L.querySelectorAll(q) : []); L.querySelectorAll('.' + cls).forEach(e => { if (!N.has(e)) e.classList.remove(cls); }); N.forEach(e => e.classList.add(cls)); return [...N]; };
+    put('fl-mark', val(S.mark)); const H = put('fl-hot', val(S.hot)); if (S.hot && !S.act) this.rescue(H.length);
+    this.focus(S.act ? this.box.querySelector('.fl-acts .btn') : H[0]);
+  }
+  /* no mapa ou numa tela: retângulos dos alvos (canvas → tela), escurecendo o resto */
+  rects(q) {
+    const g = this.g, L = Array.isArray(q) ? q : q ? [q] : [], out = [], cv = g.cv.getBoundingClientRect(), k = g.scale;
+    for (const id of L) {
+      if (id && typeof id === 'object') { out.push([cv.left + id.x * k, cv.top + id.y * k, id.w * k, id.h * k]); continue; }
+      if (/^[.#]/.test(id)) { document.querySelectorAll(id).forEach(e => { const r = e.getBoundingClientRect(); out.push([r.left, r.top, r.width, r.height]); }); continue; }
+      const B = g.buttons.filter(b => (id.endsWith('*') ? b.id.startsWith(id.slice(0, -1)) : b.id === id)), pick = id.endsWith('*') ? B : B.sort((a, b) => b.w * b.h - a.w * a.h).slice(0, 1);
+      for (const b of pick) out.push([cv.left + b.x * k, cv.top + b.y * k, b.w * k, b.h * k]);
+    }
+    return out;
+  }
+  syncMap(S) {
+    const g = this.g, v = g.village, H = this.rects(val(S.hot)), M = this.rects(val(S.mark)), R = [...H, ...M], vw = innerWidth, vh = innerHeight; if (!this.L) return;
+    if (S.hot && !S.act) this.rescue(H.length); if (v && !S.screen) { v.near = null; g.hoverId = null; if (S.modal == null) v.modal = v.modal && S.keep ? v.modal : null; }
+    if (v && !S.screen && R.length && v.maxCam() > 0) { const [x, , w] = R[0], c = x + w / 2; if (c < 40 || c > vw - 40) v.camGoal = clamp(v.cam.x + (c - vw / 2) / g.scale, 0, v.maxCam()); }
+    if (v && !S.screen && !R.length) {   // ninja fora da tela: a câmera vai até ele
+      const id = [].concat(val(S.hot) || val(S.mark) || [])[0], P = /^vbot:/.test(id) ? v.def.bots[+id.slice(5) || v.valeBots().findIndex(Boolean)] : /^npc:/.test(id) ? v.npcs().find(n => 'npc:' + n.id === id) : null; if (P) v.camGoal = clamp(P.fx * v.W - v.vw / 2, 0, v.maxCam());
+    }
+    const sig = JSON.stringify(R.map(r => r.map(Math.round))) + vw + vh; if (sig === this.sig && this.L.querySelector('mask')) return; this.sig = sig;
+    const P = 7, svg = this.L.querySelector('.fl-dim'); svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+    svg.innerHTML = `<mask id="fl-holes"><rect width="${vw}" height="${vh}" fill="#fff"/>${R.map(([x, y, w, h]) => `<rect x="${x - P}" y="${y - P}" width="${w + 2 * P}" height="${h + 2 * P}" rx="14" fill="#000"/>`).join('')}</mask><rect width="${vw}" height="${vh}" mask="url(#fl-holes)"/>`;
+    this.L.querySelectorAll('.fl-ring,.fl-dash').forEach(e => e.remove());
+    const at = (e, [x, y, w, h]) => { Object.assign(e.style, { left: x - P + 'px', top: y - P + 'px', width: w + 2 * P + 'px', height: h + 2 * P + 'px' }); this.L.appendChild(e); };
+    M.forEach(r => { const e = document.createElement('i'); e.className = 'fl-dash'; at(e, r); });
+    H.slice(0, 1).forEach(r => { const e = document.createElement('button'); e.type = 'button'; e.className = 'fl-ring'; e.setAttribute('aria-label', 'Continuar pelo destaque'); e.onclick = () => this.press(S); at(e, r); this.focused = false; this.focus(e); });
+    // cartão no canto que menos cobre os alvos
+    const b = this.box, bw = b.offsetWidth, bh = b.offsetHeight, m = Math.min(16, vw * 0.03), cx = (vw - bw) / 2, spots = [[cx, vh - bh - m], [cx, m], [cx, (vh - bh) / 2], [m, vh - bh - m], [vw - bw - m, vh - bh - m], [m, m], [vw - bw - m, m], [m, (vh - bh) / 2], [vw - bw - m, (vh - bh) / 2]];
+    const cost = ([x, y]) => R.reduce((n, r) => n + Math.max(0, Math.min(x + bw, r[0] + r[2] + 14) - Math.max(x, r[0] - 14)) * Math.max(0, Math.min(y + bh, r[1] + r[3] + 14) - Math.max(y, r[1] - 14)), 0);
+    const [x, y] = spots.map((q, i) => [q, cost(q) * 100 + i]).sort((a, b) => a[1] - b[1])[0][0]; b.style.left = x + 'px'; b.style.top = y + 'px';
+    if (!H.length) this.focus(b.querySelector('.fl-acts .btn'));
+  }
+  /* clique no alvo do mapa: faz a ação de verdade e segue */
+  press(S) {
+    const g = this.g, id = [].concat(val(S.hot))[0], act = () => { g.sound.init(); if (/^[.#]/.test(id)) { const e = document.querySelector(id); this.pass = true; if (e) e.click(); this.pass = false; } else g.onButton(id); };
+    if (this.S !== S || !this.on) return; if (S.way) return act();
+    if (this.i >= this.steps.length - 1) { this.advance(); if (S.screen === 'roster') g.ui.renderRoster(); act(); } else { act(); this.advance(); }
+  }
+
+  /* ---------------------------------- as aulas ---------------------------------- */
+  static STEPS = {
+    bag: g => {
+      const B = () => g.bag, eq = () => { const c = g.selected, L = c.inventory.filter(x => Gear.isEquipment(x.id) && Gear.inBag(x.id)); return L.find(x => x.id === 'roupa_ninja' && Gear.isEquipped(c, x.uid)) || L.filter(x => x.id === 'roupa_ninja').sort((a, b) => (b.up || 0) - (a.up || 0))[0] || L[0]; };
+      const nm = () => (eq() ? Gear.item(eq().id).name : 'item'), on = () => !eq() || Gear.isEquipped(g.selected, eq().uid);
+      return [
+        { t: 'Tudo o que você ganha vai para a Mochila. O número vermelho em cima dela conta os itens novos. Clique para abrir.', hot: 'v-bag' },
+        { win: 'bag', t: 'À esquerda ficam os seus Equipamentos: chapéu, roupa, arma e acessório de um lado; dois anéis e dois braceletes do outro. O que estiver aqui, o seu ninja está usando.', mark: '.eqf-slot', act: 'Entendi' },
+        { win: 'bag', t: 'À direita ficam os itens guardados. As abas separam por tipo, e as setas embaixo trocam de página. Abra a aba Roupas.', hot: '.im-tab[data-f=outfit]' },
+        { win: 'bag', t: () => `Olhe ela aqui: ${nm()}, que você acabou de criar! A cor da borda é a raridade e a cor da sombra é o Ranking do fortalecimento. Clique no item.`, hot: () => eq() && `.eq-cells [data-uid="${eq().uid}"]`, skip: on },
+        { win: 'bag', t: 'Aqui embaixo aparecem a descrição e os status que o item dá. Clique em Equipar. Um clique duplo no item faz o mesmo.', hot: () => `.eq-info .btn,.eq-cells [data-uid="${(eq() || {}).uid}"]`, ok: on },
+        { win: 'bag', t: 'Vestiu na hora! O E marca o que está em uso. Para tirar, clique em Desequipar. A arma é a exceção: um ninja nunca fica sem ela, só troca por outra.', mark: () => `.eqf-slot[data-slot=outfit],.eq-cells [data-uid="${(eq() || {}).uid}"]`, act: 'Entendi' },
+        { win: 'bag', t: 'As caixinhas no canto do chapéu e do acessório escondem só o desenho no seu ninja. Os status continuam valendo.', mark: '.eqf-show', act: 'Entendi' },
+        { win: 'bag', t: 'A aba Outros guarda o que vai para o Ferreiro: fragmentos, Tomoes e materiais. Abra para ver.', hot: '.im-tab[data-f=other]' },
+        { win: 'bag', t: 'Fragmentos e materiais criam itens; Tomoes e fragmentos fortalecem. Quando não houver nada aqui, faça missões e batalhas. Feche a Mochila no X.', hot: '.im-x' }
+      ];
+    },
+    status: g => [
+      { t: 'O que você veste muda a sua força. Clique no seu retrato para ver.', hot: 'v-status' },
+      { win: 'status', t: 'HP é a vida, ATK o dano, DEF a proteção, CHK o Chakra de cada rodada e VEL decide quem começa e a chance de rodada extra. Em verde, o bônus dos equipamentos.', mark: '.st-bar', act: 'Entendi' },
+      { win: 'status', t: 'Clique em um dos status para ler como ele funciona na batalha.', hot: '.st-bar,.st-ic' },
+      { win: 'status', t: 'Embaixo ficam o nível, o Ranking, a experiência e o ouro. Quando a experiência enche, você sobe de nível e todos os status aumentam. Pode fechar no X.', mark: '.st-pill', hot: '.im-x' }
+    ],
+    look: g => [
+      { t: 'Agora o seu estilo! Este é o menu de Aparência. Clique para abrir.', hot: 'v-appearance' },
+      { win: 'appearance', t: 'Deste lado você troca o cabelo, os olhos e a boca. São só visual e não custam nada.', mark: '[data-slot=hair],[data-slot=eyes],[data-slot=mouth]', act: 'Entendi' },
+      { win: 'appearance', t: 'Clique no espaço do cabelo para ver os estilos que você tem.', hot: '.eqf-slot[data-slot=hair]' },
+      { win: 'appearance', free: true, t: 'Escolha um estilo e clique em Aplicar, ou clique duas vezes nele. Experimente à vontade: dá para voltar ao de antes quando quiser. Terminou? Continue.', hot: '.eq-cells [data-part],.eq-info .btn', act: 'Continuar' },
+      { win: 'appearance', t: 'Deste outro lado ficam Asas, Auras e Pets. Além do visual, eles dão status e podem ser fortalecidos no Ferreiro. Novos estilos chegam como recompensa ou pelo Mercado.', mark: '[data-slot=wings],[data-slot=aura],[data-slot=pet]', act: 'Entendi' },
+      { win: 'appearance', t: 'Ficou ótimo! Feche no X para continuarmos.', hot: '.im-x' }
+    ],
+    missions: g => {
+      const v = () => g.village, trail = () => { const s = v() && v().spots.find(x => x.trail); return s ? 'spot:' + s.fn : ''; };
+      return [
+        { at: 'home', t: 'Aprenda a ler os avisos. Um ! dourado quer dizer que há uma missão esperando. Ele aparece no caminho até ela...', mark: () => [trail()], act: 'Entendi' },
+        { at: 'home', t: '...e também no botão de Missões. Já o número vermelho da Mochila conta os itens novos que você ainda não viu. Clique em Missões.', mark: ['v-bag'], hot: 'v-missions' },
+        { win: 'missions', t: 'A aba Atual mostra a próxima missão: a letra é o Ranking dela, e embaixo ficam a experiência, o ouro e os itens que ela dá na primeira vez.', mark: '.ms-cur .ms-num,.ms-rew', act: 'Entendi' },
+        { win: 'missions', t: 'Agora abra a aba Disponíveis.', hot: '.ms-tabs [data-t=all]' },
+        { win: 'missions', t: 'Aqui está a lista inteira. As concluídas podem ser repetidas por menos recompensa, sem os itens. As secretas abrem uma depois da outra. Feche no X.', mark: '.ms-list', hot: '.fwin-x' },
+        { at: 'vale', go: 'Sua próxima aula é no Vale Verdejante, e eu já estou indo para lá. Siga o ! dourado: clique na trilha.', t: 'Aqui estou! O ! em cima da minha cabeça diz que tenho uma missão para você. Clique em mim para começar.', hot: 'npc:ebasu' }
+      ];
+    },
+    jutsus: g => {
+      const J = 'shunshin', cost = () => (Jutsu.get(J).power || {}).cost;
+      return [
+        { at: 'home', go: 'Muito bem! Agora vamos à sua vila cuidar do jutsu que você aprendeu. Clique em Voltar à vila.', t: 'Seu primeiro jutsu merece um menu só para ele. Clique em Jutsus.', hot: 'v-jutsus' },
+        { win: 'jutsus', t: 'À direita ficam os jutsus que você já aprendeu. A letra é o Ranking, de D até SS. Clique no Shunshin.', hot: `.eq-cells [data-jid=${J}]` },
+        { win: 'jutsus', t: () => `Aqui você vê o que ele faz e quanto custa: o Shunshin gasta ${cost()} de Chakra. Cada uso também diminui um pouco o seu Chakra máximo até o fim da luta, então escolha bem a hora.`, mark: '.eq-info', act: 'Entendi' },
+        { win: 'jutsus', t: 'Na batalha você leva dois jutsus: um na tecla F e outro na tecla R. Qualquer jutsu serve em qualquer slot.', mark: '.eqf-slot', act: 'Entendi' },
+        { win: 'jutsus', free: true, t: 'Use os botões para mudar o Shunshin de slot ou equipar de novo. Ele precisa estar em um slot para funcionar na luta. Quando gostar do lugar, continue.', hot: '.ju-acts .btn,.eqf-slot,.eq-cells [data-jid]', act: 'Continuar' },
+        { win: 'jutsus', t: 'Novos jutsus chegam pelas missões. Feche no X.', hot: '.im-x' },
+        { at: 'vale', go: 'Ainda há muito o que treinar! Volte ao Vale Verdejante: clique na trilha.', t: 'Na próxima aula você vai usar itens e infundir Chakra nas armas. Clique em mim para começar.', hot: 'npc:ebasu' }
+      ];
+    },
+    items: g => {
+      const I = 'bomba_fumaca';
+      return [
+        { t: 'As Bombas de Fumaça que você ganhou têm um menu próprio. Clique em Itens.', hot: 'v-items' },
+        { win: 'items', t: 'À direita ficam os itens que se usam na luta. O número é a quantidade. Clique na Bomba de Fumaça.', hot: '.im-cell:not(:disabled)' },
+        { win: 'items', t: 'Embaixo aparece o que ela faz. Diferente dos equipamentos, cada item usado em batalha é gasto.', mark: '.im-info', act: 'Entendi' },
+        { win: 'items', t: 'Estes três espaços são os seus itens rápidos: na luta, as teclas Z, X e C usam cada um.', mark: '.im-slot', act: 'Entendi' },
+        { win: 'items', free: true, t: 'Os botões Z, X e C mudam o item de espaço, e um clique duplo equipa ou tira. Deixe a Bomba onde preferir e continue.', hot: '.im-acts .btn,.im-slot,.im-cell:not(:disabled)', act: 'Continuar' },
+        { win: 'items', t: 'Você encontra mais itens no Mercado e nas missões. Feche no X.', hot: '.im-x' }
+      ];
+    },
+    ninjas: g => {
+      const mine = () => { const i = g.ui.roster.slots(g.ui.auth.user).findIndex(c => c && c.id === g.selected.id); return `.roster .slots>:nth-child(${i + 1})`; };
+      return [
+        { t: 'O último menu serve para trocar de ninja. Clique em Ninjas.', hot: 'v-roster' },
+        { screen: 'roster', t: 'Estes são os Seus Ninjas. Você pode ter até três, e cada um tem o próprio nível, ouro, itens, vila e missões.', mark: '.roster .slot', act: 'Entendi' },
+        { screen: 'roster', t: 'Um espaço vazio cria um ninja novo. Jogar entra com aquele ninja, e Excluir apaga tudo o que ele conquistou, para sempre. Cuidado com esse botão!', mark: () => [mine() + ' .acts'], act: 'Entendi' },
+        { screen: 'roster', t: () => `Seu progresso já está salvo. Clique em Jogar para voltar com ${g.selected.name}.`, hot: () => mine() + ' .play' }
+      ];
+    },
+    vale: g => {
+      const bots = () => {
+        const v = g.village; let L = v ? v.valeBots() : []; if (v && v.def.bots && !L.some(Boolean)) { const S = ValeBots.state(g); S.slots[0] = ValeBots.roll(g); Store.set(ValeBots.key(g), S); v.vb = null; L = v.valeBots(); }   // na aula sempre há alguém para mostrar
+        return L;
+      };
+      const easy = () => { const L = bots(), R = Object.keys(Config.RANK_DIFF); let k = -1; L.forEach((b, i) => { if (b && (k < 0 || R.indexOf(b.rank) < R.indexOf(L[k].rank) || (b.rank === L[k].rank && b.level < L[k].level))) k = i; }); return 'vbot:' + k; };
+      const clock = () => { const v = g.village, n = v.vw < 700, x = n ? v.vw / 2 : Math.min(v.vw / 2, v.vw - 360); return { x: x - 95, y: n ? 92 : 80, w: 190, h: 24 }; };
+      return [
+        { at: 'vale', go: 'Agora vamos ao Vale Verdejante. Ninjas de outras vilas começaram a passar por lá! Clique na trilha.', t: 'Chegaram! Estes ninjas vieram de várias vilas e estão prontos para lutar. A placa mostra o nome, o símbolo da vila, o Ranking e o nível de cada um.', mark: () => { bots(); return ['vbot:*']; }, act: 'Entendi' },
+        { at: 'vale', t: 'A cada 5 minutos o grupo se renova: uns vão embora, outros chegam. Quem você vencer também sai, e o lugar fica vago até a próxima renovação.', mark: () => [clock()], act: 'Entendi' },
+        { at: 'vale', t: 'Clique neste ninja para ver o desafio dele.', hot: easy },
+        { at: 'vale', keep: true, modal: true, t: 'Aqui estão a dificuldade e o prêmio. Ranking acima do seu dá mais experiência, mais ouro e cartas melhores; Ranking abaixo dá menos.', mark: () => (g.village.modalBox ? [g.village.modalBox] : []), act: 'Entendi' },
+        { at: 'vale', keep: true, modal: true, t: 'LUTAR começa o duelo na hora, e você pode repetir com quantos ninjas quiser. Por agora, clique em FECHAR.', hot: 'v-close' },
+        { at: 'vale', t: 'Nos duelos cada um joga na sua vez, e a shuriken girando mostra de quem ela é. Acerte bem, perca pouca vida e seja rápido: a nota da partida decide quantas cartas de prêmio você vira.', act: 'Entendi' },
+        { at: 'vale', t: 'Nas cartas do Vale saem ouro e Tomoes, que fortalecem os seus itens no Ferreiro. Quanto maior o Ranking do adversário, melhores os Tomoes.', act: 'Entendi' },
+        { at: 'vale', t: 'Pronto, o Vale é seu para explorar! Treine com quem quiser. E, quando estiver com coragem, siga o ! e fale comigo para aprender A Fúria.', mark: ['npc:ebasu'], act: 'Vamos lá!' }
+      ];
+    },
+    academy: g => {
+      const at = 'academia', go = 'Volte à Academia Ninja: quero te mostrar tudo por aqui. Clique no portão em destaque.';
+      return [
+        { at, go, t: 'Bem-vindo à Academia Ninja! Alunos das cinco vilas estudam aqui. Agora que você aprendeu o Jutsu de Clone, vou te mostrar o lugar.', mark: ['npc:iruke'], act: 'Vamos!' },
+        { at, go, t: 'Este é o Salão da Academia. Clique nele.', hot: 'spot:hall' },
+        { at, keep: true, modal: true, t: 'É no Salão que os instrutores entregam as missões da história. Quando houver uma liberada, o botão MISSÕES aparece aqui. Clique em FECHAR.', hot: 'v-close' },
+        { at, go, t: 'Lá fora fica o pátio de treino. Clique nele.', hot: 'spot:dojo' },
+        { at, keep: true, modal: true, t: 'Na Arena você luta contra um oponente novo a cada vez, perto do seu nível, e ganha cartas no fim. É o melhor lugar para treinar mira e testar jutsus. Clique em FECHAR.', hot: 'v-close' },
+        { at, go, t: 'Os menus daqui são os mesmos da sua vila, e este botão leva você de volta para casa.', mark: ['v-home'], act: 'Entendi' }
+      ];
+    },
+    places: g => [
+      { at: 'academia', t: 'Mais uma lição. Nem toda missão espera no Salão: ninjas aparecem em lugares espalhados pelos mapas, cada um com um pedido ou um desafio.', act: 'Entendi' },
+      { at: 'academia', t: 'O Neruto acabou de chegar. Está vendo o ! em cima dele? É assim que você reconhece quem tem uma missão. Quem não tem só conversa.', mark: ['npc:neruto'], act: 'Entendi' },
+      { at: 'academia', t: 'De longe, o mesmo ! marca a placa do lugar aonde você precisa ir. E o botão de Missões diz quem procurar. Clique nele.', hot: 'v-missions' },
+      { win: 'missions', t: 'Está escrito em cima do nome: o lugar e o ninja que espera por você. Assim nenhuma missão se perde, em nenhum mapa. Feche no X.', mark: '.ms-area', hot: '.fwin-x' },
+      { at: 'academia', t: 'Continue voltando às vilas, ao Vale e à Academia: sempre que surgir alguém novo, o ! avisa. O Neruto está ansioso para lutar. Boa sorte!', mark: ['npc:neruto'], act: 'Obrigado, professor!' }
+    ]
+  };
 }
 
 class AccountUI {
@@ -11871,7 +12247,7 @@ const boot = async () => {
     { label: 'Campo de Treinamento', weight: 2, run: r => Loader.cap(Promise.all([game.assets.loadStage('training', r), game.assets.loadEbasu()]), 8000) },
     { label: 'Arte da batalha', weight: 1, run: r => Loader.cap(game.assets.loadBattleArt(r), 8000) },
     { label: 'Afinando os sons', weight: 1, run: () => game.sound.prepare() },
-    { label: 'Abrindo a vila oculta', weight: 1, run: () => { Coin.css(); game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.appearance = new AppearanceUI(game, auth, roster); game.jutsus = new JutsusUI(game, auth, roster); game.items = new ItemsUI(game, auth, roster); game.shop = new ShopUI(game, auth, roster); game.forge = new ForgeUI(game, auth, roster); game.status = new StatusUI(game, auth, roster); game.lesson = new ForgeLesson(game); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
+    { label: 'Abrindo a vila oculta', weight: 1, run: () => { Coin.css(); game.ui = new AccountUI(game, auth, roster); game.bag = new EquipUI(game, auth, roster); game.appearance = new AppearanceUI(game, auth, roster); game.jutsus = new JutsusUI(game, auth, roster); game.items = new ItemsUI(game, auth, roster); game.shop = new ShopUI(game, auth, roster); game.forge = new ForgeUI(game, auth, roster); game.status = new StatusUI(game, auth, roster); game.lesson = new ForgeLesson(game); game.tour = new Tour(game); game.missions = new MissionsUI(game); game.vpick = new VillagePickUI(game); game.start(); game.ui.init(); } }
   ], { minTime: 1100 });
   LoadingCatalog.preload();   // as 20 telas de carregamento chegam em segundo plano
   const A = game.assets, bodiesOk = Object.keys(Config.BODIES).every(b => A.bodyImg[b]);
