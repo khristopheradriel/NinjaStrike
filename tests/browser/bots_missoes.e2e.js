@@ -17,7 +17,7 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
   await p.click('#t-reg'); await p.fill('#f-email', 'teste@exemplo.com'); await p.fill('#f-pass', 'segredo1'); await p.fill('#f-conf', 'segredo1'); await p.click('button[type=submit]');
   await until(() => !nsLoading.active && ninjaStrike.ui.screen === 'roster');
   for (const [n, s] of [['Aey', 'male'], ['Ryu', 'male'], ['Lua', 'female']]) { await p.click('.slot.empty'); await p.waitForTimeout(250); await p.click(`[data-b=${s}]`); await p.fill('#c-name', n); await p.click('button[type=submit]'); await p.waitForTimeout(350); }
-  const set = (i, o) => ev(([i, o]) => { const g = ninjaStrike, u = g.ui.auth.user, L = g.ui.roster.slots(u).filter(Boolean); g.ui.roster.progress(u, L[i].id, { tutorialCompleted: true, ...o }); g.ui.renderRoster(); }, [i, o]);
+  const set = (i, o) => ev(([i, o]) => { const g = ninjaStrike, u = g.ui.auth.user, L = g.ui.roster.slots(u).filter(Boolean); g.ui.roster.progress(u, L[i].id, { lessons: ['forge', 'bag', 'status', 'look', 'missions', 'jutsus', 'items', 'ninjas', 'vale', 'academy', 'places'], tutorialCompleted: true, ...o }); g.ui.renderRoster(); }, [i, o]);
   await set(0, { villageId: 'nevoa', xp: 300, gold: 620, missions: ['tutorial2'] }); await set(1, { villageId: 'nuvem', xp: 5000, gold: 123456 }); await set(2, { villageId: 'pedra', xp: 700, gold: 1010 });
   await p.waitForTimeout(500);
 

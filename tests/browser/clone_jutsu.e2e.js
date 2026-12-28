@@ -15,7 +15,7 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', VILA = proces
   await until(() => !nsLoading.active && ninjaStrike.ui.screen === 'roster');
   await p.click('.slot.empty'); await p.waitForTimeout(300); await p.click('[data-b=male]'); await p.fill('#c-name', 'Teste'); await p.click('button[type=submit]'); await p.waitForTimeout(400);
   await ev(v => { const g = ninjaStrike, u = g.ui.auth.user, [A] = g.ui.roster.slots(u).filter(Boolean);
-    g.ui.roster.progress(u, A.id, { tutorialCompleted: true, villageId: v, xp: 300, gold: 100, missions: ['tutorial2', 'tutorial3'], jutsus: ['shunshin'], jutsuEquip: { f: 'shunshin' } }); g.ui.renderRoster(); }, VILA);
+    g.ui.roster.progress(u, A.id, { lessons: ['forge', 'bag', 'status', 'look', 'missions', 'jutsus', 'items', 'ninjas', 'vale', 'academy', 'places'], tutorialCompleted: true, villageId: v, xp: 300, gold: 100, missions: ['tutorial2', 'tutorial3'], jutsus: ['shunshin'], jutsuEquip: { f: 'shunshin' } }); g.ui.renderRoster(); }, VILA);
   await p.click('.slot.filled .play'); await until(() => !nsLoading.active && ninjaStrike.mode === 'village');
 
   // ---- desbloqueio logo após A Fúria, dentro da Academia ----

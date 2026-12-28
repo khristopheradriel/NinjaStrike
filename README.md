@@ -404,7 +404,7 @@ Abre no local **Ferreiro** da vila (`ForgeUI`, regras em `Forge`, números em `C
 
   Equipamento novo sem `craft` recebe até 3 materiais pelo campo `slots` deles (`Forge.autoMaterials`).
 - **Nas cartas** caem só os materiais que alguma receita usa (`Forge.usedIn`), 2 ou 3 por carta (`matQty`); no Vale continuam só Tomoes. `card: false` tira um material.
-- **Aula do Ebasu** (`ForgeLesson`): depois do Campo de Treinamento, na chegada à vila. O aluno cria a Roupa Ninja com o que o treino deu e a fortalece com 4 Tomoes B, 3 fragmentos e Ryo dados na hora. `forgeLesson` no personagem: 1 = falta criar, 2 = falta fortalecer, 3 = concluída; fechar só pausa. Quem já fez o treino recebe a aula ao repeti-lo.
+- **Aula do Ebasu** (`ForgeLesson`): depois do Campo de Treinamento, na chegada à vila. O aluno cria a Roupa Ninja com o que o treino deu e a fortalece com 4 Tomoes B, 3 fragmentos e Ryo dados na hora. `forgeLesson` no personagem: 1 = falta criar, 2 = falta fortalecer, 3 = concluída. É obrigatória: a janela não fecha antes do fim e, ao recarregar, a aula volta. Depois dela começam as *Aulas dos menus*.
 - **Arte dos materiais:** folha original em `assets/materials/materials_sheet_v2.jpeg` (8 × 4, 25 ícones; o Tecido Reforçado é o Pano recolorido), fatiada em `assets/items/materials/<id>.webp` com a moldura de bronze e aço (`framed: true`: o ícone enche a célula). **Tintas:** sempre o mesmo frasco com rolha, gota e poça; cor nova é uma linha em `DYES` (`{ name, color }`), pintada no molde `tinta_cor.webp` + `tinta_pote.webp` (`Forge.dye`).
 - **Mochila:** fragmentos, Tomoes e materiais ficam na categoria **Outros**, depois de Braceletes.
 - **De onde vêm:** recompensas de missões (`rewards.items`) e cartas (`Config.CARDS.kinds`).
@@ -413,6 +413,23 @@ Abre no local **Ferreiro** da vila (`ForgeUI`, regras em `Forge`, números em `C
 - **Bots** usam armas fortalecidas até o teto do ranking deles (`Config.BOTS.forge`); é só visual, os status continuam sendo os do ranking.
 
 Testes: `node tests/browser/ferreiro.e2e.js` e `node tests/browser/aula_ferreiro.e2e.js` (aula, recompensas das missões, janela de missões e faixa de turno).
+
+## Aulas dos menus (`Tour`)
+
+Aulas obrigatórias, dadas pelo professor responsável pela história naquele momento. Cada menu da vila e do Vale só aparece quando a aula dele começa (`Tour.has`), e os atalhos de teclado seguem a mesma regra.
+
+| Depois de | Professor | Aulas |
+|---|---|---|
+| Campo de Treinamento | Ebasu | Ferreiro, Mochila, Status, Aparência, avisos (`!`) e Missões, ida ao Vale |
+| Shunshin e Vento | Ebasu | Jutsus (na vila), volta ao Vale |
+| Itens e Chakra | Ebasu | Itens, Seus Ninjas, batalhas do Vale |
+| Jutsu de Clone | Iruke | Academia Ninja, ninjas espalhados pelos mapas |
+
+- **Sem pular:** só o alvo do passo aceita clique; X, Esc e clique fora não fecham. Ao recarregar, a aula recomeça.
+- **Progresso:** `lessons` no personagem. Quem já jogava antes tem como feitas as aulas de trechos que já passou (`Tour.done`).
+- **Novidade no jogo = aula nova:** uma entrada em `Tour.LIST` e os passos em `Tour.STEPS` (formato no comentário da classe).
+
+Teste: `node tests/browser/tutoriais.e2e.js` (joga todas as aulas).
 
 ## Linha de produção dos itens (`ItemFactory`)
 
@@ -430,17 +447,17 @@ Depois de carregar a arte, `ItemFactory.run()` passa **todos** os itens por essa
 
 ## Bochechas do Neruto e passivas de início de rodada
 
-`neruto_cheeks_male` / `neruto_cheeks_female`: Acessório **Raro**, um desenho para cada corpo, na camada `cheek` (sobre a pele, atrás do cabelo e do chapéu; use `art[corpo].layer`). Primeiro item com passiva, o **Chakra Laranja** (`CHEEKS_PASSIVE`). No início de cada rodada do portador há três sorteios separados:
+`neruto_cheeks_male` / `neruto_cheeks_female`: Acessório **Raro**, um desenho para cada corpo, na camada `cheek` (sobre a pele, atrás do cabelo e do chapéu; use `art[corpo].layer`). Primeiro item com passiva, o **Chakra Laranja** (`CHEEKS_PASSIVE`). A cada rodada, desde a primeira, há sorteios separados, e **tudo acaba no fim da rodada em que saiu** (para continuar, precisa sair de novo):
 
-| Efeito | Chance | Valor |
-|---|---|---|
-| Cura | 12% | 8% da Vida máxima (só ferido) |
-| Ataque | 15% | ATK +20% até a próxima rodada dele |
-| Defesa | 15% | DEF +20% até a próxima rodada dele |
+| Efeito | Chance | Quando é sorteado | Valor |
+|---|---|---|---|
+| Cura | 12% | rodada do portador | 8% da Vida máxima (só ferido) |
+| Ataque | 15% | rodada do portador | ATK +20% |
+| Defesa | 15% | rodada do adversário (quando ele recebe os golpes) | DEF +20% |
 
-**Primeira rodada:** na abertura da luta os dois ninjas já sorteiam Ataque e Defesa, mesmo quem joga depois. O que sair vale até o fim da primeira vez dele, quando só a Cura ainda é sorteada.
+**Raposa de Nove Caudas:** quando um ou mais efeitos ativam, ela surge ao lado do ninja com a mesma animação dos selos de mão (`Config.FOX`, `Game.drawFoxes`, `assets/fx/raposa_nove_caudas.webp`). Com um clone escondido, aparece nos dois.
 
-Podem sair nenhum, um, dois ou os três, nunca o mesmo duas vezes. Ao ativar, o redemoinho de chakra cobre o ninja em **laranja** (`Game.SWIRL.orange`) e fica até a ação da rodada dele terminar (`Game.passHold`; o Jutsu de Clone o apaga, para não entregar o verdadeiro), e os ícones aparecem à direita do cartão dele (`HUD.buffIcon`). Vale para jogador, adversário e bots; nos treinos com os professores não há sorteio. Outros itens usam o mesmo sistema com `passive: [{ when: 'turnStart', procs: [{ buff, chance, value }] }]`.
+O mesmo efeito nunca sai duas vezes na rodada. Ao ativar, o redemoinho de chakra cobre o ninja em **laranja** (`Game.SWIRL.orange`) e fica até a ação da rodada dele terminar (`Game.passHold`; o Jutsu de Clone o apaga, para não entregar o verdadeiro), e os ícones aparecem à direita do cartão dele (`HUD.buffIcon`). Vale para jogador, adversário e bots; nos treinos com os professores não há sorteio. Outros itens usam o mesmo sistema com `passive: [{ when: 'turnStart', procs: [{ buff, chance, value }] }]`.
 
 ## Ângulo, pontaria e diferença de Ranking
 
@@ -521,6 +538,14 @@ A diferença de Ranking entre os ninjas multiplica as chances de cima por 0,5 a 
 **Apresentação** (`CARDS.intro`): as 27 cartas aparecem abertas, viram para baixo, vão para um monte e são embaralhadas de verdade; só então a escolha e o contador começam.
 
 **Missões:** as recompensas (`reward.items`) são definidas à mão. Missão que dá Tomoes traz exatamente os 4 do item cujos fragmentos ela dá, com fragmentos para o 1º passo: Shunshin e Vento (Shuriken), Itens e Chakra (Roupa Ninja) e Desafio do Neruto (Kunai). Conferido por `tests/browser/cartas_materiais.e2e.js`.
+
+**Cartas de missões com fragmentos** (`CardDraw.focus`): os materiais da mesa são só os da receita do item, e os Tomoes só os do fortalecimento dele; cada um aparece ao menos uma vez. O resto do sorteio segue o padrão. Vale sozinho para missões novas. No Desafio do Neruto: Barra de Ferro, Carvão e Trapos, com Tomoes de Fogo, Raio e Vento.
+
+**Destaque** (`CardDraw.HI`): fragmentos em roxo e azul, Tomoes em laranja e dourado.
+
+## Subir de nível
+
+Em qualquer vitória que suba de nível, a tela `LevelUp` aparece depois da fala e das cartas e antes do resultado: o ninja surge da fumaça num redemoinho de Chakra, a medalha gira sobre uma shuriken e troca o número, e entram os ganhos de cada status e o novo Ranking, se houver. Enter, Espaço ou CONTINUAR fecham. Peças em `Config.LEVEL_UP` (`assets/fx/nivel_medalha.webp`, `nivel_shuriken.webp`). Teste: `node tests/browser/nivel_passivas.e2e.js`.
 
 ## Lápides e vila de cada ninja
 - **Vila:** todo ninja em batalha tem uma (`Character.village`). A do jogador é a vila natal; cada bot do Vale, da Arena e das missões sorteia uma das cinco (`VillageCatalog.random`). Ela define o fundo do retrato e a lápide.

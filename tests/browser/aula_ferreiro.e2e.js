@@ -6,7 +6,7 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
   const ok = (c, m, x = '') => { console.log(c ? 'ok    ' : 'FALHOU', m, c ? '' : JSON.stringify(x)); if (!c) process.exitCode = 1; };
   const shot = n => SHOTS && p.screenshot({ path: `${SHOTS}/af_${n}.png` });
   const ev = (f, a) => p.evaluate(f, a), until = (f, t = 40000) => p.waitForFunction(f, null, { timeout: t });
-  const html = fs.readFileSync(path.join(__dirname, '../../index.html'), 'utf8').replace('if (!this.talk && (this.phase === \'banner\'', 'if (window._bn || !this.talk && (this.phase === \'banner\'').replace('class AccountUI {', 'window._X={Forge,Config,Shop,Gear,BotFactory,Projectile,MissionManager,Character,SwapSmoke,HeldWeapon,Coin,COIN,Stats,BUF,HairCatalog,ItemTip};\nclass AccountUI {');
+  const html = fs.readFileSync(path.join(__dirname, '../../index.html'), 'utf8').replace('if (!this.talk && (this.phase === \'banner\'', 'if (window._bn || !this.talk && (this.phase === \'banner\'').replace('class AccountUI {', 'window._X={Tour,Forge,Config,Shop,Gear,BotFactory,Projectile,MissionManager,Character,SwapSmoke,HeldWeapon,Coin,COIN,Stats,BUF,HairCatalog,ItemTip};\nclass AccountUI {');
   await p.route('**/index.html', r => r.fulfill({ body: html, contentType: 'text/html; charset=utf-8' }));
   await p.goto(URL); await until(() => window.nsLoading && !nsLoading.active, 60000);
   await p.click('#t-reg'); await p.fill('#f-email', 'teste@exemplo.com'); await p.fill('#f-pass', 'segredo1'); await p.fill('#f-conf', 'segredo1'); await p.click('button[type=submit]');
@@ -29,14 +29,15 @@ const URL = process.env.URL || 'http://localhost:8765/index.html', SHOTS = proce
   await p.click('[data-t=make]'); ok(await ev(() => [...document.querySelectorAll('.fg-g1 .eq-cell[data-id]')].map(b => b.dataset.id).join()) === 'roupa_ninja', 'só aparece o item de que há fragmentos'); await shot('p2');
   await p.click('.fg-g1 [data-id=roupa_ninja]'); await p.waitForTimeout(100); await shot('p3'); ok(/10 fragmentos, 3 de Pano, 2 de Linha, 2 de Tinta Preta/.test(await say()), 'explica a receita', await say());
   await p.click('.fg-go'); await p.waitForTimeout(1100); s = await S(); ok(s.roupa.length === 1 && s.frag === 0 && s.pano === 0 && /segunda parte/.test(await say()), 'Roupa Ninja criada com tudo o que o treino deu', s); await shot('p4');
-  // ---- pausa e volta ----
+  // ---- não fecha; ao recarregar, continua ----
   await p.click('.fl-acts .btn'); s = await S(); ok(s.st === 2 && s.frag === 3 && s.t === 'tomoe_terra_b2,tomoe_agua_b1,tomoe_fogo_b1' && s.gold === 110, 'o Ebasu dá Tomoes, fragmentos e Ryo do 1º passo', s);
-  await p.click('.im-x'); ok(await ev(() => !ninjaStrike.forge.open), 'fechar pausa a aula'); await ev(() => ninjaStrike.openForge()); await p.waitForTimeout(200); const s2 = await S(); ok(JSON.stringify(s2) === JSON.stringify(s) && /Roupa Ninja que você criou/.test(await say()), 'reabrir continua de onde parou, sem dar nada de novo', [s2, await say()]);
+  await p.click('.im-x', { force: true }); await p.keyboard.press('Escape'); await p.waitForTimeout(150); ok(await ev(() => ninjaStrike.forge.open), 'a janela não fecha no meio da aula'); await ev(() => { ninjaStrike.forge.close(); return ninjaStrike.enterVillage(); }); await go(); await p.waitForTimeout(500); await p.click('.fl-acts .gold'); await p.waitForTimeout(200); const s2 = await S(); ok(JSON.stringify(s2) === JSON.stringify(s) && /Roupa Ninja que você criou/.test(await say()), 'reabrir continua de onde parou, sem dar nada de novo', [s2, await say()]);
   // ---- fortalecimento ----
   await p.click('.fg-g1 .fl-hot'); await p.waitForTimeout(100); await shot('p5'); for (const t of ['terra', 'terra', 'agua', 'fogo']) await p.dblclick(`.fg-g2 [data-id=tomoe_${t}_b]`); await p.waitForTimeout(100); await shot('p6');
   ok(/100%/.test(await say()) && /3\/3/.test(await ev(() => document.querySelector('.fg-frag').textContent)), 'com os 4 Tomoes a chance é 100% e os fragmentos aparecem', await say());
   await p.click('.fg-go'); await p.waitForTimeout(1100); s = await S(); await shot('p7'); ok(s.roupa[0] === 1 && s.frag === 0 && !s.t && /Ranking C/.test(await say()), 'Roupa Ninja no Ranking C', s);
-  await p.click('.fl-acts .btn'); ok((await S()).st === 3 && !(await say()) && await ev(() => ninjaStrike.forge.open && !document.querySelector('.fl-on,.fl-hot')), 'a aula termina e o Ferreiro fica livre'); await p.keyboard.press('Escape');
+  await p.click('.fl-acts .btn'); await p.waitForTimeout(400); ok((await S()).st === 3 && /Mochila/.test(await say()) && await ev(() => !ninjaStrike.forge.open && ninjaStrike.tour.on && ninjaStrike.tour.lesson.id === 'bag'), 'a aula termina e começa a da Mochila');
+  await ev(() => { ninjaStrike.tour.stop(); ninjaStrike.saveCharacter({ lessons: _X.Tour.LIST.map(l => l.id) }); });   // as aulas dos menus têm teste próprio (tutoriais)
   await ev(() => ninjaStrike.enterVillage()); await go(); await p.waitForTimeout(300); ok(!(await say()), 'a aula não se repete');
   // ---- os outros treinos ----
   for (const [id, want] of [['tutorial2', 'shunshin:1,frag_shuriken:3,tomoe_fogo_d:2,tomoe_raio_d:1,tomoe_vento_d:1'], ['tutorial3', 'bomba_fumaca:3,frag_roupa_ninja:3,tomoe_terra_d:2,tomoe_agua_d:1,tomoe_fogo_d:1'], ['tutorial4', 'fury:1'], ['tutorial5', 'clone_jutsu:1'], ['neruto1', 'frag_kunai:10,tomoe_fogo_d:2,tomoe_raio_d:1,tomoe_vento_d:1']]) {
