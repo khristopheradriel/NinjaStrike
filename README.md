@@ -22,7 +22,7 @@ Abra `index.html` por um servidor local (ex.: `python3 -m http.server`) com a pa
    6. Seguem os 4 passos guiados no pergaminho do topo: caminhar até a bandeira, ajustar o ângulo (40°–55°), carregar e disparar num espantalho, e usar uma habilidade. Antes do último passo Ebasu **libera o Tiro Triplo**, o primeiro ataque da barra lateral. Se um espantalho for destruído (ou cair do mapa) antes do passo 4, um novo aparece sozinho depois de um instante, no mesmo lugar ou no chão firme mais próximo, para o treino nunca travar sem alvo.
    7. No fim, Ebasu se despede: *"Agora você deve colocar sua roupa, nos encontraremos aqui novamente para mais aulas."*
 
-   Ao concluir: `tutorialCompleted: true`, +50 XP, +100 ouro, a Shuriken fica equipada, a **Roupa Ninja** vai para a Mochila e o 2º treino (Shunshin e Vento) é liberado. A tela *Treino Concluído* mostra a recompensa ampliada, com a miniatura da Roupa Ninja na borda Comum. O botão **VOLTAR À VILA** leva o jogador para a vila escolhida.
+   Ao concluir: `tutorialCompleted: true`, +50 XP, +100 ouro, a Shuriken fica equipada, os **10 fragmentos e os materiais da Roupa Ninja** vão para a Mochila, a aula continua no Ferreiro da vila (`ForgeLesson`, ver *Ferreiro*) e o 2º treino (Shunshin e Vento) é liberado. A tela *Treino Concluído* mostra a recompensa ampliada, com a miniatura da Roupa Ninja na borda Comum. O botão **VOLTAR À VILA** leva o jogador para a vila escolhida.
 5. **2º treino — Shunshin e Vento (Vale Verdejante)** — depois do 1º treino, **Ebasu** fica de pé no Vale Verdejante, com um **"!"** sobre a cabeça enquanto houver treino novo com ele. Clicar nele (ou Enter/E/Espaço no vale) abre o treino; ele também aparece no painel de **Missões** (`tutorial2`, *Treinar*).
    Todo o treino é contra um **BOT adversário**, sem espantalhos. Enquanto Ebasu fala (falas que seguram o jogo), o jogador e o BOT ficam totalmente parados: nada anda, mira ou dispara, e o turno do BOT só começa quando a explicação termina.
    1. Abertura: *"Que bom que voltou! E já está de Roupa Ninja, hein? …"* (sem a Roupa Ninja vestida: *"Que bom que voltou! Ainda não colocou sua roupa ninja não é?"*) e *"Vou te ensinar seu primeiro Jutsu."*, seguidas de *"Você já notou como os ninjas se movimentam?"*
@@ -379,21 +379,40 @@ Abre no local **Ferreiro** da vila (`ForgeUI`, regras em `Forge`, números em `C
 - **Tomoes** (`tomoe_<fogo|vento|raio|terra|agua>_<d…ss>`): 5 elementos, na ordem e nas cores da roda de chakra, em Ranking D, C, B, A, S e SS (bordas Comum a Divino).
 - **Receita** (`recipe`): cada tipo de item pede os seus 4 elementos. Pelo menos 1 Tomoe é obrigatório; cada um soma na chance.
 - **Chance:** `points[Ranking do Tomoe] × step[Ranking do item]`, somada e limitada a 100%. O Tomoe melhor aumenta; o item mais forte diminui.
-- **Ryo:** `gold[Ranking do item] × goldRar[raridade]`. Tomoes e Ryo são gastos também na falha, mas o item nunca quebra nem perde Ranking.
+- **Fragmentos:** cada passo gasta fragmentos do próprio item (`Forge.fragNeed` = `frags[raridade] × upFrags[Ranking do fortalecimento]`): Comum 3, 6, 10, 16, 24; Raro 6, 12, 20, 32, 48. Dojutsus não têm fragmento e não pedem.
+- **Ryo:** `gold[Ranking do item] × goldRar[raridade]`. Tomoes, fragmentos e Ryo são gastos também na falha, mas o item nunca quebra nem perde Ranking.
 - **Resultado:** o item vai de D a SS, com status multiplicados por `1 + bonus`. Só a **sombra** muda de cor (no ícone e na arma em mãos); a borda continua sendo a raridade. Fica salvo em `inventory[].up` (0 a 5); nos Dojutsus, em `eyeUp`.
 - **Listas:** em cima, os itens com status (Chapéu, Roupa, Arma, Acessório, Anel, Bracelete, Olhos, Asa, Aura, Pet), SS → D dentro de cada tipo; embaixo, os Tomoes a partir do Fogo, SS → D. Clique duplo (ou **Usar**) coloca; clicar no lugar tira.
 
 **Criação:** junta **fragmentos** (`frag_<id do item>`, o mesmo ícone com rachaduras, feito em código por `Forge.icon`), materiais e Ryo. Sem porcentagem. As quantidades vêm de `frags`/`craftGold` ou do campo `craft: { frags, gold, materials: [{ id, qty }] }` do item. Todo **equipamento** novo do catálogo já ganha fragmento e receita. Os **Itens** (consumíveis do menu de Itens) não se criam nem se fortalecem; fragmentos antigos deles viram o próprio item (3 = 1, arredondando para cima).
 
-- **Materiais** (`Config.MATERIALS`): Pano, Couro, Vidro, Barras de Ferro, Aço, Cobre e Ouro, Selo Mágico, Linha, Bambu, Madeira, Plástico, Carvão, Trapos, Elástico e 10 Tintas. Entram na receita pelo campo `craft.materials` do item, junto com os fragmentos. Por enquanto têm `card: false` (não caem) e nenhuma receita os usa.
-- **Arte dos materiais:** folha original em `assets/materials/materials_sheet_v2.jpeg` (8 × 4, 25 ícones), fatiada em `assets/items/materials/<id>.webp` com a moldura de bronze e aço (`framed: true`: o ícone enche a célula). **Tintas:** sempre o mesmo frasco com rolha, gota e poça; cor nova é uma linha em `DYES` (`{ name, color }`), pintada no molde `tinta_cor.webp` + `tinta_pote.webp` (`Forge.dye`).
+- **Lista de Criação:** só os itens de que o personagem tem fragmentos.
+- **Materiais** (`Config.MATERIALS`, 26). O Ranking diz quanto o material é trabalhado e nunca passa do Ranking do item que o usa:
+  - **Comum:** Pano, Linha, Trapos, Elástico, Bambu, Madeira, Carvão, Barras de Ferro e de Cobre, Tintas puras (Vermelha, Amarela, Azul, Branca, Preta).
+  - **Incomum:** Couro, Vidro, Plástico, Tintas de mistura (Laranja, Verde, Roxa, Rosa, Marrom).
+  - **Raro:** Barra de Aço, Tecido Reforçado, Selo Mágico. **Mítico:** Barra de Ouro.
+- **Receitas** (`craft.materials` do item): Comum pede 10 fragmentos e 7 materiais (3 + 2 + 2); Raro, 20 fragmentos e 13 (3 raros, 4 incomuns, 6 comuns).
+
+  | Item | Materiais |
+  |---|---|
+  | Shuriken | 3 Barra de Ferro, 2 Carvão, 2 Barra de Cobre |
+  | Kunai | 3 Barra de Ferro, 2 Carvão, 2 Trapos |
+  | Roupa Ninja | 3 Pano, 2 Linha, 2 Tinta Preta |
+  | Roupa do Neruto | 3 Tecido Reforçado, 4 Tinta Laranja, 6 Linha |
+  | Óculos do Neruto | 3 Barra de Aço, 4 Vidro, 6 Elástico |
+  | Bochechas do Neruto | 3 Selo Mágico, 4 Tinta Rosa, 6 Tinta Preta |
+
+  Equipamento novo sem `craft` recebe até 3 materiais pelo campo `slots` deles (`Forge.autoMaterials`).
+- **Nas cartas** caem só os materiais que alguma receita usa (`Forge.usedIn`), 2 ou 3 por carta (`matQty`); no Vale continuam só Tomoes. `card: false` tira um material.
+- **Aula do Ebasu** (`ForgeLesson`): depois do Campo de Treinamento, na chegada à vila. O aluno cria a Roupa Ninja com o que o treino deu e a fortalece com 4 Tomoes B, 3 fragmentos e Ryo dados na hora. `forgeLesson` no personagem: 1 = falta criar, 2 = falta fortalecer, 3 = concluída; fechar só pausa. Quem já fez o treino recebe a aula ao repeti-lo.
+- **Arte dos materiais:** folha original em `assets/materials/materials_sheet_v2.jpeg` (8 × 4, 25 ícones; o Tecido Reforçado é o Pano recolorido), fatiada em `assets/items/materials/<id>.webp` com a moldura de bronze e aço (`framed: true`: o ícone enche a célula). **Tintas:** sempre o mesmo frasco com rolha, gota e poça; cor nova é uma linha em `DYES` (`{ name, color }`), pintada no molde `tinta_cor.webp` + `tinta_pote.webp` (`Forge.dye`).
 - **Mochila:** fragmentos, Tomoes e materiais ficam na categoria **Outros**, depois de Braceletes.
 - **De onde vêm:** recompensas de missões (`rewards.items`) e cartas (`Config.CARDS.kinds`).
 - **Asas, Auras e Pets** são equipamentos com status, passivas e ativas (`GEAR_ITEMS` com `slot: 'wings' | 'aura' | 'pet'`): ficam no inventário e são equipados na Aparência (`equip.wings`, `equip.aura`, `equip.pet`).
 - **Dojutsus:** só os olhos listados em `Config.DOJUTSUS` têm status. Ainda não há nenhum.
 - **Bots** usam armas fortalecidas até o teto do ranking deles (`Config.BOTS.forge`); é só visual, os status continuam sendo os do ranking.
 
-Teste: `node tests/browser/ferreiro.e2e.js`.
+Testes: `node tests/browser/ferreiro.e2e.js` e `node tests/browser/aula_ferreiro.e2e.js` (aula, recompensas das missões, janela de missões e faixa de turno).
 
 ## Linha de produção dos itens (`ItemFactory`)
 
@@ -501,7 +520,7 @@ A diferença de Ranking entre os ninjas multiplica as chances de cima por 0,5 a 
 
 **Apresentação** (`CARDS.intro`): as 27 cartas aparecem abertas, viram para baixo, vão para um monte e são embaralhadas de verdade; só então a escolha e o contador começam.
 
-**Missões:** as recompensas (`reward.items`) são definidas à mão. Regra: missão que dá fragmentos de um item dá também os 4 Tomoes do Fortalecimento dele, como o Desafio do Neruto (conferido por `tests/browser/cartas_materiais.e2e.js`).
+**Missões:** as recompensas (`reward.items`) são definidas à mão. Somadas, as missões dão exatamente os Tomoes do 1º passo dos três itens que elas dão em fragmentos (Roupa Ninja, Shuriken e Kunai), conferido por `tests/browser/cartas_materiais.e2e.js`.
 
 ## Lápides e vila de cada ninja
 - **Vila:** todo ninja em batalha tem uma (`Character.village`). A do jogador é a vila natal; cada bot do Vale, da Arena e das missões sorteia uma das cinco (`VillageCatalog.random`). Ela define o fundo do retrato e a lápide.
