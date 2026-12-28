@@ -520,7 +520,7 @@ A diferença de Ranking entre os ninjas multiplica as chances de cima por 0,5 a 
 
 **Apresentação** (`CARDS.intro`): as 27 cartas aparecem abertas, viram para baixo, vão para um monte e são embaralhadas de verdade; só então a escolha e o contador começam.
 
-**Missões:** as recompensas (`reward.items`) são definidas à mão. Somadas, as missões dão exatamente os Tomoes do 1º passo dos três itens que elas dão em fragmentos (Roupa Ninja, Shuriken e Kunai), conferido por `tests/browser/cartas_materiais.e2e.js`.
+**Missões:** as recompensas (`reward.items`) são definidas à mão. Missão que dá Tomoes traz exatamente os 4 do item cujos fragmentos ela dá, com fragmentos para o 1º passo: Shunshin e Vento (Shuriken), Itens e Chakra (Roupa Ninja) e Desafio do Neruto (Kunai). Conferido por `tests/browser/cartas_materiais.e2e.js`.
 
 ## Lápides e vila de cada ninja
 - **Vila:** todo ninja em batalha tem uma (`Character.village`). A do jogador é a vila natal; cada bot do Vale, da Arena e das missões sorteia uma das cinco (`VillageCatalog.random`). Ela define o fundo do retrato e a lápide.
